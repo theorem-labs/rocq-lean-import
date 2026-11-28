@@ -44,84 +44,6 @@ let is_projection_of (ind : ind) m = function
       ~nunivs:(List.length ind.univs) ~m
   | Ax _ | Ind _ | Quot _ -> false
 
-(* Whether [ind] occurs in the type [e] of a field of its constructor, [j] binders inside that constructor's type
-   (its parameters popped): [LeanParseShared.fix_ctor] has made [ind] the bound variable [j] there; a projection
-   still names it. *)
-let rec mentions (ind : ind) j = function
-  | Bound k -> k = j
-  | Const (c, _) -> N.equal c ind.name
-  | Proj (s, _, e) -> N.equal s ind.name || mentions ind j e
-  | App (a, b) -> mentions ind j a || mentions ind j b
-  | Lam (_, _, a, b) | Pi (_, _, a, b) -> mentions ind j a || mentions ind (j + 1) b
-  | Let { ty; v; rest; _ } -> mentions ind j ty || mentions ind j v || mentions ind (j + 1) rest
-  | Sort _ | Nat _ | String _ -> false
-
-(* Whether the Lean level [l] is Prop at instance 0, where no universe parameter is (the import declares a Lean Prop
-   in SProp): [imax a b] is Prop when [b] is. *)
-let rec level_is_prop = function
-  | U.Prop -> true
-  | U.Succ _ | U.UNamed _ -> false
-  | U.Max (a, b) -> level_is_prop a && level_is_prop b
-  | U.IMax (_, b) -> level_is_prop b
-
-(* [l] with each universe parameter of [sub] replaced by its level. *)
-let rec subst_level sub = function
-  | U.UNamed v as l -> (match List.find_opt (fun (w, _) -> N.equal w v) sub with Some (_, u) -> u | None -> l)
-  | U.Succ l -> U.Succ (subst_level sub l)
-  | U.Max (a, b) -> U.Max (subst_level sub a, subst_level sub b)
-  | U.IMax (a, b) -> U.IMax (subst_level sub a, subst_level sub b)
-  | U.Prop -> U.Prop
-
-(* Whether the Lean type [t] is a proposition at instance 0, read from its head: a Sort is none, a Pi is one when
-   its codomain is, and a bound variable or a constant applied to n arguments is one when its type, past n Pis, is
-   [Sort l] with [l] Prop. [None] when the head says nothing (a type that unfolds to a Sort, a lambda, a let, a
-   projection, a constant [type_of] does not know). [ctx]: the types of the bound variables, innermost first. *)
-let rec is_prop_type ~type_of ctx = function
-  | Sort _ -> Some false
-  | Pi (_, _, a, b) -> is_prop_type ~type_of (a :: ctx) b
-  | t -> (
-    let rec spine n = function App (f, _) -> spine (n + 1) f | h -> (h, n) in
-    let rec strip n ty = if n = 0 then Some ty else match ty with Pi (_, _, _, b) -> strip (n - 1) b | _ -> None in
-    let head_type =
-      match spine 0 t with
-      | Bound k, n -> Option.map (fun ty -> (ty, [], n)) (List.nth_opt ctx k)
-      | Const (c, us), n -> (
-        match type_of c with
-        | Some (ty, univs) when List.length univs = List.length us -> Some (ty, List.combine univs us, n)
-        | Some _ | None -> None)
-      | _ -> None
-    in
-    match head_type with
-    | Some (ty, sub, n) -> (
-      match strip n ty with Some (Sort l) -> Some (level_is_prop (subst_level sub l)) | Some _ | None -> None)
-    | None -> None)
-
-type record_test = Record | No_record | Undecided of int
-
-(* Rocq's rule at instance 0, read on the Lean entry: [ind] is a record when its constructor has a field, no field's
-   type mentions [ind] (outside the np parameters, field [t]'s type sees [ind] as the bound variable np + t), and,
-   when its Lean sort is Prop (SProp in Rocq), every field is a proof; a known relevant field makes it none, and a
-   field whose type [is_prop_type] cannot read, with no relevant one, makes the answer [Undecided t]. *)
-let record_at_0 ~type_of (ind : ind) =
-  let np = List.length ind.params in
-  let s_is_prop = match ind.ty with Sort l -> level_is_prop l | _ -> false in
-  (* the parameters' types, innermost first, then a stand-in for [ind]'s own, which no field reads *)
-  let ctx0 = List.rev_map (fun (_, _, t) -> t) ind.params @ [ ind.ty ] in
-  let rec fields t ctx acc = function
-    | Pi (_, _, ty, b) -> if mentions ind (np + t) ty then None else fields (t + 1) (ty :: ctx) ((t, ty, ctx) :: acc) b
-    | _ -> Some (List.rev acc)
-  in
-  match ind.ctors with
-  | [ (_, (Pi _ as cty)) ] -> (
-    match fields 0 ctx0 [] cty with
-    | None -> No_record
-    | Some _ when not s_is_prop -> Record
-    | Some fs -> (
-      let answers = List.map (fun (t, ty, ctx) -> (t, is_prop_type ~type_of ctx ty)) fs in
-      if List.exists (fun (_, a) -> a = Some false) answers then No_record
-      else match List.find_opt (fun (_, a) -> a = None) answers with Some (t, _) -> Undecided t | None -> Record))
-  | _ -> No_record
-
 (* README, "Rocq ids", item 5. *)
 
 (* The binder names of the fields of a constructor of this type (its parameters popped), in order. *)
@@ -189,6 +111,86 @@ let nonproj_of by_name =
       | PDef _ | PAx _ | PQuot -> acc)
     by_name N.Set.empty
 
+(* README, "Rocq ids", item 9: whether S is a record at instance 0, check (B)'s test. *)
+
+(* Whether [ind] occurs in the type [e] of a field of its constructor, [j] binders inside that constructor's type
+   (its parameters popped): [LeanParseShared.fix_ctor] has made [ind] the bound variable [j] there; a projection
+   still names it. *)
+let rec mentions (ind : ind) j = function
+  | Bound k -> k = j
+  | Const (c, _) -> N.equal c ind.name
+  | Proj (s, _, e) -> N.equal s ind.name || mentions ind j e
+  | App (a, b) -> mentions ind j a || mentions ind j b
+  | Lam (_, _, a, b) | Pi (_, _, a, b) -> mentions ind j a || mentions ind (j + 1) b
+  | Let { ty; v; rest; _ } -> mentions ind j ty || mentions ind j v || mentions ind (j + 1) rest
+  | Sort _ | Nat _ | String _ -> false
+
+(* Whether the Lean level [l] is Prop at instance 0, where no universe parameter is (the import declares a Lean Prop
+   in SProp): [imax a b] is Prop when [b] is. *)
+let rec level_is_prop = function
+  | U.Prop -> true
+  | U.Succ _ | U.UNamed _ -> false
+  | U.Max (a, b) -> level_is_prop a && level_is_prop b
+  | U.IMax (_, b) -> level_is_prop b
+
+(* [l] with each universe parameter of [sub] replaced by its level. *)
+let rec subst_level sub = function
+  | U.UNamed v as l -> (match List.find_opt (fun (w, _) -> N.equal w v) sub with Some (_, u) -> u | None -> l)
+  | U.Succ l -> U.Succ (subst_level sub l)
+  | U.Max (a, b) -> U.Max (subst_level sub a, subst_level sub b)
+  | U.IMax (a, b) -> U.IMax (subst_level sub a, subst_level sub b)
+  | U.Prop -> U.Prop
+
+(* Whether the Lean type [t] is a proposition at instance 0, read from its head: a Sort is none, a Pi is one when
+   its codomain is, and a bound variable or a constant applied to n arguments is one when its type, past n Pis, is
+   [Sort l] with [l] Prop. [None] when the head says nothing (a type that unfolds to a Sort, a lambda, a let, a
+   projection, a constant [type_of] does not know). [ctx]: the types of the bound variables, innermost first. *)
+let rec is_prop_type ~type_of ctx = function
+  | Sort _ -> Some false
+  | Pi (_, _, a, b) -> is_prop_type ~type_of (a :: ctx) b
+  | t -> (
+    let rec spine n = function App (f, _) -> spine (n + 1) f | h -> (h, n) in
+    let rec strip n ty = if n = 0 then Some ty else match ty with Pi (_, _, _, b) -> strip (n - 1) b | _ -> None in
+    let head_type =
+      match spine 0 t with
+      | Bound k, n -> Option.map (fun ty -> (ty, [], n)) (List.nth_opt ctx k)
+      | Const (c, us), n -> (
+        match type_of c with
+        | Some (ty, univs) when List.length univs = List.length us -> Some (ty, List.combine univs us, n)
+        | Some _ | None -> None)
+      | _ -> None
+    in
+    match head_type with
+    | Some (ty, sub, n) -> (
+      match strip n ty with Some (Sort l) -> Some (level_is_prop (subst_level sub l)) | Some _ | None -> None)
+    | None -> None)
+
+type record_test = Record | No_record | Undecided of int
+
+(* Rocq's rule at instance 0, where no universe parameter is SProp, read on the Lean entry of a type with one
+   constructor and a Sort (the types that have keys, [record_fields]): [ind] is a record when its constructor has a
+   field, no field's type mentions [ind] (outside the np parameters, field [t]'s type sees [ind] as the bound variable
+   np + t), and, when its Lean sort is Prop (SProp in Rocq), every field is a proof; a known relevant field makes it
+   none, and a field whose type [is_prop_type] cannot read, with no relevant one, makes the answer [Undecided t]. *)
+let record_at_0 ~type_of (ind : ind) =
+  let np = List.length ind.params in
+  (* the parameters' types, innermost first, then a stand-in for [ind]'s own, which no field reads *)
+  let ctx0 = List.rev_map (fun (_, _, t) -> t) ind.params @ [ ind.ty ] in
+  let rec fields t ctx acc = function
+    | Pi (_, _, ty, b) -> if mentions ind (np + t) ty then None else fields (t + 1) (ty :: ctx) ((t, ty, ctx) :: acc) b
+    | _ -> Some (List.rev acc)
+  in
+  match (ind.ctors, ind.ty) with
+  | [ (_, (Pi _ as cty)) ], Sort l -> (
+    match fields 0 ctx0 [] cty with
+    | None -> No_record
+    | Some _ when not (level_is_prop l) -> Record
+    | Some fs -> (
+      let answers = List.map (fun (t, ty, ctx) -> (t, is_prop_type ~type_of ctx ty)) fs in
+      if List.exists (fun (_, a) -> a = Some false) answers then No_record
+      else match List.find_opt (fun (_, a) -> a = None) answers with Some (t, _) -> Undecided t | None -> Record))
+  | _ -> No_record
+
 (* [Lean Check Ids]. *)
 
 let rocq_label_suffixes = N.eliminator_words @ List.map (fun w -> w ^ "_nodep") N.eliminator_words
@@ -211,7 +213,7 @@ let pr_obj_key = function
 
 (* [Lean Check Ids Vectors]. *)
 
-let check_vectors f =
+let check_vectors ~binding f =
   let fail lnum why = CErrors.user_err Pp.(str "line " ++ int lnum ++ str " of " ++ str f ++ str ": " ++ why) in
   let number lnum what s =
     match LeanParseShared.decimal s with Some v -> v | None -> fail lnum Pp.(str "bad " ++ str what ++ str " " ++ str s)
@@ -244,21 +246,32 @@ let check_vectors f =
     | exception End_of_file -> lnum - 1
     | l ->
       (match String.split_on_char '\t' l with
-      | [ n; i; tg; id ] ->
+      | [ n; i; tg; target ] -> (
         let n = name lnum n and i = number lnum "instance" i in
-        let got =
-          match tg with
-          | "-" -> N.rocq_id n i
-          | _ -> (
-            match tagged lnum tg with
-            | "field", m -> N.field_id n m i
-            | "nat", k -> N.lemma_id (N.rocq_id n i) `Nat k
-            | "rel", k -> N.lemma_id (N.rocq_id n i) `Rel k
-            | _ -> fail lnum Pp.(str "bad tag " ++ str tg))
+        let check_id got =
+          if no_object target then fail lnum Pp.(str "the id " ++ str target ++ str " decodes to no object");
+          if not (String.equal (Names.Id.to_string got) target) then
+            fail lnum Pp.(str "the vector gives " ++ str target ++ str ", the importer " ++ Names.Id.print got)
         in
-        if no_object id then fail lnum Pp.(str "the id " ++ str id ++ str " decodes to no object");
-        if not (String.equal (Names.Id.to_string got) id) then
-          fail lnum Pp.(str "the vector gives " ++ str id ++ str ", the importer " ++ Names.Id.print got)
+        match tg with
+        | "-" -> (
+          match binding n i None with
+          | Some p -> fail lnum Pp.(str "the importer binds this name to " ++ str p ++ str ", the vector gives an id")
+          | None -> check_id (N.rocq_id n i))
+        | _ when String.starts_with ~prefix:"bound:" tg -> (
+          let k = String.sub tg 6 (String.length tg - 6) in
+          let k = if String.equal k "-" then None else Some (number lnum "constructor" k) in
+          let vector = Pp.(str "the vector binds this name to " ++ str target) in
+          match binding n i k with
+          | Some p when String.equal p target -> ()
+          | Some p -> fail lnum Pp.(vector ++ str ", the importer to " ++ str p)
+          | None -> fail lnum Pp.(vector ++ str ", the importer declares it"))
+        | _ -> (
+          match tagged lnum tg with
+          | "field", m -> check_id (N.field_id n m i)
+          | "nat", k -> check_id (N.lemma_id (N.rocq_id n i) `Nat k)
+          | "rel", k -> check_id (N.lemma_id (N.rocq_id n i) `Rel k)
+          | _ -> fail lnum Pp.(str "bad tag " ++ str tg)))
       | _ -> fail lnum Pp.(str "not four fields separated by tabs"));
       go ch (lnum + 1)
   in

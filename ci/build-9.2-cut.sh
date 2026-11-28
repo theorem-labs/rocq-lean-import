@@ -10,11 +10,11 @@
 # and hand them back; they decide nothing.
 #
 # Inventory (tests/lean434_features.txt): the base_entry and own_entry columns of a row name the Lean entry its test
-# fails at, "option:<option name>" (a failure at the test's Set line of that option), or "check:rocqchk" (the
-# rocqchk step of tests/Makefile refuses the test's .vo: its stderr line "ROCQCHK FAIL: tests/<name>.vo: ...", which
-# the verdict line "R5 NEGATIVE MET" then ends with; its line "ROCQCHK MISSING: tests/<name>.vo: ...", a .vo the make
-# did not write, never meets it; the test must be in ROCQCHK_TESTS of tests/Makefile). Any other "check:" kind fails
-# the inventory checks.
+# fails at, or the Rocq id that the test's failing check names (its r5 line's error names it), "option:<option
+# name>" (a failure at the test's Set line of that option), or "check:rocqchk" (the rocqchk step of tests/Makefile
+# refuses the test's .vo: its stderr line "ROCQCHK FAIL: tests/<name>.vo: ...", which the verdict line "R5 NEGATIVE
+# MET" then ends with; its line "ROCQCHK MISSING: tests/<name>.vo: ...", a .vo the make did not write, never meets
+# it; the test must be in ROCQCHK_TESTS of tests/Makefile). Any other "check:" kind fails the inventory checks.
 #
 # Exit status: 0 success; 1 a check, the build or a test failed; 2 usage error. --source-at: 3 a bad commit
 # or test (or any other setup failure), 4 the plugin build failed, otherwise the test's own status.

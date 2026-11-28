@@ -1,5 +1,5 @@
 # file	features	base_entry	own_entry	status	commits	stack
-# base_entry and own_entry: the Lean entry the test fails at, option:<option name> (its Set line fails), or check:rocqchk (tests/Makefile's rocqchk step refuses the test's .vo; the test is in ROCQCHK_TESTS)
+# base_entry and own_entry: the Lean entry the test fails at, or the Rocq id that the test's failing check names (tests/ids_red.v: Check RLIN_A__b__s4s1s2l), option:<option name> (its Set line fails), or check:rocqchk (tests/Makefile's rocqchk step refuses the test's .vo; the test is in ROCQCHK_TESTS)
 tests/lean434_bitvec_uint32.v	F1 F7	BitVec.ofNatLT	-	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c	-
 tests/lean434_pow.v	F2 F3 F4 F8 F9 F10 F11 F12 F13	Nat.pow_succ	-	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c	-
 tests/lean434_char.v	char-ofnataux	BitVec.ofNatLT	Char.ofNatAux	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-

@@ -105,18 +105,21 @@ commands check the ids and print the importer's map:
   type, and each id decodes to its object. It prints `ids: <objects>
   objects, <ids> ids, none shared, <labels> labels of Rocq's own free;
   fields: <n> by name, <n> by index`.
-- `Lean Check Ids Vectors "<file>".` checks the importer's ids against
-  a vector file ("Rocq ids", item 10), and that each id of the file
-  decodes to an object, and prints `vectors: <n> lines`.
+- `Lean Check Ids Vectors "<file>".` checks the importer's ids, and the
+  constants it binds names to, against a vector file ("Rocq ids", item
+  10), and that each id of the file decodes to an object, and prints
+  `vectors: <n> lines`.
 - `Lean Print Ids.` prints the map from the Lean names of the loaded
   state to Rocq: one tab-separated line per name and instance
-  (`<name>`, `<instance>`, `-`, the id, the constant's full path), per
-  projection (tag `proj:<m>`) and per conflict a `Require` recorded
-  (tags `conflict` and `keys`; a `keys` line ends with the names S.f an
-  import then refuses, comma-separated), then `ids map: <lines> lines,
-  <ids> ids, <conflicts> conflicts`. It fails, after printing, when one id
-  names two constants outside a recorded conflict. `Lean Print Ids
-  "<file>".` writes the lines to the file instead.
+  (`<name>`, `<instance>`, `-`, the id, the constant's full path; tag
+  `bound` and the constant's own name instead of `-` and an id when the
+  import binds the name to a constant of `LeanImport`), per projection
+  (tag `proj:<m>`) and per conflict a `Require` recorded (tags
+  `conflict` and `keys`; a `keys` line ends with the names S.f an import
+  then refuses, comma-separated), then `ids map: <lines> lines, <ids>
+  ids, <conflicts> conflicts`. It fails, after printing, when two
+  constants of one module share an id. `Lean Print Ids "<file>".`
+  writes the lines to the file instead.
 - `Lean Ids Pass "<export>".` runs the parse-only pass of an export
   ("Rocq ids", item 9) alone and prints `ids pass: <lines> lines, <k>
   entries S.f not in projection form, <s> s, <MiB> MiB major heap`.
@@ -158,8 +161,15 @@ Each Lean name gets its Rocq id from the name and the instance alone, never from
 export's other names. An object that has no Lean name of its own (a projection, a scheme, a transport lemma) gets
 its id from the names it is made from (item 5), and a transport lemma from its number too. Two things depend on
 order: the keys of item 9, and the number of a transport lemma, which depends on the lemmas the file declared before
-it (item 5). Two different objects never get one id, and no id is a label Rocq declares itself for an imported
-inductive type.
+it (item 5). Two different objects never get one id, the import refuses an id its module already holds (item 8), so
+two constants of one module never share an id, and no id is a label Rocq declares itself for an imported inductive
+type. A constant of `LeanImport.Lean` (a predeclared constant, or a helper of the import) keeps its library name,
+which is no id of this function and may equal one: the ids of `Nat.add`, `Nat.mul`, `Nat.le_refl` and `Nat.le_step`
+are `Nat_add`, `Nat_mul`, `Nat_le_refl` and `Nat_le_step`, which are also names in `LeanImport.Lean`. A generator
+names an imported constant by its module-qualified name, the module's path and then the id, never by the short
+name: inside the importing module, the short name `Nat_le_refl` names Lean's theorem `Nat.le_refl` and shadows
+`LeanImport.Lean.Nat_le_refl`, the constructor the import binds `Nat.le.refl` to, so a short name could pick the
+wrong one.
 
 0. *Components.* A Lean name is a non-empty sequence of components. A string component is a sequence of Unicode code
    points: the export's string read as UTF-8 (in an NDJSON export, the JSON string as the parser decodes it, escapes
@@ -241,29 +251,48 @@ inductive type.
    loads, so a library's own keys and entries replace those of its dependencies; between two libraries that never
    loaded each other, the one loaded later holds, and this is the one place where the order of `Require` decides.
    When two such libraries hold different keys for S, or one keys a field of S by name and the other holds an entry
-   S.f for it that is not in projection form, the `Require` prints a warning that names S and both libraries, and an
-   import that then declares S at a new instance, or an entry named S.f for a field of S, is refused with a message
-   that names both libraries. So a Lean entry S.f that is not in projection form and that only a later export gives
-   is refused at each instance at which S has that projection, and at an instance at which S is declared only after
-   that entry, S is refused instead (item 8). When the import saves an entry S.f that is not in projection form, it
-   refuses it if the keys of S that the module holds, from any library, key S.f's field by name and S is a record at
-   instance 0, that is, its Lean constructor has a field, no field type mentions S, and, when S is a proposition,
-   each field type is a proposition, read from its head (a Pi into one, or a variable or constant whose type ends in
-   `Prop` after its arguments), and it refuses it too, with a message that says so, when that head does not tell. A
-   `Require` counts an entry and keys as a conflict only under the same test, so a library that loads the module
-   meets what the module met, and `Lean Lazy Instantiation` changes none of these outcomes.
+   S.f for it that is not in projection form, S being a record at instance 0 (as below), the `Require` prints a
+   warning that names S and both libraries, and an import that then declares S at a new instance, or an entry named
+   S.f for a field of S, is refused with a message that names both libraries; but instance 0 of S, or of such an S.f,
+   whose entry was saved when that `Require` met the conflict, by the module or by a library it loads, is declared
+   from that entry, as without lazy mode the entry's library declared it when it saved it, and so in a library that
+   loads the module. So a Lean entry S.f that is not in projection form and that only a later export gives is refused
+   at each instance at which S has that projection, and at an instance at which S is declared only after that entry,
+   S is refused instead (item 8). When the import saves an entry S.f that is not in projection form, it refuses it if
+   the keys of S that the module holds, from any library, key S.f's field by name, the import does not bind S at
+   instance 0 to a type of `LeanImport` (item 10), and S is a record at instance 0, that is, its Lean constructor has
+   a field, no field type mentions S, and, when S is a proposition, each field type is a proposition, read from its
+   head (a Pi into one, or a variable or constant whose type ends in `Prop` after its arguments), and it refuses it
+   too, with a message that says so, when that head does not tell. A `Require` counts an entry and keys as a conflict
+   only under the same test, so a library that loads the module meets what the module met, and `Lean Lazy
+   Instantiation` changes none of these outcomes for an entry both modes save (lazy mode also saves one whose
+   declaration at instance 0 fails, which without it is refused when it is saved).
 
-10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, one per line: UTF-8, lines ended by a line
-    feed and sorted by code point, each line `<name>`, `<instance>`, `<tag>` and `<id>` separated by tabs. `<name>` is
-    n as a JSON array of its components in order, a string component as a JSON string and a number component as a JSON
-    integer (no spaces; `"` and `\` as `\"` and `\\`, the characters U+0008, U+0009, U+000A, U+000C and U+000D as
-    `\b`, `\t`, `\n`, `\f` and `\r`, every other character below U+0020 as `\u` and four lowercase hexadecimal digits
-    (`\u001f`), and every other character as itself: `["Nat","le_refl"]`, `["A",1]`, `["α"]`). `<instance>` is i in
-    decimal. `<tag>` is `-` for id(n, i) (for a scheme, n is the recursor and the instance is j); `field:m` for the
-    index-keyed id of field m at instance i, the line's name being the structure S, not S.f (the line of field 1 of
-    `Scratch.MyProd` at instance 1 holds `["Scratch","MyProd"]`, `1`, `field:1` and `Scratch_MyProd__m1i1`); `nat:k`
-    and `rel:k` for the k-th lemma of the SProp pass and of the relevant pass of the entry n at instance i (id(n, i)
-    `__nat_eq_` k and `__rel_eq_` k). No two lines have one name, instance and tag, and no two lines have one id.
+10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
+    instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:
+    UTF-8, lines ended by a line feed and sorted by code point, each line `<name>`, `<instance>`, `<tag>` and
+    `<target>` separated by tabs. `<name>` is n as a JSON array of its components in order, a string component as a
+    JSON string and a number component as a JSON integer (no spaces; `"` and `\` as `\"` and `\\`, the characters
+    U+0008, U+0009, U+000A, U+000C and U+000D as `\b`, `\t`, `\n`, `\f` and `\r`, every other character below U+0020
+    as `\u` and four lowercase hexadecimal digits (`\u001f`), and every other character as itself:
+    `["Nat","le_refl"]`, `["A",1]`, `["α"]`). `<instance>` is i in decimal. `<tag>` is `-` for id(n, i) (for a scheme,
+    n is the recursor and the instance is j); `field:m` for the index-keyed id of field m at instance i, the line's
+    name being the structure S, not S.f (the line of field 1 of `Scratch.MyProd` at instance 1 holds
+    `["Scratch","MyProd"]`, `1`, `field:1` and `Scratch_MyProd__m1i1`); `nat:k` and `rel:k` for the k-th lemma of the
+    SProp pass and of the relevant pass of the entry n at instance i (id(n, i) `__nat_eq_` k and `__rel_eq_` k); and
+    `bound:k` or `bound:-` for a name the import binds to a constant of `LeanImport.Lean` instead of declaring it,
+    `<target>` being that constant's full path, k the position, from 0, of a constructor among those of its type, and
+    `-` for any other name. The target of every other line is an id. The bound names are `Eq` at instances 0 and 1,
+    and `Nat`, `Nat.le`, `Or`, `And` and `Fin` at instance 0, with their constructors: `Nat.succ` at 0 is `bound:1`
+    and `LeanImport.Lean.Nat_succ`. A field S.f of such a type (`And.left`, `Fin.val`) is not bound: the import
+    declares it under its own id, in projection form or not, in both modes (item 9), and the projections of
+    `src/Lean.v` keep their library names. The import also binds the quotient's entries (`Quot`, `Quot.mk`,
+    `Quot.lift` and `Quot.ind`, which the file has no line for) to the constants of `LeanImport.Lean.Quot`, and, in a
+    module that also loads `ULiftCumulativeRegistration`, `ULift`, `ULift.up` and `ULift.down` at instance 0 and
+    `ULift.rec` at j = 0 and 1 to that library's definitions, where the file gives their ids. On the legacy path it
+    also binds `UInt32`, `BitVec`, `Char`, their constructors and fields, `UInt32.size`, `Nat.isValidChar` and
+    `Nat.pow`, so a generator for a legacy export treats each as bound to its constant of `src/Lean.v`. No two lines
+    have one name, instance and tag, and no two lines have one id.
 
 Examples: `Nat.le_refl` is `Nat_le_refl`; `7.x` is `_7_x__n1s1p`; `Nat.le.refl` is `Nat_le_refl__s3s2s4`; `Prod.fst`
 at instance 3 is `Prod_fst__i3`; `Prod.rec` at j = 1 is `Prod_rec__s4s3i1`; `Acc.rec` at 0 is `Acc_rec__s3s3` (Rocq's

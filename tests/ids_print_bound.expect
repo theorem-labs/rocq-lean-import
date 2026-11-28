@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_print_bound_map.log.out	+	["Nat","le_refl"]	0	-	Nat_le_refl	Test.ids_print_bound.Nat_le_refl
+ids_print_bound_map.log.out	+	["Nat","le","refl"]	0	bound	Nat_le_refl	LeanImport.Lean.Nat_le_refl
+ids_print_bound_about.log.out	+	Expands to: Constant Test.ids_print_bound.Nat_le_refl

@@ -24,7 +24,8 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   rocqchk_literal_text string_literal_mk uint32_legacy_only \
   transport_check transport_walk transport_work uint32_transport_ofnatlt uint32_transport_shiftleft univ_undeclared \
   utf8size_transport_one utf8size_transport_two \
-  core ndjson_quot ids_injective ids_vectors ids_red ids_red_value ids_red_type ids_red_form ids_range ids_range_text \
+  core ndjson_quot ids_injective ids_vectors ids_vectors_bound ids_red ids_red_value ids_red_type ids_red_form \
+  ids_range ids_range_text ids_print_bound \
   ids_taken ids_order_earlier ids_order_later ids_order_reload_a ids_order_reload_b ids_order_reload_c \
   ids_order_reload_d ids_order_reload_ab ids_order_reload_ba ids_order_reload_gh ids_order_reload_hg \
   ids_order_reload_hg2 ids_order_reload_e1 ids_order_reload_e2 ids_order_reload_e3 ids_order_reload_f \
@@ -33,7 +34,9 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   ids_order_lazy2 ids_order_lazy_range ids_order_saved_m1 ids_order_saved_m2 ids_order_saved_m3 ids_order_reload_m \
   ids_order_saved_wkv ids_order_saved_l1 ids_order_saved_l2 ids_order_lazy_require ids_order_reload_l1v \
   ids_order_reload_l12 ids_order_reload_l21 ids_order_lazy_own ids_order_saved_r1 ids_order_reload_r1 \
-  ids_order_saved_rc ids_order_saved_rcv ids_order_reload_rc ids_order_prop ids_order_prop_lazy
+  ids_order_saved_rc ids_order_saved_rcv ids_order_reload_rc ids_order_prop ids_order_prop_lazy \
+  ids_order_lazy_require0 ids_order_require0 ids_order_saved_q0 ids_order_saved_q1 ids_order_reload_q0 \
+  ids_order_reload_q1 ids_order_fin ids_order_fin_lazy ids_order_lv ids_order_saved_rcl ids_order_reload_rcl
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
 # those a goal names as <test>.vo. EXPECTS and ROCQCHKS share it.
 goal_tests = $(if $(or $(filter all,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),\

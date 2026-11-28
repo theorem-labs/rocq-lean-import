@@ -1,6 +1,7 @@
 (** The parts of README, "Rocq ids", that read no importer state: the projection form of a Lean value (item 6), the
-    keys of a structure's fields (item 5), what the parse-only pass keeps of an export (item 9), the objects
-    [Lean Check Ids] enumerates, and [Lean Check Ids Vectors] (item 10). *)
+    keys of a structure's fields (item 5), what the parse-only pass keeps of an export (item 9), whether a structure
+    is a record at instance 0 (check (B)'s test, item 9), the objects [Lean Check Ids] enumerates, and
+    [Lean Check Ids Vectors] (item 10). *)
 
 open LeanExpr
 
@@ -11,21 +12,6 @@ type proj_shape
 
 val is_projection_of : ind -> int -> entry -> bool
 (** [is_projection_of ind m e]: whether the Lean entry [e] is the projection function of field [m] of [ind]. *)
-
-(** Whether S is a record at instance 0, where no universe is SProp, as Rocq's rule decides it, read on S's Lean
-    entry with no instance read or declared (README, "Rocq ids", item 9; check (B)'s test at save and at a merge). *)
-type record_test =
-  | Record
-  | No_record  (** no field, a recursive type, or a proposition with a field that is no proof *)
-  | Undecided of int
-      (** a proposition with a field whose type the head rule below cannot read (the first one, field [t]), and
-          no field known to be no proof *)
-
-val record_at_0 : type_of:(LeanName.t -> (expr * LeanName.t list) option) -> ind -> record_test
-(** [record_at_0 ~type_of ind]: S ([ind]) is a record when its constructor has a field, no field's type mentions S,
-    and, when its Lean sort is Prop, every field's type is a proposition, read from its head: a Sort is none, a Pi is
-    one when its codomain is, a parameter, a field or a constant applied to n arguments is one when its type
-    ([type_of c]: the Lean type of the constant [c] and its universe parameters) past n Pis is [Sort l], [l] Prop. *)
 
 (** {1 Field keys (item 5)} *)
 
@@ -62,6 +48,26 @@ val nonproj_of : pass_entry LeanName.Map.t -> LeanName.Set.t
     single-constructor inductive types S with no index of the export and their fields f that a key by name could
     name (one string component, not repeated, S.f neither S's constructor nor one of its recursors). *)
 
+(** {1 Record at instance 0 (item 9)} *)
+
+(** Whether S is a record at instance 0, where no universe parameter is SProp, as Rocq's rule decides it, read on
+    S's Lean entry with no instance read or declared (check (B)'s test at save and at a merge). *)
+type record_test =
+  | Record
+  | No_record
+      (** not one constructor and a Sort (no keys), no field, a recursive type, or a proposition with a field that is
+          no proof *)
+  | Undecided of int
+      (** a proposition with a field whose type the head rule below cannot read (the first such field's index), and
+          no field known to be no proof *)
+
+val record_at_0 : type_of:(LeanName.t -> (expr * LeanName.t list) option) -> ind -> record_test
+(** [record_at_0 ~type_of ind], for a type with keys ([record_fields] is [Some]): S ([ind]) is a record when its
+    constructor has a field, no field's type mentions S, and, when its Lean sort is Prop, every field's type is a
+    proposition, read from its head: a Sort is none, a Pi is one when its codomain is, a parameter, a field or a
+    constant applied to n arguments is one when its type ([type_of c]: the Lean type of the constant [c] and its
+    universe parameters) past n Pis is [Sort l], [l] Prop. *)
+
 (** {1 Lean Check Ids} *)
 
 val rocq_label_suffixes : string list
@@ -80,7 +86,10 @@ val pr_obj_key : obj_key -> Pp.t
 
 (** {1 Lean Check Ids Vectors} *)
 
-val check_vectors : string -> unit
-(** [Lean Check Ids Vectors "<file>"]: each line [<name>\t<instance>\t<tag>\t<id>] of the vector file (item 10):
-    fails, naming the line, at the first line that cannot be read, whose id decodes to no object, or whose id is not
-    the importer's id of its name, instance and tag; prints [vectors: <n> lines]. *)
+val check_vectors : binding:(LeanName.t -> int -> int option -> string option) -> string -> unit
+(** [check_vectors ~binding "<file>"] ([Lean Check Ids Vectors]): each line [<name>\t<instance>\t<tag>\t<target>]
+    of the vector file (item 10): fails, naming the line, at the first line that cannot be read, whose id decodes to
+    no object or is not the importer's id of its name, instance and tag, or, for a binding line ([bound:<k>]), whose
+    library constant is not the one [binding name instance k] gives (the importer's registrations: [k], a
+    constructor's position, [None] for [-]); a [-] line of a name [binding] binds fails too. Prints
+    [vectors: <n> lines]. *)
