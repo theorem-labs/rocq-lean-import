@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_lazy_require_a.log.out	-	Error at line
+ids_order_lazy_require_require.log.out	+	the field keys of RLIN.Wk from Test.ids_order_saved_wkv and from Test.ids_order_lazy_require differ (RLIN.Wk.v), met loading Test.ids_order_saved_wkv; Test.ids_order_lazy_require's hold; the two libraries never loaded each other
+ids_order_lazy_require.log.out	+	Skipping: Error at line 183 (for RLIN.useWk)
+ids_order_lazy_require.log.out	+	the field keys of RLIN.Wk were fixed differently in Test.ids_order_saved_wkv and in Test.ids_order_lazy_require (whose keys hold)
+ids_order_lazy_require.log.out	-	RLIN_Wk__i1
+ids_order_lazy_require_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_wkv	Test.ids_order_lazy_require	["RLIN","Wk","v"]

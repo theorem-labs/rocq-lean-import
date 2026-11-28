@@ -919,11 +919,11 @@ let declared : instantiation Int.Map.t N.Map.t ref =
 (* The library that wrote a value of the importer's state (see [merge]). *)
 type origin = DirPath.t
 
-(* An entry of an export, the path (with the Lean version) of that export, the library that imported it, and, for
-   an inductive type with one constructor and no index ([record_fields]), the keys of its fields as its own export
-   and the exports imported before it decide them ([add_entry]): [add_entry] saves it, and [ensure_exists] declares
-   its instances on that path, with those keys, also when an entry of a later export asks for one. *)
-type saved_entry = { entry : entry; path : LeanParseNdjson.path; lib : origin; keys : key array option }
+(* An entry of an export, the path (with the Lean version) of that export, the library that imported it, and the
+   keys of its fields decided when it was saved ([decide_keys_now]; [None] but for a type with one constructor and no
+   index): [add_entry] saves it, and [ensure_exists] declares its instances on that path, also when an entry of a
+   later export asks for one. *)
+type saved_entry = { entry : entry; path : LeanParseNdjson.path; lib : origin; decided : key array option }
 
 let entries : saved_entry N.Map.t ref = Summary.ref ~name:"lean-entries" N.Map.empty
 
@@ -941,9 +941,8 @@ let add_declared n i inst =
 (* The instantiation [declared] holds for the Lean name [n] at instance [i]. *)
 let declared_at n i = Option.bind (N.Map.find_opt n !declared) (Int.Map.find_opt i)
 
-(* S -> the library that fixed the keys of S's fields, and the key of each field, in order: fixed when the import
-   first declares S, at any instance, to the keys S's saved entry holds ([keys_of]), and read at every later
-   declaration of S. Saved with the library and merged on load ([merge]). *)
+(* S -> the library that fixed the keys of S's fields, and the key of each field, in order ([keys_of]). Saved with
+   the library and merged on load ([merge]). *)
 let field_keys : (origin * key array) N.Map.t ref = Summary.ref ~name:"lean-field-keys" N.Map.empty
 
 (* S.f -> (S, m), for each field keyed by name: what [field_keys] gives, by the projection's Lean name. Not saved:
@@ -966,10 +965,10 @@ let set_keys s dp keys =
   field_keys := N.Map.add s (dp, keys) !field_keys
 
 (* S -> (the library whose keys or entry were replaced, the library whose keys hold, the names S.f either keys
-   by name or holds as an entry): two libraries that never loaded each other fixed the keys of S differently, or
-   one keyed a field of S by name and the other holds an entry S.f for it that is not in projection form (see
-   [merge]). An import then refuses S at a new instance ([keys_of]) and an entry of these names
-   ([key_conflict_check]). *)
+   by name or holds as an entry): two libraries that never loaded each other hold different keys for S (fixed, or
+   saved with S's entry), or one keys a field of S by name and the other holds an entry S.f for it that is not in
+   projection form (see [merge]). An import then refuses S at a new instance ([keys_of]) and an entry of these
+   names ([key_conflict_check]). *)
 let key_conflicts : (origin * origin * N.Set.t) N.Map.t ref = Summary.ref ~name:"lean-key-conflicts" N.Map.empty
 
 (* n -> i -> (the replaced constant, the holding one): a load replaced the constant of (n, i) by a different one
@@ -1368,13 +1367,14 @@ let nat_transport_context name =
     log = (fun msg -> line_msg ~msg name);
   }
 
-(* The entries S.f not in projection form that the parse-only pass of the export being imported found (see
-   [ids_pass]): the field keys of a type that export saves read it. *)
+(* The entries S.f not in projection form that the parse-only pass of the export being imported found
+   ([ids_pass]; [decide_keys_now] reads it). *)
 let current_nonproj = ref N.Set.empty
 
-(* The keys of the fields [fields] of [ind] (README, "Rocq ids", item 9), as [add_entry] decides them when it saves
-   [ind]'s entry, whatever the instantiation mode: from the pass of [ind]'s own export ([current_nonproj]) and the
-   entries of the exports imported before it ([entries], in this module or in a loaded one). *)
+(* The rule of README, "Rocq ids", item 9, first half: the keys of the fields [fields] of [ind] are decided when
+   [add_entry] saves [ind]'s entry, whatever the instantiation mode, from the pass of [ind]'s own export
+   ([current_nonproj]) and the entries of the exports imported before it ([entries], in this module or in a loaded
+   one); the entry keeps them ([saved_entry.decided]). *)
 let decide_keys_now (ind : ind) fields =
   decide_keys ind fields ~nonproj:(fun sf m ->
       N.Set.mem sf !current_nonproj
@@ -1383,9 +1383,12 @@ let decide_keys_now (ind : ind) fields =
       | Some { entry; _ } -> not (is_projection_of ind m entry)
       | None -> false)
 
-(* The field keys of S at a declaration of S: refused when two loaded libraries fixed them differently
-   ([key_conflicts]); else the keys fixed at S's first declaration, at any instance ([field_keys]); else [decided],
-   the keys S's saved entry holds, fixed now. *)
+(* The rule's second half: S's first declaration, at any instance and during any export, fixes the keys its saved
+   entry holds ([decided]) in [field_keys], and every later declaration of S reads them there; refused when two
+   loaded libraries hold different keys for S ([key_conflicts]), and, at the first declaration, when an entry S.f
+   of a library other than that of S's entry, not in projection form, is there for a field these keys key by name:
+   check (B) on the entries this module imported itself, which no merge reads. Nothing is recorded (the refusal
+   undoes the entry's changes); a library that loads this module records it ([merge]). *)
 let keys_of s ~decided =
   match N.Map.find_opt s !key_conflicts with
   | Some c -> CErrors.user_err (keys_conflict_msg s c)
@@ -1393,6 +1396,18 @@ let keys_of s ~decided =
     match N.Map.find_opt s !field_keys with
     | Some (_, keys) -> keys
     | None ->
+      (match N.Map.find_opt s !entries with
+      | Some { entry = Ind ind; lib; _ } ->
+        Array.iteri
+          (fun m -> function
+            | ByName sf -> (
+              match N.Map.find_opt sf !entries with
+              | Some e when (not (DirPath.equal e.lib lib)) && not (is_projection_of ind m e.entry) ->
+                CErrors.user_err (keys_conflict_msg s (e.lib, lib, N.Set.empty))
+              | Some _ | None -> ())
+            | ByIndex -> ())
+          decided
+      | Some _ | None -> ());
       set_keys s (Lib.library_dp ()) decided;
       decided)
 
@@ -1573,12 +1588,12 @@ and ensure_exists n i =
     (* if i = 0 then CErrors.user_err Pp.(N.pp n ++ str " was not instantiated!"); *)
     (* assert (not (upfront_instances ())); *)
     (match N.Map.find n !entries with
-    | { entry; path; keys; _ } ->
+    | { entry; path; decided; _ } ->
       on_path path (fun () ->
           match entry with
           | Def def -> declare_def def i
           | Ax ax -> declare_ax ax i
-          | Ind ind -> declare_ind ind ~keys i
+          | Ind ind -> declare_ind ind ~decided i
           | Quot _ -> CErrors.user_err Pp.(str "quot must be predeclared"))
     | exception Not_found -> CErrors.user_err Pp.(str "missing " ++ N.pp n))
 
@@ -1834,9 +1849,9 @@ and translate_ind uconv ({ name; params; ty; ctors; _ } : ind) =
       tr_ctors = ctors;
     } )
 
-(* [keys]: the keys of the fields of [ind] its saved entry holds ([saved_entry]), [None] when [ind] has more than
-   one constructor or an index ([record_fields]): a type declared with keys is a record when Rocq can make it one. *)
-and declare_ind ({ name = n; ctors; univs; _ } as ind) ~keys i =
+(* [decided]: the keys of [ind]'s saved entry ([saved_entry.decided], [keys_of]); a type with keys is a record when
+   Rocq can make it one. *)
+and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
   (* Handle inductives predeclared as definitions (e.g., ULift with cumulativity).
      We check if there's a cumul registration for this specific instance. *)
   match get_predeclared_ind_as_def_some n i with
@@ -1948,7 +1963,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~keys i =
       let univs, algs = univ_entry_gen uconv univs in
       let ind_name = name_for n i in
       let record, fields, ctys =
-        match (keys, ctys) with
+        match (decided, ctys) with
         | Some decided, [ cty ] ->
           cty
           |> with_env_evm env_ind_params uconv (fun env evm cty ->
@@ -2363,9 +2378,9 @@ let declare_def def =
 let declare_ax ax =
   declare_instances (fun i -> ignore (declare_ax ax i)) ax.univs
 
-let declare_ind ind ~keys =
+let declare_ind ind ~decided =
   let () = squashify ind in
-  declare_instances (fun i -> ignore (declare_ind ind ~keys i)) ind.univs
+  declare_instances (fun i -> ignore (declare_ind ind ~decided i)) ind.univs
 
 let entry_name = function
 | Quot name | Def { name } | Ax { name } | Ind { name } -> name
@@ -2403,23 +2418,24 @@ let add_entry entry =
         if DirPath.equal lib (Lib.library_dp ()) then str " (already declared earlier in the export)."
         else str " (already declared in " ++ DirPath.print lib ++ str ").")
   | _ ->
-    (* The keys of the fields of a type with one constructor and no index are decided when its entry is saved, from
-       its own export and the exports imported before it, whatever the instantiation mode, and saved with it: its
-       first declaration, at any instance and during any export, fixes them ([keys_of]; README, "Rocq ids", item
-       9). *)
-    let keys =
+    let decided =
       match entry with
-      | Ind ind -> Option.map (decide_keys_now ind) (record_fields ind)
-      | Def _ | Ax _ | Quot _ -> None
+      | Quot quot_name ->
+        declare_quot quot_name;
+        None
+      | Def def ->
+        declare_def def;
+        None
+      | Ax ax ->
+        declare_ax ax;
+        None
+      | Ind ind ->
+        (* its keys, decided now ([decide_keys_now]) *)
+        let decided = Option.map (decide_keys_now ind) (record_fields ind) in
+        declare_ind ind ~decided;
+        decided
     in
-    let () =
-      match entry with
-      | Quot quot_name -> declare_quot quot_name
-      | Def def -> declare_def def
-      | Ax ax -> declare_ax ax
-      | Ind ind -> declare_ind ind ~keys
-    in
-    entries := N.Map.add name { entry; path = !current_path; lib = Lib.library_dp (); keys } !entries
+    entries := N.Map.add name { entry; path = !current_path; lib = Lib.library_dp (); decided } !entries
 
 let rec is_arity = function
   | Sort _ -> true
@@ -3095,23 +3111,37 @@ let key_conflict_recorder l =
           ++ str "'s hold; the two libraries never loaded each other");
     recorded := N.Set.add s !recorded
 
+(* Two keys of S met by a merge: those of the library [dp0] replaced by the different ones of the library [dp], a
+   key conflict on the names either keys by name, warned when the leaf's library never saw [dp0]. *)
+let keys_differ ~saw ~key_conflict s (dp0, keys0) (dp, keys) =
+  key_conflict s ~replaced:dp0 ~holding:dp
+    ~names:(N.Set.union (names_of_keys keys0) (names_of_keys keys))
+    ~warn:(not (saw dp0))
+
 (* [field_keys] merged with the [field_keys] of a leaf: the leaf's keys of S replace those there, and different
-   keys are a key conflict, warned when the leaf's library never saw the library of the keys it replaces. *)
+   keys are a key conflict ([keys_differ]). *)
 let merge_field_keys ~saw ~key_conflict incoming =
   N.Map.iter
     (fun s (dp, keys) ->
       match N.Map.find_opt s !field_keys with
       | Some (_, keys0) when keys0 = keys -> ()
-      | Some (dp0, keys0) ->
-        key_conflict s ~replaced:dp0 ~holding:dp
-          ~names:(N.Set.union (names_of_keys keys0) (names_of_keys keys))
-          ~warn:(not (saw dp0));
+      | Some old ->
+        keys_differ ~saw ~key_conflict s old (dp, keys);
         set_keys s dp keys
       | None -> set_keys s dp keys)
     incoming
 
-(* Check (B), after a merge: the keys it changed against the merged entries, the entries it changed against the
-   merged keys; a hit is an entry S.f of one library, not in projection form, and S's field keyed by name by
+(* The keys of S the state holds, with the library of each: those fixed at S's first declaration ([field_keys]),
+   else those S's saved entry decided, which that declaration fixes (README, "Rocq ids", item 9). *)
+let held_keys s =
+  match N.Map.find_opt s !field_keys with
+  | Some _ as keys -> keys
+  | None -> (
+    match N.Map.find_opt s !entries with Some { lib; decided = Some keys; _ } -> Some (lib, keys) | _ -> None)
+
+(* Check (B), after a merge: the keys it changed (those of [field_keys], and those of the saved entries of the types
+   no library declared yet) against the merged entries, the entries it changed against the keys the state holds
+   ([held_keys]); a hit is an entry S.f of one library, not in projection form, and S's field keyed by name by
    another, a key conflict. *)
 let check_b ~saw ~key_conflict ~changed_keys ~changed_entries =
   let not_projection s m sf =
@@ -3120,29 +3150,38 @@ let check_b ~saw ~key_conflict ~changed_keys ~changed_entries =
     | Some e, _ -> Some e
     | None, _ -> None
   in
+  let check_keys s (dp, keys) =
+    Array.iteri
+      (fun m -> function
+        | ByName sf -> (
+          match not_projection s m sf with
+          | Some e when not (DirPath.equal e.lib dp) ->
+            key_conflict s ~replaced:e.lib ~holding:dp
+              ~names:(N.Set.add sf (names_of_keys keys))
+              ~warn:(not (saw e.lib))
+          | Some _ | None -> ())
+        | ByIndex -> ())
+      keys
+  in
+  N.Map.iter check_keys changed_keys;
   N.Map.iter
-    (fun s (dp, keys) ->
-      Array.iteri
-        (fun m -> function
-          | ByName sf -> (
-            match not_projection s m sf with
-            | Some e when not (DirPath.equal e.lib dp) ->
-              key_conflict s ~replaced:e.lib ~holding:dp
-                ~names:(N.Set.add sf (names_of_keys keys))
-                ~warn:(not (saw e.lib))
-            | Some _ | None -> ())
-          | ByIndex -> ())
-        keys)
-    changed_keys;
+    (fun s (e : saved_entry) ->
+      match e.decided with
+      | Some keys when not (N.Map.mem s !field_keys) -> check_keys s (e.lib, keys)
+      | Some _ | None -> ())
+    changed_entries;
   N.Map.iter
     (fun sf (e : saved_entry) ->
-      match N.Map.find_opt sf !proj_keys with
-      | Some (s, m) -> (
-        match (N.Map.find_opt s !field_keys, not_projection s m sf) with
-        | Some (dp, keys), Some _ when not (DirPath.equal dp e.lib) ->
-          key_conflict s ~replaced:e.lib ~holding:dp ~names:(N.Set.add sf (names_of_keys keys)) ~warn:(not (saw dp))
-        | _ -> ())
-      | None -> ())
+      match N.split_last sf with
+      | Some (s, N.Str _) -> (
+        match held_keys s with
+        | Some (dp, keys) when not (DirPath.equal dp e.lib) -> (
+          match CArray.findi (fun _ -> function ByName x -> N.equal x sf | ByIndex -> false) keys with
+          | Some m when Option.has_some (not_projection s m sf) ->
+            key_conflict s ~replaced:e.lib ~holding:dp ~names:(N.Set.add sf (names_of_keys keys)) ~warn:(not (saw dp))
+          | Some _ | None -> ())
+        | Some _ | None -> ())
+      | Some (_, N.Num _) | None -> ())
     changed_entries
 
 (* Merge a leaf into the importer's state (README, "Rocq ids", item 9): every map key by key, a value of the leaf
@@ -3150,13 +3189,14 @@ let check_b ~saw ~key_conflict ~changed_keys ~changed_entries =
    between two libraries that never loaded each other, the one loaded later holds. A different value replaced by
    a library [l] that never saw, transitively, the library of the replaced one is a conflict: for a constant of
    [declared], recorded in [instance_conflicts] and warned ([merge_declared]); for field keys (two libraries fixed
-   the keys of S differently, [merge_field_keys], or one keys a field of S by name and the other holds an entry S.f
-   for it that is not in projection form, [check_b]), recorded in [key_conflicts] in every case and warned by the
-   same test, once per S. An equal value changes nothing. At [cache] time (the leaf of the current import) nothing
-   changes. *)
+   the keys of S differently, [merge_field_keys], or saved entries of S whose keys differ, [keys_differ], or one
+   keys a field of S by name and the other holds an entry S.f for it that is not in projection form, [check_b]),
+   recorded in [key_conflicts] in every case and warned by the same test, once per S. An equal value changes
+   nothing. At [cache] time (the leaf of the current import) nothing changes. *)
 let merge { lib = l; maps = lm } =
   let saw = saw_of l in
-  (* The entries and keys this merge changes, for check (B), read before it. *)
+  (* The entries and keys this merge changes, for check (B), and the keys of the saved entries of S it replaces by
+     an entry of S of other keys, read before it. *)
   let changed_entries =
     N.Map.filter
       (fun n (e : saved_entry) ->
@@ -3168,10 +3208,20 @@ let merge { lib = l; maps = lm } =
       (fun s (_, keys) -> match N.Map.find_opt s !field_keys with Some (_, keys0) -> keys0 <> keys | None -> true)
       lm.m_field_keys
   in
+  let replaced_keys =
+    N.Map.fold
+      (fun s (e : saved_entry) acc ->
+        match (N.Map.find_opt s !entries, e.decided) with
+        | Some { lib; decided = Some keys0; _ }, Some keys when keys0 <> keys ->
+          N.Map.add s ((lib, keys0), (e.lib, keys)) acc
+        | _ -> acc)
+      changed_entries N.Map.empty
+  in
   merge_declared ~l ~saw lm.m_declared;
   entries := union_n (fun _ _ y -> y) !entries lm.m_entries;
   let key_conflict = key_conflict_recorder l in
   merge_field_keys ~saw ~key_conflict lm.m_field_keys;
+  N.Map.iter (fun s (old, now) -> keys_differ ~saw ~key_conflict s old now) replaced_keys;
   sets := Int.Map.union (fun _ _ y -> Some y) !sets lm.m_sets;
   squash_info := union_n (fun _ _ y -> y) !squash_info lm.m_squash_info;
   height_cache := union_n (fun _ _ y -> y) !height_cache lm.m_heights;

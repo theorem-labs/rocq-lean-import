@@ -6,33 +6,17 @@ open LeanExpr
 
 (** {1 Projection form (item 6)} *)
 
-(** The shape of a definition's Lean value: lambdas around the projection of a field applied to the last binder
-    ([Shape]), with that binder's type and the definition's universe parameters; [NotProj] for any other value. *)
-type proj_shape =
-  | NotProj
-  | Shape of { lams : int; ind : LeanName.t; field : int; last_ty : expr; univs : LeanName.t list }
-
-val shape_of : LeanName.t list -> expr -> proj_shape
-(** [shape_of univs body]: the shape of the value [body] of a definition of universe parameters [univs]. *)
-
-val shape_is_projection : proj_shape -> s:LeanName.t -> np:int -> nunivs:int -> m:int -> bool
-(** Whether a definition of this shape is the projection function of field [m] of [s], an inductive type with [np]
-    parameters and [nunivs] universe parameters: np + 1 lambdas whose last binder's type is [s] at the definition's
-    own universe parameters in order (as many as [s] has), applied to the np bound parameters in order, around the
-    projection of field [m] of [s] applied to that binder. *)
+type proj_shape
+(** The shape of a definition's Lean value, as the projection-form test reads it. *)
 
 val is_projection_of : ind -> int -> entry -> bool
 (** [is_projection_of ind m e]: whether the Lean entry [e] is the projection function of field [m] of [ind]. *)
 
 (** {1 Field keys (item 5)} *)
 
-val ctor_fields : expr -> LeanName.t list
-(** The binder names of the fields of a constructor of this type (its parameters popped), in order. *)
-
 val record_fields : ind -> LeanName.t list option
 (** The fields of the type when it has one constructor and no index (its Lean type, after the parameters, is a
-    [Sort]): the types whose fields have keys. The one test of it: the pass, [Lean Check Ids] and the import read
-    it. *)
+    [Sort]): the types whose fields have keys. The pass, [Lean Check Ids] and the import read this one test. *)
 
 (** The key of a field of a single-constructor inductive type S with no index: [ByName (S ++ f)], its projection is
     id(S.f, i); [ByIndex], it is the index-keyed id of (S, m, i). *)
@@ -67,7 +51,7 @@ val nonproj_of : pass_entry LeanName.Map.t -> LeanName.Set.t
 
 val rocq_label_suffixes : string list
 (** The words after [X_] of the labels Rocq declares itself for an imported inductive type of id [X] (item 8):
-    [rect], [ind], [rec], [sind] and each of them followed by [_nodep], from [LeanName.scheme_words]. *)
+    [rect], [ind], [rec], [sind] and each of them followed by [_nodep], from [LeanName.eliminator_words]. *)
 
 (** An object of an export, as [Lean Check Ids] enumerates them. *)
 type obj_key =

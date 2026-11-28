@@ -3,8 +3,11 @@ module N = LeanName
 
 (* README, "Rocq ids", item 6. *)
 
+(* The shape of a definition's Lean value: lambdas around the projection of a field applied to the last binder
+   ([Shape]), with that binder's type and the definition's universe parameters; [NotProj] for any other value. *)
 type proj_shape = NotProj | Shape of { lams : int; ind : N.t; field : int; last_ty : expr; univs : N.t list }
 
+(* The shape of the value [body] of a definition of universe parameters [univs]. *)
 let shape_of univs body =
   let rec go k last = function
     | Lam (_, _, ty, b) -> go (k + 1) (Some ty) b
@@ -14,6 +17,10 @@ let shape_of univs body =
   in
   go 0 None body
 
+(* Whether a definition of this shape is the projection function of field [m] of [s], an inductive type with [np]
+   parameters and [nunivs] universe parameters: np + 1 lambdas whose last binder's type is [s] at the definition's
+   own universe parameters in order (as many as [s] has), applied to the np bound parameters in order, around the
+   projection of field [m] of [s] applied to that binder. *)
 let shape_is_projection shape ~s ~np ~nunivs ~m =
   match shape with
   | NotProj -> false
@@ -39,6 +46,7 @@ let is_projection_of (ind : ind) m = function
 
 (* README, "Rocq ids", item 5. *)
 
+(* The binder names of the fields of a constructor of this type (its parameters popped), in order. *)
 let ctor_fields ty =
   let rec go acc = function Pi (_, f, _, b) -> go (f :: acc) b | _ -> List.rev acc in
   go [] ty
@@ -105,9 +113,7 @@ let nonproj_of by_name =
 
 (* [Lean Check Ids]. *)
 
-let rocq_label_suffixes =
-  let eliminators = List.filter (fun w -> not (String.equal w "nodep")) N.scheme_words in
-  eliminators @ List.map (fun w -> w ^ "_nodep") eliminators
+let rocq_label_suffixes = N.eliminator_words @ List.map (fun w -> w ^ "_nodep") N.eliminator_words
 
 type obj_key =
   | KEntry of N.t * int

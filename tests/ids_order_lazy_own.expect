@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_lazy_own.log.out	+	line 159: RLIN.Wk.v
+ids_order_lazy_own.log.out	+	Skipping: Error at line 184 (for RLIN.useWk)
+ids_order_lazy_own.log.out	+	the field keys of RLIN.Wk were fixed differently in Test.ids_order_lazy_own and in Test.ids_order_saved_l1 (whose keys hold)
+ids_order_lazy_own.log.out	-	RLIN_Wk__i1
+ids_order_lazy_own_map.log.out	+	["RLIN","Wk","v"]	0	-	RLIN_Wk_v	Test.ids_order_lazy_own.RLIN_Wk_v
+ids_order_lazy_own_map.log.out	-	["RLIN","Wk"]

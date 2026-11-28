@@ -146,7 +146,10 @@ let base_of_parts ps =
     ps;
   Buffer.contents b
 
-let scheme_words = [ "rect"; "ind"; "rec"; "sind"; "nodep" ]
+(* The labels Rocq gives the eliminators of a type X are X_w for w of [eliminator_words], and X_w_nodep for a type
+   without dependent elimination (README, "Rocq ids", item 8); condition (d) refuses the words of [scheme_words]. *)
+let eliminator_words = [ "rect"; "ind"; "rec"; "sind" ]
+let scheme_words = eliminator_words @ [ "nodep" ]
 
 let is_capital s = s <> "" && 'A' <= s.[0] && s.[0] <= 'Z'
 
@@ -389,7 +392,7 @@ let rec decode x =
             List.fold_left
               (fun (q, name) (idx, (kind, l, roles)) ->
                 let q = if kind = 's' && idx > 0 then (if q < tl && t.[q] = '_' then q + 1 else raise Bad) else q in
-                if q + l > tl then raise Bad;
+                if l > tl - q then raise Bad;
                 let seg = String.sub t q l in
                 let comp =
                   if kind = 'n' then begin

@@ -232,20 +232,22 @@ inductive type.
    the projection is refused at an instance at which S has a projection for f keyed by name, and S is refused at an
    instance at which an entry S.f already holds the id of that projection. Each refusal has a message that names the
    id and what holds it; the import never renames.
-9. *Where the key is read from, and the exception.* The keys of the fields of S are decided once, when the import
-   first declares S at any instance, from the Lean entries of S's whole export (read before its first entry by a
-   pass that prints nothing, whatever range of lines is imported) and of the exports imported before it into the
-   module, also through `Require`; they hold for every instance of S and are kept with the module. `Require`
-   merges the keys and entries of the library it loads into those already there, name by name: an equal value
-   changes nothing, and a different one replaces the value there. Rocq loads a library after the libraries it
+9. *Where the key is read from, and the exception.* The keys of the fields of S are decided when S's entry is saved,
+   from the Lean entries of S's whole export (read before its first entry by a pass that prints nothing, whatever
+   range of lines is imported) and of the exports imported before it into the module, also through `Require`, and
+   fixed at S's first declaration, at any instance; they hold for every instance of S and are kept with the module.
+   `Require` merges the keys and entries of the library it loads into those already there, name by name: an equal
+   value changes nothing, and a different one replaces the value there. Rocq loads a library after the libraries it
    loads, so a library's own keys and entries replace those of its dependencies; between two libraries that never
    loaded each other, the one loaded later holds, and this is the one place where the order of `Require` decides.
    When two such libraries hold different keys for S, or one keys a field of S by name and the other holds an entry
-   S.f for it that is not in projection form, the `Require` prints a warning that names S and both libraries, and
-   an import that then declares S at a new instance, or an entry named S.f for a field of S, is refused with a
-   message that names both libraries. So a Lean entry S.f that is not in projection form and that only a later
-   export gives is refused at each instance at which S has that projection, and at an instance at which S is
-   declared only after that entry, S is refused instead (item 8).
+   S.f for it that is not in projection form, the `Require` prints a warning that names S and both libraries, and an
+   import that then declares S at a new instance, or an entry named S.f for a field of S, is refused with a message
+   that names both libraries. So a Lean entry S.f that is not in projection form and that only a later export gives
+   is refused at each instance at which S has that projection, and at an instance at which S is declared only after
+   that entry, S is refused instead (item 8). An S that a loaded library saved but did not declare is refused the
+   same way at its first declaration when the module itself imported an entry S.f, not in projection form, for a
+   field that library's keys key by name.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, one per line: UTF-8, lines ended by a line
     feed and sorted by code point, each line `<name>`, `<instance>`, `<tag>` and `<id>` separated by tabs. `<name>` is

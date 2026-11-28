@@ -7,15 +7,17 @@ From LeanImport Require Import Lean.
 Set Lean Error Mode "Skip".
 (* S-flags: the import's types get no case analysis scheme, and the option is the user's again after it. *)
 Set Case Analysis Schemes.
-(* r5 assertion: "ids_red.log" line 92: RLINQ.(field).x0 *)
 Redirect "ids_red.log" Lean Import "../dumps/lean434/ids.ndjson".
+(* The fix's red case, before any command its parent source lacks (--revert-fix): row E-lead, the first object
+   whose id the parent's names could not give (they cleaned RLIN.«A».«_b» and RLIN.«A_».b both to RLIN_A__b). *)
+(* r5 error: The reference RLIN_A__b__s4s1s2l was not found *)
+Check RLIN_A__b__s4s1s2l.
 Redirect "ids_red_text.log" Lean Import "../dumps/ids_text_bad".
 Redirect "ids_red_case.log" Test Case Analysis Schemes.
 Unset Case Analysis Schemes.
 Redirect "ids_red_map.log" Lean Print Ids.
 
 (* E-*, I-1 *)
-Check RLIN_A__b__s4s1s2l.
 Check RLIN_A__b__s4s2ls1.
 Check RLIN_ofNat_inj__s4s5s3.
 Check RLIN_ofNat_inj.

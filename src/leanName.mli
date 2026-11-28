@@ -51,9 +51,10 @@ val registration_name : t -> int -> string
 val registration_key : t -> int -> string
 (** ["lean." ^ registration_name n i] (item 7). *)
 
-val scheme_words : string list
-(** The words of condition (d) of item 3: [rect], [ind], [rec] and [sind], the labels Rocq gives the eliminators of a
-    type, and [nodep], the word Rocq adds after one of them for a type without dependent elimination (item 8). *)
+val eliminator_words : string list
+(** [rect], [ind], [rec] and [sind]: Rocq labels the eliminators of an imported type of id X with X_w, w one of these,
+    or X_w_nodep for a type without dependent elimination (item 8). Condition (d) of item 3 refuses these words and
+    [nodep]. *)
 
 val to_json : t -> string
 (** n as a JSON array (item 10). *)
