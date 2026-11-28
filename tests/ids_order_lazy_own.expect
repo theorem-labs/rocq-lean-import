@@ -1,7 +1,8 @@
 # Log file, polarity, literal substring (tab-separated).
-ids_order_lazy_own.log.out	+	line 159: RLIN.Wk.v
-ids_order_lazy_own.log.out	+	Skipping: Error at line 184 (for RLIN.useWk)
-ids_order_lazy_own.log.out	+	the field keys of RLIN.Wk were fixed differently in Test.ids_order_lazy_own and in Test.ids_order_saved_l1 (whose keys hold)
-ids_order_lazy_own.log.out	-	RLIN_Wk__i1
-ids_order_lazy_own_map.log.out	+	["RLIN","Wk","v"]	0	-	RLIN_Wk_v	Test.ids_order_lazy_own.RLIN_Wk_v
-ids_order_lazy_own_map.log.out	-	["RLIN","Wk"]
+ids_order_lazy_own.log.out	+	Skipping: Error at line 159 (for RLIN.Wk.v)
+ids_order_lazy_own.log.out	+	the entry RLIN.Wk.v of Test.ids_order_lazy_own is not in projection form, and the keys of RLIN.Wk from Test.ids_order_saved_l1 key its field 0 by name
+ids_order_lazy_own.log.out	+	line 184: RLIN_Wk__i1.(field).RLIN_Wk_v__i1
+ids_order_lazy_own.log.out	-	RLIN.useWk)
+ids_order_lazy_own_map.log.out	+	["RLIN","Wk"]	1	proj:0	RLIN_Wk_v__i1	Test.ids_order_lazy_own.RLIN_Wk_v__i1
+ids_order_lazy_own_map.log.out	-	["RLIN","Wk","v"]
+ids_order_lazy_own_map.log.out	-	keys

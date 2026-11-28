@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_r1.log.out	+	Skipping: Error at line 159 (for RLIN.Wk.v)
+ids_order_reload_r1.log.out	+	is kept for the projection Test.ids_order_saved_g.RLIN_Wk_v of field 0 of RLIN.Wk at instance 0
+ids_order_reload_r1_map.log.out	+	["RLIN","Wk"]	1	proj:0	RLIN_Wk_v__i1	Test.ids_order_saved_r1.RLIN_Wk_v__i1
+ids_order_reload_r1_map.log.out	-	["RLIN","Wk","v"]
+ids_order_reload_r1_map.log.out	-	keys

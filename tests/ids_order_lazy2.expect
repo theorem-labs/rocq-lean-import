@@ -1,9 +1,9 @@
 # Log file, polarity, literal substring (tab-separated).
 ids_order_lazy2_a.log.out	-	Error at line
 ids_order_lazy2.log.out	+	line 183: RLIN_Wk__i1.(field).RLIN_Wk_v__i1
-ids_order_lazy2.log.out	+	line 184: RLIN.Wk.v
+ids_order_lazy2.log.out	+	Skipping: Error at line 184 (for RLIN.Wk.v)
+ids_order_lazy2.log.out	+	the entry RLIN.Wk.v of Test.ids_order_lazy2 is not in projection form, and the keys of RLIN.Wk from Test.ids_order_lazy2 key its field 0 by name
 ids_order_lazy2.log.out	-	RLIN_Wk__m0
-ids_order_lazy2.log.out	-	Error at line
 ids_order_lazy2.log.out	+	Done!
 ids_order_lazy2_map.log.out	+	["RLIN","Wk"]	1	proj:0	RLIN_Wk_v__i1	Test.ids_order_lazy2.RLIN_Wk_v__i1
-ids_order_lazy2_map.log.out	+	["RLIN","Wk","v"]	0	-	RLIN_Wk_v	Test.ids_order_lazy2.RLIN_Wk_v
+ids_order_lazy2_map.log.out	-	["RLIN","Wk","v"]

@@ -245,9 +245,13 @@ inductive type.
    import that then declares S at a new instance, or an entry named S.f for a field of S, is refused with a message
    that names both libraries. So a Lean entry S.f that is not in projection form and that only a later export gives
    is refused at each instance at which S has that projection, and at an instance at which S is declared only after
-   that entry, S is refused instead (item 8). An S that a loaded library saved but did not declare is refused the
-   same way at its first declaration when the module itself imported an entry S.f, not in projection form, for a
-   field that library's keys key by name.
+   that entry, S is refused instead (item 8). When the import saves an entry S.f that is not in projection form, it
+   refuses it if the keys of S that the module holds, from any library, key S.f's field by name and S is a record at
+   instance 0, that is, its Lean constructor has a field, no field type mentions S, and, when S is a proposition,
+   each field type is a proposition, read from its head (a Pi into one, or a variable or constant whose type ends in
+   `Prop` after its arguments), and it refuses it too, with a message that says so, when that head does not tell. A
+   `Require` counts an entry and keys as a conflict only under the same test, so a library that loads the module
+   meets what the module met, and `Lean Lazy Instantiation` changes none of these outcomes.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, one per line: UTF-8, lines ended by a line
     feed and sorted by code point, each line `<name>`, `<instance>`, `<tag>` and `<id>` separated by tabs. `<name>` is

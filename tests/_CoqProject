@@ -163,3 +163,10 @@ ids_order_reload_l1v.v
 ids_order_reload_l12.v
 ids_order_reload_l21.v
 ids_order_lazy_own.v
+ids_order_saved_r1.v
+ids_order_reload_r1.v
+ids_order_saved_rc.v
+ids_order_saved_rcv.v
+ids_order_reload_rc.v
+ids_order_prop.v
+ids_order_prop_lazy.v

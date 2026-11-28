@@ -32,7 +32,8 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   ids_order_saved_e ids_order_saved_f ids_text_require ids_module ids_module2 ids_backtrack ids_order_lazy \
   ids_order_lazy2 ids_order_lazy_range ids_order_saved_m1 ids_order_saved_m2 ids_order_saved_m3 ids_order_reload_m \
   ids_order_saved_wkv ids_order_saved_l1 ids_order_saved_l2 ids_order_lazy_require ids_order_reload_l1v \
-  ids_order_reload_l12 ids_order_reload_l21 ids_order_lazy_own
+  ids_order_reload_l12 ids_order_reload_l21 ids_order_lazy_own ids_order_saved_r1 ids_order_reload_r1 \
+  ids_order_saved_rc ids_order_saved_rcv ids_order_reload_rc ids_order_prop ids_order_prop_lazy
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
 # those a goal names as <test>.vo. EXPECTS and ROCQCHKS share it.
 goal_tests = $(if $(or $(filter all,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),\

@@ -1,6 +1,6 @@
 # Log file, polarity, literal substring (tab-separated).
-ids_order_reload_l1v_require.log.out	+	the field keys of RLIN.Wk from Test.ids_order_saved_wkv and from Test.ids_order_saved_l1 differ (RLIN.Wk.v), met loading Test.ids_order_saved_l1; Test.ids_order_saved_l1's hold; the two libraries never loaded each other
+ids_order_reload_l1v_require.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_wkv is not in projection form, and the keys of RLIN.Wk from Test.ids_order_saved_l1 key its field 0 by name (RLIN.Wk.v), met loading Test.ids_order_saved_l1; Test.ids_order_saved_l1's hold; the two libraries never loaded each other
 ids_order_reload_l1v.log.out	+	Skipping: Error at line 183 (for RLIN.useWk)
-ids_order_reload_l1v.log.out	+	the field keys of RLIN.Wk were fixed differently in Test.ids_order_saved_wkv and in Test.ids_order_saved_l1 (whose keys hold)
+ids_order_reload_l1v.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_wkv is not in projection form, and the keys of RLIN.Wk from Test.ids_order_saved_l1 key its field 0 by name
 ids_order_reload_l1v.log.out	-	RLIN_Wk__i1
 ids_order_reload_l1v_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_wkv	Test.ids_order_saved_l1	["RLIN","Wk","v"]

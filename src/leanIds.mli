@@ -12,6 +12,21 @@ type proj_shape
 val is_projection_of : ind -> int -> entry -> bool
 (** [is_projection_of ind m e]: whether the Lean entry [e] is the projection function of field [m] of [ind]. *)
 
+(** Whether S is a record at instance 0, where no universe is SProp, as Rocq's rule decides it, read on S's Lean
+    entry with no instance read or declared (README, "Rocq ids", item 9; check (B)'s test at save and at a merge). *)
+type record_test =
+  | Record
+  | No_record  (** no field, a recursive type, or a proposition with a field that is no proof *)
+  | Undecided of int
+      (** a proposition with a field whose type the head rule below cannot read (the first one, field [t]), and
+          no field known to be no proof *)
+
+val record_at_0 : type_of:(LeanName.t -> (expr * LeanName.t list) option) -> ind -> record_test
+(** [record_at_0 ~type_of ind]: S ([ind]) is a record when its constructor has a field, no field's type mentions S,
+    and, when its Lean sort is Prop, every field's type is a proposition, read from its head: a Sort is none, a Pi is
+    one when its codomain is, a parameter, a field or a constant applied to n arguments is one when its type
+    ([type_of c]: the Lean type of the constant [c] and its universe parameters) past n Pis is [Sort l], [l] Prop. *)
+
 (** {1 Field keys (item 5)} *)
 
 val record_fields : ind -> LeanName.t list option
