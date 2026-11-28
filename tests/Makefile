@@ -10,7 +10,7 @@ DUMPS := ../dumps
 # tests/path_deferred_reload.v loads, lean434_stack.v, whose log only ci/build-9.2-cut.sh --revert-fix reads, and
 # the tests of the base.
 EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bitwise fin_transport_bitwise_absent \
-  fin_transport_budget_name \
+  fin_transport_budget_name fin_transport_fb_whd \
   fin_transport_ceiling fin_transport_charge fin_transport_lemma_refused fin_transport_nest fin_transport_refused \
   fin_transport_shape fin_transport_share \
   fin_transport_values fin_transport_values_differ lean434_bigint_decide lean434_string_length lean434_strings \
