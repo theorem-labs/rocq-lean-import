@@ -21,7 +21,7 @@ END
 
 (* README, "Rocq ids": the checks of the id function and the importer's Lean->Rocq map. *)
 VERNAC COMMAND EXTEND LeanIds CLASSIFIED AS QUERY
-| [ "Lean" "Check" "Ids" "Vectors" string(f) ] -> { Lean.check_vectors f }
+| [ "Lean" "Check" "Ids" "Vectors" string(f) ] -> { LeanIds.check_vectors f }
 | [ "Lean" "Check" "Ids" string(f) ] -> { Lean.check_ids f }
 | [ "Lean" "Print" "Ids" string_opt(f) ] -> { Lean.print_ids f }
 | [ "Lean" "Ids" "Pass" string(f) ] -> { Lean.print_ids_pass f }

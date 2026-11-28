@@ -12,6 +12,8 @@ src/leanChargeCheck.mli
 src/leanChargedTerm.ml
 src/leanChargedTerm.mli
 src/leanExpr.mli
+src/leanIds.ml
+src/leanIds.mli
 src/leanName.ml
 src/leanName.mli
 src/leanNatTransport.ml

@@ -1427,20 +1427,29 @@ let lemma_cache : ((Constr.t * Constr.t) * Constant.t) list ref = Summary.ref ~n
    when an entry is refused, its cells go with the constants the entry declared. *)
 let rel_lemma_cache : ((Constr.t * Constr.t) * Constant.t) list ref = Summary.ref ~name:"lean-rel-eq-lemmas" []
 
-(* The line about a generated lemma [id : x = y] the kernel refuses with [e]: the statement only when it is
-   small enough to print, and the kernel's error only when the proof is too. *)
-let refused_lemma_msg id x y proof e =
+(* The start of a line about the generated lemma [id : x = y], ["the generated lemma <id> : <x> = <y>"], with the
+   statement only when it is small enough to print; and whether it holds the statement. *)
+let lemma_line id x y =
+  let lemma = Pp.(str "the generated lemma " ++ Id.print id) in
   if C.printable [ x; y ] then
     let env = Global.env () in
     let pr = Printer.pr_constr_env env (Evd.from_env env) in
+    (Pp.(lemma ++ str " : " ++ pr x ++ str " = " ++ pr y), true)
+  else (lemma, false)
+
+(* The line about a generated lemma [id : x = y] the kernel refuses with [e]: the statement only when it is
+   small enough to print, and the kernel's error only when the proof is too. *)
+let refused_lemma_msg id x y proof e =
+  match lemma_line id x y with
+  | lemma, true ->
     Pp.(
-      str "the generated lemma " ++ Id.print id ++ str " : " ++ pr x ++ str " = " ++ pr y ++ str " is refused by the kernel"
+      lemma ++ str " is refused by the kernel"
       ++ (if C.printable [ proof ] then str ": " ++ CErrors.print e
           else str " (its proof has more than " ++ int C.print_bound ++ str " nodes: the kernel's error is not printed)"))
-  else
+  | lemma, false ->
     Pp.(
-      str "the generated lemma " ++ Id.print id ++ str " is refused by the kernel (its statement has more than "
-      ++ int C.print_bound ++ str " nodes and is not printed)")
+      lemma ++ str " is refused by the kernel (its statement has more than " ++ int C.print_bound
+      ++ str " nodes and is not printed)")
 
 (* The kernel refused a lemma the pass generated: the argument whose transport generated it (its hole's lemma, or
    a sub-lemma generated while its holes are found) keeps Lean's term ([transport_arg_in]). No refusal is
@@ -1464,12 +1473,7 @@ let nat_statement st builder x y =
 (* The line about a generated lemma [id : x = y] whose Rocq id is already declared in the module: the statement
    only when it is small enough to print. *)
 let taken_lemma_msg id x y =
-  let taken = Pp.str " is refused: its Rocq id is already declared in this module" in
-  if C.printable [ x; y ] then
-    let env = Global.env () in
-    let pr = Printer.pr_constr_env env (Evd.from_env env) in
-    Pp.(str "the generated lemma " ++ Id.print id ++ str " : " ++ pr x ++ str " = " ++ pr y ++ taken)
-  else Pp.(str "the generated lemma " ++ Id.print id ++ taken)
+  Pp.(fst (lemma_line id x y) ++ str " is refused: its Rocq id is already declared in this module")
 
 (* Declare [proof] as the lemma [x = y] at the type [ty] of level [level] (src/Lean.v's [eq@{level}]), named
    [<entry>__nat_eq_<k>] for the SProp pass and [<entry>__rel_eq_<k>] for the relevant pass ([LeanName.lemma_id],

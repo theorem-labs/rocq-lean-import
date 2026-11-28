@@ -2,3 +2,4 @@
 ids_vectors.log.out	+	vectors: 297359 lines
 ids_vectors_bad.log.out	+	line 1 of ids_vectors_bad.tsv: the vector gives Nat_le_refl, the importer Nat_le_refl__s3s2s4
 ids_vectors_missing.log.out	+	Lean Check Ids Vectors: ids_vectors_missing.tsv
+ids_vectors_hex.log.out	+	line 1 of ids_vectors_hex.tsv: the id x_UU1234567890abcdef12___s23u decodes to no object

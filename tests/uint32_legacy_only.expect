@@ -5,7 +5,8 @@ uint32_legacy_only.log.out	+	line 14: UInt32
 uint32_legacy_only.log.out	+	UInt32 is predeclared
 # The second UInt32 entry is declared again (its eliminators exist), not skipped as a duplicate.
 uint32_legacy_only.log.out	-	Skipping duplicate declaration for UInt32
-uint32_legacy_only.log.out	+	Skipping scheme
+# Row S-taken of the Rocq ids: the scheme's id is taken, and the skip names the id and what holds it.
+uint32_legacy_only.log.out	+	Skipping scheme: the Rocq id UInt32_rec__s6s3 of UInt32.rec at instance 0 is already declared in this module (Test.uint32_legacy_only.UInt32_rec__s6s3)
 uint32_legacy_only.log.out	+	line 20: RLIP.x
 uint32_legacy_only.log.out	-	Error at line
 uint32_legacy_only.log.out	+	Done!

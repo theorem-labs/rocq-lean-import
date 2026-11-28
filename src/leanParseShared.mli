@@ -22,3 +22,10 @@ val nat_lit : Z.t -> expr
 (** [nat_lit z], [z] non-negative: the literal [Nat] of the decimal string [Z.to_string z], so that equal values
     give equal expressions ("007", "7" and 7 alike). Every writer of a [Nat] builds it here; why it is a string is
     stated at [lean_obj] in lean.ml. *)
+
+val decimal : string -> int option
+(** [decimal s]: the number [s] writes when it is a non-empty string of the digits [0]-[9] and nothing else (no sign,
+    no [0x], no [_]) and fits in an [int]; [None] for any other string. *)
+
+val with_channel : in_channel -> (in_channel -> 'a) -> 'a
+(** [with_channel ch k] is [k ch], and closes [ch] after it, also when [k] raises (the exception is raised again). *)

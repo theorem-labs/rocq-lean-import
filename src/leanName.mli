@@ -44,8 +44,16 @@ val field_id : t -> int -> int -> Id.t
 val lemma_id : Id.t -> [ `Nat | `Rel ] -> int -> Id.t
 (** [lemma_id e pass k]: the [k]-th lemma of the pass [pass] of the entry of id [e]. *)
 
+val registration_name : t -> int -> string
+(** L(n), then ["_inst" ^ i] when [i > 0]: the registration key after ["lean."], and the name the "is predeclared"
+    messages print. *)
+
 val registration_key : t -> int -> string
-(** ["lean." ^ L(n)], then ["_inst" ^ i] when [i > 0] (item 7). *)
+(** ["lean." ^ registration_name n i] (item 7). *)
+
+val scheme_words : string list
+(** The words of condition (d) of item 3: [rect], [ind], [rec] and [sind], the labels Rocq gives the eliminators of a
+    type, and [nodep], the word Rocq adds after one of them for a type without dependent elimination (item 8). *)
 
 val to_json : t -> string
 (** n as a JSON array (item 10). *)
@@ -53,7 +61,8 @@ val to_json : t -> string
 type decoded = Obj of t * int | Field of t * int * int | Lemma of decoded * [ `Nat | `Rel ] * int
 
 val of_rocq_id : Id.t -> decoded option
-(** The left inverse of [rocq_id], [field_id] and [lemma_id]: [Field (s, i, m)] for [field_id s m i]. *)
+(** The left inverse of [rocq_id], [field_id] and [lemma_id]: [Field (s, i, m)] for [field_id s m i]; [None] for any
+    other text. *)
 
 module Set : CSet.S with type elt = t
 module Map : CMap.ExtS with type key = t and module Set := Set

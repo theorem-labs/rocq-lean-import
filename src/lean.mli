@@ -11,13 +11,11 @@
 val import : from:int option -> until:int option -> string -> unit
 (** [from] is inclusive (lines start at 1), [until] is exclusive *)
 
-(** The commands of README, "Rocq ids". *)
+(** The commands of README, "Rocq ids", but [Lean Check Ids Vectors], which reads no importer state
+    ([LeanIds.check_vectors]). *)
 
 val check_ids : string -> unit
 (** [Lean Check Ids "<export>"] *)
-
-val check_vectors : string -> unit
-(** [Lean Check Ids Vectors "<file>"] *)
 
 val print_ids : string option -> unit
 (** [Lean Print Ids] and [Lean Print Ids "<file>"] *)

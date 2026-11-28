@@ -106,13 +106,15 @@ commands check the ids and print the importer's map:
   objects, <ids> ids, none shared, <labels> labels of Rocq's own free;
   fields: <n> by name, <n> by index`.
 - `Lean Check Ids Vectors "<file>".` checks the importer's ids against
-  a vector file ("Rocq ids", item 10) and prints `vectors: <n> lines`.
+  a vector file ("Rocq ids", item 10), and that each id of the file
+  decodes to an object, and prints `vectors: <n> lines`.
 - `Lean Print Ids.` prints the map from the Lean names of the loaded
   state to Rocq: one tab-separated line per name and instance
   (`<name>`, `<instance>`, `-`, the id, the constant's full path), per
   projection (tag `proj:<m>`) and per conflict a `Require` recorded
-  (tags `conflict` and `keys`), then `ids map: <lines> lines, <ids>
-  ids, <conflicts> conflicts`. It fails, after printing, when one id
+  (tags `conflict` and `keys`; a `keys` line ends with the names S.f an
+  import then refuses, comma-separated), then `ids map: <lines> lines,
+  <ids> ids, <conflicts> conflicts`. It fails, after printing, when one id
   names two constants outside a recorded conflict. `Lean Print Ids
   "<file>".` writes the lines to the file instead.
 - `Lean Ids Pass "<export>".` runs the parse-only pass of an export
@@ -154,8 +156,10 @@ We need to deal with a few issues in the translation:
 
 Each Lean name gets its Rocq id from the name and the instance alone, never from the import's order or from the
 export's other names. An object that has no Lean name of its own (a projection, a scheme, a transport lemma) gets
-its id from the names it is made from (item 5). The one dependence on order is item 9's. Two different objects never
-get one id, and no id is a label Rocq declares itself for an imported inductive type.
+its id from the names it is made from (item 5), and a transport lemma from its number too. Two things depend on
+order: the keys of item 9, and the number of a transport lemma, which depends on the lemmas the file declared before
+it (item 5). Two different objects never get one id, and no id is a label Rocq declares itself for an imported
+inductive type.
 
 0. *Components.* A Lean name is a non-empty sequence of components. A string component is a sequence of Unicode code
    points: the export's string read as UTF-8 (in an NDJSON export, the JSON string as the parser decodes it, escapes
@@ -194,7 +198,9 @@ get one id, and no id is a label Rocq declares itself for an imported inductive 
    id(n, i). The schemes of an inductive type n at instance i: id(r, j), r the recursor's Lean name (`n.rec`), with
    j = 2i (a Type motive) and 2i + 1 (an SProp motive), or j = i when Lean eliminates n into Prop only. A transport
    lemma of an entry: id(n, i) `__nat_eq_` k (the SProp pass) or id(n, i) `__rel_eq_` k (the relevant pass), k ≥ 1
-   its number in that pass. The projection of field m (counted from 0 among the constructor's fields after its
+   its number among the lemmas that pass declares for the entry; a lemma whose two terms a lemma the file declared
+   before already states is that lemma, reused with no number of its own, so k depends on the lemmas the file
+   declared before the entry. The projection of field m (counted from 0 among the constructor's fields after its
    parameters) of a single-constructor inductive type S with no index, at instance i, is keyed by name, id(S.f, i),
    f the field's Lean binder name, unless one of these holds, when it is keyed by index (the index-keyed id of (S, m,
    i)): f is anonymous or has more than one component (a hygienic name); f is the name of another field of S too;
@@ -462,14 +468,18 @@ names the field and its value. The path is chosen before the first
 entry, from the metadata only.
 
 Each entry is saved with the path, and the Lean version, of the export
-that gave it. An instance that is declared only when an entry first
-asks for it (an instance at `Prop`, see "Prop instantiations" above, or
-any instance under `Lean Lazy Instantiation`) may be asked for by an
-entry of a later export: it is declared on the saved path and version,
-after which the entry that asked goes on on its own export's path and
-version. A compiled Rocq library keeps the saved paths and versions, so
-a later import in another Rocq process that loads the library declares
-such an instance the same way.
+that gave it, and an inductive type with one constructor and no index
+with the keys of its fields, decided from that export and the exports
+imported before it ("Rocq ids", item 9), which the type's first
+declaration, at any instance, fixes. An instance that is declared only
+when an entry first asks for it (an instance at `Prop`, see "Prop
+instantiations" above, or any instance under `Lean Lazy
+Instantiation`) may be asked for by an entry of a later export: it is
+declared on the saved path and version, after which the entry that
+asked goes on on its own export's path and version. A compiled Rocq
+library keeps the saved paths, versions and keys, so a later import in
+another Rocq process that loads the library declares such an instance
+the same way.
 
 Loading compiled libraries merges the importer states they saved into
 the current one, Lean name by Lean name: an equal value changes

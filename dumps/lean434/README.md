@@ -188,6 +188,11 @@ excludes all source lines outside the range.
 | `ids_nowv.ndjson` | `ids.ndjson` without line 424, `def RLIN.W.v` (rows X-*). | `1f8eb072328003b7318aecb8dfe8157b39cb12e21831ebc495f2e8867395ebfb` |
 | `ids_wu_b.ndjson` | `ids_wu_a.ndjson` (lines 1–83), then, by the script of `ids.ndjson`, the declarations of `lean4export RLI434IdsWu -- RLIN.WuH.v RLIN.useWu` that `ids_wu_a.ndjson` does not hold, with `RLIN.WuH.v` renamed `RLIN.Wu.v`: a definition `RLIN.Wu.v.{u} (α : Sort u) : Nat := 0` not in projection form, and `axiom RLIN.useWu : RLIN.Wu.{0} True → Nat` (row X-require-inst). | `072c1e79f692c96387b452271a6961a3c396cfb3a4329060b7de8c62cfd80b19` |
 | `ids_wk_p.ndjson` | `ids_wk_a.ndjson` (lines 1–83), then, by the script of `ids.ndjson`, `def RLIN.Wk.v.{u} (α : Sort u) (self : RLIN.Wk.{u} α) : Nat := self.1`, in projection form (row X-require-conflict-p). | `6a75e60c8223068c2b38fe895e9c1a3ef7a9cd5d8bd222eba2099845882830fe` |
+| `ids_wk_r.ndjson` | `ids_wk_b.ndjson` with line 159, `def RLIN.Wk.v`, moved to the end (line 184), after `axiom RLIN.useWk` (now line 183), which asks for `RLIN.Wk` at instance 1 (row X-lazy, its second order). | `c15c6067f93f6d9dd7db2d73e94a7c6db789ecff0ee3937953a6ea5bfd06a6e3` |
+| `ids_wk_u.ndjson` | `ids_wk_b.ndjson` without line 159, `def RLIN.Wk.v` (`axiom RLIN.useWk` on line 183): an export that asks for `RLIN.Wk` and holds no entry `RLIN.Wk.v` (row X-lazy-range). | `9713b4e9d0af00f0207bff20e0a2451606d7d5a897733868ad5a83f27d479feb` |
+| `ids_wm.ndjson` | Hand-written, by the script of `ids.ndjson`: the metadata and `Nat` of `ids_wk_b.ndjson` (lines 1–51), then `structure RLIN.Wm where f : Nat; g : Nat` (line 60, its export's `recs` empty), `def RLIN.Wm.f (self : RLIN.Wm) : Nat := Nat.zero` (line 65) and `def RLIN.Wm.g (self : RLIN.Wm) : Nat := Nat.zero` (line 67), neither in projection form (row X-require-conflict-3). | `708ccc02f2899f6ba77a84428ae321428d4f83e8602afc4309b3160fadf713b0` |
+| `ids_wm_a.ndjson` | `ids_wm.ndjson` lines 1–60: `RLIN.Wm` and no entry of its fields' names (row X-require-conflict-3). | `afc9535a94d3ea8cf84a1b715af137beadbb28784452af1084a3c4a39f619c03` |
+| `ids_wm_b.ndjson` | `ids_wm.ndjson` lines 1–65: `RLIN.Wm` and `RLIN.Wm.f` (row X-require-conflict-3). | `09ec7570d7fee5cee95151e6ba945d542f4560ce9edf8a10c97a0ec23a614409` |
 
 ### Old text format conversion
 

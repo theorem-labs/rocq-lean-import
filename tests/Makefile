@@ -29,7 +29,8 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   ids_order_reload_d ids_order_reload_ab ids_order_reload_ba ids_order_reload_gh ids_order_reload_hg \
   ids_order_reload_hg2 ids_order_reload_e1 ids_order_reload_e2 ids_order_reload_e3 ids_order_reload_f \
   ids_order_reload_f2 ids_order_reload_i ids_order_reload_jk ids_order_saved_g ids_order_saved_h ids_order_saved_i \
-  ids_order_saved_e ids_order_saved_f ids_text_require ids_module ids_module2 ids_backtrack
+  ids_order_saved_e ids_order_saved_f ids_text_require ids_module ids_module2 ids_backtrack ids_order_lazy \
+  ids_order_lazy2 ids_order_lazy_range ids_order_saved_m1 ids_order_saved_m2 ids_order_saved_m3 ids_order_reload_m
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
 # those a goal names as <test>.vo. EXPECTS and ROCQCHKS share it.
 goal_tests = $(if $(or $(filter all,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),\
@@ -50,22 +51,17 @@ ROCQCHK_TESTS := core lean434_bigint rocqchk_literal rocqchk_literal_below rocqc
   ids_red ids_taken
 ROCQCHKS = $(call goal_tests,$(ROCQCHK_TESTS))
 
-# The saved library each test Requires, <test>:<library>, made a prerequisite of the test's .vo in Rocq's makefile
-# (SAVED_DEPS, its --eval options): coqdep does not read a Require inside a Redirect (13 of these lines), so
-# without them make -j could compile a test before the library it loads.
-SAVED_REQUIRES := ids_module2:ids_order_saved_a ids_order_reload_a:ids_order_saved_a \
-  ids_order_reload_ab:ids_order_saved_a ids_order_reload_ab:ids_order_saved_b ids_order_reload_b:ids_order_saved_b \
-  ids_order_reload_ba:ids_order_saved_a ids_order_reload_ba:ids_order_saved_b ids_order_reload_c:ids_order_saved_c \
-  ids_order_reload_d:ids_order_saved_b ids_order_reload_d:ids_order_saved_c ids_order_reload_e1:ids_order_saved_b \
-  ids_order_reload_e1:ids_order_saved_e ids_order_reload_e2:ids_order_saved_a ids_order_reload_e2:ids_order_saved_e \
-  ids_order_reload_e3:ids_order_saved_b ids_order_reload_e3:ids_order_saved_e3 ids_order_reload_f:ids_order_saved_f \
-  ids_order_reload_f2:ids_order_saved_f2 ids_order_reload_gh:ids_order_saved_g ids_order_reload_gh:ids_order_saved_h \
-  ids_order_reload_hg:ids_order_saved_g ids_order_reload_hg:ids_order_saved_h ids_order_reload_hg2:ids_order_saved_g \
-  ids_order_reload_hg2:ids_order_saved_h2 ids_order_reload_i:ids_order_saved_i ids_order_reload_jk:ids_order_saved_j \
-  ids_order_reload_jk:ids_order_saved_k ids_order_saved_a2:ids_order_saved_a ids_order_saved_e:ids_order_saved_a \
-  ids_order_saved_e:ids_order_saved_b ids_order_saved_e3:ids_order_saved_a2 ids_order_saved_e3:ids_order_saved_b \
-  ids_order_saved_f:ids_order_saved_a ids_order_saved_f2:ids_order_saved_a ids_order_saved_j:ids_order_saved_b \
-  ids_order_saved_k:ids_order_saved_b ids_text_require:ids_order_saved_t path_deferred_reload:path_deferred_saved
+# The saved library each test Requires inside a Redirect, <test>:<library>, read from the tests' lines
+# 'Redirect "<log>" From Test Require <library>.': coqdep does not read a Require inside a Redirect, so each is made
+# a prerequisite of the test's .vo in Rocq's makefile (SAVED_DEPS, its --eval options); without it make -j could
+# compile a test before the library it loads. coqdep finds every other Require itself. A Redirect of a Require that
+# the pattern does not read (two libraries on one line, a qualified name) stops the make.
+REDIRECTED_REQUIRE := ^Redirect +"[^"]*" +From +Test +Require
+SAVED_REQUIRES := $(shell grep -E -H '$(REDIRECTED_REQUIRE)' *.v \
+  | sed -n -E 's/^([A-Za-z0-9_]+)\.v:Redirect +"[^"]*" +From +Test +Require +((Import|Export) +)?([A-Za-z0-9_]+)\.[[:space:]]*$$/\1:\4/p')
+ifneq ($(words $(SAVED_REQUIRES)),$(strip $(shell grep -E -h '$(REDIRECTED_REQUIRE)' *.v | wc -l)))
+$(error tests/Makefile: a Redirect of a Require in tests/*.v that SAVED_REQUIRES does not read)
+endif
 SAVED_DEPS = $(foreach p,$(SAVED_REQUIRES),--eval='$(firstword $(subst :, ,$(p))).vo: $(lastword $(subst :, ,$(p))).vo')
 
 # Rocq's makefile compiles each test (its .vo, .vos and .vok rules) with $(ROCQ) compile. check_expect.py --rocq

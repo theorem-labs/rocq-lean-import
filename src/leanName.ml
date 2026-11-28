@@ -89,8 +89,6 @@ let replacement = function
   | '=' -> Some ("__eq", 'e')
   | _ -> None
 
-let has_uu s i = i + 2 < String.length s && s.[i] = '_' && s.[i + 1] = 'U' && s.[i + 2] = 'U'
-
 (* Item 1: the segment of a string component, and the role letters of its replacements that begin with [_]. *)
 let segment s =
   let len = String.length s in
@@ -104,7 +102,7 @@ let segment s =
         Buffer.add_char roles 'u';
         go (i + Uchar.utf_decode_length d)
       end
-      else if has_uu s i then begin
+      else if CString.is_sub "_UU" s i then begin
         Buffer.add_string seg "_UUU";
         Buffer.add_char roles 'w';
         go (i + 3)
@@ -150,11 +148,6 @@ let base_of_parts ps =
 
 let scheme_words = [ "rect"; "ind"; "rec"; "sind"; "nodep" ]
 
-let contains s sub =
-  let n = String.length s and m = String.length sub in
-  let rec at i = i + m <= n && (String.equal (String.sub s i m) sub || at (i + 1)) in
-  at 0
-
 let is_capital s = s <> "" && 'A' <= s.[0] && s.[0] <= 'Z'
 
 (* Item 3: D(T). *)
@@ -175,8 +168,8 @@ let kept (x : t) =
     && String.for_all (fun c -> is_plain c || c = '_') s
     && s.[0] <> '_'
     && s.[String.length s - 1] <> '_'
-    && (not (contains s "__"))
-    && not (contains s "_UU")
+    && (not (CString.string_contains ~where:s ~what:"__"))
+    && not (CString.string_contains ~where:s ~what:"_UU")
   in
   match List.rev x with
   | [] -> false
@@ -225,7 +218,8 @@ let rocq_id x i =
 let field_id s m i = Id.of_string (suffixed s (Some m) i)
 let pass_infix = function `Nat -> "__nat_eq_" | `Rel -> "__rel_eq_"
 let lemma_id e pass k = Id.of_string (Id.to_string e ^ pass_infix pass ^ string_of_int k)
-let registration_key x i = "lean." ^ to_coq_string x ^ if i = 0 then "" else "_inst" ^ string_of_int i
+let registration_name x i = to_coq_string x ^ if i = 0 then "" else "_inst" ^ string_of_int i
+let registration_key x i = "lean." ^ registration_name x i
 
 (* README, "Rocq ids", item 10: n as a JSON array. *)
 let to_json (x : t) =
@@ -275,10 +269,21 @@ let kept_of_text t =
 
 let is_role c = String.contains "laqbkfvocdeuwx" c
 
+(* The value of the lowercase hexadecimal digits [h]: at most six, the digits of a code point up to U+10FFFF, so
+   that it fits; [Bad] for any other text. *)
+let hex h =
+  if h = "" || String.length h > 6 then raise Bad;
+  let digit c =
+    if is_digit c then Char.code c - Char.code '0'
+    else if 'a' <= c && c <= 'f' then Char.code c - Char.code 'a' + 10
+    else raise Bad
+  in
+  String.fold_left (fun v c -> (16 * v) + digit c) 0 h
+
 let decode_string seg roles =
   let out = Buffer.create (String.length seg) in
   let len = String.length seg in
-  let starts k p = k + String.length p <= len && String.equal (String.sub seg k (String.length p)) p in
+  let starts k p = CString.is_sub p seg k in
   let rec go k r =
     if k >= len then (if r <> List.length roles then raise Bad)
     else if seg.[k] <> '_' then begin
@@ -299,16 +304,15 @@ let decode_string seg roles =
         if not (starts k "_UU") then raise Bad;
         let e = match String.index_from_opt seg (k + 3) '_' with Some e -> e | None -> raise Bad in
         let h = String.sub seg (k + 3) (e - k - 3) in
-        if String.length h < 4 || not (String.for_all (fun c -> is_digit c || ('a' <= c && c <= 'f')) h) then raise Bad;
-        let cp = int_of_string ("0x" ^ h) in
+        if String.length h < 4 then raise Bad;
+        let cp = hex h in
         if cp < 128 || cp > 0x10FFFF || (0xD800 <= cp && cp <= 0xDFFF) || Printf.sprintf "%04x" cp <> h then raise Bad;
         Buffer.add_utf_8_uchar out (Uchar.of_int cp);
         go (e + 1) (r + 1)
       | Some 'x' ->
         if not (starts k "__x") || k + 5 > len then raise Bad;
         let h = String.sub seg (k + 3) 2 in
-        if not (String.for_all (fun c -> is_digit c || ('a' <= c && c <= 'f')) h) then raise Bad;
-        Buffer.add_char out (Char.chr (int_of_string ("0x" ^ h)));
+        Buffer.add_char out (Char.chr (hex h));
         go (k + 5) (r + 1)
       | Some role ->
         let c, rep =
@@ -324,7 +328,7 @@ let decode_string seg roles =
   Buffer.contents out
 
 let rec decode x =
-  if not (contains x "__") then Obj (kept_of_text x, 0)
+  if not (CString.string_contains ~where:x ~what:"__") then Obj (kept_of_text x, 0)
   else
     let last = last_word x in
     if last <> "" && String.for_all is_digit last then begin
@@ -332,7 +336,7 @@ let rec decode x =
       let lemma pass =
         let tail = pass_infix pass ^ last in
         let n = String.length x and m = String.length tail in
-        if k >= 1 && n > m && String.equal (String.sub x (n - m) m) tail then (
+        if k >= 1 && n > m && CString.is_suffix tail x then (
           match decode (String.sub x 0 (n - m)) with
           | Obj _ as inner -> Some (Lemma (inner, pass, k))
           | Field _ | Lemma _ -> raise Bad)
@@ -406,7 +410,7 @@ let rec decode x =
       if not (String.equal (suffixed name field inst) x) then raise Bad;
       match field with Some m -> Field (name, inst, m) | None -> Obj (name, inst)
 
-let of_rocq_id id = match decode (Id.to_string id) with d -> Some d | exception (Bad | Invalid_argument _) -> None
+let of_rocq_id id = match decode (Id.to_string id) with d -> Some d | exception Bad -> None
 
 module Self = struct
   type nonrec t = t

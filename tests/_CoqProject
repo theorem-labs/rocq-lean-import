@@ -113,6 +113,9 @@ ids_range_text.v
 ids_taken.v
 ids_order_earlier.v
 ids_order_later.v
+ids_order_lazy.v
+ids_order_lazy2.v
+ids_order_lazy_range.v
 ids_order_saved_a.v
 ids_order_saved_b.v
 ids_order_saved_c.v
@@ -148,3 +151,7 @@ ids_text_require.v
 ids_module.v
 ids_module2.v
 ids_backtrack.v
+ids_order_saved_m1.v
+ids_order_saved_m2.v
+ids_order_saved_m3.v
+ids_order_reload_m.v

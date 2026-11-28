@@ -371,11 +371,7 @@ let parse_inductive ~announce ~lcnt state payload =
 let version_triple v =
   let v = if String.starts_with ~prefix:"v" v then String.sub v 1 (String.length v - 1) else v in
   let core = match String.index_opt v '-' with Some k -> String.sub v 0 k | None -> v in
-  let number s =
-    if s <> "" && String.for_all (fun c -> '0' <= c && c <= '9') s then int_of_string_opt s
-    else None
-  in
-  match List.map number (String.split_on_char '.' core) with
+  match List.map LeanParseShared.decimal (String.split_on_char '.' core) with
   | [ Some major; Some minor; Some patch ] -> Some (major, minor, patch)
   | _ -> None
 

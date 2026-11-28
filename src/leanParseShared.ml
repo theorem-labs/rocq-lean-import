@@ -60,3 +60,15 @@ let fix_ctor ind nparams ty =
 let quot_name = N.append N.anon "Quot"
 
 let nat_lit z = Nat (Z.to_string z)
+
+let decimal s = if s <> "" && String.for_all (fun c -> '0' <= c && c <= '9') s then int_of_string_opt s else None
+
+let with_channel ch k =
+  match k ch with
+  | v ->
+    close_in ch;
+    v
+  | exception e ->
+    let e = Exninfo.capture e in
+    close_in_noerr ch;
+    Exninfo.iraise e

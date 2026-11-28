@@ -129,13 +129,10 @@ let numbered_payload state l next = function
     { state with names = RRange.append state.names cons }
   | [ "#NI"; base; cons ] ->
     (* NI: a number component (Lean's private names). Its value is a non-empty string of decimal digits and
-       nothing else, as the NDJSON parser reads a version number ([LeanParseNdjson.version_triple]). *)
+       nothing else ([LeanParseShared.decimal]). *)
     let base = get_name state base in
-    let v =
-      if cons <> "" && String.for_all (fun c -> '0' <= c && c <= '9') cons then int_of_string_opt cons else None
-    in
     let n =
-      match v with
+      match LeanParseShared.decimal cons with
       | Some v -> N.append_num base v
       | None ->
         CErrors.user_err
