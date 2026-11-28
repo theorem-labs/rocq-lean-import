@@ -1,0 +1,13 @@
+# Log file, polarity, literal substring (tab-separated).
+# T1
+ids_taken.log.out	+	Skipping: Error at line 525 (for RLIN.ofNat_inj)
+ids_taken.log.out	+	the Rocq id RLIN_ofNat_inj of RLIN.ofNat_inj at instance 0 is already declared in this module (by this module)
+# T4
+ids_taken.log.out	+	Skipping: Error at line 70 (for RLINP)
+ids_taken.log.out	+	the Rocq id RLINP_x of the projection RLINP.x at instance 0 is already declared in this module (by this module)
+ids_taken.log.out	-	RLIN_ofNat_inj0
+ids_taken.log.out	-	RLINP_x0
+# L-taken
+ids_taken_char.log.out	+	the generated lemma Char_ofNatAux__nat_eq_1
+ids_taken_char.log.out	+	is refused: its Rocq id is already declared in this module
+ids_taken_char.log.out	-	Char_ofNatAux__nat_eq_2

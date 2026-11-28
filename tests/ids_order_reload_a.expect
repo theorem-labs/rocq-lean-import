@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_a.log.out	+	line 438: RLIN_W.(field).RLIN_W__m0
+ids_order_reload_a.log.out	+	Skipping duplicate declaration for RLINP (already declared in Test.ids_order_saved_a).
+ids_order_reload_a_map.log.out	+	["RLIN","W","v"]	0	-	RLIN_W_v	Test.ids_order_saved_a.RLIN_W_v

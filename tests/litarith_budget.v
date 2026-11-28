@@ -143,7 +143,7 @@ Redirect "litarith_budget_order_pair.log" Succeed Lean Import "../dumps/lean434/
 Unset Lean Transport Step Budget.
 
 Redirect "litarith_budget_keep9.log" Lean Import "../dumps/lean434/litarith.ndjson" 25695 25696.
-Set Lean Transport Step Budget 201327.
+Set Lean Transport Step Budget 201217.
 Redirect "litarith_budget_order_total.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 25920 25921.
 Unset Lean Transport Step Budget.
 

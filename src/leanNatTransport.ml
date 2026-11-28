@@ -1461,23 +1461,33 @@ let nat_statement st builder x y =
       (Check.check_built builder ~given:[ x; y ] (Check.charged_since st.ch mark)
          (lemma_statement st.refs (nat_type st.refs) Univ.Level.set x y))
 
+(* The line about a generated lemma [id : x = y] whose Rocq id is already declared in the module: the statement
+   only when it is small enough to print. *)
+let taken_lemma_msg id x y =
+  let taken = Pp.str " is refused: its Rocq id is already declared in this module" in
+  if C.printable [ x; y ] then
+    let env = Global.env () in
+    let pr = Printer.pr_constr_env env (Evd.from_env env) in
+    Pp.(str "the generated lemma " ++ Id.print id ++ str " : " ++ pr x ++ str " = " ++ pr y ++ taken)
+  else Pp.(str "the generated lemma " ++ Id.print id ++ taken)
+
 (* Declare [proof] as the lemma [x = y] at the type [ty] of level [level] (src/Lean.v's [eq@{level}]), named
-   [<entry><infix><k>] or, when that name is taken, the next free one as [Namegen] counts them (each name it
-   tries charged), and keep it in [cache] for a later place with the same two terms. A lemma the kernel refuses is
-   logged, and [Refused] raised. The SProp pass's lemmas are [<entry>__nat_eq_<k>] in [lemma_cache]; the relevant
-   pass's [<entry>__rel_eq_<k>] in [rel_lemma_cache], [k] counted by that pass's own state: no name with this
-   infix is an SProp pass's name, so that pass's choice of names and the steps of its tries are those it has
-   without relevant casts. *)
-let declare_lemma st infix cache ty level x y proof =
+   [<entry>__nat_eq_<k>] for the SProp pass and [<entry>__rel_eq_<k>] for the relevant pass ([LeanName.lemma_id],
+   README, "Rocq ids", item 5), [k] counted by that pass's own state, and keep it in [cache] for a later place with
+   the same two terms: the SProp pass's lemmas in [lemma_cache], the relevant pass's in [rel_lemma_cache]. No name
+   of one pass is a name of the other, so the SProp pass's names and steps are those it has without relevant
+   casts. A lemma whose id is already declared in the module (the check charged one step), or that the kernel
+   refuses, is logged, and [Refused] raised: the import never renames. *)
+let declare_lemma st pass cache ty level x y proof =
   let nt = st.refs in
   let lemma_ty = lemma_statement nt ty level x y in
   st.next <- st.next + 1;
-  let id = Id.of_string (Id.to_string st.entry ^ infix ^ string_of_int st.next) in
-  let taken id =
-    C.tick st.ch 1;
-    Global.exists_objlabel id
-  in
-  let id = if taken id then Namegen.next_ident_away_from id taken else id in
+  let id = LeanName.lemma_id st.entry pass st.next in
+  C.tick st.ch 1;
+  if Global.exists_objlabel id then begin
+    st.ctx.log (taken_lemma_msg id x y);
+    raise Refused
+  end;
   match st.ctx.declare id lemma_ty proof with
   | GlobRef.ConstRef c ->
     cache := ((x, y), c) :: !cache;
@@ -1521,8 +1531,8 @@ let eq_lemma_at st depth ty level x y proof =
       if not (lemma_terms_ok st depth x y) then None
       else
         match proof () with
-        | Some p when rel -> Some (declare_lemma st "__rel_eq_" rel_lemma_cache ty level x y p)
-        | Some p -> Some (declare_lemma st "__nat_eq_" lemma_cache ty level x y p)
+        | Some p when rel -> Some (declare_lemma st `Rel rel_lemma_cache ty level x y p)
+        | Some p -> Some (declare_lemma st `Nat lemma_cache ty level x y p)
         | None -> None))
 
 (* The same at Nat. *)

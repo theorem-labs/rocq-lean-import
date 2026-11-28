@@ -347,60 +347,58 @@ relcast_type_declared_B.log.out	+	RLI434RC_declared_B
 relcast_type_declared_B.log.out	+	     : forall x : RLI434RC_W,
 relcast_type_declared_B.log.out	+	       eq
 relcast_type_declared_B.log.out	+	         (ite Nat
-relcast_type_declared_B.log.out	+	            (LE_le_inst1 RLI434RC_W RLI434RC_instLEW x
-relcast_type_declared_B.log.out	+	               (RLI434RC_mkW (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))))
+relcast_type_declared_B.log.out	+	            (LE_le__i1 RLI434RC_W RLI434RC_instLEW x
+relcast_type_declared_B.log.out	+	               (RLI434RC_mkW (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))))
 relcast_type_declared_B.log.out	+	            (RLI434RC_decLeW x
-relcast_type_declared_B.log.out	+	               (RLI434RC_wk (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))
+relcast_type_declared_B.log.out	+	               (RLI434RC_wk (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))
 relcast_type_declared_B.log.out	+	                  RLI434RC_lw3))
-relcast_type_declared_B.log.out	+	            (OfNat_ofNat_inst1 Nat 1 (instOfNatNat 1))
-relcast_type_declared_B.log.out	+	            (OfNat_ofNat_inst1 Nat 2 (instOfNatNat 2)))
+relcast_type_declared_B.log.out	+	            (OfNat_ofNat__i1 Nat 1 (instOfNatNat 1))
+relcast_type_declared_B.log.out	+	            (OfNat_ofNat__i1 Nat 2 (instOfNatNat 2)))
 relcast_type_declared_B.log.out	+	         (ite Nat
-relcast_type_declared_B.log.out	+	            (LE_le_inst1 RLI434RC_W RLI434RC_instLEW x
-relcast_type_declared_B.log.out	+	               (RLI434RC_mkW (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))))
+relcast_type_declared_B.log.out	+	            (LE_le__i1 RLI434RC_W RLI434RC_instLEW x
+relcast_type_declared_B.log.out	+	               (RLI434RC_mkW (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))))
 relcast_type_declared_B.log.out	+	            (RLI434RC_decLeW x
-relcast_type_declared_B.log.out	+	               (RLI434RC_wk (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))
+relcast_type_declared_B.log.out	+	               (RLI434RC_wk (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))
 relcast_type_declared_B.log.out	+	                  RLI434RC_lw3))
-relcast_type_declared_B.log.out	+	            (OfNat_ofNat_inst1 Nat 1 (instOfNatNat 1))
-relcast_type_declared_B.log.out	+	            (OfNat_ofNat_inst1 Nat 2 (instOfNatNat 2)))
+relcast_type_declared_B.log.out	+	            (OfNat_ofNat__i1 Nat 1 (instOfNatNat 1))
+relcast_type_declared_B.log.out	+	            (OfNat_ofNat__i1 Nat 2 (instOfNatNat 2)))
 relcast_type_declared_B.log.out	-	rel_transport
 relcast_type_declared_B.log.out	-	sprop_transport
 relcast_type_kind_axiom.log.out	+	RLI434RC_kind_axiom
 relcast_type_kind_axiom.log.out	+	     : forall x : RLI434RC_W,
 relcast_type_kind_axiom.log.out	+	       eq
 relcast_type_kind_axiom.log.out	+	         (ite Nat
-relcast_type_kind_axiom.log.out	+	            (LE_le_inst1 RLI434RC_W RLI434RC_instLEW x
-relcast_type_kind_axiom.log.out	+	               (RLI434RC_mkW (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))))
+relcast_type_kind_axiom.log.out	+	            (LE_le__i1 RLI434RC_W RLI434RC_instLEW x
+relcast_type_kind_axiom.log.out	+	               (RLI434RC_mkW (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))))
 relcast_type_kind_axiom.log.out	+	            (RLI434RC_decLeW x
-relcast_type_kind_axiom.log.out	+	               (RLI434RC_wk (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))
+relcast_type_kind_axiom.log.out	+	               (RLI434RC_wk (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))
 relcast_type_kind_axiom.log.out	+	                  RLI434RC_lw3))
-relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat_inst1 Nat 1 (instOfNatNat 1))
-relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat_inst1 Nat 2 (instOfNatNat 2)))
+relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat__i1 Nat 1 (instOfNatNat 1))
+relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat__i1 Nat 2 (instOfNatNat 2)))
 relcast_type_kind_axiom.log.out	+	         (ite Nat
-relcast_type_kind_axiom.log.out	+	            (LE_le_inst1 RLI434RC_W RLI434RC_instLEW x
-relcast_type_kind_axiom.log.out	+	               (RLI434RC_mkW (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))))
+relcast_type_kind_axiom.log.out	+	            (LE_le__i1 RLI434RC_W RLI434RC_instLEW x
+relcast_type_kind_axiom.log.out	+	               (RLI434RC_mkW (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))))
 relcast_type_kind_axiom.log.out	+	            (RLI434RC_decLeW x
-relcast_type_kind_axiom.log.out	+	               (RLI434RC_wk (OfNat_ofNat_inst1 Nat 3 (instOfNatNat 3))
+relcast_type_kind_axiom.log.out	+	               (RLI434RC_wk (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))
 relcast_type_kind_axiom.log.out	+	                  RLI434RC_lw3))
-relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat_inst1 Nat 1 (instOfNatNat 1))
-relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat_inst1 Nat 2 (instOfNatNat 2)))
+relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat__i1 Nat 1 (instOfNatNat 1))
+relcast_type_kind_axiom.log.out	+	            (OfNat_ofNat__i1 Nat 2 (instOfNatNat 2)))
 relcast_type_kind_axiom.log.out	-	rel_transport
 relcast_type_kind_axiom.log.out	-	sprop_transport
 relcast_type_KindInd.log.out	+	Variant RLI434RC_KindInd@{} : SProp :=
 relcast_type_KindInd.log.out	+	    RLI434RC_KindInd_mk : forall x : RLI434RC_W,
 relcast_type_KindInd.log.out	+	                          eq
 relcast_type_KindInd.log.out	+	                            (ite Nat
-relcast_type_KindInd.log.out	+	                               (LE_le_inst1 RLI434RC_W RLI434RC_instLEW x
+relcast_type_KindInd.log.out	+	                               (LE_le__i1 RLI434RC_W RLI434RC_instLEW x
 relcast_type_KindInd.log.out	+	                                  (RLI434RC_mkW
-relcast_type_KindInd.log.out	+	                                     (OfNat_ofNat_inst1 Nat 3
-relcast_type_KindInd.log.out	+	                                        (instOfNatNat 3))))
+relcast_type_KindInd.log.out	+	                                     (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))))
 relcast_type_KindInd.log.out	+	                               (RLI434RC_decLeW x
 relcast_type_KindInd.log.out	+	                                  (RLI434RC_wk
-relcast_type_KindInd.log.out	+	                                     (OfNat_ofNat_inst1 Nat 3
-relcast_type_KindInd.log.out	+	                                        (instOfNatNat 3))
+relcast_type_KindInd.log.out	+	                                     (OfNat_ofNat__i1 Nat 3 (instOfNatNat 3))
 relcast_type_KindInd.log.out	+	                                     RLI434RC_lw3))
-relcast_type_KindInd.log.out	+	                               (OfNat_ofNat_inst1 Nat 1 (instOfNatNat 1))
-relcast_type_KindInd.log.out	+	                               (OfNat_ofNat_inst1 Nat 2 (instOfNatNat 2)))
-relcast_type_KindInd.log.out	+	                            (OfNat_ofNat_inst1 Nat 1 (instOfNatNat 1)) ->
+relcast_type_KindInd.log.out	+	                               (OfNat_ofNat__i1 Nat 1 (instOfNatNat 1))
+relcast_type_KindInd.log.out	+	                               (OfNat_ofNat__i1 Nat 2 (instOfNatNat 2)))
+relcast_type_KindInd.log.out	+	                            (OfNat_ofNat__i1 Nat 1 (instOfNatNat 1)) ->
 relcast_type_KindInd.log.out	+	                          RLI434RC_KindInd.
 relcast_type_KindInd.log.out	+	Arguments RLI434RC_KindInd_mk x a____at____internal__hyg0
 relcast_type_KindInd.log.out	-	rel_transport

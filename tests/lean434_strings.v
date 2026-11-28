@@ -16,9 +16,14 @@ Set Lean Entry Timeout 30.
    Nat.pow_pos._f (export line 9131). The row's own entry, RLI434.astral, is decided by the r5 line below
    (ci/build-9.2-cut.sh --revert-fix): on the src/ of c6c1c9d4, the parent of 50081965, the import skips
    RLI434.astral with "missing String" (it refused the String entry, export line 9552, with "missing
-   ByteArray.IsValidUTF8"), and tests/lean434_strings.expect refuses that line after the compile: *)
+   ByteArray.IsValidUTF8"), and tests/lean434_strings.expect refuses that line after the compile.
+   In two runs of the whole suite at make -j2 (entry times) three entries of this import take more than half of 30 s:
+   _private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1 21.8 and 22.5 s, Char.utf8Size_eq_three_iff 21.2 and
+   21.4 s, Char.utf8Size_eq_four_iff 15.0 and 16.6 s; so this import's limit is 70 s, and 30 s after it. *)
+Set Lean Entry Timeout 70.
 (* r5 assertion: "lean434_strings.log" Skipping: Error at line 343136 (for RLI434.astral) *)
 Redirect "lean434_strings.log" Lean Import "../dumps/lean434/strings.ndjson".
+Set Lean Entry Timeout 30.
 
 (* RLI434.astral is declared: tests/lean434_strings.expect reads this log. Locate does not fail when no constant
    has the name, so the compile ends normally and the .expect is checked also when the import skipped it. *)

@@ -34,6 +34,9 @@ type ind = {
   ty : expr;
   ctors : (LeanName.t * expr) list;
   univs : LeanName.t list;
+  recs : (LeanName.t * int) list;
+      (** The recursors of the type's block, with the number of their universe parameters: the NDJSON export's
+          [recs]; in a text export, which lists none, [name.rec] with one more universe parameter than the type. *)
 }
 
 type notation_kind = Prefix | Infix | Postfix

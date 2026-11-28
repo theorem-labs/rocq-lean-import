@@ -50,3 +50,4 @@ tests/relcast.v	relcast-relevant-position	option:Lean Entry Timeout	RLI434RC.the
 tests/rocqchk_literal.v	rocqchk-nat-literal-2pow62	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
 tests/rocqchk_literal_over.v	rocqchk-nat-literal-2pow62-plus1	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
 tests/rocqchk_literal_text.v	rocqchk-text-literal-unused	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
+tests/ids_red.v	lean-ids-injective	RLINQ	-	fixed	FIX_COMMIT	-

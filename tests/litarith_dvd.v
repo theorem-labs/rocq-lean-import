@@ -67,8 +67,8 @@ Check RLI434L_nonneg__nat_eq_2.
 Check RLI434L_fb12_63__nat_eq_2.
 Check RLI434L_fb12_64__nat_eq_1.
 Check RLI434L_nested_stop__nat_eq_1.
-Check RLI434L_mpf_a__proof_1__nat_eq_1.
-Check RLI434L_mpf_a__proof_2__nat_eq_1.
+Check RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
+Check RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
 
 (* The lemma the cast of chain_nested uses exists. *)
 Check RLI434L_chain_nested__nat_eq_3.

@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_red_type.log.out	+	line 92: RLINQ.(field).RLINQ_x
+ids_red_type.log.out	+	Skipping: Error at line 620 (for RLINQ.x)
+ids_red_type.log.out	+	the definition RLINQ.x is the projection Test.ids_red_type.RLINQ_x but its type is not the projection's type
+ids_red_type_map.log.out	-	["RLINQ","x"]

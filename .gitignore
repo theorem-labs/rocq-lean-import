@@ -20,3 +20,5 @@ META*
 /dumps/init.ndjson
 /dumps/stdlib.ndjson
 /dumps/lean434/strings.ndjson
+# decompressed from tests/ids_vectors.tsv.zip by the tests
+/tests/ids_vectors.tsv

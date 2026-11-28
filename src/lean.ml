@@ -229,11 +229,61 @@ let with_unsafe_univs f () =
     Global.set_typing_flags flags;
     Exninfo.iraise e
 
+(* [with_scheme_defaults f] computes [f ()], the declaration of an inductive type, with Rocq's options that make it
+   declare schemes beyond its eliminators turned off: Case Analysis, Boolean Equality, Decidable Equality and
+   Rewriting Schemes. Each option that was on is put back on after [f], also when [f] raises. Elimination Schemes
+   and Nonrecursive Elimination Schemes stay as the user set them (README, "Rocq ids", item 8). *)
+let with_scheme_defaults f =
+  let on key =
+    match Goptions.get_option_value key with Some get -> get () = Goptions.BoolValue true | None -> false
+  in
+  let set b key = Goptions.set_bool_option_value key b in
+  let turned_off =
+    List.filter on
+      [ [ "Case"; "Analysis"; "Schemes" ]; [ "Boolean"; "Equality"; "Schemes" ];
+        [ "Decidable"; "Equality"; "Schemes" ]; [ "Rewriting"; "Schemes" ] ]
+  in
+  List.iter (set false) turned_off;
+  match f () with
+  | v ->
+    List.iter (set true) turned_off;
+    v
+  | exception e ->
+    let e = Exninfo.capture e in
+    List.iter (set true) turned_off;
+    Exninfo.iraise e
+
 module N = LeanName
 
 (* Rocq's [Record.Internal], under a name of its own: a push's leak check reads the dotted path
    [Record.Internal.<name>] as a host name. *)
 module RecordInternal = Record.Internal
+
+(* The keys of the importer's saved maps (see [lean_obj]) that changed since the current library's previous leaf:
+   every writer of a saved map records its key here, and [import] writes the bindings of these keys into its leaf
+   and empties this record (or writes every binding, see [full_next]). A [Summary.ref], restored with the maps. *)
+type dirty = {
+  d_sets : Int.Set.t;
+  d_heights : N.Set.t;
+  d_declared : N.Set.t;
+  d_entries : N.Set.t;
+  d_squash : N.Set.t;
+  d_keys : N.Set.t;
+  d_text : CString.Set.t;
+}
+
+let no_dirty =
+  {
+    d_sets = Int.Set.empty;
+    d_heights = N.Set.empty;
+    d_declared = N.Set.empty;
+    d_entries = N.Set.empty;
+    d_squash = N.Set.empty;
+    d_keys = N.Set.empty;
+    d_text = CString.Set.empty;
+  }
+
+let dirty = Summary.ref ~name:"lean-dirty" no_dirty
 
 let sort_of_level = function
   | LSProp -> Sorts.sprop
@@ -396,6 +446,7 @@ let rec level_of_sets uconv n =
       Global.push_context_set
         (Level.Set.singleton l, UnivConstraints.singleton (p, Lt, l));
       sets := Int.Map.add n l !sets;
+      dirty := { !dirty with d_sets = Int.Set.add n !dirty.d_sets };
       let graph = add_universe l ~lbound:p uconv.graph in
       ({ uconv with graph }, l)
 
@@ -455,6 +506,7 @@ let height n body =
   | None ->
     let h = height body in
     height_cache := N.Map.add n h !height_cache;
+    dirty := { !dirty with d_heights = N.Set.add n !dirty.d_heights };
     h
 
 type instantiation = {
@@ -676,19 +728,11 @@ let univ_entry a b =
 
    Preserve algebraics in codomain position? *)
 
-let name_for_core n i =
-  if i = 0 then N.to_id n
-  else Id.of_string (N.to_coq_string n ^ "_inst" ^ string_of_int i)
-
-(* NB collisions for constructors/recursors are still possible but
-   should be rare *)
-let name_for n i =
-  let base = name_for_core n i in
-  if not (Global.exists_objlabel base) then base
-  else
-    (* prevent resetting the number *)
-    let base = if i = 0 then base else Id.of_string (Id.to_string base ^ "_") in
-    Namegen.next_global_ident_away (Global.safe_env ()) base Id.Set.empty
+(* The registration key of the Lean name [n] at instance [i] (README, "Rocq ids", item 7), and the name the
+   "is predeclared" messages print: the key after "lean.". *)
+let predeclared_key n i =
+  let key = N.registration_key n i in
+  (key, Id.of_string (String.sub key 5 (String.length key - 5)))
 
 (* The predeclared lookups below read the registrations with
    [Rocqlib.lib_ref_opt]: a name that is not registered is not predeclared, and
@@ -696,8 +740,8 @@ let name_for n i =
    the Lean Entry Timeout) for a missing registration. *)
 let get_predeclared_ind_suffixed indn suffix n i =
   if N.equal n (N.append_list N.anon indn) then
-    let ind_name = name_for_core n i in
-    let reg = "lean." ^ Id.to_string ind_name ^ suffix in
+    let key, ind_name = predeclared_key n i in
+    let reg = key ^ suffix in
     match Rocqlib.lib_ref_opt reg with
     | None -> None
     | Some (IndRef (ind, 0)) -> Some (ind_name, ind)
@@ -728,8 +772,8 @@ let ctor_first_field_head (ctors : (N.t * LeanExpr.expr) list) : N.t option =
     ConstRef of the predeclared definition. *)
 let get_predeclared_ind_as_def indn n i =
   if N.equal n (N.append_list N.anon indn) then
-    let ind_name = name_for_core n i in
-    let reg = "lean." ^ Id.to_string ind_name ^ ".cumul" in
+    let key, ind_name = predeclared_key n i in
+    let reg = key ^ ".cumul" in
     match Rocqlib.lib_ref_opt reg with
     | None -> None
     | Some (ConstRef c) -> Some (ind_name, c)
@@ -743,8 +787,7 @@ let get_predeclared_ind_as_def indn n i =
 
 let get_predeclared_def defn n i =
   if N.equal n (N.append_list N.anon defn) then
-    let def_name = name_for_core n i in
-    let reg = "lean." ^ Id.to_string def_name in
+    let reg, def_name = predeclared_key n i in
     match Rocqlib.lib_ref_opt reg with
     | None -> None
     | Some (ConstRef c) -> Some (def_name, c)
@@ -902,10 +945,13 @@ let nat_double = "Nat_double"
 let declared : instantiation Int.Map.t N.Map.t ref =
   Summary.ref ~name:"lean-declared-instances" N.Map.empty
 
-(* An entry of an export and the path (with the Lean version) of that export:
-   [add_entry] saves it, and [ensure_exists] declares its instances on that
-   path, also when an entry of a later export asks for one. *)
-type saved_entry = { entry : entry; path : LeanParseNdjson.path }
+(* The library that wrote a value of the importer's state (see [merge]). *)
+type origin = DirPath.t
+
+(* An entry of an export, the path (with the Lean version) of that export and the library that imported it:
+   [add_entry] saves it, and [ensure_exists] declares its instances on that path, also when an entry of a later
+   export asks for one. *)
+type saved_entry = { entry : entry; path : LeanParseNdjson.path; lib : origin }
 
 let entries : saved_entry N.Map.t ref = Summary.ref ~name:"lean-entries" N.Map.empty
 
@@ -918,7 +964,121 @@ let add_declared n i inst =
       (function
         | None -> Some (Int.Map.singleton i inst)
         | Some m -> Some (Int.Map.add i inst m))
-      !declared
+      !declared;
+  dirty := { !dirty with d_declared = N.Set.add n !dirty.d_declared }
+
+(* The key of a field of a single-constructor inductive type S with no index (README, "Rocq ids", item 5):
+   [ByName (S ++ f)], its projection is id(S.f, i); [ByIndex], it is the index-keyed id of (S, m, i). *)
+type key = ByName of N.t | ByIndex
+
+(* S -> the library that fixed the keys of S's fields, and the key of each field, in order: fixed when the import
+   first declares S, at any instance ([keys_of]), and read at every later declaration of S. Saved with the
+   library and merged on load ([merge]). *)
+let field_keys : (origin * key array) N.Map.t ref = Summary.ref ~name:"lean-field-keys" N.Map.empty
+
+(* S.f -> (S, m), for each field keyed by name: what [field_keys] gives, by the projection's Lean name. Not saved:
+   [set_keys] rebuilds it whenever it writes [field_keys], also on load. *)
+let proj_keys : (N.t * int) N.Map.t ref = Summary.ref ~name:"lean-proj-keys" N.Map.empty
+
+(* The one writer of [field_keys] and [proj_keys]: S's names in [proj_keys] are replaced by those of [keys]
+   ([proj_keys] is the one map that loses a key, being rebuilt from [field_keys]). *)
+let set_keys s dp keys =
+  let drop pk = function ByName sf -> N.Map.remove sf pk | ByIndex -> pk in
+  let pk =
+    match N.Map.find_opt s !field_keys with Some (_, old) -> Array.fold_left drop !proj_keys old | None -> !proj_keys
+  in
+  let _, pk =
+    Array.fold_left
+      (fun (m, pk) -> function ByName sf -> (m + 1, N.Map.add sf (s, m) pk) | ByIndex -> (m + 1, pk))
+      (0, pk) keys
+  in
+  proj_keys := pk;
+  field_keys := N.Map.add s (dp, keys) !field_keys
+
+(* S -> (the library whose keys or entry were replaced, the library whose keys hold, the names S.f either keys
+   by name or holds as an entry): two libraries that never loaded each other fixed the keys of S differently, or
+   one keyed a field of S by name and the other holds an entry S.f for it that is not in projection form (see
+   [merge]). An import then refuses S at a new instance ([keys_of]) and an entry of these names
+   ([key_conflict_check]). *)
+let key_conflicts : (origin * origin * N.Set.t) N.Map.t ref = Summary.ref ~name:"lean-key-conflicts" N.Map.empty
+
+(* n -> i -> (the replaced constant, the holding one): a load replaced the constant of (n, i) by a different one
+   from a library that never loaded the replaced one's (see [merge]); [Lean Print Ids] lists it. *)
+let instance_conflicts : (GlobRef.t * GlobRef.t) Int.Map.t N.Map.t ref =
+  Summary.ref ~name:"lean-instance-conflicts" N.Map.empty
+
+let keys_conflict_msg s (replaced, holding, _) =
+  Pp.(
+    str "the field keys of " ++ N.pp s ++ str " were fixed differently in " ++ DirPath.print replaced
+    ++ str " and in " ++ DirPath.print holding ++ str " (whose keys hold)")
+
+(* Check (k) of [name_for] (also the first step of [declare_def]): an entry named S.f for a field of S whose keys
+   are in conflict is refused. *)
+let key_conflict_check n =
+  match N.split_last n with
+  | Some (s, N.Str _) -> (
+    match N.Map.find_opt s !key_conflicts with
+    | Some ((_, _, names) as c) when N.Set.mem n names -> CErrors.user_err (keys_conflict_msg s c)
+    | _ -> ())
+  | Some (_, N.Num _) | None -> ()
+
+(* The full path of a global reference, its module included. *)
+let pr_path_of_ref r =
+  match Nametab.path_of_global r with p -> Libnames.pr_path p | exception Not_found -> Printer.pr_global r
+
+(* The projection constant of field [m] of [s] at instance [i], found as the translation of a Lean [Proj] finds a
+   projection ([to_constr]): through the kernel's projections for a primitive record, through the registered
+   structure for a non-primitive one; [None] when [s] is not declared at [i] or is no record there. *)
+let projection_of s i m =
+  match Option.bind (N.Map.find_opt s !declared) (Int.Map.find_opt i) with
+  | Some { ref = GlobRef.IndRef ind; _ } -> (
+    let env = Global.env () in
+    let mib, mip = Inductive.lookup_mind_specif env ind in
+    match mip.mind_record with
+    | Declarations.PrimRecord { projections; _ } when m < Array.length projections ->
+      let p, _ = Declareops.inductive_make_projection ind mib ~proj_arg:m in
+      let c = Projection.Repr.constant p in
+      if Environ.mem_constant c env then Some c else None
+    | Declarations.FakeRecord when Structures.Structure.mem env ind ->
+      Option.flatten (List.nth_opt (Structures.Structure.find_projections env ind) m)
+    | Declarations.PrimRecord _ | Declarations.FakeRecord | Declarations.NotRecord -> None)
+  | _ -> None
+
+(* What holds the Rocq id [id] of the current module, for the refusal of an object whose id is taken: the
+   constant the import declared for the object [id] names, else the module's own declaration. *)
+let holder id =
+  match N.of_rocq_id id with
+  | Some (N.Obj (n, i)) -> (
+    match Option.bind (N.Map.find_opt n !declared) (Int.Map.find_opt i) with
+    | Some { ref; _ } -> pr_path_of_ref ref
+    | None -> Pp.str "by this module")
+  | Some (N.Field _ | N.Lemma _) | None -> Pp.str "by this module"
+
+(* The Rocq id of the Lean name [n] at instance [i] (README, "Rocq ids"), after three checks, each refusing the
+   entry with its message: (k) [key_conflict_check]; (b) n is S.f for a field of S keyed by name and S has that
+   projection at [i] (an entry that reaches here is not that projection: a definition in projection form was bound
+   to it before, see [bound_projection]); (a) the id is already declared in the current module. The import never
+   renames. *)
+let name_for n i =
+  let id = N.rocq_id n i in
+  key_conflict_check n;
+  (match N.Map.find_opt n !proj_keys with
+  | Some (s, m) -> (
+    match projection_of s i m with
+    | Some p ->
+      CErrors.user_err
+        Pp.(
+          str "the Rocq id " ++ Id.print id ++ str " of " ++ N.pp n ++ str " at instance " ++ int i
+          ++ str " is kept for the projection " ++ pr_path_of_ref (GlobRef.ConstRef p) ++ str " of field " ++ int m
+          ++ str " of " ++ N.pp s ++ str " at instance " ++ int i)
+    | None -> ())
+  | None -> ());
+  if Global.exists_objlabel id then
+    CErrors.user_err
+      Pp.(
+        str "the Rocq id " ++ Id.print id ++ str " of " ++ N.pp n ++ str " at instance " ++ int i
+        ++ str " is already declared in this module (" ++ holder id ++ str ")");
+  id
 
 let to_univ_level' u uconv =
   match to_universe uconv.map u with
@@ -1203,6 +1363,99 @@ let nat_transport_context name =
     log = (fun msg -> line_msg ~msg name);
   }
 
+(* The shape of a definition's Lean value that README, "Rocq ids", item 6, reads: lambdas around the projection of
+   a field applied to the last binder ([Shape]), with that binder's type and the definition's universe
+   parameters; [NotProj] for any other value. *)
+type proj_shape =
+  | NotProj
+  | Shape of { lams : int; ind : N.t; field : int; last_ty : expr; univs : N.t list }
+
+let shape_of univs body =
+  let rec go k last = function
+    | Lam (_, _, ty, b) -> go (k + 1) (Some ty) b
+    | Proj (ind, field, Bound 0) -> (
+      match last with Some last_ty -> Shape { lams = k; ind; field; last_ty; univs } | None -> NotProj)
+    | _ -> NotProj
+  in
+  go 0 None body
+
+(* Item 6: the definition of [shape] is the projection function of field [m] of [s], an inductive type with [np]
+   parameters and [nunivs] universe parameters: np + 1 lambdas whose last binder's type is [s] at the definition's
+   own universe parameters in order (as many as [s] has), applied to the np bound parameters in order, around the
+   projection of field [m] of [s] applied to that binder. *)
+let shape_is_projection shape ~s ~np ~nunivs ~m =
+  match shape with
+  | NotProj -> false
+  | Shape { lams; ind; field; last_ty; univs } ->
+    let rec spine args = function App (f, a) -> spine (a :: args) f | e -> (e, args) in
+    lams = np + 1 && N.equal ind s && field = m
+    &&
+    match spine [] last_ty with
+    | Const (s', us), args ->
+      N.equal s' s
+      && List.length univs = nunivs
+      && List.length us = nunivs
+      && List.for_all2 (fun u v -> match u with U.UNamed u -> N.equal u v | _ -> false) us univs
+      && List.length args = np
+      && List.for_all2 (fun k a -> match a with Bound j -> j = np - 1 - k | _ -> false) (List.init np Fun.id) args
+    | _ -> false
+
+(* Whether the Lean entry [entry] is the projection function of field [m] of the inductive type [ind]. *)
+let is_projection_of (ind : ind) m = function
+  | Def { univs; body; _ } ->
+    shape_is_projection (shape_of univs body) ~s:ind.name ~np:(List.length ind.params)
+      ~nunivs:(List.length ind.univs) ~m
+  | Ax _ | Ind _ | Quot _ -> false
+
+(* The binder names of the fields of a constructor of type [ty] (its parameters popped), in order. *)
+let ctor_fields ty =
+  let rec go acc = function Pi (_, f, _, b) -> go (f :: acc) b | _ -> List.rev acc in
+  go [] ty
+
+(* The fields of [ind] when it has one constructor and no index, the types whose fields have keys. *)
+let record_fields (ind : ind) =
+  match (ind.ctors, ind.ty) with [ (_, ty) ], Sort _ -> Some (ctor_fields ty) | _ -> None
+
+(* The key of each field [fields] of the single-constructor inductive type [ind] (README, "Rocq ids", item 5):
+   [ByIndex] for an anonymous or hygienic name (not one string component), a name of another field too, or one
+   that makes S.f the name of S's constructor or of one of its recursors, or when [nonproj (S.f) m] (the Lean
+   entries read hold an entry S.f not in projection form); else [ByName (S.f)]. *)
+let decide_keys (ind : ind) fields ~nonproj =
+  let others = List.map fst ind.ctors @ List.map fst ind.recs in
+  Array.of_list
+    (List.mapi
+       (fun m f ->
+         match (f : N.t :> N.comp list) with
+         | [ N.Str _ ] ->
+           let sf = N.concat ind.name f in
+           if
+             List.length (List.filter (N.equal f) fields) > 1
+             || List.exists (N.equal sf) others
+             || nonproj sf m
+           then ByIndex
+           else ByName sf
+         | _ -> ByIndex)
+       fields)
+
+(* The entries S.f not in projection form that the parse-only pass of the export being imported found (see
+   [ids_pass]): the field keys of a type that export declares read it. *)
+let current_nonproj = ref N.Set.empty
+
+(* The field keys of S, fixed at S's first declaration (at any instance) and read at every later one: refused when
+   two loaded libraries fixed them differently ([key_conflicts]), else [field_keys]'s, else decided now by
+   [decide] and written. *)
+let keys_of s ~decide =
+  match N.Map.find_opt s !key_conflicts with
+  | Some c -> CErrors.user_err (keys_conflict_msg s c)
+  | None -> (
+    match N.Map.find_opt s !field_keys with
+    | Some (_, keys) -> keys
+    | None ->
+      let keys = decide () in
+      set_keys s (Lib.library_dp ()) keys;
+      dirty := { !dirty with d_keys = N.Set.add s !dirty.d_keys };
+      keys)
+
 let rec to_constr =
   let open Constr in
   let ( >>= ) x f uconv =
@@ -1433,19 +1686,61 @@ and check_predeclared_ind (ind : ind) i ~nparams ~ctors:pred_ctors (pred : insta
            cty cinst)
        uconv t.tr_ctors pred_ctors)
 
+(* The projection function S.f of the export, bound to S's projection [p] at instance [i] (README, "Rocq ids",
+   item 5): no constant of its own, when its type [ty], translated at the universes [uconv] of the definition's
+   own parameters [univs], converts to [p]'s; refused when it does not. *)
+and bind_projection n i univs uconv ty s p =
+  let s_inst = ensure_exists s i in
+  let p_inst = { ref = GlobRef.ConstRef p; algs = s_inst.algs } in
+  let rocq_univs = snd (int_of_univs (List.map (fun u -> to_universe uconv.map (U.UNamed u)) univs)) in
+  let _, env, p_ty = predeclared_type uconv rocq_univs p_inst in
+  match Conversion.conv env p_ty ty with
+  | Ok () ->
+    add_declared n i p_inst;
+    p_inst
+  | Error () ->
+    CErrors.user_err
+      Pp.(
+        str "the definition " ++ N.pp n ++ str " is the projection " ++ pr_path_of_ref p_inst.ref
+        ++ str " but its type is not the projection's type")
+
+(* The projection the definition [def] is, at instance [i]: [proj_keys] keys its name by name for field [m] of
+   [s], its Lean value is in projection form for them, and [s] has that projection at [i]. *)
+and bound_projection n i (def : def) =
+  match N.Map.find_opt n !proj_keys with
+  | Some (s, m) -> (
+    match N.Map.find_opt s !entries with
+    | Some { entry = Ind ind; _ } when is_projection_of ind m (Def def) ->
+      Option.map (fun p -> (s, p)) (projection_of s i m)
+    | _ -> None)
+  | None -> None
+
 and declare_def ({ name = n; ty; body; univs; } as def) i =
-  let ref, algs =
-    match get_predeclared_def_some n i with
-    | Some ((UInt32_size | Nat_isValidChar | Nat_pow), _, (def_name, c)) ->
-      (* Hack to let the user predeclare some constants
-         TODO make a more general Register-like API? *)
-      Feedback.msg_info Pp.(Id.print def_name ++ str " is predeclared");
-      let ref = GlobRef.ConstRef c in
-      check_predeclared_def def i { ref; algs = [] };
-      (ref, [])
-    | None ->
+  key_conflict_check n;
+  let declare_with_strategy ref algs =
+    let () =
+      let c = match ref with GlobRef.ConstRef c -> c | _ -> assert false in
+      let height = height n body in
+      Global.set_strategy (Conv_oracle.EvalConstRef c) (Level (-height))
+    in
+    let inst = { ref; algs } in
+    let () = add_declared n i inst in
+    inst
+  in
+  match get_predeclared_def_some n i with
+  | Some ((UInt32_size | Nat_isValidChar | Nat_pow), _, (def_name, c)) ->
+    (* Hack to let the user predeclare some constants
+       TODO make a more general Register-like API? *)
+    Feedback.msg_info Pp.(Id.print def_name ++ str " is predeclared");
+    let ref = GlobRef.ConstRef c in
+    check_predeclared_def def i { ref; algs = [] };
+    declare_with_strategy ref []
+  | None -> (
       let uconv = start_uconv univs i in
       let uconv, ty = to_constr empty_env ty uconv in
+      match bound_projection n i def with
+      | Some (s, p) -> bind_projection n i univs uconv ty s p
+      | None ->
       let uconv, body = to_constr empty_env body uconv in
       let id = name_for n i in
       let transported =
@@ -1533,16 +1828,7 @@ and declare_def ({ name = n; ty; body; univs; } as def) i =
               log_refused "the relevant pass's value" value "Lean's value" e;
               declare body))
       in
-      (ref, algs)
-  in
-  let () =
-    let c = match ref with ConstRef c -> c | _ -> assert false in
-    let height = height n body in
-    Global.set_strategy (Conv_oracle.EvalConstRef c) (Level (-height))
-  in
-  let inst = { ref; algs } in
-  let () = add_declared n i inst in
-  inst
+      declare_with_strategy ref algs)
 
 and declare_ax { name = n; ty; univs } i =
   let uconv = start_uconv univs i in
@@ -1613,8 +1899,8 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
      We check if there's a cumul registration for this specific instance. *)
   match get_predeclared_ind_as_def_some n i with
   | Some (ULift_cumul, _, _) ->
-    let def_name = name_for_core n i in
-    let cumul_reg nm = "lean." ^ Id.to_string (name_for_core nm i) ^ ".cumul" in
+    let _, def_name = predeclared_key n i in
+    let cumul_reg nm = N.registration_key nm i ^ ".cumul" in
     Feedback.msg_info Pp.(Id.print def_name ++ str " is predeclared (cumulative)");
     (* The Rocq cumul definitions take four universes [r s s1 rs1] where
        [s1] stands for Lean's [s+1] and [rs1] for Lean's [max(r+1, s+1)].
@@ -1719,7 +2005,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
       let graph = uconv.graph in
       let univs, algs = univ_entry_gen uconv univs in
       let ind_name = name_for n i in
-      let record, fields, ctys =
+      let record, fields, ctys, field_ids =
         match (indices, ctys) with
         | [], [ cty ] ->
           cty
@@ -1728,23 +2014,36 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
                    Reductionops.whd_decompose_prod env evm
                      (EConstr.of_constr cty)
                  in
-                 let _, fields =
-                   CList.fold_left_map
-                     (fun ids (na, t) ->
-                       match na.Context.binder_name with
-                       | Names.Anonymous -> (ids, (na, t))
-                       | Names.Name id ->
-                         let id = Namegen.next_global_ident_away (Global.safe_env ()) id ids in
-                         let ids = Id.Set.add id ids in
-                         line_msg
-                           (N.of_list
-                              [
-                                Names.Id.to_string id;
-                                "(field)";
-                                Names.Id.to_string ind_name;
-                              ]);
-                         (ids, ({ na with binder_name = Names.Name id }, t)))
-                     (Id.Set.add ind_name Id.Set.empty)
+                 (* Field m (counted from 0 after the parameters) gets its key from the Lean constructor's binder
+                    names and S's keys ([keys_of]); [fields] holds the Rocq binders, the last field first. *)
+                 let lean_fields = match ctors with [ (_, lty) ] -> ctor_fields lty | _ -> assert false in
+                 let nfields = List.length fields in
+                 let refuse_count what count =
+                   CErrors.user_err
+                     Pp.(
+                       str "the " ++ str what ++ str " of " ++ N.pp n ++ str " has " ++ int count
+                       ++ str " fields, its translation " ++ int nfields)
+                 in
+                 if List.length lean_fields <> nfields then refuse_count "constructor" (List.length lean_fields);
+                 let nonproj sf m =
+                   N.Set.mem sf !current_nonproj
+                   ||
+                   match N.Map.find_opt sf !entries with
+                   | Some { entry; _ } -> not (is_projection_of ind m entry)
+                   | None -> false
+                 in
+                 let keys = keys_of n ~decide:(fun () -> decide_keys ind lean_fields ~nonproj) in
+                 if Array.length keys <> nfields then refuse_count "field keys" (Array.length keys);
+                 let field_ids = ref [] in
+                 let fields =
+                   List.mapi
+                     (fun k (na, t) ->
+                       let m = nfields - 1 - k in
+                       let id = match keys.(m) with ByName sf -> N.rocq_id sf i | ByIndex -> N.field_id n m i in
+                       Feedback.msg_info
+                         Pp.(str "line " ++ int !lcnt ++ str ": " ++ Id.print ind_name ++ str ".(field)." ++ Id.print id);
+                       field_ids := (m, keys.(m), id) :: !field_ids;
+                       ({ na with Context.binder_name = Names.Name id }, t))
                      fields
                  in
                  let cty' = EConstr.it_mkProd codom fields in
@@ -1770,7 +2069,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
                      fields
                  in
                  match (fields, Sorts.is_sprop sort, is_recursive) with
-                 | [], true, _ -> (None, [], ctys)
+                 | [], true, _ -> (None, [], ctys, [])
                  | _ :: _, false, false ->
                    (* Rocq gives eta to a primitive record outside SProp
                       only when it has a relevant field (or when universe
@@ -1784,15 +2083,43 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
                        (if has_relevant_field then Some [| default_proj_id |]
                         else None),
                      fields,
-                     [ cty' ] )
-                 | [], false, _ -> (None, [], ctys)
+                     [ cty' ],
+                     !field_ids )
+                 | [], false, _ -> (None, [], ctys, [])
                  | _ :: _, true, false ->
                    if not has_relevant_field then
-                     (Some (Some [| default_proj_id |]), fields, [ cty' ])
-                   else (None, [], ctys)
-                 | _ :: _, _, true -> (None, [], ctys))
-        | _ -> (None, [], ctys)
+                     (Some (Some [| default_proj_id |]), fields, [ cty' ], !field_ids)
+                   else (None, [], ctys, [])
+                 | _ :: _, _, true -> (None, [], ctys, []))
+        | _ -> (None, [], ctys, [])
       in
+      (* The projections of a record, each id checked: (c) an entry S.f at [i], of this or of a loaded module, holds
+         the id of the projection keyed by name (README, "Rocq ids", item 8); (a) the id is already declared in the
+         current module. Either refuses S at [i]. *)
+      List.iter
+        (fun (m, key, id) ->
+          let what =
+            match key with
+            | ByName sf ->
+              (match Option.bind (N.Map.find_opt sf !declared) (Int.Map.find_opt i) with
+              | Some { ref; _ } ->
+                CErrors.user_err
+                  Pp.(
+                    str "the Rocq id " ++ Id.print id ++ str " of the projection of field " ++ int m ++ str " of "
+                    ++ N.pp n ++ str " at instance " ++ int i ++ str " is held by " ++ N.pp sf ++ str " at instance "
+                    ++ int i ++ str " (" ++ pr_path_of_ref ref ++ str ")")
+              | None -> ());
+              N.pp sf
+            | ByIndex -> Pp.(str "of field " ++ int m ++ str " of " ++ N.pp n)
+          in
+          if Global.exists_objlabel id then
+            CErrors.user_err
+              Pp.(
+                str "the Rocq id " ++ Id.print id ++ str " of the projection " ++ what ++ str " at instance " ++ int i
+                ++ str " is already declared in this module (" ++ holder id ++ str ")"))
+        field_ids;
+      (* The constructors' ids, after the field keys (which a refusal of the entry undoes with the rest). *)
+      let cids = List.map (fun c -> name_for c i) cnames in
       let entry finite =
         {
           Entries.mind_entry_params = params;
@@ -1803,7 +2130,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
               {
                 mind_entry_typename = ind_name;
                 mind_entry_arity = ty;
-                mind_entry_consnames = List.map (fun n -> name_for n i) cnames;
+                mind_entry_consnames = cids;
                 mind_entry_lc = ctys;
               };
             ];
@@ -1817,11 +2144,15 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
         if squashy.maybe_prop then coq_squashes graph (entry Finite) else false
       in
       let mind =
+        (* Rocq declares the eliminators of the type itself (their labels are among the eight of README, "Rocq
+           ids", item 8), and no other scheme: [with_scheme_defaults] turns off the options that add some, and no
+           [All] scheme is asked for. *)
         let act finite =
-          DeclareInd.declare_mutual_inductive_with_eliminations (entry finite)
-            (* the ubinders API is kind of shit here *)
-            (UState.Polymorphic_entry UContext.empty, UnivNames.empty_binders)
-            []
+          with_scheme_defaults (fun () ->
+              DeclareInd.declare_mutual_inductive_with_eliminations ~all_depth:0 (entry finite)
+                (* the ubinders API is kind of shit here *)
+                (UState.Polymorphic_entry UContext.empty, UnivNames.empty_binders)
+                [])
         in
         (* The type is declared [BiFinite] when the kernel accepts that (a
            non-recursive type), else [Finite]. A critical exception, such as
@@ -1922,13 +2253,16 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
     (lean_scheme env ~dep:true mind inst u, uentry)
   in
   let nrec = N.append n "rec" in
-  let elims =
-    if squashy.lean_squashes then [ ("_indl", SchemeSProp) ]
-    else [ ("_recl", SchemeType); ("_indl", SchemeSProp) ]
-  in
+  let elims = if squashy.lean_squashes then [ SchemeSProp ] else [ SchemeType; SchemeSProp ] in
 
-  let declare_one_scheme (suffix, sort) =
-    let id = Id.of_string (Id.to_string ind_name ^ suffix) in
+  (* A scheme is Lean's recursor [nrec] at instance [j]: its id is id(n.rec, j) (README, "Rocq ids", item 5). *)
+  let declare_one_scheme sort =
+    let j =
+      if squashy.lean_squashes then i
+      else if sort == SchemeType then 2 * i
+      else (2 * i) + 1
+    in
+    let id = name_for nrec j in
     let body, uentry = make_scheme sort in
     let elim =
       quickdef ~name:id ~types:None
@@ -1951,11 +2285,6 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) i =
       else List.map (UnivSubst.subst_univs_universe liftu) algs
     in
     let elim = { ref = elim; algs } in
-    let j =
-      if squashy.lean_squashes then i
-      else if sort == SchemeType then 2 * i
-      else (2 * i) + 1
-    in
     add_declared nrec j elim
   in
   let () =
@@ -2050,7 +2379,8 @@ let squashify { name = n; params; ty; ctors; univs } =
 
 let squashify ind =
   let s = squashify ind in
-  squash_info := N.Map.add ind.name s !squash_info
+  squash_info := N.Map.add ind.name s !squash_info;
+  dirty := { !dirty with d_squash = N.Set.add ind.name !dirty.d_squash }
 
 (* pairs of (name * number of univs) *)
 let quots = [ ("", 1); ("mk", 1); ("lift", 2); ("ind", 1) ]
@@ -2141,17 +2471,21 @@ let is_predeclared_dispatch_name n =
 
 (* Duplicate entries can occur when lean4export is invoked with multiple
    roots that share a transitive dependency: the shared declaration is
-   emitted once per root. Without this guard, re-processing a second
-   copy would declare a renamed parallel inductive/def and silently
-   overwrite the Lean->Rocq map, corrupting downstream references. *)
+   emitted once per root, and an export imported after another, in this module
+   or in a loaded library, repeats the declarations they share. The guard skips
+   such an entry: declaring it again would overwrite the Lean->Rocq map
+   (corrupting downstream references) or be refused, its id being taken. The
+   import uses the constant of the library that declared it. *)
 let add_entry entry =
   let name = entry_name entry in
   match N.Map.find_opt name !entries with
-  | Some _ when not (is_predeclared_dispatch_name name) ->
+  | Some { lib; _ } when not (is_predeclared_dispatch_name name) ->
     Feedback.msg_warning
       Pp.(
         str "Skipping duplicate declaration for " ++ N.pp name
-        ++ str " (already declared earlier in the export).")
+        ++
+        if DirPath.equal lib (Lib.library_dp ()) then str " (already declared earlier in the export)."
+        else str " (already declared in " ++ DirPath.print lib ++ str ").")
   | _ ->
     let () =
       match entry with
@@ -2160,7 +2494,8 @@ let add_entry entry =
       | Ax ax -> declare_ax ax
       | Ind ind -> declare_ind ind
     in
-    entries := N.Map.add name { entry; path = !current_path } !entries
+    entries := N.Map.add name { entry; path = !current_path; lib = Lib.library_dp () } !entries;
+    dirty := { !dirty with d_entries = N.Set.add name !dirty.d_entries }
 
 let rec is_arity = function
   | Sort _ -> true
@@ -2617,76 +2952,708 @@ and refuse state ~from ~until ch exn msg =
     finish state;
     CErrors.user_err msg
 
-let pstate = Summary.ref ~name:"lean-parse-state" LeanParse.empty_state
+(* The text parser's state of each text export imported in this module or in a loaded library, by the digest of
+   the file's content ([Digest.file]): a range import continues the earlier ranges of the same file, and a library
+   loaded in between that imported other text exports does not replace it. Saved and merged like the other maps
+   (see [merge]). *)
+let text_states : LeanParse.parsing_state CString.Map.t ref = Summary.ref ~name:"lean-text-states" CString.Map.empty
 
-(* The importer's state as one library object: [import] adds it at the end of each import, and it is written in the
-   .vo (Keep) and restored by [cache] when it is added and when the library is loaded. The Summary.refs it restores
-   are frozen and unfrozen in memory only. rocqchk reads the object with the rest of the .vo, and its reader
-   (checker/analyze.ml of the cut) reads an OCaml custom block only when it is an Int64 (identifier "_j"). Zarith
-   writes a number of 2^62 or more as a custom block with code 0x18 (CODE_CUSTOM_LEN), which that reader refuses:
-   Job zchk-c83d7e3a-20261127t101628 ran the cut's rocqchk (ci/build-9.2-cut.sh --check) on tests/core.vo and
-   tests/lean434_bigint.vo, whose state then held literals of 2^64 as Zarith numbers, and it printed "Unhandled code
-   0018" and stopped at the assert of line 420 of checker/analyze.ml. So the object holds no Zarith number: a
-   natural literal is the decimal string of its value ([LeanExpr.Nat], written by [LeanParseShared.nat_lit]). The
-   tuple holds the text parser's state, [sets], [declared], [entries], [squash_info] and [height_cache], that is
-   names (string lists), strings, ints, bools, Rocq's Level, Universe and GlobRef values, and maps, sets, lists and
-   ranges of these. *)
-let lean_obj =
-  let cache (pstatev, setsv, declaredv, entriesv, squash_infov, heightv) =
-    pstate := pstatev;
-    sets := setsv;
-    declared := declaredv;
-    entries := entriesv;
-    squash_info := squash_infov;
-    height_cache := heightv;
-    ()
+(* Whether the next leaf holds every binding of the saved maps, not only those of [dirty]: true at the start of a
+   library, after the load of another library ([merge]) and at a module's first import ([import]). *)
+let full_next = Summary.ref ~name:"lean-full-next" true
+
+(* The module path of the current library's previous leaf. *)
+let last_leaf_mp : ModPath.t option ref = Summary.ref ~name:"lean-last-leaf-mp" None
+
+(* The first line of the file [f] that is not blank. *)
+let first_non_empty_line f =
+  let ch = open_in f in
+  let rec first () =
+    match input_line ch with l -> if String.trim l = "" then first () else Some l | exception End_of_file -> None
   in
+  match first () with
+  | l ->
+    close_in ch;
+    l
+  | exception e ->
+    let e = Exninfo.capture e in
+    close_in_noerr ch;
+    Exninfo.iraise e
+
+(* Whether [f] is an NDJSON export (else a text export), as its first line that is not blank tells. *)
+let is_ndjson f = match first_non_empty_line f with Some l -> LeanParseNdjson.is_ndjson_line l | None -> false
+
+(* The parse-only pass of an export (README, "Rocq ids", item 9): it reads every line of the file with the
+   importer's own parsers, from [ids_pass_start], printing nothing ([~announce:false]); a line it cannot parse it
+   skips, going on with the state the refusal carries, as the import does ([do_input]). It counts its own lines,
+   writes no global state and declares and resolves nothing. It keeps of each entry what the field keys read. *)
+type pass_entry =
+  | PDef of int * proj_shape  (** a definition, theorem or opaque: its number of universe parameters, its value *)
+  | PAx of int
+  | PInd of ind
+  | PQuot
+
+(* The state the pass starts from: a fresh state of the file's format. [Lean Ids Pass] starts from it too. *)
+let ids_pass_start f =
+  if is_ndjson f then NdjsonParser LeanParseNdjson.empty_state else OldParser LeanParse.empty_state
+
+(* The number of lines of [f] and its entries in order, each with what the pass keeps of it. *)
+let run_pass start f =
+  let read state lcnt l =
+    match state with
+    | NdjsonParser ps -> (
+      match LeanParseNdjson.do_line ~announce:false ~lcnt ps l with
+      | ps, action -> (NdjsonParser ps, action)
+      | exception LeanParseNdjson.Refused { state = ps; _ } -> (NdjsonParser ps, None)
+      | exception e when refuses_line e -> (state, None))
+    | OldParser ps -> (
+      match LeanParse.do_line ~announce:false ~lcnt ps l with
+      | ps, action -> (OldParser ps, action)
+      | exception LeanParse.Refused { state = ps; _ } -> (OldParser ps, None)
+      | exception e when refuses_line e -> (state, None))
+  in
+  let kept = function
+    | Def { univs; body; _ } -> PDef (List.length univs, shape_of univs body)
+    | Ax { univs; _ } -> PAx (List.length univs)
+    | Ind ind -> PInd ind
+    | Quot _ -> PQuot
+  in
+  let ch = open_in f in
+  let rec go state lcnt acc =
+    match input_line ch with
+    | exception End_of_file -> (lcnt - 1, List.rev acc)
+    | l ->
+      let state, action = read state lcnt l in
+      let acc = match action with Some (Entry e) -> (entry_name e, kept e) :: acc | Some (Nota _) | None -> acc in
+      go state (lcnt + 1) acc
+  in
+  match go start 1 [] with
+  | r ->
+    close_in ch;
+    r
+  | exception e ->
+    let e = Exninfo.capture e in
+    close_in_noerr ch;
+    Exninfo.iraise e
+
+(* The entries of the pass by name, the first of a repeated name. *)
+let pass_by_name entries =
+  List.fold_left (fun m (n, e) -> if N.Map.mem n m then m else N.Map.add n e m) N.Map.empty entries
+
+(* The pass's result: the names S.f of the entries of the export that are not in projection form, over the
+   single-constructor inductive types S with no index of the export and their fields f that a key by name could
+   name (one string component, not repeated, S.f neither S's constructor nor one of its recursors). *)
+let nonproj_of by_name =
+  N.Map.fold
+    (fun _ e acc ->
+      match e with
+      | PInd ind -> (
+        match record_fields ind with
+        | None -> acc
+        | Some fields ->
+          let not_projection sf m =
+            match N.Map.find_opt sf by_name with
+            | Some (PDef (_, shape)) ->
+              not
+                (shape_is_projection shape ~s:ind.name ~np:(List.length ind.params)
+                   ~nunivs:(List.length ind.univs) ~m)
+            | Some (PAx _ | PInd _ | PQuot) -> true
+            | None -> false
+          in
+          let acc = ref acc in
+          Array.iteri
+            (fun m -> function ByName sf when not_projection sf m -> acc := N.Set.add sf !acc | ByName _ | ByIndex -> ())
+            (decide_keys ind fields ~nonproj:(fun _ _ -> false));
+          !acc)
+      | PDef _ | PAx _ | PQuot -> acc)
+    by_name N.Set.empty
+
+(* The pass's result for each export of the session, by the MD5 digest of its content: a function of the file's
+   bytes alone, so not a [Summary.ref] and not saved. *)
+let pass_cache : (Digest.t, N.Set.t) Hashtbl.t = Hashtbl.create 17
+
+(* The digest of [f] and the pass's result for it, from the cache or by the pass on the whole file. *)
+let ids_pass f =
+  let digest = Digest.file f in
+  match Hashtbl.find_opt pass_cache digest with
+  | Some nonproj -> (digest, nonproj)
+  | None ->
+    let _, entries = run_pass (ids_pass_start f) f in
+    let nonproj = nonproj_of (pass_by_name entries) in
+    Hashtbl.add pass_cache digest nonproj;
+    (digest, nonproj)
+
+(* The importer's own warning category, and the warning of a conflict met when a library is loaded. *)
+let import_category = CWarnings.create_category ~name:"lean-import" ()
+let warn_conflict = CWarnings.create ~name:"lean-import-conflict" ~category:import_category (fun msg -> msg)
+
+(* The library of a constant, inductive type or constructor. *)
+let origin_of_ref = function
+  | GlobRef.ConstRef c -> ModPath.dp (Constant.modpath c)
+  | GlobRef.IndRef ind -> ModPath.dp (Ind.modpath ind)
+  | GlobRef.ConstructRef c -> ModPath.dp (Construct.modpath c)
+  | GlobRef.VarRef _ -> Lib.library_dp ()
+
+(* The libraries in the transitive closure of the dependencies of the loaded library [l].
+   [Safe_typing.deps_of_library] lists only the roots of l's dependencies (a library is no root once a later one
+   depends on it: safe_typing.ml:689-692, 1716-1720; library.ml:747-755), so the closure walks each root's own
+   list. Every dependency of a library whose leaves load is already loaded, and [Library.library_compiled] reads
+   it (library.ml:142-144: the library is registered in the synterp phase before its leaves replay in the
+   interp phase). Memoized for [l] and the digest [digests] gives it ([Library.content_digests], which covers its
+   dependencies, transitively), so a closure is not reused after a backtrack past [Require l] and a rebuilt
+   l.vo. Only the warnings and the instance records depend on it ([merge]): the merged values, the key records
+   and the refusals do not. *)
+let closure_memo : (Digest.t * DirPath.Set.t) DirPath.Map.t ref = ref DirPath.Map.empty
+
+let rec closure digests l =
+  let digest = digests l in
+  match (digest, DirPath.Map.find_opt l !closure_memo) with
+  | Some d, Some (d0, s) when Digest.equal d d0 -> s
+  | _ ->
+    let roots = Array.map fst (Safe_typing.deps_of_library (Library.library_compiled l)) in
+    let s =
+      Array.fold_left (fun s d -> DirPath.Set.union (DirPath.Set.add d s) (closure digests d)) DirPath.Set.empty roots
+    in
+    Option.iter (fun d -> closure_memo := DirPath.Map.add l (d, s) !closure_memo) digest;
+    s
+
+(* The importer's saved maps, as a leaf holds them ([lean_obj]). *)
+type maps = {
+  m_text_states : LeanParse.parsing_state CString.Map.t;
+  m_sets : Level.t Int.Map.t;
+  m_declared : instantiation Int.Map.t N.Map.t;
+  m_entries : saved_entry N.Map.t;
+  m_squash_info : squashy N.Map.t;
+  m_heights : int N.Map.t;
+  m_field_keys : (origin * key array) N.Map.t;
+  m_key_conflicts : (origin * origin * N.Set.t) N.Map.t;
+  m_instance_conflicts : (GlobRef.t * GlobRef.t) Int.Map.t N.Map.t;
+}
+
+(* A leaf: the library that wrote it, and the bindings of the maps that changed since that library's previous
+   leaf, or all of them ([full_next]). *)
+type leaf = { lib : origin; maps : maps }
+
+let names_of_keys keys =
+  Array.fold_left (fun s -> function ByName sf -> N.Set.add sf s | ByIndex -> s) N.Set.empty keys
+
+(* Merge a leaf into the importer's state (README, "Rocq ids", item 9): every map key by key, a value of the leaf
+   replacing the one there. Rocq loads a library after its dependencies, so a library's own values replace theirs;
+   between two libraries that never loaded each other, the one loaded later holds. A different value replaced by
+   a library [l] that never saw, transitively, the library of the replaced one is a conflict: for a constant of
+   [declared], recorded in [instance_conflicts] and warned; for field keys (two libraries fixed the keys of S
+   differently, or, check (B), one keys a field of S by name and the other holds an entry S.f for it that is not
+   in projection form), recorded in [key_conflicts] in every case and warned by the same test, once per S. An
+   equal value changes nothing. At [cache] time (the leaf of the current import) nothing changes. *)
+let merge { lib = l; maps = lm } =
+  let digests = lazy (Library.content_digests ()) in
+  let saw d = DirPath.equal l d || DirPath.equal l (Lib.library_dp ()) || DirPath.Set.mem d (closure (Lazy.force digests) l) in
+  let union f a b = N.Map.union (fun k x y -> Some (f k x y)) a b in
+  (* The entries and keys this merge changes, for check (B). *)
+  let changed_entries =
+    N.Map.filter
+      (fun n (e : saved_entry) ->
+        match N.Map.find_opt n !entries with Some e0 -> not (DirPath.equal e0.lib e.lib) | None -> true)
+      lm.m_entries
+  in
+  let changed_keys =
+    N.Map.filter
+      (fun s (_, keys) -> match N.Map.find_opt s !field_keys with Some (_, keys0) -> keys0 <> keys | None -> true)
+      lm.m_field_keys
+  in
+  declared :=
+    union
+      (fun n a b ->
+        Int.Map.union
+          (fun i x y ->
+            (if not (GlobRef.CanOrd.equal x.ref y.ref) then
+               let lx = origin_of_ref x.ref in
+               if not (saw lx) then begin
+                 instance_conflicts :=
+                   N.Map.update n
+                     (fun r -> Some (Int.Map.add i (x.ref, y.ref) (Option.default Int.Map.empty r)))
+                     !instance_conflicts;
+                 warn_conflict
+                   Pp.(
+                     str "Lean name " ++ N.pp n ++ str " at instance " ++ int i ++ str ": " ++ pr_path_of_ref x.ref
+                     ++ str " (" ++ DirPath.print lx ++ str ") is replaced by " ++ pr_path_of_ref y.ref ++ str " ("
+                     ++ DirPath.print l ++ str "); the two libraries never loaded each other")
+               end);
+            Some y)
+          a b)
+      !declared lm.m_declared;
+  entries := union (fun _ _ y -> y) !entries lm.m_entries;
+  let recorded = ref N.Set.empty in
+  let key_conflict s ~replaced ~holding ~names ~warn =
+    let c =
+      match N.Map.find_opt s !key_conflicts with
+      | Some (r, h, names0) when N.Set.mem s !recorded -> (r, h, N.Set.union names0 names)
+      | _ -> (replaced, holding, names)
+    in
+    key_conflicts := N.Map.add s c !key_conflicts;
+    if warn && not (N.Set.mem s !recorded) then
+      warn_conflict
+        Pp.(
+          str "the field keys of " ++ N.pp s ++ str " from " ++ DirPath.print replaced ++ str " and from "
+          ++ DirPath.print holding ++ str " differ ("
+          ++ prlist_with_sep (fun () -> str ", ") N.pp (N.Set.elements names)
+          ++ str "), met loading " ++ DirPath.print l ++ str "; " ++ DirPath.print holding
+          ++ str "'s hold; the two libraries never loaded each other");
+    recorded := N.Set.add s !recorded
+  in
+  N.Map.iter
+    (fun s (dp, keys) ->
+      match N.Map.find_opt s !field_keys with
+      | Some (_, keys0) when keys0 = keys -> ()
+      | Some (dp0, keys0) ->
+        key_conflict s ~replaced:dp0 ~holding:dp
+          ~names:(N.Set.union (names_of_keys keys0) (names_of_keys keys))
+          ~warn:(not (saw dp0));
+        set_keys s dp keys
+      | None -> set_keys s dp keys)
+    lm.m_field_keys;
+  sets := Int.Map.union (fun _ _ y -> Some y) !sets lm.m_sets;
+  squash_info := union (fun _ _ y -> y) !squash_info lm.m_squash_info;
+  height_cache := union (fun _ _ y -> y) !height_cache lm.m_heights;
+  text_states := CString.Map.union (fun _ _ y -> Some y) !text_states lm.m_text_states;
+  key_conflicts := union (fun _ _ y -> y) !key_conflicts lm.m_key_conflicts;
+  instance_conflicts :=
+    union (fun _ a b -> Int.Map.union (fun _ _ y -> Some y) a b) !instance_conflicts lm.m_instance_conflicts;
+  (* Check (B): the keys this merge changed against the merged entries, the entries it changed against the merged
+     keys; a hit is an entry S.f of one library, not in projection form, and S's field keyed by name by
+     another. *)
+  let not_projection s m sf =
+    match (N.Map.find_opt sf !entries, N.Map.find_opt s !entries) with
+    | Some e, Some { entry = Ind ind; _ } when is_projection_of ind m e.entry -> None
+    | Some e, _ -> Some e
+    | None, _ -> None
+  in
+  N.Map.iter
+    (fun s (dp, keys) ->
+      Array.iteri
+        (fun m -> function
+          | ByName sf -> (
+            match not_projection s m sf with
+            | Some e when not (DirPath.equal e.lib dp) ->
+              key_conflict s ~replaced:e.lib ~holding:dp
+                ~names:(N.Set.add sf (names_of_keys keys))
+                ~warn:(not (saw e.lib))
+            | Some _ | None -> ())
+          | ByIndex -> ())
+        keys)
+    changed_keys;
+  N.Map.iter
+    (fun sf (e : saved_entry) ->
+      match N.Map.find_opt sf !proj_keys with
+      | Some (s, m) -> (
+        match (N.Map.find_opt s !field_keys, not_projection s m sf) with
+        | Some (dp, keys), Some _ when not (DirPath.equal dp e.lib) ->
+          key_conflict s ~replaced:e.lib ~holding:dp ~names:(N.Set.add sf (names_of_keys keys)) ~warn:(not (saw dp))
+        | _ -> ())
+      | None -> ())
+    changed_entries;
+  if not (DirPath.equal l (Lib.library_dp ())) then full_next := true
+
+(* The importer's state as library objects: [import] adds a leaf at the end of each import, written in the .vo
+   (Keep) and merged into the state ([merge]) when it is added and when the library is loaded, also at the end of
+   a module (its kept leaves). The Summary.refs it merges into are frozen and unfrozen in memory only. rocqchk reads
+   the object with the rest of the .vo, and its reader (checker/analyze.ml of the cut) reads an OCaml custom block
+   only when it is an Int64 (identifier "_j"). Zarith writes a number of 2^62 or more as a custom block with code
+   0x18 (CODE_CUSTOM_LEN), which that reader refuses: Job zchk-c83d7e3a-20261127t101628 ran the cut's rocqchk
+   (ci/build-9.2-cut.sh --check) on tests/core.vo and tests/lean434_bigint.vo, whose state then held literals of
+   2^64 as Zarith numbers, and it printed "Unhandled code 0018" and stopped at the assert of line 420 of
+   checker/analyze.ml. So the object holds no Zarith number: a natural literal is the decimal string of its value
+   ([LeanExpr.Nat], written by [LeanParseShared.nat_lit]). A leaf holds names, strings (digests among them), ints,
+   bools, DirPaths, Rocq's Level, Universe and GlobRef values, and maps, sets, arrays, lists and ranges of these. *)
+let lean_obj =
   let open Libobject in
   declare_object
     {
       (default_object "LEAN-IMPORT-STATE") with
-      cache_function = cache;
-      load_function = (fun _ v -> cache v);
+      cache_function = merge;
+      load_function = (fun _ leaf -> merge leaf);
       classify_function = (fun _ -> Keep);
+    }
+
+(* The maps a leaf holds: all of them after a load or at a module's first import ([full_next]), else the bindings
+   of the keys [dirty] records (the two conflict maps change only when a library is loaded, which makes the next
+   leaf whole). Since no saved map loses a key, merging these in order gives the state a whole state per leaf
+   gives. *)
+let leaf_maps () =
+  let restrict keys m = N.Set.fold (fun k acc -> N.Map.add k (N.Map.find k m) acc) keys N.Map.empty in
+  if !full_next then
+    {
+      m_text_states = !text_states;
+      m_sets = !sets;
+      m_declared = !declared;
+      m_entries = !entries;
+      m_squash_info = !squash_info;
+      m_heights = !height_cache;
+      m_field_keys = !field_keys;
+      m_key_conflicts = !key_conflicts;
+      m_instance_conflicts = !instance_conflicts;
+    }
+  else
+    let d = !dirty in
+    {
+      m_text_states =
+        CString.Set.fold (fun k acc -> CString.Map.add k (CString.Map.find k !text_states) acc) d.d_text
+          CString.Map.empty;
+      m_sets = Int.Set.fold (fun k acc -> Int.Map.add k (Int.Map.find k !sets) acc) d.d_sets Int.Map.empty;
+      m_declared = restrict d.d_declared !declared;
+      m_entries = restrict d.d_entries !entries;
+      m_squash_info = restrict d.d_squash !squash_info;
+      m_heights = restrict d.d_heights !height_cache;
+      m_field_keys = restrict d.d_keys !field_keys;
+      m_key_conflicts = N.Map.empty;
+      m_instance_conflicts = N.Map.empty;
     }
 
 let import ~from ~until f =
   lcnt := 1;
+  (* The pass's result for the file, before its first line is read, whatever the range. *)
+  let digest, nonproj = ids_pass f in
   let initial_pstate =
-    let rec first_non_empty_line ch =
-      match input_line ch with
-      | l ->
-        if String.trim l = "" then first_non_empty_line ch
-        else Some l
-      | exception End_of_file -> None
-    in
-    let ch = open_in f in
-    match first_non_empty_line ch with
-    | Some l ->
-      close_in ch;
-      if LeanParseNdjson.is_ndjson_line l then NdjsonParser LeanParseNdjson.empty_state
-      else OldParser !pstate
-    | None ->
-      close_in ch;
-      OldParser !pstate
-    | exception e ->
-      close_in_noerr ch;
-      raise e
+    if is_ndjson f then NdjsonParser LeanParseNdjson.empty_state
+    else OldParser (Option.default LeanParse.empty_state (CString.Map.find_opt digest !text_states))
   in
   (* silence the definition messages from Coq. [do_input] closes [ch] where it
      ends; when it raises instead, [ch] is closed here. *)
   let ch = open_in f in
-  let { pstate = pstatev } =
+  current_nonproj := nonproj;
+  let { pstate = pstatev; _ } =
     match
       Flags.silently (fun () -> do_input { pstate = initial_pstate; skips = 0 } ~from ~until ch) ()
     with
-    | state -> state
+    | state ->
+      current_nonproj := N.Set.empty;
+      state
     | exception e ->
       let e = Exninfo.capture e in
+      current_nonproj := N.Set.empty;
       close_in_noerr ch;
       Exninfo.iraise e
   in
-  let old_pstatev =
-    match pstatev with OldParser pstatev -> pstatev | NdjsonParser _ -> !pstate
+  (match pstatev with
+  | OldParser ps ->
+    text_states := CString.Map.add digest ps !text_states;
+    dirty := { !dirty with d_text = CString.Set.add digest !dirty.d_text }
+  | NdjsonParser _ -> ());
+  let mp = Global.current_modpath () in
+  if not (Option.equal ModPath.equal !last_leaf_mp (Some mp)) then full_next := true;
+  Lib.add_leaf (lean_obj { lib = Lib.library_dp (); maps = leaf_maps () });
+  dirty := no_dirty;
+  full_next := false;
+  last_leaf_mp := Some mp
+
+(* The commands of README, "Rocq ids". *)
+
+let rocq_label_suffixes = [ "rect"; "ind"; "rec"; "sind"; "rect_nodep"; "ind_nodep"; "rec_nodep"; "sind_nodep" ]
+
+(* An object of an export, as [Lean Check Ids] enumerates them. *)
+type obj_key =
+  | KEntry of N.t * int
+  | KLemma of N.t * [ `Nat | `Rel ] * int
+  | KCtor of N.t * int
+  | KScheme of N.t * int
+  | KField of N.t * int * int
+
+let pr_obj_key = function
+  | KEntry (n, i) -> Pp.(str "the entry " ++ N.pp n ++ str " at instance " ++ int i)
+  | KLemma (n, pass, k) ->
+    Pp.(str "lemma " ++ int k ++ str " of the " ++ str (match pass with `Nat -> "SProp" | `Rel -> "relevant")
+        ++ str " pass of " ++ N.pp n)
+  | KCtor (n, i) -> Pp.(str "the constructor " ++ N.pp n ++ str " at instance " ++ int i)
+  | KScheme (n, j) -> Pp.(str "the scheme of " ++ N.pp n ++ str " at instance " ++ int j)
+  | KField (s, m, i) -> Pp.(str "the projection of field " ++ int m ++ str " of " ++ N.pp s ++ str " at instance " ++ int i)
+
+(* [Lean Check Ids "<export>"]: every object of the export (README, "Rocq ids", item 5) at every instance, each
+   field keyed as the import keys it from this export alone; fails when two objects get one id, when a label Rocq
+   declares itself for an imported inductive type is an id, when an id does not decode to its object, or when
+   [Id.of_string] refuses an id. *)
+let check_ids f =
+  let _, entries = run_pass (ids_pass_start f) f in
+  let by_name = pass_by_name entries in
+  let nonproj = nonproj_of by_name in
+  let ids : (Id.t, obj_key) Hashtbl.t = Hashtbl.create 4096 in
+  let objects = ref 0 and failures = ref [] in
+  let fail msg = failures := msg :: !failures in
+  let add key expected id =
+    incr objects;
+    match id () with
+    | exception e when CErrors.noncritical e ->
+      fail Pp.(str "the id of " ++ pr_obj_key key ++ str " is refused: " ++ CErrors.print e)
+    | id ->
+      (match Hashtbl.find_opt ids id with
+      | Some k when k <> key ->
+        fail Pp.(str "the id " ++ Id.print id ++ str " is the id of " ++ pr_obj_key k ++ str " and of " ++ pr_obj_key key)
+      | Some _ -> ()
+      | None -> Hashtbl.add ids id key);
+      if N.of_rocq_id id <> Some expected then
+        fail Pp.(str "the id " ++ Id.print id ++ str " of " ++ pr_obj_key key ++ str " does not decode to it")
   in
-  Lib.add_leaf (lean_obj (old_pstatev, !sets, !declared, !entries, !squash_info, !height_cache))
+  let insts k = List.init (1 lsl k) Fun.id in
+  (* the projections, per field *)
+  let by_name_fields = ref 0 and by_index_fields = ref 0 and bound = ref N.Set.empty in
+  List.iter
+    (fun (_, e) ->
+      match e with
+      | PInd ind -> (
+        match record_fields ind with
+        | None -> ()
+        | Some fields ->
+          let keys = decide_keys ind fields ~nonproj:(fun sf _ -> N.Set.mem sf nonproj) in
+          Array.iteri
+            (fun m key ->
+              (match key with
+              | ByName sf ->
+                incr by_name_fields;
+                bound := N.Set.add sf !bound
+              | ByIndex -> incr by_index_fields);
+              List.iter
+                (fun i ->
+                  match key with
+                  | ByName sf -> add (KField (ind.name, m, i)) (N.Obj (sf, i)) (fun () -> N.rocq_id sf i)
+                  | ByIndex -> add (KField (ind.name, m, i)) (N.Field (ind.name, i, m)) (fun () -> N.field_id ind.name m i))
+                (insts (List.length ind.univs)))
+            keys)
+      | PDef _ | PAx _ | PQuot -> ())
+    entries;
+  (* the entries (an entry S.f in projection form for a field keyed by name is the projection's object), their
+     lemmas, constructors and schemes *)
+  List.iter
+    (fun (n, e) ->
+      if N.equal n N.anon || N.Set.mem n !bound then ()
+      else
+        let k = match e with PDef (k, _) | PAx k -> Some k | PInd ind -> Some (List.length ind.univs) | PQuot -> None in
+        Option.iter
+          (fun k ->
+            List.iter
+              (fun i ->
+                add (KEntry (n, i)) (N.Obj (n, i)) (fun () -> N.rocq_id n i);
+                if i = 0 then
+                  List.iter
+                    (fun (pass, kk) ->
+                      add (KLemma (n, pass, kk))
+                        (N.Lemma (N.Obj (n, 0), pass, kk))
+                        (fun () -> N.lemma_id (N.rocq_id n 0) pass kk))
+                    [ (`Nat, 1); (`Nat, 2); (`Rel, 1); (`Rel, 2) ])
+              (insts k);
+            match e with
+            | PInd ind ->
+              List.iter
+                (fun (c, _) ->
+                  if not (N.equal c N.anon) then
+                    List.iter (fun i -> add (KCtor (c, i)) (N.Obj (c, i)) (fun () -> N.rocq_id c i)) (insts k))
+                ind.ctors;
+              List.iter
+                (fun (r, rk) ->
+                  if not (N.equal r N.anon) then
+                    List.iter (fun j -> add (KScheme (r, j)) (N.Obj (r, j)) (fun () -> N.rocq_id r j)) (insts rk))
+                ind.recs
+            | PDef _ | PAx _ | PQuot -> ())
+          k)
+    entries;
+  (* the labels Rocq declares itself for each imported inductive type *)
+  let labels = ref 0 in
+  Hashtbl.iter
+    (fun id key ->
+      match key with
+      | KEntry (n, _) when (match N.Map.find_opt n by_name with Some (PInd _) -> true | _ -> false) ->
+        List.iter
+          (fun s ->
+            incr labels;
+            let label = Id.of_string (Id.to_string id ^ "_" ^ s) in
+            match Hashtbl.find_opt ids label with
+            | Some k -> fail Pp.(Id.print label ++ str ", a label of Rocq's own, is the id of " ++ pr_obj_key k)
+            | None -> ())
+          rocq_label_suffixes
+      | _ -> ())
+    ids;
+  match List.rev !failures with
+  | [] ->
+    Feedback.msg_info
+      Pp.(
+        str "ids: " ++ int !objects ++ str " objects, " ++ int (Hashtbl.length ids) ++ str " ids, none shared, "
+        ++ int !labels ++ str " labels of Rocq's own free; fields: " ++ int !by_name_fields ++ str " by name, "
+        ++ int !by_index_fields ++ str " by index")
+  | failures ->
+    CErrors.user_err
+      Pp.(
+        str "Lean Check Ids " ++ str f ++ str ": " ++ int (List.length failures) ++ str " failures" ++ fnl ()
+        ++ prlist_with_sep fnl (fun x -> x) (CList.firstn (min 50 (List.length failures)) failures))
+
+(* [Lean Check Ids Vectors "<file>"]: each line [<name>\t<instance>\t<tag>\t<id>] of the vector file (README,
+   "Rocq ids", item 10) against the importer's functions; fails at the first difference, naming the line. *)
+let check_vectors f =
+  let ch = try open_in f with Sys_error e -> CErrors.user_err Pp.(str "Lean Check Ids Vectors: " ++ str e) in
+  let fail lnum why =
+    close_in_noerr ch;
+    CErrors.user_err Pp.(str "line " ++ int lnum ++ str " of " ++ str f ++ str ": " ++ why)
+  in
+  let number lnum what s =
+    if s <> "" && String.for_all (fun c -> '0' <= c && c <= '9') s then
+      match int_of_string_opt s with Some v -> v | None -> fail lnum Pp.(str "bad " ++ str what ++ str " " ++ str s)
+    else fail lnum Pp.(str "bad " ++ str what ++ str " " ++ str s)
+  in
+  let name lnum s =
+    let comp n = function
+      | `String c -> (try N.append n c with N.Malformed_utf8 -> fail lnum Pp.(str "a component is not UTF-8"))
+      | `Int v when v >= 0 -> N.append_num n v
+      | _ -> fail lnum Pp.(str "bad name " ++ str s)
+    in
+    match Yojson.Safe.from_string s with
+    | `List (_ :: _ as cs) -> List.fold_left comp N.anon cs
+    | _ -> fail lnum Pp.(str "bad name " ++ str s)
+    | exception Yojson.Json_error e -> fail lnum Pp.(str "bad name " ++ str s ++ str ": " ++ str e)
+  in
+  let tagged lnum tg =
+    match String.index_opt tg ':' with
+    | Some k -> (String.sub tg 0 k, number lnum "tag" (String.sub tg (k + 1) (String.length tg - k - 1)))
+    | None -> fail lnum Pp.(str "bad tag " ++ str tg)
+  in
+  let rec go lnum =
+    match input_line ch with
+    | exception End_of_file -> lnum - 1
+    | l ->
+      (match String.split_on_char '\t' l with
+      | [ n; i; tg; id ] ->
+        let n = name lnum n and i = number lnum "instance" i in
+        let got =
+          match tg with
+          | "-" -> N.rocq_id n i
+          | _ -> (
+            match tagged lnum tg with
+            | "field", m -> N.field_id n m i
+            | "nat", k -> N.lemma_id (N.rocq_id n i) `Nat k
+            | "rel", k -> N.lemma_id (N.rocq_id n i) `Rel k
+            | _ -> fail lnum Pp.(str "bad tag " ++ str tg))
+        in
+        if not (String.equal (Id.to_string got) id) then
+          fail lnum Pp.(str "the vector gives " ++ str id ++ str ", the importer " ++ Id.print got)
+      | _ -> fail lnum Pp.(str "not four fields separated by tabs"));
+      go (lnum + 1)
+  in
+  let lines = go 1 in
+  close_in ch;
+  Feedback.msg_info Pp.(str "vectors: " ++ int lines ++ str " lines")
+
+(* The label and the full path of a constant, inductive type or constructor. *)
+let label_of_ref = function
+  | GlobRef.ConstRef c -> Id.to_string (Constant.label c)
+  | GlobRef.IndRef (mind, k) -> Id.to_string (Global.lookup_mind mind).mind_packets.(k).mind_typename
+  | GlobRef.ConstructRef ((mind, k), j) -> Id.to_string (Global.lookup_mind mind).mind_packets.(k).mind_consnames.(j - 1)
+  | GlobRef.VarRef id -> Id.to_string id
+
+let path_of_ref r =
+  match Nametab.path_of_global r with p -> Libnames.string_of_path p | exception Not_found -> label_of_ref r
+
+(* [Lean Print Ids] and [Lean Print Ids "<file>"]: the importer's Lean->Rocq map of the loaded state, one TSV line
+   each, printed or written to the file: each (n, i) of [declared], each projection of each S of [field_keys] at
+   each instance of S, each instance conflict and each key conflict; then a count. Fails, after printing, when one
+   id names two constants and the pair is not under a recorded conflict. *)
+let print_ids file =
+  let lines = ref [] and nlines = ref 0 and conflicts = ref 0 in
+  let emit line =
+    lines := line :: !lines;
+    incr nlines
+  in
+  let by_id : (string, string * [ `Entry of N.t | `Proj of N.t * int ]) Hashtbl.t = Hashtbl.create 1024 in
+  let bad = ref [] in
+  let under_conflict a b =
+    let entry_proj n s i =
+      (match N.split_last n with
+      | Some (s', N.Str _) -> N.equal s s' && N.Map.mem s !key_conflicts
+      | Some (_, N.Num _) | None -> false)
+      || Option.has_some (Option.bind (N.Map.find_opt s !instance_conflicts) (Int.Map.find_opt i))
+    in
+    match (a, b) with
+    | `Entry n, `Proj (s, i) | `Proj (s, i), `Entry n -> entry_proj n s i
+    | `Proj (s, i), `Proj _ ->
+      Option.has_some (Option.bind (N.Map.find_opt s !instance_conflicts) (Int.Map.find_opt i))
+    | `Entry _, `Entry _ -> false
+  in
+  let note id path src =
+    match Hashtbl.find_opt by_id id with
+    | Some (path0, src0) when not (String.equal path0 path) ->
+      if not (under_conflict src0 src) then bad := (id, path0, path) :: !bad
+    | Some _ -> ()
+    | None -> Hashtbl.add by_id id (path, src)
+  in
+  N.Map.iter
+    (fun n insts ->
+      Int.Map.iter
+        (fun i { ref; _ } ->
+          let id = label_of_ref ref and path = path_of_ref ref in
+          emit (Printf.sprintf "%s\t%d\t-\t%s\t%s" (N.to_json n) i id path);
+          note id path (`Entry n))
+        insts)
+    !declared;
+  N.Map.iter
+    (fun s (_, keys) ->
+      match N.Map.find_opt s !declared with
+      | None -> ()
+      | Some insts ->
+        Int.Map.iter
+          (fun i _ ->
+            Array.iteri
+              (fun m _ ->
+                match projection_of s i m with
+                | Some p ->
+                  let r = GlobRef.ConstRef p in
+                  let id = label_of_ref r and path = path_of_ref r in
+                  emit (Printf.sprintf "%s\t%d\tproj:%d\t%s\t%s" (N.to_json s) i m id path);
+                  note id path (`Proj (s, i))
+                | None -> ())
+              keys)
+          insts)
+    !field_keys;
+  N.Map.iter
+    (fun n insts ->
+      Int.Map.iter
+        (fun i (replaced, holding) ->
+          incr conflicts;
+          emit (Printf.sprintf "%s\t%d\tconflict\t%s\t%s" (N.to_json n) i (path_of_ref replaced) (path_of_ref holding)))
+        insts)
+    !instance_conflicts;
+  N.Map.iter
+    (fun s (replaced, holding, _) ->
+      incr conflicts;
+      emit
+        (Printf.sprintf "%s\t-\tkeys\t%s\t%s" (N.to_json s) (DirPath.to_string replaced) (DirPath.to_string holding)))
+    !key_conflicts;
+  let lines = List.rev !lines in
+  (match file with
+  | None -> List.iter (fun l -> Feedback.msg_info (Pp.str l)) lines
+  | Some f ->
+    let ch = open_out_bin f in
+    List.iter (fun l -> output_string ch l; output_char ch '\n') lines;
+    close_out ch);
+  Feedback.msg_info
+    Pp.(
+      str "ids map: " ++ int !nlines ++ str " lines, " ++ int (Hashtbl.length by_id) ++ str " ids, " ++ int !conflicts
+      ++ str " conflicts");
+  match List.rev !bad with
+  | [] -> ()
+  | bad ->
+    CErrors.user_err
+      Pp.(
+        str "Lean Print Ids: an id names two constants outside a recorded conflict: "
+        ++ prlist_with_sep (fun () -> str "; ")
+             (fun (id, p0, p) -> str id ++ str " (" ++ str p0 ++ str " and " ++ str p ++ str ")")
+             bad)
+
+(* [Lean Ids Pass "<export>"]: the parse-only pass alone, from [ids_pass_start], never through the cache; the one
+   command that prints its line. *)
+let print_ids_pass f =
+  let top0 = (Gc.quick_stat ()).Gc.top_heap_words in
+  let t0 = Unix.gettimeofday () in
+  let lines, entries = run_pass (ids_pass_start f) f in
+  let k = N.Set.cardinal (nonproj_of (pass_by_name entries)) in
+  let t1 = Unix.gettimeofday () in
+  let top1 = (Gc.quick_stat ()).Gc.top_heap_words in
+  Feedback.msg_info
+    Pp.(
+      str "ids pass: " ++ int lines ++ str " lines, " ++ int k ++ str " entries S.f not in projection form, "
+      ++ str (Printf.sprintf "%.3f" (t1 -. t0)) ++ str " s, " ++ int ((top1 - top0) / words_per_mib)
+      ++ str " MiB major heap")

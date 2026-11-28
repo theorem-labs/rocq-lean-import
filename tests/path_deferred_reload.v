@@ -14,4 +14,4 @@ Set Lean Error Mode "Fail".
 Redirect "path_deferred_reload.log" Lean Import "../dumps/lean434/string_deferred_4260.ndjson".
 
 Check RLI426_pair_eq.
-Redirect "path_deferred_reload_plit_inst1.log" Print RLI425_plit_inst1.
+Redirect "path_deferred_reload_plit_inst1.log" Print RLI425_plit__i1.

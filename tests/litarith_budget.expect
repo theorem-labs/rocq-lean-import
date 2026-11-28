@@ -149,7 +149,7 @@ litarith_budget_order_pair.log.out	+	line 25683: RLI434L.order_pair: the transpo
 litarith_budget_order_pair.log.out	-	argument(s) transported
 litarith_budget_order_pair.log.out	+	Done!
 litarith_budget_order_pair.log.out	-	Error at line
-litarith_budget_order_total.log.out	+	line 25920: RLI434L.order_total_e: the transport pass stops: it needs more than 2013270 steps in total
+litarith_budget_order_total.log.out	+	line 25920: RLI434L.order_total_e: the transport pass stops: it needs more than 2012170 steps in total
 litarith_budget_order_total.log.out	-	argument(s) transported
 litarith_budget_order_total.log.out	+	Done!
 litarith_budget_order_total.log.out	-	Error at line

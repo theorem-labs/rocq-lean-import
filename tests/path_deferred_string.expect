@@ -11,5 +11,5 @@ path_deferred_string_plit.log.out	+	String_mk
 path_deferred_string_plit.log.out	-	String_ofList
 path_deferred_string_plit_inst1.log.out	+	String_mk
 path_deferred_string_plit_inst1.log.out	-	String_ofList
-path_deferred_string_pair.log.out	+	RLI425_plit_inst1
+path_deferred_string_pair.log.out	+	RLI425_plit__i1
 path_deferred_string_pair.log.out	+	String_ofList

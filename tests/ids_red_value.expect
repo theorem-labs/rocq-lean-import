@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_red_value.log.out	+	line 92: RLINQ.(field).RLINQ__m0
+ids_red_value.log.out	-	Error at line 620
+ids_red_value_map.log.out	+	["RLINQ","x"]	0	-	RLINQ_x	Test.ids_red_value.RLINQ_x
+ids_red_value_map.log.out	-	proj:0	RLINQ_x

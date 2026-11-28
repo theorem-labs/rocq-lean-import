@@ -3,5 +3,7 @@ path_deferred_reload.log.out	+	Skipping duplicate declaration for RLI425.lit
 path_deferred_reload.log.out	+	line 214: RLI426.pair_eq
 path_deferred_reload.log.out	-	Error at line
 path_deferred_reload.log.out	+	Done!
+# D-reuse (the Rocq ids, README.md "Rocq ids", item 9): the entry the loaded library declared is reused.
+path_deferred_reload.log.out	+	Skipping duplicate declaration for RLI425.lit (already declared in Test.path_deferred_saved).
 path_deferred_reload_plit_inst1.log.out	+	String_mk
 path_deferred_reload_plit_inst1.log.out	-	String_ofList

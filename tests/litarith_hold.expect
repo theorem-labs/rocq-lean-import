@@ -151,4 +151,4 @@ litarith_hold_param.log.out	-	(for RLI434L.cert_succ)
 litarith_hold_param.log.out	-	the generated lemma
 litarith_hold_param.log.out	+	Done!
 litarith_hold_param.log.out	-	the transport pass fails
-litarith_hold_assumptions_mod.log.out	=	Axioms:\neq_inst1 relies on definitional UIP.\neq relies on definitional UIP.\nTrue relies on definitional UIP.\nHEq_inst1 relies on definitional UIP.\nIff_intro relies on unchecked sort eliminations.\nIff relies on unchecked sort eliminations.\npropext : forall a b : SProp, Iff a b -> eq a b\n
+litarith_hold_assumptions_mod.log.out	=	Axioms:\neq_inst1 relies on definitional UIP.\neq relies on definitional UIP.\nTrue relies on definitional UIP.\nHEq__i1 relies on definitional UIP.\nIff_intro relies on unchecked sort eliminations.\nIff relies on unchecked sort eliminations.\npropext : forall a b : SProp, Iff a b -> eq a b\n

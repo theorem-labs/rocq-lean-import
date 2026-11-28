@@ -11,6 +11,6 @@ From LeanImport Require Import Lean.
 Set Lean Error Mode "Fail".
 Lean Import "../dumps/lean434/char.ndjson".
 
-Check _private_Init_Prelude0_isValidChar_UInt32_match_1_1.
+Check _private_Init_Prelude0_isValidChar_UInt32_match_1_1__s8ls4s7n1s18ls9ll.
 Check Char_ofNatAux.
 Check Char_ofNat.

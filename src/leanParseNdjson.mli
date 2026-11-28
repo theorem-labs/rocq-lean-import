@@ -32,5 +32,8 @@ val do_prefix_line : lcnt:int -> parsing_state -> string -> parsing_state
     [path]), names, levels and expressions only; a declaration is skipped
     without being parsed. *)
 
-val do_line : lcnt:int -> parsing_state -> string -> parsing_state * action option
+val do_line : ?announce:bool -> lcnt:int -> parsing_state -> string -> parsing_state * action option
+(** [announce] (default [true]): print the line [line N: NAME] of a declaration (a quotient's included) and the
+    metadata's warning; the parse-only pass of the import's ids passes [false]. *)
+
 val pp_state : parsing_state -> Pp.t

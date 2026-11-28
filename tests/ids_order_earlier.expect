@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_earlier_nowv.log.out	+	line 438: RLIN_W.(field).RLIN_W__m0
+ids_order_earlier_nowv.log.out	-	Error at line 438
+ids_order_earlier_map.log.out	+	["RLIN","W","v"]	0	-	RLIN_W_v	Test.ids_order_earlier.RLIN_W_v

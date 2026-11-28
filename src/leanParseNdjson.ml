@@ -159,8 +159,13 @@ let parse_name ~lcnt state next json =
   let name =
     next_id ~placeholder (fun () ->
       match tagged ~lcnt ~what:"name" name_tags json with
-      | "str", p -> N.append (base p) (require_string ~lcnt "str" p)
-      | "num", p -> N.raw_append (base p) (string_of_int (require_int ~lcnt "i" p))
+      | "str", p -> (
+        try N.append (base p) (require_string ~lcnt "str" p)
+        with N.Malformed_utf8 -> err ~lcnt ("the name " ^ string_of_int next ^ " is not well-formed UTF-8"))
+      | "num", p ->
+        let v = require_int ~lcnt "i" p in
+        if v < 0 then err ~lcnt ("the name " ^ string_of_int next ^ " has a negative number component");
+        N.append_num (base p) v
       | _ -> err ~lcnt "bad name record")
   in
   ({ state with names = RRange.append state.names name }, None)
@@ -250,20 +255,22 @@ let level_params ~lcnt state payload =
   require_list ~lcnt "levelParams" payload
   |> List.map (fun n -> get_name ~lcnt state (as_int ~lcnt n))
 
-let line_msg ~lcnt name =
-  Feedback.msg_info Pp.(str "line " ++ int lcnt ++ str ": " ++ N.pp name)
+(* The line [line N: NAME] of a declaration line, printed when [announce]: the import prints it, the parse-only
+   pass of the import's ids (see [Lean.ids_pass]) does not. *)
+let line_msg ~announce ~lcnt name =
+  if announce then Feedback.msg_info Pp.(str "line " ++ int lcnt ++ str ": " ++ N.pp name)
 
-(* [declaring ~lcnt state name f] announces the entry [name] of a declaration
-   line, then parses the rest of the line with [f]: a refusal from [f] names
-   the entry. *)
-let declaring ~lcnt state name f =
-  line_msg ~lcnt name;
+(* [declaring ~announce ~lcnt state name f] announces the entry [name] of a
+   declaration line, then parses the rest of the line with [f]: a refusal from
+   [f] names the entry. *)
+let declaring ~announce ~lcnt state name f =
+  line_msg ~announce ~lcnt name;
   refusing ~state:(fun () -> state) ~entry:(Some name) f
 
-let parse_axiom ~lcnt state payload =
+let parse_axiom ~announce ~lcnt state payload =
   ignore (require_bool ~lcnt "isUnsafe" payload);
   let name = get_name ~lcnt state (require_int ~lcnt "name" payload) in
-  declaring ~lcnt state name (fun () ->
+  declaring ~announce ~lcnt state name (fun () ->
     let ty = get_expr ~lcnt state (require_int ~lcnt "type" payload) in
     let univs = level_params ~lcnt state payload in
     (state, Some (Entry (Ax { name; ty; univs }))))
@@ -282,35 +289,35 @@ let require_safety ~lcnt payload =
   | `String ("unsafe" | "safe" | "partial") -> ()
   | _ -> err ~lcnt "field safety must be unsafe, safe, or partial"
 
-let parse_deflike_common ~lcnt state payload =
+let parse_deflike_common ~announce ~lcnt state payload =
   let name = get_name ~lcnt state (require_int ~lcnt "name" payload) in
-  declaring ~lcnt state name (fun () ->
+  declaring ~announce ~lcnt state name (fun () ->
     let ty = get_expr ~lcnt state (require_int ~lcnt "type" payload) in
     let body = get_expr ~lcnt state (require_int ~lcnt "value" payload) in
     let univs = level_params ~lcnt state payload in
     (state, Some (Entry (Def { name; ty; body; univs }))))
 
-let parse_def ~lcnt state payload =
+let parse_def ~announce ~lcnt state payload =
   forbid_member ~lcnt "isUnsafe" payload;
   require_reducibility_hint ~lcnt payload;
   require_safety ~lcnt payload;
   ignore (require_list ~lcnt "all" payload);
-  parse_deflike_common ~lcnt state payload
+  parse_deflike_common ~announce ~lcnt state payload
 
-let parse_thm ~lcnt state payload =
+let parse_thm ~announce ~lcnt state payload =
   forbid_member ~lcnt "isUnsafe" payload;
   forbid_member ~lcnt "safety" payload;
   ignore (require_list ~lcnt "all" payload);
-  parse_deflike_common ~lcnt state payload
+  parse_deflike_common ~announce ~lcnt state payload
 
-let parse_opaque ~lcnt state payload =
+let parse_opaque ~announce ~lcnt state payload =
   ignore (require_bool ~lcnt "isUnsafe" payload);
   ignore (require_list ~lcnt "all" payload);
-  parse_deflike_common ~lcnt state payload
+  parse_deflike_common ~announce ~lcnt state payload
 
-let parse_quot ~lcnt state payload =
+let parse_quot ~announce ~lcnt state payload =
   ignore (require_string ~lcnt "kind" payload);
-  line_msg ~lcnt LeanParseShared.quot_name;
+  line_msg ~announce ~lcnt LeanParseShared.quot_name;
   (state, Some (Entry (Quot LeanParseShared.quot_name)))
 
 let parse_ctor_val ~lcnt state ctor_json =
@@ -323,9 +330,20 @@ let parse_ind_param_shape ~lcnt f =
   with Assert_failure _ ->
     err ~lcnt "inductive parameter count does not match exported type"
 
-let parse_ind_val ~lcnt state ind_json ctor_jsons =
+(* The recursors of an inductive record: each one's name and number of universe parameters. *)
+let parse_recs ~lcnt state payload =
+  match member "recs" payload with
+  | None -> []
+  | Some (`List recs) ->
+    List.map
+      (fun r ->
+        (get_name ~lcnt state (require_int ~lcnt "name" r), List.length (require_list ~lcnt "levelParams" r)))
+      recs
+  | Some _ -> err ~lcnt "field recs must be an array"
+
+let parse_ind_val ~announce ~lcnt state ind_json ctor_jsons payload =
   let name = get_name ~lcnt state (require_int ~lcnt "name" ind_json) in
-  declaring ~lcnt state name (fun () ->
+  declaring ~announce ~lcnt state name (fun () ->
     let nparams = require_int ~lcnt "numParams" ind_json in
     let ty0 = get_expr ~lcnt state (require_int ~lcnt "type" ind_json) in
     let params, ty =
@@ -339,13 +357,13 @@ let parse_ind_val ~lcnt state ind_json ctor_jsons =
           LeanParseShared.fix_ctor name nparams ctor_ty)))
     in
     let univs = level_params ~lcnt state ind_json in
-    Entry (Ind { name; params; ty; ctors; univs }))
+    Entry (Ind { name; params; ty; ctors; univs; recs = parse_recs ~lcnt state payload }))
 
-let parse_inductive ~lcnt state payload =
+let parse_inductive ~announce ~lcnt state payload =
   let types = require_list ~lcnt "types" payload in
   let ctors = require_list ~lcnt "ctors" payload in
   match types with
-  | [ ind_json ] -> (state, Some (parse_ind_val ~lcnt state ind_json ctors))
+  | [ ind_json ] -> (state, Some (parse_ind_val ~announce ~lcnt state ind_json ctors payload))
   | _ -> err ~lcnt "mutual inductive groups are not supported by the current importer model"
 
 (* [MAJOR.MINOR.PATCH] at the start of [v], after one optional leading [v],
@@ -366,14 +384,16 @@ let version_triple v =
    earlier version takes the legacy one. A metadata object with no [lean]
    object, no [version] string, or a version that is not exactly three numbers
    before its first [-] (after one optional leading [v]; [4.17.0.1] is not)
-   takes the legacy path, with a warning that names the field and its value. *)
-let export_path ~lcnt meta =
+   takes the legacy path, with a warning that names the field and its value
+   when [announce]. *)
+let export_path ~announce ~lcnt meta =
   let legacy field value =
-    Feedback.msg_warning
-      Pp.(
-        str "NDJSON metadata at line " ++ int lcnt ++ str ": field " ++ str field ++ str " is "
-        ++ str value
-        ++ str "; without a Lean version MAJOR.MINOR.PATCH in lean.version the export takes the legacy path.");
+    if announce then
+      Feedback.msg_warning
+        Pp.(
+          str "NDJSON metadata at line " ++ int lcnt ++ str ": field " ++ str field ++ str " is "
+          ++ str value
+          ++ str "; without a Lean version MAJOR.MINOR.PATCH in lean.version the export takes the legacy path.");
     Legacy
   in
   match member "lean" meta with
@@ -388,7 +408,7 @@ let export_path ~lcnt meta =
     | Some value -> legacy "lean.version" (Json.to_string value))
   | Some value -> legacy "lean" (Json.to_string value)
 
-let parse_meta ~lcnt state json =
+let parse_meta ~announce ~lcnt state json =
   let meta = require_member ~lcnt "meta" json in
   let format = require_member ~lcnt "format" meta in
   let format_version = require_string ~lcnt "version" format in
@@ -396,7 +416,7 @@ let parse_meta ~lcnt state json =
   (* The first metadata line chooses the path, before the first entry. *)
   if state.seen_meta then (state, None)
   else
-    ({ state with seen_meta = true; path = export_path ~lcnt meta }, None)
+    ({ state with seen_meta = true; path = export_path ~announce ~lcnt meta }, None)
 
 let declarations =
   [ ("axiom", parse_axiom);
@@ -423,7 +443,7 @@ let bad_id ~prefix ~lcnt state json key kind expected =
     bad_next ~lcnt kind expected actual
   else unsupported ~prefix ~lcnt state
 
-let parse_line ~prefix ~lcnt state l =
+let parse_line ~announce ~prefix ~lcnt state l =
   let l = String.trim l in
   if l = "" then (state, None)
   else
@@ -432,7 +452,7 @@ let parse_line ~prefix ~lcnt state l =
       with Yojson.Json_error msg -> err ~lcnt msg
     in
     match id_fields json with
-    | [] when member "meta" json <> None -> parse_meta ~lcnt state json
+    | [] when member "meta" json <> None -> parse_meta ~announce ~lcnt state json
     | _ when not state.seen_meta ->
       err ~lcnt "expected metadata object before export records"
     (* A clear next id chooses the sequence before the payload is read.
@@ -455,7 +475,7 @@ let parse_line ~prefix ~lcnt state l =
       let declaration (k, parse) =
         match member k json with
         | Some payload ->
-          Some (if prefix then (state, None) else parse ~lcnt state payload)
+          Some (if prefix then (state, None) else parse ~announce ~lcnt state payload)
         | None -> None
       in
       (match List.find_map declaration declarations with
@@ -468,10 +488,12 @@ let parse_line ~prefix ~lcnt state l =
 (* A line is refused with the state it was read with, except for a name, level
    or expression line, which leaves a placeholder for its id (see [next_id]). *)
 let do_prefix_line ~lcnt state l =
-  fst (refusing ~state:(fun () -> state) ~entry:None (fun () -> parse_line ~prefix:true ~lcnt state l))
+  fst
+    (refusing ~state:(fun () -> state) ~entry:None (fun () ->
+         parse_line ~announce:true ~prefix:true ~lcnt state l))
 
-let do_line ~lcnt state l =
-  refusing ~state:(fun () -> state) ~entry:None (fun () -> parse_line ~prefix:false ~lcnt state l)
+let do_line ?(announce = true) ~lcnt state l =
+  refusing ~state:(fun () -> state) ~entry:None (fun () -> parse_line ~announce ~prefix:false ~lcnt state l)
 
 let pp_state state =
   let open Pp in

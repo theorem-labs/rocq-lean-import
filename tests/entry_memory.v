@@ -29,7 +29,7 @@ Redirect "entry_memory_fail.log" Fail Lean Import "../dumps/lean434/memory_twice
 (* M4: in Stop mode the import ends at the proof, and succeeds; the entries after it are not read. *)
 Set Lean Error Mode "Stop".
 Redirect "entry_memory_stop.log" Lean Import "../dumps/lean434/memory_twice.ndjson".
-Fail Check RLI434_boundedVal__proof_1.
+Fail Check RLI434_boundedVal__proof_1__s6s10s8ll.
 Fail Check RLI434_small.
 
 (* M3, M7, M8, M11: in Skip mode both proofs are stopped and refused at the limit, their state is undone, and
@@ -38,8 +38,8 @@ Fail Check RLI434_small.
    the compaction it would start more than 1 GiB above it (tests/entry_memory.expect). *)
 Set Lean Error Mode "Skip".
 Redirect "entry_memory_skip.log" Lean Import "../dumps/lean434/memory_twice.ndjson".
-Fail Check RLI434_boundedVal__proof_1.
-Fail Check RLI434_boundedVal__proof_2.
+Fail Check RLI434_boundedVal__proof_1__s6s10s8ll.
+Fail Check RLI434_boundedVal__proof_2__s6s10s8ll.
 Check RLI434_small.
 
 (* M10: with both limits, the limit reached first refuses the entry: here the memory limit, in about 5 s. *)

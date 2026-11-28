@@ -97,6 +97,28 @@ By default `Lean Import` fails at the first error. With `Set Lean Error
 Mode "Stop".` it succeeds instead, which allows inspecting the state from
 just before the failing entry (see `Lean Error Mode` below).
 
+The Rocq id of each imported object follows "Rocq ids" below. Four
+commands check the ids and print the importer's map:
+- `Lean Check Ids "<export>".` reads an export without importing it and
+  checks every object it would import at every instance: no two get one
+  id, no id is a label Rocq declares itself for an imported inductive
+  type, and each id decodes to its object. It prints `ids: <objects>
+  objects, <ids> ids, none shared, <labels> labels of Rocq's own free;
+  fields: <n> by name, <n> by index`.
+- `Lean Check Ids Vectors "<file>".` checks the importer's ids against
+  a vector file ("Rocq ids", item 10) and prints `vectors: <n> lines`.
+- `Lean Print Ids.` prints the map from the Lean names of the loaded
+  state to Rocq: one tab-separated line per name and instance
+  (`<name>`, `<instance>`, `-`, the id, the constant's full path), per
+  projection (tag `proj:<m>`) and per conflict a `Require` recorded
+  (tags `conflict` and `keys`), then `ids map: <lines> lines, <ids>
+  ids, <conflicts> conflicts`. It fails, after printing, when one id
+  names two constants outside a recorded conflict. `Lean Print Ids
+  "<file>".` writes the lines to the file instead.
+- `Lean Ids Pass "<export>".` runs the parse-only pass of an export
+  ("Rocq ids", item 9) alone and prints `ids pass: <lines> lines, <k>
+  entries S.f not in projection form, <s> s, <MiB> MiB major heap`.
+
 # How do I run the tests?
 
 `make test` builds the plugin and runs each test of `tests/_CoqProject`
@@ -128,65 +150,158 @@ to inductives, etc.
 
 We need to deal with a few issues in the translation:
 
-## Differences in name handling
+## Rocq ids
 
-Lean has `.` separated namespaces, so we can have `foo.c` depend on
-`bar.b` which depends on `foo.a`. This cannot be done with Coq
-modules. Instead we replace dots by underscores, and add some indexing
-to deal with collisions.
+Each Lean name gets its Rocq id from the name and the instance alone, never from the import's order or from the
+export's other names. An object that has no Lean name of its own (a projection, a scheme, a transport lemma) gets
+its id from the names it is made from (item 5). The one dependence on order is item 9's. Two different objects never
+get one id, and no id is a label Rocq declares itself for an imported inductive type.
 
-For instance,
-~~~lean
-inductive nat
-| zero : nat
-| succ (n : nat) : nat
-~~~
-becomes
-~~~coq
-Inductive nat := nat_zero | nat_succ (n : nat).
-~~~
-then if Lean declared a `nat_succ` it would get renamed to `nat_succ0`.
+0. *Components.* A Lean name is a non-empty sequence of components. A string component is a sequence of Unicode code
+   points: the export's string read as UTF-8 (in an NDJSON export, the JSON string as the parser decodes it, escapes
+   included; in a text export, the bytes of the line). A string that is not well-formed UTF-8 (a byte that starts no
+   sequence, a truncated sequence, a sequence that is not the shortest form of its code point, a surrogate
+   U+D800-U+DFFF, a code point above U+10FFFF) is no Lean name: the line that makes it is refused (`the name <id> is
+   not well-formed UTF-8`). A number component is a natural number (in a text export, a non-empty string of decimal
+   digits and nothing else).
+1. *Segments.* The segment of a string component is the string with each code point replaced, left to right: a code
+   point of 128 or more by `_UU`, the code point in lowercase hexadecimal of at least four digits, and `_` (role
+   `u`); the three characters `_UU`, read at the current position, by `_UUU` (role `w`); `_` by `_` (role `l`);
+   `@ ? ! \ / ^ ( ) : =` by `__at__ __q __B __bs __fs __v __o __c __co __eq` (roles `a q b k f v o c d e`); an ASCII
+   letter, a digit or `'` by itself; any other code point below 128 by `__x` and its code in two lowercase
+   hexadecimal digits (role `x`). The segment of a number component is its decimal form, with no leading zero.
+2. *The base T(n).* The segments of n in order, with `_` before the segment of each string component that is not
+   the first component of n; the segment of a number component follows the segment before it directly (`A.1` gives
+   `A1`, `A.1.2` gives `A12`). So when n begins with a number component, its first string component has `_` before
+   it too (`7.x` gives `7_x`).
+3. *Kept names.* n is kept when (a) each component is a non-empty string of ASCII letters, digits, `'` and `_` that
+   does not begin or end with `_` and contains neither `__` nor `_UU`; (b) the first character of n is an ASCII
+   letter; (c) D(T(n)) is the list of n's components; and (d) the text of T(n) after its last `_` (the whole of T(n)
+   when it has none) is none of `rect`, `ind`, `rec`, `sind` and `nodep`. D(T) cuts T at every `_` into s0, …, sr;
+   it is [T] when s0 does not begin with a capital letter (`A`-`Z`); else s0, then each next sj that begins with a
+   capital letter, up to the first that does not; then, if any remain, one last component, the remaining segments
+   joined by `_`. So `Nat.le_refl` is kept and `Nat.le.refl` is not; `Foo.Bar.baz_qux` is kept, and `Foo.bar.Baz`,
+   `Foo_bar.baz`, `Foo.Bar_baz` and `nat.add` are not; `Acc.rec`, `Nat.gcd_rec`, `list_rect` and `Foo.sind` are not
+   (condition (d)), and `Foo.Ind`, `Foo.recursor` and `Foo.rec_x` are.
+4. *The id.* For a kept n: T(n), followed, when the tail below is not empty, by `__` and the tail. Otherwise: P, T(n),
+   `__`, R(n) and the tail, then `p` when P is `_`. The tail is `m` and m when the object is the projection of field
+   m keyed by index (item 5), then `i` and i when i > 0. P is `_` when T(n) is not empty and begins with neither an
+   ASCII letter nor `_`, else empty. R(n) holds one record per component, in order: for a string, `s`, the length of
+   its segment, and the role letters of the replacements in that segment that begin with `_`, in order; for a
+   number, `n` and the length of its decimal form. Numbers are decimal with no leading zero. id(n, i) is this with no
+   `m` part; the index-keyed id of field m of S at instance i is this for n = S with the `m` part.
+5. *The objects.* An entry (a definition, theorem, opaque, axiom or inductive type) and a constructor at instance i:
+   id(n, i). The schemes of an inductive type n at instance i: id(r, j), r the recursor's Lean name (`n.rec`), with
+   j = 2i (a Type motive) and 2i + 1 (an SProp motive), or j = i when Lean eliminates n into Prop only. A transport
+   lemma of an entry: id(n, i) `__nat_eq_` k (the SProp pass) or id(n, i) `__rel_eq_` k (the relevant pass), k ≥ 1
+   its number in that pass. The projection of field m (counted from 0 among the constructor's fields after its
+   parameters) of a single-constructor inductive type S with no index, at instance i, is keyed by name, id(S.f, i),
+   f the field's Lean binder name, unless one of these holds, when it is keyed by index (the index-keyed id of (S, m,
+   i)): f is anonymous or has more than one component (a hygienic name); f is the name of another field of S too;
+   S.f is the name of S's constructor or of one of S's recursors (`S.rec`, `S.rec_1`, …); or the Lean entries the
+   key is read from (item 9) hold an entry named S.f that is not a definition in projection form (item 6). A Lean
+   entry named S.f in projection form, for a field keyed by name, at an instance at which S has that projection, is
+   that projection: it has no constant of its own when its type converts to the projection's, and it is refused when
+   it does not. At an instance at which S has no projection for f (S is no record there), it is an entry like any
+   other, id(S.f, i).
+6. *Projection form.* A definition (or theorem, or opaque) named S.f is in projection form when its value, as the
+   export gives it, is np + 1 nested lambdas (np the parameters of S) whose last binder's type is S, at the
+   definition's own universe parameters in order (as many as S has), applied to the np bound parameters in order,
+   and whose body is the projection of field m of S applied to that last binder, m the position of the field named
+   f. Lean 4 defines every projection function in this form; Lean 3 defines them through the recursor, so they are
+   not, and their fields are keyed by index.
+7. *Registration keys* (`Register … as lean.<key>` in `src/Lean.v`) do not follow this function: the key of n at
+   instance i is `lean.`, then L(n), then `_inst` and i when i > 0. L(n) is the importer's text of n before ids
+   followed this rule: each string component through Rocq's `Unicode.ascii_of_ident`, then the ten replacements of
+   item 1 (`@` by `__at__`, …), a number component appended to the part before it, the parts joined by `_`. For
+   every registered name (letters and digits only) L(n) = T(n).
+8. *Rocq's own labels, and a taken id.* When the import declares an inductive type of id X, Rocq declares its
+   eliminators `X_rect`, `X_ind`, `X_rec` and `X_sind` (those its sort and elimination allow), or `X_rect_nodep`,
+   `X_ind_nodep`, `X_rec_nodep` and `X_sind_nodep` for a type without dependent elimination; the import declares its
+   types with Rocq's case analysis, Boolean equality, decidable equality and rewriting schemes off and no `All`
+   scheme, so Rocq declares no other label. No id of the import is one of these labels (condition (d)), and
+   `Imported.X_rect` and the others are Rocq's eliminators. A Rocq id that is already declared in the importing
+   module refuses the entry (or the lemma, or the scheme). Two more refusals keep a projection keyed by name and an
+   entry named S.f apart (item 9 says what a `Require` that brings the two together does): an entry S.f other than
+   the projection is refused at an instance at which S has a projection for f keyed by name, and S is refused at an
+   instance at which an entry S.f already holds the id of that projection. Each refusal has a message that names the
+   id and what holds it; the import never renames.
+9. *Where the key is read from, and the exception.* The keys of the fields of S are decided once, when the import
+   first declares S at any instance, from the Lean entries of S's whole export (read before its first entry by a
+   pass that prints nothing, whatever range of lines is imported) and of the exports imported before it into the
+   module, also through `Require`; they hold for every instance of S and are kept with the module. `Require`
+   merges the keys and entries of the library it loads into those already there, name by name: an equal value
+   changes nothing, and a different one replaces the value there. Rocq loads a library after the libraries it
+   loads, so a library's own keys and entries replace those of its dependencies; between two libraries that never
+   loaded each other, the one loaded later holds, and this is the one place where the order of `Require` decides.
+   When two such libraries hold different keys for S, or one keys a field of S by name and the other holds an entry
+   S.f for it that is not in projection form, the `Require` prints a warning that names S and both libraries, and
+   an import that then declares S at a new instance, or an entry named S.f for a field of S, is refused with a
+   message that names both libraries. So a Lean entry S.f that is not in projection form and that only a later
+   export gives is refused at each instance at which S has that projection, and at an instance at which S is
+   declared only after that entry, S is refused instead (item 8).
+
+10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, one per line: UTF-8, lines ended by a line
+    feed and sorted by code point, each line `<name>`, `<instance>`, `<tag>` and `<id>` separated by tabs. `<name>` is
+    n as a JSON array of its components in order, a string component as a JSON string and a number component as a JSON
+    integer (no spaces; `"` and `\` as `\"` and `\\`, the characters U+0008, U+0009, U+000A, U+000C and U+000D as
+    `\b`, `\t`, `\n`, `\f` and `\r`, every other character below U+0020 as `\u` and four lowercase hexadecimal digits
+    (`\u001f`), and every other character as itself: `["Nat","le_refl"]`, `["A",1]`, `["α"]`). `<instance>` is i in
+    decimal. `<tag>` is `-` for id(n, i) (for a scheme, n is the recursor and the instance is j); `field:m` for the
+    index-keyed id of field m at instance i, the line's name being the structure S, not S.f (the line of field 1 of
+    `Scratch.MyProd` at instance 1 holds `["Scratch","MyProd"]`, `1`, `field:1` and `Scratch_MyProd__m1i1`); `nat:k`
+    and `rel:k` for the k-th lemma of the SProp pass and of the relevant pass of the entry n at instance i (id(n, i)
+    `__nat_eq_` k and `__rel_eq_` k). No two lines have one name, instance and tag, and no two lines have one id.
+
+Examples: `Nat.le_refl` is `Nat_le_refl`; `7.x` is `_7_x__n1s1p`; `Nat.le.refl` is `Nat_le_refl__s3s2s4`; `Prod.fst`
+at instance 3 is `Prod_fst__i3`; `Prod.rec` at j = 1 is `Prod_rec__s4s3i1`; `Acc.rec` at 0 is `Acc_rec__s3s3` (Rocq's
+`Acc_rec` is its own); `Nat.gcd_rec` is `Nat_gcd_rec__s3s7l`; `A._b` is `A__b__s1s2l` and `A_.b` is `A__b__s2ls1`;
+`Foo.x_inst1` is `Foo_x_inst1` and `Foo.x` at instance 1 is `Foo_x__i1`; `List.map'` is `List_map'`; `Option.isSome?`
+is `Option_isSome__q__s6s9q`; `_private.Init.foo` is `_private_Init_foo__s8ls4s3`; field 1 of `Scratch.MyProd` (two
+fields of one hygienic name) at instance 1 is `Scratch_MyProd__m1i1`; field 0 of `W` in `inductive W | mk (v : Nat)`,
+in an export that also holds `def W.v : Nat := 0`, is `W__m0`, and `W.v` is `W_v`; a lemma of
+`Char.utf8Size_eq_one_iff` is `Char_utf8Size_eq_one_iff__nat_eq_1`.
 
 ## Prop instantiations
 
 Lean provides universe polymorphic values where universes may be
 instantiated by `Prop`. For instance
 ~~~lean
-inductive psum (α : Sort u) (β : Sort v)
-| inl {} (val : α) : psum
-| inr {} (val : β) : psum
+inductive PSum (α : Sort u) (β : Sort v)
+  | inl (val : α) : PSum α β
+  | inr (val : β) : PSum α β
 ~~~
 provides discriminated sums of relevant as well as irrelevant types:
-we can have `psum@{0 0} true true` as well as `psum@{1 1} nat bool` or
-even `psum@{0 1} true nat`.
+we can have `PSum.{0,0} True True` as well as `PSum.{1,1} Nat Bool` or
+even `PSum.{0,1} True Nat`.
 
 In Coq this is not possible. Instead we duplicate every value
 according to which universes are instantiated to `Prop`. This
 duplication is what the "possible instances" refers to in the end of
 processing summary.
 
-The version where no universe is `Prop` is considered the default and
-gets the base name. The others have `_instX` appended to their name,
-where `X` is the decimal representation of the number where bit `n` is
-set if and only if universe `n` is instantiated by `Prop`. (this
-naming scheme is subject to change)
+Each version is an instance `i`, the number where bit `n` is set if and
+only if universe `n` is instantiated by `Prop`; its Rocq id is the id of
+its Lean name at that instance ("Rocq ids" above). The version where no
+universe is `Prop`, instance 0, is considered the default; the others
+have `__i` and `i` after the id of instance 0 (for a name that is kept).
 
 By default, we produce the base instance, and the others are produced
 as needed when encountered in other base instances. In other words,
-when encountering the entry for `psum` we declare
+when encountering the entry for `PSum` we declare
 ~~~coq
-Inductive psum (α:Type) (β:Type) := psum_inl (val:α) | psum_inr (val:β).
+Inductive PSum (α:Type) (β:Type) := PSum_inl (val:α) | PSum_inr (val:β).
 ~~~
-Then if we later encounter `def bla := ... psum@{0 u} ...` we will produce
+Then if we later encounter `def bla := ... PSum.{0,u} ...` we will produce
 ~~~coq
-Inductive psum_inst1 (α:Type) (β:Type) := psum_inl_inst1 (val:α) | psum_inr_inst1 (val:β).
+Inductive PSum__i1 (α:SProp) (β:Type) := PSum_inl__i1 (val:α) | PSum_inr__i1 (val:β).
 ~~~
-and the same for `psum_inst2` and `psum_inst3`.
+and the same for `PSum__i2` and `PSum__i3`.
 
 This lazyness has an exception: each instance of an inductive type
 with large elimination has 2 instances of the recursor, depending on
 whether we're eliminating to a `Prop` motive. These 2 instances are
-always declared, so we don't wait until `psum_rec_inst1` is needed to
+always declared, so we don't wait until `PSum_rec__s4s3i1` is needed to
 declare it.
 
 Instances may be eagerly declared by using `Set Lean Upfront Instantiation`.
@@ -356,6 +471,30 @@ version. A compiled Rocq library keeps the saved paths and versions, so
 a later import in another Rocq process that loads the library declares
 such an instance the same way.
 
+Loading compiled libraries merges the importer states they saved into
+the current one, Lean name by Lean name: an equal value changes
+nothing, and a different one replaces the value already there. A
+library's dependencies are loaded before it, so its own values replace
+theirs; between two libraries that never loaded each other, the one
+loaded later holds. When two such libraries hold different values for
+one name (two constants for one name and instance, or two sets of field
+keys, "Rocq ids", item 9), the `Require` prints a warning (named
+`lean-import-conflict`, in the category `lean-import`) that names the
+name and both libraries, and `Lean Print Ids` lists it; a later import
+uses the value that holds, and where the field keys differ, an import
+that declares the structure at a new instance, or an entry named after
+one of its fields, is refused with a message that names both libraries.
+An entry that a loaded library declared is not declared again: the
+import skips it (`Skipping duplicate declaration for <name> (already
+declared in <library>)`) and uses that library's constant. The parser
+state of a text export is kept per file, so a range import continues
+the earlier ranges of the same file; a library loaded in between that
+imported a range of the same file replaces that state with its own,
+like any other value. Two sibling libraries that each declare, beyond
+their common base, an instance of a base name that the base left
+undeclared, or the schemes of a predeclared type, hold two constants
+for one name and instance, and loading both warns.
+
 On the new path `BitVec`, `UInt32`, `Char`, `UInt32.size`,
 `Nat.isValidChar` and `Nat.pow` are imported from their own entries, as
 Lean defines them, and a string literal is translated as the term
@@ -459,9 +598,11 @@ What it changes:
   to closed `Nat` terms. Two terms that unfold to the same literal
   (`UInt32.size` and `4294967296`) are left to the kernel, which
   converts them without arithmetic.
-- The lemma `<entry>__nat_eq_<k>` (`Char_ofNatAux__nat_eq_1 :
-  UInt32.size = 2 ^ 32`, say) is declared before the entry, as a
-  constant the kernel checks like any other. For two `Nat` terms its
+- The lemma `<entry>__nat_eq_<k>` (`<entry>` the entry's Rocq id, "Rocq
+  ids", item 5; `Char_ofNatAux__nat_eq_1 : UInt32.size = 2 ^ 32`, say)
+  is declared before the entry, as a constant the kernel checks like any
+  other; when its id is already declared in the module, the lemma is
+  refused (the argument keeps Lean's term). For two `Nat` terms its
   proof goes through Rocq's binary `N` (`toN` and the lemmas after it
   in `src/Lean.v`): the export's own `Nat.add`, `Nat.mul` and
   `Nat.pow`, whose defining equations the kernel checks by
@@ -799,13 +940,18 @@ recursors as the 2 instantiations of the translated Lean recursor:
 To avoid these issues, we explicitly ask Coq for a term implementing
 the recursor with the expected dependency, then post-process it to fix
 universe and argument order. Since the result may not be compatible
-with `induction`'s expectation, we use our own suffixes `_indl` and
-`_recl` (`l` for `Lean`).
+with `induction`'s expectation, the import names it after Lean's
+recursor ("Rocq ids", item 5), and Rocq's own eliminators of the type
+(`PSum_rect`, `PSum_ind`, …) stay Rocq's: no id is one of their labels
+(item 3, condition (d)).
 
-Since we use `_indl` for the `Prop`-motive recursor, any `_inst`
-suffix corresponds to the instantiation of the inductive we eliminate.
-For instance `psum_inst3_indl` is instance 5 (all universes `Prop`) of
-`psum.rec`, its principal argument is of type `psum_inst3`.
+The scheme of the `Prop` motive is instance `2i + 1` of the recursor,
+and the scheme of the `Type` motive instance `2i`, `i` the instance of
+the inductive type it eliminates (instance `i` when Lean eliminates the
+type into `Prop` only). For instance `PSum_rec__s4s3i7` is
+instance 7 of `PSum.rec` (bit 0: the motive in SProp; bits 1 and 2:
+both universes of `PSum` in SProp), whose principal argument has type
+`PSum__i3`.
 
 # Experimental results
 

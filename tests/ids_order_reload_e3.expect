@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_e3_require.log.out	+	(Test.ids_order_saved_a); the two libraries never loaded each other
+ids_order_reload_e3_require.log.out	-	(Test.ids_order_saved_a2); the two libraries never loaded each other
+ids_order_reload_e3_require.log.out	-	met loading Test.ids_order_saved_a2
+ids_order_reload_e3_require.log.out	-	(Test.ids_order_saved_e3); the two libraries never loaded each other
+ids_order_reload_e3.log.out	-	Error at line

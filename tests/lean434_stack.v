@@ -11,4 +11,4 @@ From LeanImport Require Import Lean.
 Set Lean Error Mode "Fail".
 Redirect "lean434_stack.log" Lean Import "../dumps/lean434/tonat_le.ndjson".
 
-Check _private_Init_Data_String_Decode0_Char_toNat_le__proof_1_1.
+Check _private_Init_Data_String_Decode0_Char_toNat_le__proof_1_1__s8ls4s4s6s6n1s4s8ls10lll.

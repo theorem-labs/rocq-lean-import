@@ -93,8 +93,8 @@ Check RLI434B_gate_box.
 
 (* B-part: three runs of each budget entry, at its largest part (counters of this file at every part's default
    budget) - 1, at it and + 1, then the default. bud_and: its argument part
-   24,530 (its own part 1,042); bud_w: its argument part 78,000 (23,914); bud_fb: its argument part 19,870
-   (751); const_only: its own part 48,988 (its argument part 7,787) *)
+   24,530 (its own part 1,042); bud_w: its argument part 78,000 (23,910); bud_fb: its argument part 19,870
+   (752); const_only: its own part 48,988 (its argument part 7,792) *)
 Redirect "fin_transport_bitwise_bud_and_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17917 17928.
 Set Lean Transport Step Budget 24529.
 Redirect "fin_transport_bitwise_bud_and_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
@@ -115,11 +115,11 @@ Redirect "fin_transport_bitwise_bud_w_over.log" Succeed Lean Import "../dumps/le
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_bitwise_bud_w.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17966 17967.
 
-(* M2-budget: bud_fb also at N = D + F / 2: its argument part's debit D = 7,305 when the head reduction starts and
-   the reduction's own debit F = 610, so that the budget runs out inside it (after a reduction that gives no
-   value, fb_65's argument takes no step more). *)
+(* M2-budget: bud_fb also at N = D + F / 2: its argument part's debit D = 7,317 when the head reduction starts and
+   the reduction's own debit F = 610 (the counters' note at that reduction, in this file's order), so that the
+   budget runs out inside it (after a reduction that gives no value, fb_65's argument takes no step more). *)
 Redirect "fin_transport_bitwise_bud_fb_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17967 18158.
-Set Lean Transport Step Budget 7610.
+Set Lean Transport Step Budget 7622.
 Redirect "fin_transport_bitwise_bud_fb_whd.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.
 Set Lean Transport Step Budget 19869.
 Redirect "fin_transport_bitwise_bud_fb_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.

@@ -187,7 +187,7 @@ fin_transport_bitwise_const_only_stop.log.out	+	line 19217: RLI434B.const_only: 
 fin_transport_bitwise_const_only_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_const_only_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_const_only_stop.log.out	+	Done!
-fin_transport_bitwise_bud_fb_whd.log.out	+	line 18158: RLI434B.bud_fb: the transport pass stops: it needs more than 7610 steps
+fin_transport_bitwise_bud_fb_whd.log.out	+	line 18158: RLI434B.bud_fb: the transport pass stops: it needs more than 7622 steps
 fin_transport_bitwise_bud_fb_whd.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_fb_whd.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_fb_whd.log.out	+	Done!

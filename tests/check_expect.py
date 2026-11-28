@@ -5,8 +5,10 @@ check_expect.py <test>.expect...
     Check each file. Each line that is not blank or a "#" comment is "<log><TAB><polarity><TAB><text>":
     "+" the log holds the text, "-" it does not, "=" the log is exactly the text (in it, \\n is a line break
     and \\\\ a backslash), "<=N" two heap readings (below). <log> is a Redirect's output in the test's
-    directory (LOG_NAME). A missing file, a line that cannot be read, and a file with no such line (empty,
-    blank or comments only), fail like a failed assertion.
+    directory (LOG_NAME). A log is read as UTF-8 with each byte that is not well-formed UTF-8 kept as itself
+    (errors="surrogateescape": an export's raw bytes, which the importer echoes in a refusal, match nothing
+    but the same bytes), so the matching stays byte-exact. A missing file, an .expect line that cannot be
+    read, and a file with no such line (empty, blank or comments only), fail like a failed assertion.
 
 check_expect.py --rocq <rocq> <arguments>...
     The command tests/Makefile gives Rocq's makefile as ROCQ. Before `<rocq> compile ... <test>.v` it deletes
@@ -99,7 +101,7 @@ def check(spec):
             name, polarity, text, margin, exact = parsed
             if name not in logs:
                 try:
-                    logs[name] = (spec.parent / name).read_text(encoding="utf-8")
+                    logs[name] = (spec.parent / name).read_text(encoding="utf-8", errors="surrogateescape")
                 except (OSError, UnicodeError) as error:
                     logs[name] = error
             log = logs[name]

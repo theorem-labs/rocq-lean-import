@@ -119,16 +119,29 @@ let reserve state kind next =
       exprs = RRange.append state.exprs (Bound 0);
       refused_exprs = Int.Set.add next state.refused_exprs }
 
-let numbered_payload state l = function
+let numbered_payload state l next = function
   | [ "#NS"; base; cons ] ->
     let base = get_name state base in
-    let cons = N.append base cons in
+    let cons =
+      try N.append base cons
+      with N.Malformed_utf8 -> CErrors.user_err Pp.(str "the name " ++ int next ++ str " is not well-formed UTF-8")
+    in
     { state with names = RRange.append state.names cons }
   | [ "#NI"; base; cons ] ->
-    (* NI: private name. cons is an int, base is expected to be _private :: stuff
-       (true in lean stdlib, dunno elsewhere) *)
+    (* NI: a number component (Lean's private names). Its value is a non-empty string of decimal digits and
+       nothing else, as the NDJSON parser reads a version number ([LeanParseNdjson.version_triple]). *)
     let base = get_name state base in
-    let n = N.raw_append base cons in
+    let v =
+      if cons <> "" && String.for_all (fun c -> '0' <= c && c <= '9') cons then int_of_string_opt cons else None
+    in
+    let n =
+      match v with
+      | Some v -> N.append_num base v
+      | None ->
+        CErrors.user_err
+          Pp.(str "the number component " ++ str cons ++ str " of the name " ++ int next
+              ++ str " is not a string of decimal digits")
+    in
     { state with names = RRange.append state.names n }
   | [ "#US"; base ] ->
     let base = as_univ state base in
@@ -190,9 +203,9 @@ let numbered_payload state l = function
     { state with exprs = RRange.append state.exprs (String s) }
   | _ -> bad_line l
 
-let do_line ~lcnt state l =
+let do_line ?(announce = true) ~lcnt state l =
   let line_msg name =
-    Feedback.msg_info Pp.(str "line " ++ int lcnt ++ str ": " ++ N.pp name)
+    if announce then Feedback.msg_info Pp.(str "line " ++ int lcnt ++ str ": " ++ N.pp name)
   in
   (* Lean printing strangeness: sometimes we get double spaces (typically with INFIX) *)
   match
@@ -226,7 +239,8 @@ let do_line ~lcnt state l =
       List.map (fun (nctor, ty) -> (nctor, fix_ctor name nparams ty)) ctors
     in
     let univs = List.map (get_name state) univs in
-    let ind = { name; params; ty; ctors; univs } in
+    let recs = [ (N.append name "rec", List.length univs + 1) ] in
+    let ind = { name; params; ty; ctors; univs; recs } in
     (state, Some (Entry (Ind ind)))
   | [ "#QUOT" ] ->
     line_msg quot_name;
@@ -250,7 +264,7 @@ let do_line ~lcnt state l =
     in
     let kind = sequence l rest in
     expect_next state kind next;
-    (match numbered_payload state l rest with
+    (match numbered_payload state l next rest with
     | state -> (state, None)
     | exception e when not (CErrors.is_async e) ->
       let error = Exninfo.capture e in

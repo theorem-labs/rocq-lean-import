@@ -9,10 +9,10 @@ nat_transport_parts_entry_31486.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 
 nat_transport_parts_entry_31486.log.out	-	argument(s) transported
 nat_transport_parts_entry_31486.log.out	+	Skipping: Error at line 11238 (for Char.utf8Size_eq_one_iff)
 nat_transport_parts_entry_31486.log.out	+	Timed out after 10 s (Lean Entry Timeout)
-nat_transport_parts_entry_29623.log.out	+	line 11238: Char.utf8Size_eq_one_iff: the transport pass stops: it needs more than 29623 steps or a nesting deeper than 10000; the value is left as Lean's
-nat_transport_parts_entry_29623.log.out	-	argument(s) transported
-nat_transport_parts_entry_29623.log.out	+	Skipping: Error at line 11238 (for Char.utf8Size_eq_one_iff)
-nat_transport_parts_entry_29623.log.out	+	Timed out after 10 s (Lean Entry Timeout)
+nat_transport_parts_entry_29630.log.out	+	line 11238: Char.utf8Size_eq_one_iff: the transport pass stops: it needs more than 29630 steps or a nesting deeper than 10000; the value is left as Lean's
+nat_transport_parts_entry_29630.log.out	-	argument(s) transported
+nat_transport_parts_entry_29630.log.out	+	Skipping: Error at line 11238 (for Char.utf8Size_eq_one_iff)
+nat_transport_parts_entry_29630.log.out	+	Timed out after 10 s (Lean Entry Timeout)
 nat_transport_parts_arg_9699.log.out	+	line 11275: RLI434Fin.many127_1: 1 argument(s) transported (RLI434Fin_many127_1__nat_eq_1)
 nat_transport_parts_arg_9699.log.out	-	Error at line
 nat_transport_parts_arg_9698.log.out	+	line 11275: RLI434Fin.many127_1: 1 argument(s) transported (RLI434Fin_many127_1__nat_eq_1)

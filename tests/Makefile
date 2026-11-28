@@ -23,7 +23,13 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   relcast_lemma relcast_refused rocqchk_literal_below \
   rocqchk_literal_text string_literal_mk uint32_legacy_only \
   transport_check transport_walk transport_work uint32_transport_ofnatlt uint32_transport_shiftleft univ_undeclared \
-  utf8size_transport_one utf8size_transport_two
+  utf8size_transport_one utf8size_transport_two \
+  core ndjson_quot ids_injective ids_vectors ids_red ids_red_value ids_red_type ids_red_form ids_range ids_range_text \
+  ids_taken ids_order_earlier ids_order_later ids_order_reload_a ids_order_reload_b ids_order_reload_c \
+  ids_order_reload_d ids_order_reload_ab ids_order_reload_ba ids_order_reload_gh ids_order_reload_hg \
+  ids_order_reload_hg2 ids_order_reload_e1 ids_order_reload_e2 ids_order_reload_e3 ids_order_reload_f \
+  ids_order_reload_f2 ids_order_reload_i ids_order_reload_jk ids_order_saved_g ids_order_saved_h ids_order_saved_i \
+  ids_order_saved_e ids_order_saved_f ids_text_require ids_module ids_module2 ids_backtrack
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
 # those a goal names as <test>.vo. EXPECTS and ROCQCHKS share it.
 goal_tests = $(if $(or $(filter all,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),\
@@ -40,8 +46,27 @@ UNLISTED_EXPECTS = $(filter-out $(EXPECT_TESTS:=.expect),$(wildcard *.expect))
 # that passed did not write prints "ROCQCHK MISSING: tests/<test>.vo: ..." and fails it. ci/build-9.2-cut.sh
 # (rocqchk_tests) reads this list for the inventory's check:rocqchk rows: the line "ROCQCHK_TESTS :=" and the lines
 # a trailing backslash continues it with, and no other assignment to ROCQCHK_TESTS.
-ROCQCHK_TESTS := core lean434_bigint rocqchk_literal rocqchk_literal_below rocqchk_literal_over rocqchk_literal_text
+ROCQCHK_TESTS := core lean434_bigint rocqchk_literal rocqchk_literal_below rocqchk_literal_over rocqchk_literal_text \
+  ids_red ids_taken
 ROCQCHKS = $(call goal_tests,$(ROCQCHK_TESTS))
+
+# The saved library each test Requires, <test>:<library>, made a prerequisite of the test's .vo in Rocq's makefile
+# (SAVED_DEPS, its --eval options): coqdep does not read a Require inside a Redirect (13 of these lines), so
+# without them make -j could compile a test before the library it loads.
+SAVED_REQUIRES := ids_module2:ids_order_saved_a ids_order_reload_a:ids_order_saved_a \
+  ids_order_reload_ab:ids_order_saved_a ids_order_reload_ab:ids_order_saved_b ids_order_reload_b:ids_order_saved_b \
+  ids_order_reload_ba:ids_order_saved_a ids_order_reload_ba:ids_order_saved_b ids_order_reload_c:ids_order_saved_c \
+  ids_order_reload_d:ids_order_saved_b ids_order_reload_d:ids_order_saved_c ids_order_reload_e1:ids_order_saved_b \
+  ids_order_reload_e1:ids_order_saved_e ids_order_reload_e2:ids_order_saved_a ids_order_reload_e2:ids_order_saved_e \
+  ids_order_reload_e3:ids_order_saved_b ids_order_reload_e3:ids_order_saved_e3 ids_order_reload_f:ids_order_saved_f \
+  ids_order_reload_f2:ids_order_saved_f2 ids_order_reload_gh:ids_order_saved_g ids_order_reload_gh:ids_order_saved_h \
+  ids_order_reload_hg:ids_order_saved_g ids_order_reload_hg:ids_order_saved_h ids_order_reload_hg2:ids_order_saved_g \
+  ids_order_reload_hg2:ids_order_saved_h2 ids_order_reload_i:ids_order_saved_i ids_order_reload_jk:ids_order_saved_j \
+  ids_order_reload_jk:ids_order_saved_k ids_order_saved_a2:ids_order_saved_a ids_order_saved_e:ids_order_saved_a \
+  ids_order_saved_e:ids_order_saved_b ids_order_saved_e3:ids_order_saved_a2 ids_order_saved_e3:ids_order_saved_b \
+  ids_order_saved_f:ids_order_saved_a ids_order_saved_f2:ids_order_saved_a ids_order_saved_j:ids_order_saved_b \
+  ids_order_saved_k:ids_order_saved_b ids_text_require:ids_order_saved_t path_deferred_reload:path_deferred_saved
+SAVED_DEPS = $(foreach p,$(SAVED_REQUIRES),--eval='$(firstword $(subst :, ,$(p))).vo: $(lastword $(subst :, ,$(p))).vo')
 
 # Rocq's makefile compiles each test (its .vo, .vos and .vok rules) with $(ROCQ) compile. check_expect.py --rocq
 # runs that command after it deletes the logs of the test it compiles, so a log only an earlier compile wrote
@@ -52,8 +77,9 @@ submake: Makefile.rocq
 	  test -f $(DUMPS)/$$f.ndjson || \
 	    ( cd $(DUMPS) && python3 -m zipfile -e $$f.ndjson.zip $$(dirname $$f) ) || exit; \
 	done
+	@test -f ids_vectors.tsv || python3 -m zipfile -e ids_vectors.tsv.zip . || exit
 	@status=0; failed=0; \
-	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \
+	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq $(SAVED_DEPS) ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \
 	expects=''; for spec in $(EXPECTS); do \
 	  if [ $$status -eq 0 ] || [ -f "$${spec%.expect}.vo" ]; then expects="$$expects $$spec"; fi; \
 	done; \

@@ -24,7 +24,11 @@ Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "relcast_lib.log" Lean Import "../dumps/lean434/relcast.ndjson" 1 15434.
 
+(* theorem_closed's import takes 8.2 and 8.7 s in two runs of the whole suite at make -j2 (entry times, port of the
+   Rocq ids), against 10 s, so its limit is 30 s; the 10 s of every other case stays. *)
+Set Lean Entry Timeout 30.
 Redirect "relcast_theorem.log" Lean Import "../dumps/lean434/relcast.ndjson" 15434 15435.
+Set Lean Entry Timeout 10.
 Redirect "relcast_again.log" Lean Import "../dumps/lean434/relcast.ndjson" 15435 15437.
 Redirect "relcast_data.log" Lean Import "../dumps/lean434/relcast.ndjson" 15437 15441.
 
@@ -34,7 +38,11 @@ Redirect "relcast_data.log" Lean Import "../dumps/lean434/relcast.ndjson" 15437 
    65535 pair on the unary Nat. *)
 Redirect "relcast_aux_closed.log" Lean Import "../dumps/lean434/relcast.ndjson" 15441 15443.
 Redirect "relcast_aux_user.log" Lean Import "../dumps/lean434/relcast.ndjson" 15443 15448.
+(* reverse_closed's import takes 7.2 and 8.3 s in two runs of the whole suite at make -j2 (entry times) and timed out
+   at 10 s in two others, so its limit is 30 s; the limit of every other case stays 10 s. *)
+Set Lean Entry Timeout 30.
 Redirect "relcast_reverse_closed.log" Lean Import "../dumps/lean434/relcast.ndjson" 15448 15457.
+Set Lean Entry Timeout 10.
 Redirect "relcast_keep_sprop.log" Lean Import "../dumps/lean434/relcast.ndjson" 15457 15488.
 Redirect "relcast_body_type.log" Lean Import "../dumps/lean434/relcast.ndjson" 15505 15517.
 Redirect "relcast_beta_visible.log" Lean Import "../dumps/lean434/relcast.ndjson" 15517 15527.
@@ -64,8 +72,12 @@ Redirect "relcast_nat_only.log" Lean Import "../dumps/lean434/relcast.ndjson" 15
 Redirect "relcast_mixed_holes.log" Lean Import "../dumps/lean434/relcast.ndjson" 15776 15786.
 Redirect "relcast_fin_65536.log" Lean Import "../dumps/lean434/relcast.ndjson" 15786 15802.
 Redirect "relcast_fin_65537.log" Lean Import "../dumps/lean434/relcast.ndjson" 15802 15818.
+(* h_pair's and relhole_reverse's imports take 7.7 and 7.7 s, and 8.3 and 8.6 s, in two runs of the whole suite at
+   make -j2, against 10 s, so their limit is 30 s. *)
+Set Lean Entry Timeout 30.
 Redirect "relcast_h_pair.log" Lean Import "../dumps/lean434/relcast.ndjson" 15818 15825.
 Redirect "relcast_relhole_reverse.log" Lean Import "../dumps/lean434/relcast.ndjson" 15825 15840.
+Set Lean Entry Timeout 10.
 Redirect "relcast_relhole_no_fin.log" Lean Import "../dumps/lean434/relcast.ndjson" 15840 15853.
 Redirect "relcast_declared_B.log" Lean Import "../dumps/lean434/relcast.ndjson" 15853 15857.
 Redirect "relcast_no_trigger.log" Lean Import "../dumps/lean434/relcast.ndjson" 15857 15863.
@@ -127,13 +139,13 @@ Redirect "relcast_opaque_value.log" Lean Import "../dumps/lean434/relcast.ndjson
 Redirect "relcast_readable_value.log" Lean Import "../dumps/lean434/relcast.ndjson" 16692 16720.
 
 (* E-sort-other: sortpoly.{u}'s type has the sort u; both instances declared: RLI434RC_sortpoly (u a level,
-   a data definition: no relevant pass, its value Lean's) and RLI434RC_sortpoly_inst1 (u := SProp, a
+   a data definition: no relevant pass, its value Lean's) and RLI434RC_sortpoly__i1 (u := SProp, a
    proposition: the cast, the line). *)
 Set Lean Upfront Instantiation.
 Redirect "relcast_sortpoly.log" Lean Import "../dumps/lean434/relcast.ndjson" 16720 16733.
 Unset Lean Upfront Instantiation.
 Redirect "relcast_sortpoly_data.log" Print RLI434RC_sortpoly.
-Redirect "relcast_sortpoly_prop.log" Print RLI434RC_sortpoly_inst1.
+Redirect "relcast_sortpoly_prop.log" Print RLI434RC_sortpoly__i1.
 
 (* V-mismatch, record chains: ign ignores its arguments, so the pair at their second arguments is of two
    records (record_mismatch); the control has the W pair there. *)

@@ -1,0 +1,3 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_g.log.out	+	line 83: RLIN_Wk.(field).RLIN_Wk_v
+ids_order_saved_g_map.log.out	+	["RLIN","Wk"]	0	proj:0	RLIN_Wk_v	Test.ids_order_saved_g.RLIN_Wk_v

@@ -28,13 +28,11 @@ Unset Lean Transport Step Budget.
 Redirect "transport_work_poly_nat.log" Lean Import "../dumps/lean434/transport_work.ndjson" 883 884.
 Check RLI434W_poly_nat.
 
-(* W06a: search past both occupied generated names. *)
+(* W06a: both generated names of the entry's lemmas are occupied. The import never renames (README, "Rocq ids",
+   item 5): the lemma whose id is already declared in the module is refused, and the argument keeps Lean's value. *)
 Redirect "transport_work_names_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 884 900.
 Definition RLI434W_names__nat_eq_1 : unit := tt.
 Definition RLI434W_names__nat_eq_2 : unit := tt.
-Set Lean Transport Step Budget 308018.
-Redirect "transport_work_names_search.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 900 901.
-Unset Lean Transport Step Budget.
 Redirect "transport_work_names.log" Lean Import "../dumps/lean434/transport_work.ndjson" 900 901.
 Check RLI434W_names.
 
@@ -144,10 +142,10 @@ Check RLI434W_collision_fresh.
    part the pass stops (a pass without the get or the put charge casts there), and at that part it casts (a pass
    that pays more, as a chained table does, stops). *)
 Redirect "transport_work_collision_chain_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 10214 10421.
-Set Lean Transport Step Budget 81119.
+Set Lean Transport Step Budget 84372.
 Redirect "transport_work_collision_chain_stop.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 10421 10422.
 Unset Lean Transport Step Budget.
-Set Lean Transport Step Budget 81120.
+Set Lean Transport Step Budget 84373.
 Redirect "transport_work_collision_chain.log" Lean Import "../dumps/lean434/transport_work.ndjson" 10421 10422.
 Check RLI434W_collision_chain.
 Unset Lean Transport Step Budget.
@@ -177,20 +175,20 @@ Check RLI434W_normalize_fits.
    each entry runs under Succeed too, so that no lemma or declaration of these entries is left for the cases
    after them; its log line, written once the kernel has accepted the transported value, is the check. The
    own parts, from the counters of this file at every part's default budget:
-   instances_own 25,448, global_type_own 27,041, dependent_own 25,085, alias_own 24,995, result_own 25,272; no
-   argument part of these entries was above 5,948 there. *)
+   instances_own 25,430, global_type_own 27,021, dependent_own 25,057, alias_own 24,975, result_own 25,252; no
+   argument part of these entries was above 5,942 there. *)
 
 (* W02: the entry's view collects HAdd.hAdd, which the export has at two universes; the Fin value 4 + 3 reads
    it at Nat's instance. *)
 Redirect "transport_work_instances_own_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11771 11823.
-Set Lean Transport Step Budget 25447.
+Set Lean Transport Step Budget 25429.
 Redirect "transport_work_instances_own_collect.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11823 11824.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_instances_own.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11823 11824.
 
 (* W14a: the first scan reads the long declared type of the constructor Wide.mk. *)
 Redirect "transport_work_global_type_own_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11824 11839.
-Set Lean Transport Step Budget 27040.
+Set Lean Transport Step Budget 27020.
 Redirect "transport_work_global_type_own_constructor.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11839 11840.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_global_type_own.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11839 11840.
@@ -198,7 +196,7 @@ Redirect "transport_work_global_type_own.log" Succeed Lean Import "../dumps/lean
 (* W16: a dependent domain, a codomain exposed after the substitution of the arguments before it, and the
    first copy of the argument array; the one stop case serves each of these charges. *)
 Redirect "transport_work_dependent_own_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11840 11875.
-Set Lean Transport Step Budget 25084.
+Set Lean Transport Step Budget 25056.
 Redirect "transport_work_dependent_own_stop.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11875 11876.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_dependent_own.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11875 11876.
@@ -206,14 +204,14 @@ Redirect "transport_work_dependent_own.log" Succeed Lean Import "../dumps/lean43
 (* W18/W19a: the head's type is read and its product exposed through the alias Dep8; the one stop case serves
    the product exposure (W18) and the head's type read (W19a). *)
 Redirect "transport_work_alias_own_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11876 11891.
-Set Lean Transport Step Budget 24994.
+Set Lean Transport Step Budget 24974.
 Redirect "transport_work_alias_own_stop.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11891 11892.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_alias_own.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11891 11892.
 
 (* W20a: the result walk descends 80 leading binders to the proof it casts. *)
 Redirect "transport_work_result_own_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11892 11982.
-Set Lean Transport Step Budget 25271.
+Set Lean Transport Step Budget 25251.
 Redirect "transport_work_result_own_result.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11982 11983.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_result_own.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11982 11983.
@@ -234,7 +232,7 @@ Unset Lean Transport Step Budget.
 
 (* W11: an occupied physical slot records absence for the same nonconstant Nat.sub. *)
 Redirect "transport_work_shared_none_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11733 11770.
-Set Lean Transport Step Budget 13527.
+Set Lean Transport Step Budget 13518.
 Redirect "transport_work_shared_none.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11770 11771.
 Check RLI434W_shared_none.
 Unset Lean Transport Step Budget.

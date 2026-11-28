@@ -29,8 +29,8 @@ Redirect "litarith_refused.log" Lean Import "../dumps/lean434/litarith_planted.n
 Redirect "litarith_refused_shared.log" Lean Import "../dumps/lean434/litarith_planted.ndjson" 26051 26064.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
-Check RLI434L_mpf_a__proof_1__nat_eq_1.
-Check RLI434L_mpf_a__proof_2__nat_eq_1.
+Check RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
+Check RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
 Fail Check RLI434L_refused_hole__nat_eq_2.
 Fail Check RLI434L_refused_sub__nat_eq_1.
 Fail Check RLI434L_refused_twice__nat_eq_2.

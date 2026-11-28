@@ -132,8 +132,8 @@ Check RLI434L_s_head__nat_eq_1.
 Check RLI434L_s_param__nat_eq_1.
 Check RLI434L_values_differ_l__nat_eq_1.
 Check RLI434L_same_heads__nat_eq_1.
-Check RLI434L_mpf_a__proof_1__nat_eq_1.
-Check RLI434L_mpf_a__proof_2__nat_eq_1.
+Check RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
+Check RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
 Check RLI434L_rounds_16__nat_eq_4.
 Fail Check RLI434L_motive_proof__nat_eq_2.
 

@@ -126,8 +126,8 @@ Check RLI434L_z_ord__nat_eq_1.
 Check RLI434L_bits_1023__nat_eq_1.
 Check RLI434L_bits_1024__nat_eq_1.
 Check RLI434L_pow_1024b__nat_eq_2.
-Check RLI434L_mpf_a__proof_1__nat_eq_1.
-Check RLI434L_mpf_a__proof_2__nat_eq_1.
+Check RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
+Check RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
 Check RLI434L_mod_65536__nat_eq_2.
 Check RLI434L_mod_65537__nat_eq_2.
 Check RLI434L_mod_fn__nat_eq_2.
