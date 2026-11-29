@@ -1,6 +1,6 @@
 From LeanImport Require Import Lean ULiftCumulativeRegistration.
 
-(* README.md, "Rocq ids", item 10: an export that defines ULift.down, as every Lean 4 export does, in a module that
+(* README.md, "Rocq ids", item 10: an export that defines ULift.down, as an export that uses it does, in a module that
    loads ULiftCumulativeRegistration. dumps/lean434/transport_work.ndjson holds ULift (line 88) and ULift.down (line
    674): the import binds ULift at instance 0 to ULift_cumul and, with it, ULift.down to ULift_down_cumul; the
    export's ULift.down then declares it under its own id, ULift_down, which replaces that binding. Lean Print Ids shows

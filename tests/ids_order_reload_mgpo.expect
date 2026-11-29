@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_mgpo_require_f2.log.out	+	the entry RLIN.Wm.f of Test.ids_order_saved_mf2 is not in projection form, and the keys of RLIN.Wm from Test.ids_order_saved_m1 key its field 0 by name (RLIN.Wm.f, RLIN.Wm.g)
+ids_order_reload_mgpo.log.out	+	Skipping: Error at line 69 (for RLIN.useWmgp)
+ids_order_reload_mgpo.log.out	+	the keys of RLIN.Wm from Test.ids_order_saved_m1 key its field 0 by name
+ids_order_reload_mgpo_map.log.out	-	["RLIN","useWmgp"]
+ids_order_reload_mgpo_map.log.out	-	["RLIN","Wm","g"]	0

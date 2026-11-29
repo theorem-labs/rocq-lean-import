@@ -90,14 +90,18 @@ val fail_line : string -> int -> Pp.t -> 'a
 (** [fail_line f lnum why] fails with "line <lnum> of <f>: <why>": the failure at a line of a file that
     [Lean Check Ids Vectors] or [Lean Check Bindings] reads. *)
 
+val with_file : command:string -> string -> (in_channel -> 'a) -> 'a
+(** [with_file ~command f k]: [k] on the file [f] opened (binary), closed after [k] returns or raises; fails with
+    [command] (the command's name) and the system's message when [f] cannot be opened. [fold_vectors] and
+    [Lean Check Bindings] open their files with it. *)
+
 (** A line of a vector file: its four fields and [v_fail], the failure that names the line ([fail_line]). *)
 type vector_line = { v_fail : 'a. Pp.t -> 'a; v_name : string; v_inst : string; v_tag : string; v_target : string }
 
 val fold_vectors : command:string -> string -> (vector_line -> 'acc -> 'acc) -> 'acc -> int * 'acc
 (** [fold_vectors ~command f line acc], the one reader of the vector files: [line l] on each line [l] of the file [f]
     in order, [<name>\t<instance>\t<tag>\t<target>], from [acc]; fails, naming the line, at a line that has not four
-    fields, and with [command] (the command's name) when [f] cannot be opened. The number of lines and the last
-    [acc]. *)
+    fields, and with [command] when [f] cannot be opened ([with_file]). The number of lines and the last [acc]. *)
 
 val bound_tag : string -> string option
 (** [bound_tag tag]: [Some k] for a tag [bound:<k>], [k] the text after "bound:" (["-"] for [bound:-]); else
@@ -109,5 +113,5 @@ val check_vectors : binding:(LeanName.t -> int -> int option -> (string * int op
     id decodes to no object or is not the importer's id of its name, instance and tag, or, for a binding line
     ([bound:<k>]), whose library constant is not the one [binding name instance k] gives (the importer's
     registrations: the constant's full path and, for a constructor, its position; [k], a constructor's position,
-    [None] for [-]). A [-] line of a name [binding name instance None] binds, a constructor's too, fails too, and so
-    does a [bound:-] line of a constructor, which gives no position. Prints [vectors: <n> lines]. *)
+    [None] for [bound:-]). A [-] line of a name [binding name instance None] binds, a constructor's too, fails too,
+    and so does a [bound:-] line of a constructor, which gives no position. Prints [vectors: <n> lines]. *)

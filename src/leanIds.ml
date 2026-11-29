@@ -215,6 +215,11 @@ let pr_obj_key = function
 
 let fail_line f lnum why = CErrors.user_err Pp.(str "line " ++ int lnum ++ str " of " ++ str f ++ str ": " ++ why)
 
+let with_file ~command f k =
+  match open_in_bin f with
+  | exception Sys_error e -> CErrors.user_err Pp.(str command ++ str ": " ++ str e)
+  | ch -> LeanParseShared.with_channel ch k
+
 type vector_line = { v_fail : 'a. Pp.t -> 'a; v_name : string; v_inst : string; v_tag : string; v_target : string }
 
 let fold_vectors ~command f line acc =
@@ -228,9 +233,7 @@ let fold_vectors ~command f line acc =
         go ch (lnum + 1) (line { v_fail = fail; v_name; v_inst; v_tag; v_target } acc)
       | _ -> fail Pp.(str "not four fields separated by tabs"))
   in
-  match open_in_bin f with
-  | exception Sys_error e -> CErrors.user_err Pp.(str command ++ str ": " ++ str e)
-  | ch -> LeanParseShared.with_channel ch (fun ch -> go ch 1 acc)
+  with_file ~command f (fun ch -> go ch 1 acc)
 
 let bound_tag tg =
   if String.starts_with ~prefix:"bound:" tg then Some (String.sub tg 6 (String.length tg - 6)) else None

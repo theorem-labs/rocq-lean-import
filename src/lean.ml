@@ -705,6 +705,13 @@ let univ_entry a b =
    "is predeclared" messages print: the key after "lean.". *)
 let predeclared_key n i = (N.registration_key n i, Id.of_string (N.registration_name n i))
 
+(* The suffixes of a registration after the key of a name and instance: [legacy_suffix] for a pre-4.17 record of a
+   predeclared type ([UInt32] and [Char] on the legacy path: [get_predeclared_uint32], [get_predeclared_char] and the
+   rows of [predeclared_inds]); [cumul_suffix] for an inductive type predeclared as a cumulative definition and its
+   parts ([get_predeclared_ind_as_def], [cumul_part_ref], [bindings]). *)
+let legacy_suffix = ".legacy"
+let cumul_suffix = ".cumul"
+
 (* The predeclared lookups below read the registrations with
    [Rocqlib.lib_ref_opt]: a name that is not registered is not predeclared, and
    no handler can mistake another failure of the lookup (a [Control.Timeout] of
@@ -739,12 +746,12 @@ let ctor_first_field_head (ctors : (N.t * LeanExpr.expr) list) : N.t option =
   | _ -> None
 
 (** Like [get_predeclared_ind] but looks for an inductive predeclared as a
-    definition (using a ".cumul" suffix on the registration). Returns the
+    definition (using [cumul_suffix] on the registration). Returns the
     ConstRef of the predeclared definition. *)
 let get_predeclared_ind_as_def indn n i =
   if N.equal n (N.append_list N.anon indn) then
     let key, ind_name = predeclared_key n i in
-    let reg = key ^ ".cumul" in
+    let reg = key ^ cumul_suffix in
     match Rocqlib.lib_ref_opt reg with
     | None -> None
     | Some (ConstRef c) -> Some (ind_name, c)
@@ -803,10 +810,6 @@ type predeclared_paths = Both_paths | Legacy_path_only
 let on_current_path = function
   | Both_paths -> true
   | Legacy_path_only -> not (on_new_path ())
-
-(* The suffix of the registration of a pre-4.17 record of a predeclared type ([UInt32] and [Char] on the legacy path):
-   the lookups below and the rows of [predeclared_inds] read it from here. *)
-let legacy_suffix = ".legacy"
 
 (* Fin-headed ctor -> pre-4.17 [legacy_suffix] record; otherwise default. *)
 let get_predeclared_uint32 ~ctors indh n i =
@@ -898,24 +901,27 @@ let get_predeclared_ind_as_def_some n i =
 
 (* What a name the import binds to a constant of LeanImport is in Lean (README, "Rocq ids", item 10): [Bound_ctor k],
    the constructor at position [k] of its type. *)
-type bound_kind = Bound_type | Bound_ctor of int | Bound_proj | Bound_rec | Bound_def | Bound_quot
+type bound_kind = Bound_type | Bound_ctor of int | Bound_rec | Bound_def | Bound_quot
 
 (* The parts of an inductive type predeclared as a definition that the import binds with it at instance i
-   ([declare_ind]), each with what it is in Lean, the last component of its Lean name, its instance, and the suffix of
-   its registration after the key of that name at instance i and ".cumul" ([cumul_part_key]): the constructor [up]
-   (the import binds the export's constructor, whatever its name), [down], and the schemes of [rec] at j = 2i (a Type
-   motive) and 2i + 1 (an SProp motive). [bindings] lists each but [down]: an export that defines [ULift.down], as
-   every Lean 4 export does, declares it under its own id after the binding (README, "Rocq ids", item 10). *)
+   ([declare_ind]), each with what [bindings] lists it as ([None]: not listed), the last component of its Lean name,
+   its instance, the suffix of its registration after [cumul_suffix] ([cumul_part_ref]), and the index of the first
+   of the two universes Lean gives it (1 for the scheme with a Type motive, whose motive's universe comes first): the
+   constructor [up] (the import binds the export's constructor, whatever its name), [down], and the schemes of [rec]
+   at j = 2i (a Type motive) and 2i + 1 (an SProp motive). [bindings] does not list [down]: an export that uses
+   [ULift.down] defines it, and declares it under its own id after the binding (README, "Rocq ids", item 10). *)
 let cumul_parts i =
   [
-    (Bound_ctor 0, "up", i, "");
-    (Bound_proj, "down", i, "");
-    (Bound_rec, "rec", 2 * i, "");
-    (Bound_rec, "rec", (2 * i) + 1, ".ind");
+    (Some (Bound_ctor 0), "up", i, "", 0);
+    (None, "down", i, "", 0);
+    (Some Bound_rec, "rec", 2 * i, "", 1);
+    (Some Bound_rec, "rec", (2 * i) + 1, ".ind", 0);
   ]
 
-(* The registration of the part [last] of [cumul_parts] of the predeclared [n] at instance [i], with its [suffix]. *)
-let cumul_part_key n i last suffix = N.registration_key (N.append n last) i ^ ".cumul" ^ suffix
+(* The constant registered for the part [last] of [cumul_parts] of the predeclared [n] at instance [i], with its
+   [suffix] ([Rocqlib.lib_ref]: a missing registration fails), the one lookup of [declare_ind] and [bindings]. *)
+let cumul_part_ref n i last suffix =
+  Rocqlib.lib_ref (N.registration_key (N.append n last) i ^ cumul_suffix ^ suffix)
 
 (* The rows of the predeclared definitions: the kind, the Lean name and the paths the row applies on. *)
 let predeclared_defs =
@@ -1042,12 +1048,13 @@ type key_conflict_kind =
 
 (* S -> the library whose keys or entry were replaced, the library whose keys hold, the names S.f either keys by
    name or holds as an entry, the kind of the first conflict a merge met for S (see [merge]), and the exempt
-   entries: the saved entries of S and of these names that a merge recording the conflict found, each the first time
-   it found it ([key_conflict_recorder]). An import then refuses S at a new instance ([keys_of]) and an entry of
-   these names ([key_conflict_check]), but not instance 0 of an exempt name: without lazy mode the library of its
+   entries: one saved entry per name, of S and of these names, that a merge recording the conflict exempted, the
+   latest such merge's ([key_conflict_recorder]). An import then refuses S at a new instance ([keys_of]) and an entry
+   of these names ([key_conflict_check]), but not instance 0 of an exempt name: without lazy mode the library of its
    entry declared it when it saved the entry, so the import declares it from the exempt entry, as then (README, "Rocq
    ids", item 9; [exempt_entry]); in lazy mode in the importing module, which refuses it when it holds its id already
-   ([refuse_taken]: S's projection declared there), where without lazy mode the entry's own module declared it. *)
+   ([refuse_taken]: S.f's id held by the projection of S declared there, or the projection's id of S held by S.f
+   declared there), where without lazy mode the entry's own module declared it. *)
 type key_conflict = {
   replaced : origin;
   holding : origin;
@@ -2010,26 +2017,23 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
       let s = Universe.make (Level.var s_idx) in
       [ Universe.super s; Universe.sup (Universe.super r) (Universe.super s) ]
     in
-    let algs_2 = algs_of 0 1 in
-    let algs_rec = algs_of 1 2 in
-    let inst = { ref = GlobRef.ConstRef c; algs = algs_2 } in
-    (* The parts of [cumul_parts], the Type scheme at j = 2i with [algs_rec]. *)
+    let inst = { ref = GlobRef.ConstRef c; algs = algs_of 0 1 } in
+    (* The parts of [cumul_parts], each with the universes of its first universe index. *)
     let parts =
       List.map
-        (fun (kind, last, j, suffix) ->
-          let algs = match kind with Bound_rec when j = 2 * i -> algs_rec | _ -> algs_2 in
-          (kind, N.append n last, j, { ref = Rocqlib.lib_ref (cumul_part_key n i last suffix); algs }))
+        (fun (kind, last, j, suffix, r) ->
+          (kind, N.append n last, j, { ref = cumul_part_ref n i last suffix; algs = algs_of r (r + 1) }))
         (cumul_parts i)
     in
-    let up = List.filter_map (function (Bound_ctor _, _, _, part) -> Some part | _ -> None) parts in
+    let up = List.filter_map (function (Some (Bound_ctor _), _, _, part) -> Some part | _ -> None) parts in
     check_predeclared_ind ind i ~nparams:None ~ctors:up inst;
     add_declared n i inst;
     List.iter
       (fun (kind, m, j, part) ->
         match kind with
         (* The export's constructor (Lean's [ULift.up]), bound to ULift_up_cumul. *)
-        | Bound_ctor _ -> List.iter (fun (cname, _) -> add_declared cname j part) ctors
-        | Bound_type | Bound_proj | Bound_rec | Bound_def | Bound_quot -> add_declared m j part)
+        | Some (Bound_ctor _) -> List.iter (fun (cname, _) -> add_declared cname j part) ctors
+        | _ -> add_declared m j part)
       parts;
     inst
   | None ->
@@ -3220,16 +3224,27 @@ let union_n f a b = N.Map.union (fun k x y -> Some (f k x y)) a b
 
 (* The key conflict record [head] with the names and the exempt entries of [other] joined in, [head]'s exempt entry
    kept for a name both exempt. *)
-let join head other =
+let join_conflict head other =
   { head with names = N.Set.union other.names head.names; exempt = union_n (fun _ _ e -> e) other.exempt head.exempt }
 
-(* [exempt] with the saved entry of the Lean name [n], in this module or in a loaded library, when [exempt] does not
-   hold that entry yet: none for [n], or one of another library ([key_conflict_recorder]). *)
-let exempt_saved n (exempt : saved_entry N.Map.t) =
-  match (N.Map.find_opt n !entries, N.Map.find_opt n exempt) with
-  | Some e, Some e0 when DirPath.equal e0.lib e.lib -> exempt
-  | Some e, _ -> N.Map.add n e exempt
-  | None, _ -> exempt
+(* [exempt] with the saved entry of the Lean name [n] (S or a name S.f of the record of S), in this module or in a
+   loaded library, when [exempt] does not hold that entry yet (none for [n], or one of another library) and either
+   the record did not hold [n] before ([held]: S and the names of the record there was, empty for a new record), or
+   the merge brings that entry ([brought], its changed entries) and [leaf], the record of S that the bringing library
+   saved itself, if any, does not name [n] without exempting that entry ([key_conflict_recorder]). *)
+let exempt_saved ~s ~held ~brought ~(leaf : key_conflict option) n (exempt : saved_entry N.Map.t) =
+  match N.Map.find_opt n !entries with
+  | None -> exempt
+  | Some e ->
+    let exempts r =
+      match N.Map.find_opt n r with Some (e0 : saved_entry) -> DirPath.equal e0.lib e.lib | None -> false
+    in
+    let leaf_refuses =
+      match leaf with Some r -> (N.equal n s || N.Set.mem n r.names) && not (exempts r.exempt) | None -> false
+    in
+    if exempts exempt then exempt
+    else if (not (N.Set.mem n held)) || (N.Map.mem n brought && not leaf_refuses) then N.Map.add n e exempt
+    else exempt
 
 (* The test of a conflict met loading the library [l]: whether [l] saw, transitively, the library [d] of the value
    it replaces: [l] is [d] or the current unit (its own leaves: [cache], [End M]), or [d] is in the closure of
@@ -3265,23 +3280,29 @@ let merge_declared ~l ~saw incoming =
           a b)
       !declared incoming
 
-(* The recorder of the key conflicts of one merge, loading the library [l]: [key_conflict s ~replaced ~holding
-   ~names ~kind ~warn] records in [key_conflicts] that the keys of S conflict, between the libraries [replaced] and
-   [holding] (the first pair this merge meets for S, with its [kind]), on the names S.f [names] and those S's record
-   already holds (each of them refused later, [key_conflict_check]); and it warns when [warn], once per S. The
-   record exempts instance 0 of S and of each of its names whose saved entry, in this module or in a loaded library,
-   it does not exempt yet ([exempt_saved]), a name it held before too when a library loaded since brought the entry:
-   that entry was saved before its library met the conflict (else its keys would key by index, or check (B) would
-   have refused it at save), and without lazy mode its library declared instance 0 then. *)
-let key_conflict_recorder l =
+(* The recorder of the key conflicts of one merge, loading the library [l], whose changed entries are [brought] and
+   whose own records of key conflicts are [leaf_conflicts]: [key_conflict s ~replaced ~holding ~names ~kind ~warn]
+   records in [key_conflicts] that the keys of S conflict, between the libraries [replaced] and [holding] (the first
+   pair this merge meets for S, with its [kind]), on the names S.f [names] and those S's record already holds (each
+   of them refused later, [key_conflict_check]); and it warns when [warn], once per S. The record exempts instance 0
+   of S and of each of its names that it did not hold before and that has a saved entry, in this module or in a
+   loaded library, and of each name it held before whose entry this merge brings, unless the bringing library's own
+   record of S names that entry unexempted ([exempt_saved]): that entry was saved before its library met the
+   conflict (else its keys would key by index, or check (B) would have refused it at save), and without lazy mode
+   its library declared instance 0 then. An entry the module saved while it held the record stays unexempted, as
+   without lazy mode, where [key_conflict_check] refused it when it was saved. *)
+let key_conflict_recorder l ~brought ~leaf_conflicts =
   let recorded = ref N.Set.empty in
   fun s ~replaced ~holding ~names ~kind ~warn ->
     let c = { replaced; holding; names; kind; exempt = N.Map.empty } in
+    let c0 = N.Map.find_opt s !key_conflicts in
     let c =
-      match N.Map.find_opt s !key_conflicts with
-      | Some c0 -> if N.Set.mem s !recorded then join c0 c else join c c0
+      match c0 with
+      | Some c0 -> if N.Set.mem s !recorded then join_conflict c0 c else join_conflict c c0
       | None -> c
     in
+    let held = match c0 with Some c0 -> N.Set.add s c0.names | None -> N.Set.empty in
+    let exempt_saved = exempt_saved ~s ~held ~brought ~leaf:(N.Map.find_opt s leaf_conflicts) in
     let c = { c with exempt = N.Set.fold exempt_saved (N.Set.add s c.names) c.exempt } in
     key_conflicts := N.Map.add s c !key_conflicts;
     if warn && not (N.Set.mem s !recorded) then begin
@@ -3400,7 +3421,7 @@ let merge { lib = l; maps = lm } =
   in
   merge_declared ~l ~saw lm.m_declared;
   entries := union_n (fun _ _ y -> y) !entries lm.m_entries;
-  let key_conflict = key_conflict_recorder l in
+  let key_conflict = key_conflict_recorder l ~brought:changed_entries ~leaf_conflicts:lm.m_key_conflicts in
   merge_field_keys ~saw ~key_conflict lm.m_field_keys;
   N.Map.iter
     (fun s (old, now) -> record_differing_keys ~saw ~key_conflict ~kind:Decided_keys s old now)
@@ -3409,8 +3430,8 @@ let merge { lib = l; maps = lm } =
   squash_info := union_n (fun _ _ y -> y) !squash_info lm.m_squash_info;
   height_cache := union_n (fun _ _ y -> y) !height_cache lm.m_heights;
   text_states := CString.Map.union (fun _ _ y -> Some y) !text_states lm.m_text_states;
-  (* A record of the leaf replaces the one there, the names and the exempt entries of both joined ([join]). *)
-  key_conflicts := union_n (fun _ c0 c -> join c c0) !key_conflicts lm.m_key_conflicts;
+  (* A record of the leaf replaces the one there, the names and the exempt entries of both joined ([join_conflict]). *)
+  key_conflicts := union_n (fun _ c0 c -> join_conflict c c0) !key_conflicts lm.m_key_conflicts;
   instance_conflicts :=
     union_n (fun _ a b -> Int.Map.union (fun _ _ y -> Some y) a b) !instance_conflicts lm.m_instance_conflicts;
   check_b ~saw ~key_conflict ~changed_keys ~changed_entries;
@@ -3504,11 +3525,13 @@ type binding = { b_name : N.t; b_inst : int; b_kind : bound_kind; b_target : Glo
    registration it would read, each with the import's own lookup at that instance: each predeclared inductive type
    ([predeclared_inds], [get_predeclared_ind_suffixed] at each registration its lookup reads, two for [UInt32] and for
    [Char] on the legacy path) and its constructors in order; each inductive type predeclared as a definition
-   ([predeclared_inds_as_def], [get_predeclared_ind_as_def]: ULift) with its parts but [down] ([cumul_parts], read as
-   [declare_ind] reads them); each predeclared definition ([predeclared_defs], [get_predeclared_def]); and the
-   quotient's entries ([quots], [quot_ref], as [declare_quot]). So a registration the import refuses is refused here
-   with the same message, and a missing one fails here as it fails the import. [Lean Print Bindings] prints them,
-   [vector_binding] reads them. *)
+   ([predeclared_inds_as_def], [get_predeclared_ind_as_def]: ULift) with the parts of [cumul_parts] it lists, each
+   part's registration looked up as [declare_ind] looks it up, [down]'s too; each predeclared definition
+   ([predeclared_defs], [get_predeclared_def]); and the quotient's entries ([quots], [quot_ref], as [declare_quot]).
+   So a registration the import refuses is refused here with the same message, and a missing registration of a part
+   or of a quotient entry fails here as it fails the import. Without [lean.Quot] the list has no quotient line, where
+   the import refuses the quotient's entry, or skips it under Lean Skip Missing Quotient (on by default). [Lean Print
+   Bindings] prints them, [vector_binding] reads them. *)
 let bindings () =
   let refs = Rocqlib.get_lib_refs () in
   (* Each instance [i] at which [N.registration_key n i ^ suffix] is registered, in order, with what [lookup i] gives
@@ -3574,14 +3597,13 @@ let bindings () =
           (fun (b_inst, (_, c)) ->
             { b_name = n; b_inst; b_kind = Bound_type; b_target = GlobRef.ConstRef c; b_paths = Both_paths }
             :: List.filter_map
-                 (fun (b_kind, last, j, suffix) ->
-                   match b_kind with
-                   | Bound_proj -> None (* [down]: see [cumul_parts] *)
-                   | Bound_type | Bound_ctor _ | Bound_rec | Bound_def | Bound_quot ->
-                     let b_target = Rocqlib.lib_ref (cumul_part_key n b_inst last suffix) in
-                     Some { b_name = N.append n last; b_inst = j; b_kind; b_target; b_paths = Both_paths })
+                 (fun (kind, last, j, suffix, _) ->
+                   let b_target = cumul_part_ref n b_inst last suffix in
+                   Option.map
+                     (fun b_kind -> { b_name = N.append n last; b_inst = j; b_kind; b_target; b_paths = Both_paths })
+                     kind)
                  (cumul_parts b_inst))
-          (registered n ".cumul" (get_predeclared_ind_as_def h n)))
+          (registered n cumul_suffix (get_predeclared_ind_as_def h n)))
       predeclared_inds_as_def
   in
   let defs =
@@ -3615,20 +3637,21 @@ let new_path_bindings bs =
    constructor, its position in its type. [k]: for a [bound:<k>] line, the position, the import binding the export's
    constructors in order (the constructor at [k] of the type the prefix of [n] names); [None] for any other line, the
    name looked up as it is, a constructor's too, so that a [-] line or a [bound:-] line of a bound constructor fails.
-   [None] when the import declares [n] at [i] under its own id, as it does a field S.f of a predeclared record, in
+   No binding when the import declares [n] at [i] under its own id, as it does a field S.f of a predeclared record, in
    either form: no key of S reaches [proj_keys] ([predeclared_at_0]). *)
 let vector_binding () =
   let ctors = Hashtbl.create 16 and named = Hashtbl.create 64 in
   List.iter
     (fun { b_name; b_inst; b_kind; b_target; _ } ->
       let target = path_of_ref b_target in
-      let pos =
-        match b_kind with Bound_ctor k -> Some k | Bound_type | Bound_proj | Bound_rec | Bound_def | Bound_quot -> None
-      in
+      let pos = match b_kind with Bound_ctor k -> Some k | Bound_type | Bound_rec | Bound_def | Bound_quot -> None in
       Hashtbl.replace named (b_name, b_inst) (target, pos);
-      match (pos, N.split_last b_name) with
-      | Some k, Some (s, _) -> Hashtbl.replace ctors (s, b_inst, k) target
-      | (Some _ | None), _ -> ())
+      Option.iter
+        (fun k ->
+          match N.split_last b_name with
+          | Some (s, _) -> Hashtbl.replace ctors (s, b_inst, k) target
+          | None -> CErrors.anomaly Pp.(str "the bound constructor " ++ N.pp b_name ++ str " has no type name."))
+        pos)
     (new_path_bindings (bindings ()));
   fun n i k ->
     match k with
@@ -3668,7 +3691,6 @@ let binding_header = "name\tinstance\tkind\tk\ttarget\tpath\tcondition"
 let kind_fields = function
   | Bound_type -> ("type", "-")
   | Bound_ctor k -> ("constructor", string_of_int k)
-  | Bound_proj -> ("projection", "-")
   | Bound_rec -> ("recursor", "-")
   | Bound_def -> ("definition", "-")
   | Bound_quot -> ("quotient", "-")
@@ -3702,9 +3724,7 @@ let check_bindings file vectors =
     Buffer.contents b
   in
   let got =
-    match open_in_bin file with
-    | exception Sys_error e -> CErrors.user_err Pp.(str "Lean Check Bindings: " ++ str e)
-    | ch -> LeanParseShared.with_channel ch (fun ch -> really_input_string ch (in_channel_length ch))
+    with_file ~command:"Lean Check Bindings" file (fun ch -> really_input_string ch (in_channel_length ch))
   in
   (if not (String.equal got expected) then
      let rec first lnum ls gs =
