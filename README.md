@@ -1056,8 +1056,10 @@ tree is larger, the import refuses the entry with the message `Lean
 Transport Check Charges: <builder>
 built a proof of <n> nodes for <m> steps charged` (or `for <m> its
 size`). Off, no tree is counted. On, no step changes, but each check
-walks the tree built (a tree counted once in an entry is not walked
-again in it: the counts are kept, by term, until the entry ends), so an
+walks the tree built (the counts are kept, by term, until the entry
+ends, so a tree counted once is not walked again in it; of a run of
+successors, only its top and its end are kept, and a term that starts
+inside a counted run walks that part of the run again, once per level), so an
 import takes longer, and an entry near the Lean Entry Timeout can reach
 it. `Unset Lean Transport Check Charges.`
 restores the default. `tests/litarith_check.v` imports the

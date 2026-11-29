@@ -778,8 +778,8 @@ and compute st r depth c =
   | None -> (None, false)
   | Some f -> (
     let value = value_rem st r (depth + 1) in
-    (* the operation [z] on the operands [a] and [b], [a] read first, as the reads were before the [%] flag: the
-       order moves the memo's evictions (a long literal's suffixes share its slots), and this one keeps them *)
+    (* the operation [z] on the operands [a] and [b], [a] read before [b]: the order decides which suffixes the memo
+       evicts (a long literal's suffixes share its slots), and the step pins are measured with it *)
     let binary z args =
       let a, b = operands args in
       let va, ra = value a in
@@ -1542,14 +1542,16 @@ let nat_eq_proof st r depth x y () =
   | _ -> None
 
 (* The lemma [x = y] at Nat by the reader [r]'s certificates, as a term: its statement charged ([nat_statement]),
-   and the lemma's constant, a node with no universe, charged when it is returned, so that a builder that places
-   it pays nothing for it ([ec_proof], [decide_lemma], [dvd_proof]). *)
+   and the lemma's constant, a node with no universe, charged when it is returned and, with the option on, checked
+   as [nat_lemma]'s ([Check.check_built]), so that a builder that places it pays nothing for it ([ec_proof],
+   [decide_lemma], [dvd_proof]). *)
 let nat_lemma st r depth x y =
   nat_statement st "nat_lemma (its statement)" x y;
   Option.map
     (fun c ->
+      let mark = Check.mark st.ch in
       C.tick st.ch 1;
-      Constr.mkConstU (c, UVars.Instance.empty))
+      Check.check_built "nat_lemma" (Check.charged_since st.ch mark) (Constr.mkConstU (c, UVars.Instance.empty)))
     (eq_lemma st depth x y (nat_eq_proof st r depth x y))
 
 (* The unary literal [Nat_succ^v Nat_zero] of [v], a value below [fin_ceiling]: its [v] steps charged before
@@ -2359,9 +2361,9 @@ let rec ec_canon st ls ev depth c =
    or more or an operand is held (a representative of the round, [is_rep]); an operand that is a literal in
    another form ([OfNat.ofNat Nat 8 _]) or a small operation is no held operand, as [hold_op] evaluates both to
    literals. An operand's value read through a [%] is none ([value_no_rem]): a [%] reaches a representative only
-   through [hold_op], where the evaluation evaluates it and [certify_mod] proves its value; one in a parameter, a
-   type or a proof is never held, nor an operation over it ([held_ops] stops the pair at it). The representative
-   of [f] on the operands' values, [c] itself when neither operand changes. *)
+   through [hold_op], where the evaluation evaluates it and [certify_mod] proves its value; what becomes of one in a
+   parameter, a type or a proof is [held_ops]' rule of a [%]. The representative of [f] on the operands' values, [c]
+   itself when neither operand changes. *)
 and canon_held st ls ev depth c z fa fb =
   let h, args = Constr.decompose_app c in
   match Constr.kind h with
@@ -2594,13 +2596,15 @@ let le_proof st ls depth x y =
 (* The held operations of the normal form [c] that [ec_eval] replaces: each maximal closed application of a held
    function, held [decide] or representative of a class function's form ([ev_reps]), whose value [held_value]
    gives, anywhere in [c] (under binders, in parameters, types and proofs too); a held function applied to two
-   operands only as [canon_held] holds it (an operand or the value [hold_min] or more, or an operand a
-   representative), so that a small one in a parameter, a proof or a type ([Nat.pow 2 8] in a [Fin]'s bound and its
-   [decide] proof) is not abstracted by a motive that holds it where the kernel needs its value. [Eval_stop] at a
-   valued [Nat.mod] that is not a representative, however small: only one [ev_head] held, at a position the
-   evaluation evaluates, gets its value proved ([certify_mod]); one in a parameter, a type or a proof could leave
-   the motive ill-typed. Each node charged, closedness by [C.closed], one step for each operation or representative
-   an occurrence is compared with. *)
+   operands only as [canon_held] holds it (no operand read through a [%], and an operand or the value [hold_min] or
+   more, or an operand a representative), so that a small one in a parameter, a proof or a type ([Nat.pow 2 8] in a
+   [Fin]'s bound and its [decide] proof) is not abstracted by a motive that holds it where the kernel needs its
+   value. The rule of a [%]: [Eval_stop] at a valued two-argument [Nat.mod] that is not a representative, however
+   small: only one [ev_head] held, at a position the evaluation evaluates, gets its value proved ([certify_mod]); one
+   in a parameter, a type or a proof could leave the motive ill-typed. An operation over any other [%] (a class form
+   [HMod.hMod], or a constant whose value reads one) is neither held nor stopped: neither it nor that [%] is a
+   candidate with a value, so the walk goes into them, and the pair goes on (row mod_param_cls). Each node charged,
+   closedness by [C.closed], one step for each operation or representative an occurrence is compared with. *)
 let rec held_ops st ls ev depth c =
   let acc = ref [] in
   let rec walk depth c =
@@ -2643,7 +2647,7 @@ let rec held_ops st ls ev depth c =
    hold (the operands and the value below [hold_min], neither operand a representative), its operands compared with
    the representatives only when asked. A held function with an operand read through a [%] ([value_rem]) has a
    value only when it is a representative ([hold_op]'s, where the evaluation evaluates it), as [canon_held] holds
-   no other: [held_ops] then walks into it and stops the pair at the [%]. *)
+   no other; [held_ops] then walks into its operands (its rule of a [%]). *)
 and held_value st ls ev depth c =
   let never () = false in
   match Constr.kind c with

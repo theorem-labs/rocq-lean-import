@@ -289,5 +289,8 @@ Redirect "litarith_budget_bud_total_s.log" Lean Import "../dumps/lean434/litarit
    round waits through a chain (cond's match on isz's, on the held 65536 - 1) and evaluates rz 1200 (1200 turns of a
    recursor, to 0), and whose second round evaluates rz 1200 again, once isz is decided. Each round alone stays
    under the cap and the two together pass it, so the pair is declined (no lemma, no line; the kernel converts the
-   two terms): the cap counts every round of the pair, a chain's included. *)
+   two terms): the cap counts every round of the pair, a chain's included. As at pl_add_100, the row asserts only
+   that no cast happens (no transported line, no stop line), not why. That is enough because a decline at the cap
+   writes no line to assert, and the cap's one outcome is the cast it prevents: a cap that restarts after the chain
+   lets this pair cast (the mutant a3-cap-chain turns the row red). A decline for any other cause passes it too. *)
 Redirect "litarith_budget_chain_reset.log" Lean Import "../dumps/lean434/litarith.ndjson" 27762 27788.
