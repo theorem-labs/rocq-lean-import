@@ -10,10 +10,10 @@ From LeanImport Require Import Lean.
      RLI434N.nest_1000 : forall v : UInt32, v <= UInt32.ofNatLT 127 _ -> v <= 127 /\ v <= RLI434N.idB N
        := fun v h => And.intro _ _ h (RLI434N.axNest v).
    The pass casts h along RLI434N_nest_1000__nat_eq_1 and finds no Fin pair in idA N against idB N; the kernel
-   converts that argument at once. On the Rocq 9.2 cut the entry's own part takes 9,097 steps and that argument
-   27,251, its largest part (with literal arithmetic's evaluation of the pair; counters of this file); a pass that
+   converts that argument at once. On the Rocq 9.2 cut the entry's own part takes 6,189 steps and that argument
+   27,247, its largest part (with literal arithmetic's evaluation of the pair; counters of this file); a pass that
    followed the nest to its end (no step reserved for a projection before its subject) would take more for it
-   (938 more, measured on an earlier source). At the budget below, 27,251, such a pass would stop for the whole
+   (938 more, measured on an earlier source). At the budget below, 27,247, such a pass would stop for the whole
    entry, and its cast of h would be lost (the kernel then takes far longer than the 10 s limit). The budget
    applies to this entry only: the lines before it import at the default, but for RLI434N.cast_127 (export line
    8503), which is read and not imported. On an importer without the option the Set line only warns, and the
@@ -24,7 +24,7 @@ Set Lean Entry Timeout 10.
 Redirect "fin_transport_nest_base.log" Lean Import "../dumps/lean434/fin_nest.ndjson" 1 8503.
 Redirect "fin_transport_nest_rest.log" Lean Import "../dumps/lean434/fin_nest.ndjson" 8504 10564.
 
-Set Lean Transport Step Budget 27251.
+Set Lean Transport Step Budget 27247.
 Redirect "fin_transport_nest.log" Lean Import "../dumps/lean434/fin_nest.ndjson" 10564.
 
 Check RLI434N_nest_1000.

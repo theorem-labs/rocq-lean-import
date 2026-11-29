@@ -6,7 +6,7 @@ From LeanImport Require Import Lean.
    RLI434B.bud_fb (tests/fin_transport_bitwise.v), and the Fin value of its right side is a head reduction of 66
    steps, past the cap of 64, each level of which substitutes a ballast of 1,000 nodes at two places. From the
    counters of this file at the default budget: the argument part's debit when the reduction starts is D = 12,325,
-   the reduction's own debit F = 27,564, and the argument takes R = 8,468 steps after the reduction gives no value.
+   the reduction's own debit F = 27,564, and the argument takes R = 8,333 steps after the reduction gives no value.
    At N = D + F / 2 = 26,107 the budget runs out inside the reduction and the pass stops; a pass that ended the
    reduction there with no value, giving the part back the steps it took, would take R <= N - D steps more and not
    stop. *)

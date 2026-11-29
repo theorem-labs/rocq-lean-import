@@ -93,14 +93,14 @@ Check RLI434B_gate_box.
 
 (* B-part: three runs of each budget entry, at its largest part (counters of this file at every part's default
    budget) - 1, at it and + 1, then the default. bud_and: its argument part
-   24,530 (its own part 1,042); bud_w: its argument part 78,000 (23,910); bud_fb: its argument part 19,870
-   (752); const_only: its own part 48,988 (its argument part 7,792) *)
+   24,537 (its own part 1,043); bud_w: its argument part 78,000 (23,911); bud_fb: its argument part 19,889
+   (753); const_only: its own part 48,969 (its argument part 9,300) *)
 Redirect "fin_transport_bitwise_bud_and_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17917 17928.
-Set Lean Transport Step Budget 24529.
+Set Lean Transport Step Budget 24536.
 Redirect "fin_transport_bitwise_bud_and_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
-Set Lean Transport Step Budget 24530.
+Set Lean Transport Step Budget 24537.
 Redirect "fin_transport_bitwise_bud_and_part.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
-Set Lean Transport Step Budget 24531.
+Set Lean Transport Step Budget 24538.
 Redirect "fin_transport_bitwise_bud_and_over.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_bitwise_bud_and.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
@@ -121,21 +121,21 @@ Redirect "fin_transport_bitwise_bud_w.log" Lean Import "../dumps/lean434/bitwise
 Redirect "fin_transport_bitwise_bud_fb_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17967 18158.
 Set Lean Transport Step Budget 7622.
 Redirect "fin_transport_bitwise_bud_fb_whd.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.
-Set Lean Transport Step Budget 19869.
+Set Lean Transport Step Budget 19888.
 Redirect "fin_transport_bitwise_bud_fb_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.
-Set Lean Transport Step Budget 19870.
+Set Lean Transport Step Budget 19889.
 Redirect "fin_transport_bitwise_bud_fb_part.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.
-Set Lean Transport Step Budget 19871.
+Set Lean Transport Step Budget 19890.
 Redirect "fin_transport_bitwise_bud_fb_over.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_bitwise_bud_fb.log" Lean Import "../dumps/lean434/bitwise.ndjson" 18158 18159.
 
 Redirect "fin_transport_bitwise_const_only_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 18159 19217.
-Set Lean Transport Step Budget 48987.
+Set Lean Transport Step Budget 48968.
 Redirect "fin_transport_bitwise_const_only_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
-Set Lean Transport Step Budget 48988.
+Set Lean Transport Step Budget 48969.
 Redirect "fin_transport_bitwise_const_only_part.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
-Set Lean Transport Step Budget 48989.
+Set Lean Transport Step Budget 48970.
 Redirect "fin_transport_bitwise_const_only_over.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_bitwise_const_only.log" Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
