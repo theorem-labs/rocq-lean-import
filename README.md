@@ -268,23 +268,24 @@ wrong one.
    S.f for it that is not in projection form, S being a record at instance 0 (as below), the `Require` prints a
    warning that names S and both libraries, and an import that then declares S at a new instance, or an entry named
    S.f for a field of S, is refused with a message that names both libraries; but instance 0 of S, or of such an S.f,
-   whose entry was saved when a `Require` met the conflict (that `Require`, or a later one that meets it again and
-   brings the entry from a library that saved it before it held the conflict itself), by the module or by a library it
-   loads, is declared from that entry, as without lazy mode the entry's library declared it when it saved it, and so
-   in a library that loads the module. So a Lean entry S.f that is not in projection form and that only a later export
-   gives is refused at each instance at which S has that projection, and at an instance at which S is declared only
-   after that entry, S is refused instead (item 8). When the import saves an entry S.f that is not in projection form,
-   it refuses it if the keys of S that the module holds, from any library, key S.f's field by name, the import does
-   not bind S at instance 0 to a type of `LeanImport` (item 10), and S is a record at instance 0, that is, its Lean
-   constructor has a field, no field type mentions S, and, when S is a proposition, each field type is a proposition,
-   read from its head (a Pi into one, or a variable or constant whose type ends in `Prop` after its arguments), and it
-   refuses it too, with a message that says so, when that head does not tell. A `Require` counts an entry and keys as
-   a conflict only under the same test, so a library that loads the module meets what the module met, and `Lean Lazy
-   Instantiation` changes none of these outcomes for an entry both modes save (lazy mode also saves one whose
-   declaration at instance 0 fails, which without it is refused when it is saved) but one: in lazy mode a library's
-   saved entry is declared in the module that first uses it, so an id that module already holds refuses it (S.f, whose
-   id the projection of S declared there holds, or S, whose projection's id the S.f declared there from another
-   library's entry holds), where without lazy mode the library declared the entry in its own module.
+   is declared from its saved entry, saved by the module or by a library it loads, unless the key conflict refused
+   that entry where it was saved, as without lazy mode the entry's library declared it when it saved it (or refused it
+   then), and so in a library that loads the module. So a Lean entry S.f that is not in projection form and that only
+   a later export gives is refused at each instance at which S has that projection, and at an instance at which S is
+   declared only after that entry, S is refused instead (item 8). When the import saves an entry S.f that is not in
+   projection form, it refuses it if the keys of S that the module holds, from any library, key S.f's field by name,
+   the import does not bind S at instance 0 to a type of `LeanImport` (item 10), and S is a record at instance 0, that
+   is, its Lean constructor has a field, no field type mentions S, and, when S is a proposition, each field type is a
+   proposition, read from its head (a Pi into one, or a variable or constant whose type ends in `Prop` after its
+   arguments), and it refuses it too, with a message that says so, when that head does not tell. A `Require` counts an
+   entry and keys as a conflict only under the same test, so a library that loads the module meets what the module
+   met. Under `Lean Lazy Instantiation`, which saves an entry undeclared (also one whose declaration at instance 0
+   fails, or that the key conflict refuses where it is saved, which then carries that refusal with it and, in a
+   `Require`, does not replace an entry of its name that carries none), a saved entry is refused exactly where
+   non-lazy mode would have refused its declaration, with one exception: in lazy mode a library's saved entry is
+   declared in the module that first uses it, so an id that module already holds refuses it (S.f, whose id the
+   projection of S declared there holds, or S, whose projection's id the S.f declared there from another library's
+   entry holds), where without lazy mode the library declared the entry in its own module.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
     instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:

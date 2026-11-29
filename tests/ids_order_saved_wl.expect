@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_wl_a.log.out	-	Error at line
+ids_order_saved_wl.log.out	+	line 66: RLIN.Wm.g
+ids_order_saved_wl.log.out	-	Error at line
