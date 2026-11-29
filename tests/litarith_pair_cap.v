@@ -20,8 +20,9 @@ From LeanImport Require Import Lean.
      before it), and each Set follows a cap under which the rows it governs read otherwise.
    - The nest (README, "Lean Transport Pair Cap"): nest_capped (litarith.ndjson 26219, tests/litarith_budget.v), whose
      outer pair ends with nothing held at the default: the first pair below it is declined at what is left of its
-     cap and no other is evaluated, so its Nat place casts; at 600000 the first two pairs below end with nothing held
-     and the third is declined, pinned through the argument's part (614403 steps: one less stops the pass).
+     cap and no other is evaluated, so its Nat place casts; at 600000 the outer pair and the first pair below it end
+     with nothing held and the second below is declined, pinned through the argument's part (614403 steps: one less
+     stops the pass).
      nest_two (27818): an outer pair that ends with nothing held above two pairs, p1 (w_match's, 23996) and then p2
      (deep_lo's, smaller), each under the wrapper nw. L1 = 49886 is the least cap at which p1 casts, L0 = 49902 the
      largest at which p2's place is not evaluated (nothing is left after p1; L0 - L1 are the checks at p1's place

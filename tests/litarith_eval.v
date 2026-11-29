@@ -80,8 +80,8 @@ From LeanImport Require Import Lean.
      cast, 17 the replacement field's lemma only; wait_cap (26964): its first place at the pair cap, the
      replacement field's lemma only (its import runs at Set Lean Transport Pair Cap 200000., the cap the row was
      written for: its first place needs 395,932 steps, less than the default cap; that line and the Unset after it
-     are written between Set Warnings "-unknown-option". and "+unknown-option". so that the file runs as before on an
-     importer without the option, row 37 of tests/lean434_features.txt); wait_nested (26993): a waiting operation
+     carry #[warnings="-unknown-option"], so that the file runs as before on an importer without the option, its
+     row of tests/lean434_features.txt); wait_nested (26993): a waiting operation
      inside a nested evaluation (nonneg_proof's, behind wnf, which only the nested evaluation unfolds), cast.
    tests/litarith_eval.expect checks the logs. *)
 Set Warnings "+unknown-option".
@@ -115,13 +115,9 @@ Redirect "litarith_eval_ga1_5.log" Lean Import "../dumps/lean434/litarith.ndjson
 Redirect "litarith_eval_ga1_6.log" Lean Import "../dumps/lean434/litarith.ndjson" 26788 26795.
 Redirect "litarith_eval_ga1_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26796 26931.
 Set Lean Entry Timeout 60.
-Set Warnings "-unknown-option".
-Set Lean Transport Pair Cap 200000.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200000.
 Redirect "litarith_eval_ga1_8.log" Lean Import "../dumps/lean434/litarith.ndjson" 26931 26994.
-Set Warnings "-unknown-option".
-Unset Lean Transport Pair Cap.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_eval_gp.log" Lean Import "../dumps/lean434/litarith.ndjson" 27232 27239.
 Set Lean Entry Timeout 10.
 

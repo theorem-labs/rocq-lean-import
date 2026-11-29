@@ -5,9 +5,9 @@ From LeanImport Require Import Lean.
    Transport Pair Cap 200000., README "Lean Transport Pair Cap"), the cap every count below was measured at; the cap
    declines the pair (its steps stay in the argument's part, and no pair inside it is evaluated again). bud_total at
    the default budget, chain_8 and chain_9 run at the default cap and are undone after it (Succeed), so that the
-   later counts stay those of 200000. Each Pair Cap line is written between Set Warnings "-unknown-option". and
-   Set Warnings "+unknown-option". (README, "Lean Transport Pair Cap"), so that the file runs as before on an
-   importer without that option (row 41 of tests/lean434_features.txt). dumps/lean434/litarith.ndjson: the
+   later counts stay those of 200000. Each Pair Cap line carries #[warnings="-unknown-option"], so that the file
+   runs as before on an importer without that option (its row of tests/lean434_features.txt).
+   dumps/lean434/litarith.ndjson: the
    definitions (lines 1 to 23878), the budget entries below by
    their own lines; dumps/lean434/litarith_deep.ndjson (litarith.ndjson and the lines of its row appended, from
    line 45911): the chain of 1218 constants of each side that row E-cap needs and the deep nest of row
@@ -65,9 +65,7 @@ From LeanImport Require Import Lean.
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
-Set Warnings "-unknown-option".
-Set Lean Transport Pair Cap 200000.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200000.
 Redirect "litarith_budget_lib.log" Lean Import "../dumps/lean434/litarith.ndjson" 1 23879.
 Redirect "litarith_budget_defs_0.log" Lean Import "../dumps/lean434/litarith.ndjson" 24766 24782.
 Redirect "litarith_budget_defs_1.log" Lean Import "../dumps/lean434/litarith.ndjson" 25340 25455.
@@ -132,13 +130,9 @@ Redirect "litarith_budget_bud_total_part.log" Succeed Lean Import "../dumps/lean
 Set Lean Transport Step Budget 337818.
 Redirect "litarith_budget_bud_total_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 25339 25340.
 Unset Lean Transport Step Budget.
-Set Warnings "-unknown-option".
-Unset Lean Transport Pair Cap.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_budget_bud_total.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 25339 25340.
-Set Warnings "-unknown-option".
-Set Lean Transport Pair Cap 200000.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200000.
 
 Redirect "litarith_budget_loop_head.log" Lean Import "../dumps/lean434/litarith.ndjson" 25462 25463.
 Redirect "litarith_budget_nested_cap.log" Lean Import "../dumps/lean434/litarith.ndjson" 25668 25669.
@@ -164,14 +158,10 @@ Redirect "litarith_budget_chain_2.log" Lean Import "../dumps/lean434/litarith.nd
 Redirect "litarith_budget_chain_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 26469 26488.
 Redirect "litarith_budget_chain_4.log" Lean Import "../dumps/lean434/litarith.ndjson" 26489 26501.
 Redirect "litarith_budget_chain_5.log" Lean Import "../dumps/lean434/litarith.ndjson" 26502 26524.
-Set Warnings "-unknown-option".
-Unset Lean Transport Pair Cap.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_budget_chain_8_d.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26524 26525.
 Redirect "litarith_budget_chain_9_d.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26537 26538.
-Set Warnings "-unknown-option".
-Set Lean Transport Pair Cap 200000.
-Set Warnings "+unknown-option".
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200000.
 Redirect "litarith_budget_chain_6.log" Lean Import "../dumps/lean434/litarith.ndjson" 26546 26553.
 Redirect "litarith_budget_chain_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26554 26561.
 Redirect "litarith_budget_chain_8.log" Lean Import "../dumps/lean434/litarith.ndjson" 26562 26567.

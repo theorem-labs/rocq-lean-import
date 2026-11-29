@@ -1023,10 +1023,7 @@ the generated lemmas and of the entry's value are not charged, and they run unde
 Entry Memory Limit` as for any entry. Inside one pair of literal
 arithmetic the pass also counts the pair's steps, every nested
 evaluation with them and the tree size of every term its proof places,
-at each place, against `Lean Transport Pair Cap` (below), which declines that pair: no pair inside
-it is evaluated again, its steps stay charged to the argument's part (so
-that enough declined pairs side by side stop the pass as a part over its
-budget does), and the pass goes on with the other places. So what a pair sends the kernel (the statements and proofs
+at each place, against `Lean Transport Pair Cap` (below). So what a pair sends the kernel (the statements and proofs
 of the lemmas declared while it runs and of its own lemma, counted as
 trees) is at most the steps counted for it (those counted against the
 cap, and those of its own lemma's statement, counted when that lemma is
@@ -1046,8 +1043,9 @@ evaluation and the tree size of every term its proof places, at each place, coun
 is declined: it gets no lemma, no pair inside it is evaluated, its steps stay charged to the argument's part, and the
 pass goes on with the other places. 0 and negative values are refused (`Lean Transport Pair Cap must be a positive
 number of steps, not N.`). A decimal number above OCaml's `max_int` (2^62 - 1 on 64-bit systems) is refused by
-Rocq's numeral reader before the option sees it (`This number is too large.`); a hexadecimal one above it is not: it
-wraps (`0x4000000000000000` is read as -4611686018427387904) and the option refuses it as a negative value. `Unset`
+Rocq's numeral reader before the option sees it (`This number is too large.`); a hexadecimal one up to 2^63 - 1 is
+not: it wraps (`0x4000000000000000` is read as -4611686018427387904) and the option refuses it as a negative value;
+from 2^63 on, the reader refuses it too. `Unset`
 restores the default. A pair's steps are also charged to its part and to the entry's total, so a cap at or above
 `Lean Transport Step Budget` declines no pair: the part stops the pass first.
 
@@ -1058,22 +1056,18 @@ a nest counts at most N steps, plus the checks of the last place it evaluates an
 pair inside it that needs more than what is left is declined, and no further pair of the nest is evaluated. `Nat`
 and `Fin` places inside it are cast as elsewhere.
 
-The default is 400 000 steps: the largest need among the pairs that cast only above 200 000, measured on the tests,
-on the roots and Decode entries of the corpus readings and on the corpus readings, 325 397 steps (the 22nd pair of
-`RLI434L.bud_total` in `tests/litarith_check.v`), and a margin of 22.9 %. Not in that set: the rows written for the
-cap's own mechanism, which `tests/litarith_budget.v` and `tests/litarith_eval.v` run at 200 000, and the fixture
-`wait_cap` written for the cap, which needs 395 932 steps in `tests/litarith_eval.v` (run at 200 000) and 442 012 in
-`tests/litarith_check.v` (run at the default, where it is declined as at 200 000); and pairs that get no lemma at
-any cap (in the roots, pairs that end with nothing held at up to 451 847 steps). Step counts read Rocq ids through
-the hashes of the memos and tables, and the importer names those ids from the Lean names (see "Differences in name
-handling"), so a change of that naming re-pins them. The rows written for the cap's mechanism
-(`tests/litarith_budget.v`, and `wait_cap` in `tests/litarith_eval.v`) set `Set Lean Transport Pair Cap 200000.`,
-the cap they were measured at; `tests/litarith_pair_cap.v` runs the option's rows and the default's.
+The default is 400 000 steps: the largest need among the pairs that cast only above 200 000, measured on the test
+suite, the 14 corpus roots, the nine Decode closures and both corpus readings, is 338 928 steps (`RLI434L.chain_9` in
+`tests/litarith_budget.v`, in that file's order), a margin of 18.0 %. Not in that set: the rows written for the cap
+itself (the fixture `wait_cap` among them, which needs up to 442 012 steps and is declined at the default), and the
+pairs that get no lemma at any cap (in the corpus roots, pairs that end with nothing held at up to 451 847 steps).
+Step counts read Rocq ids through the hashes of the memos and tables, and the importer names those ids from the Lean
+names (see "Differences in name handling"), so a change of that naming re-pins them and the default is measured
+again.
 
-An importer without this option warns that it is unknown, an error under `Set Warnings "+unknown-option".`, and runs
-at its own fixed cap if it has one. A file that must fail on such an importer turns that warning into an error
-before it sets the option (`tests/litarith_pair_cap.v`); a file that must also run on it sets the option between
-`Set Warnings "-unknown-option".` and `Set Warnings "+unknown-option".` (`tests/litarith_budget.v`).
+An importer without this option warns that it is unknown, an error under `Set Warnings "+unknown-option".`; a file
+that must also run on such an importer sets the option with `#[warnings="-unknown-option"] Set Lean Transport Pair
+Cap N.`, which silences that warning for the one command.
 
 ## Lean Transport Check Charges
 
