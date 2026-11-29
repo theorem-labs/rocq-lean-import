@@ -44,7 +44,10 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   ids_order_reload_mgpl ids_order_reload_wv ids_order_reload_wvl ids_order_saved_mgpl ids_order_reload_mgpo \
   ids_order_saved_wp ids_order_saved_wpn ids_order_reload_wp ids_order_reload_wpn ids_order_saved_wd ids_order_saved_wdn \
   ids_order_reload_wd ids_order_reload_wdn ids_order_saved_wl ids_order_saved_wln ids_order_reload_wl ids_order_reload_wln \
-  ids_order_reload_wxy ids_order_reload_wxyn ids_order_reload_wyx ids_order_reload_wyxn
+  ids_order_reload_wxy ids_order_reload_wxyn ids_order_reload_wyx ids_order_reload_wyxn ids_order_saved_wi \
+  ids_order_saved_win ids_order_reload_wi ids_order_reload_win ids_order_saved_wu ids_order_saved_wun \
+  ids_order_reload_wu ids_order_reload_wun ids_order_saved_m1l ids_order_saved_m2l ids_order_saved_wko \
+  ids_order_saved_wkon ids_order_reload_wko ids_order_reload_wkon ids_order_reload_wuh ids_order_reload_wuhn
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
 # those a goal names as <test>.vo. EXPECTS and ROCQCHKS share it.
 goal_tests = $(if $(or $(filter all,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),\

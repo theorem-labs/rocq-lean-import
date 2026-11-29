@@ -975,7 +975,7 @@ type origin = DirPath.t
    and [refused_at_save]: whether the key conflict refused the entry where it was saved ([key_conflict_refusal] at
    instance 0, with the saving module's records then), as it refuses its declaration there without lazy mode; lazy
    mode saves the entry undeclared, marked, and a use of it at instance 0 is refused exactly when it is marked
-   ([exempt_entry]). [add_entry] saves it, and [ensure_exists] declares its instances on that path, also when an
+   ([exempt]). [add_entry] saves it, and [ensure_exists] declares its instances on that path, also when an
    entry of a later export asks for one. The mark is a field of the entry's binding in [entries], written once by
    [add_entry] with the rest of the entry: a load replaces a binding whole ([merge]), and a leaf holds each binding it
    holds whole ([leaf_maps] writes a changed binding with its value), so no load and no leaf separates an entry from
@@ -1061,7 +1061,7 @@ type key_conflict_kind =
 (* S -> the library whose keys or entry were replaced, the library whose keys hold, the names S.f either keys by
    name or holds as an entry, and the kind of the first conflict a merge met for S (see [merge]). An import then
    refuses S at a new instance ([keys_of]) and an entry of these names ([key_conflict_check]), but not instance 0 of
-   an exempt name, whose saved entry is not marked ([exempt_entry]): without lazy mode the library of that entry
+   an exempt name, whose saved entry is not marked ([exempt]): without lazy mode the library of that entry
    declared it when it saved it, so the import declares it from the entry, as then (README, "Rocq ids", item 9); in
    lazy mode in the importing module, which refuses it when it holds its id already ([refuse_taken]: S.f's id held by
    the projection of S declared there, or the projection's id of S held by S.f declared there), where without lazy
@@ -1075,20 +1075,21 @@ type key_conflict = {
 
 let key_conflicts : key_conflict N.Map.t ref = Summary.ref ~name:"lean-key-conflicts" N.Map.empty
 
-(* The exempt entry of the Lean name [n] at instance [i] (see [key_conflict]): at instance 0 only, for S or a name
-   S.f of a conflict record of S, its saved entry, in this module or in a loaded library, when that entry is not
-   marked ([saved_entry.refused_at_save]), whichever library saved it and whichever load brought it. *)
-let exempt_entry n i =
-  let in_record =
-    N.Map.mem n !key_conflicts
-    ||
-    match N.split_last n with
-    | Some (s, N.Str _) -> ( match N.Map.find_opt s !key_conflicts with Some c -> N.Set.mem n c.names | None -> false)
-    | Some (_, N.Num _) | None -> false
-  in
-  match N.Map.find_opt n !entries with
-  | Some e when i = 0 && in_record && not e.refused_at_save -> Some e
-  | Some _ | None -> None
+(* The conflict record of S that names the Lean name [n] (an S.f of its names), with S. *)
+let conflict_naming n =
+  match N.split_last n with
+  | Some (s, N.Str _) -> (
+    match N.Map.find_opt s !key_conflicts with Some c when N.Set.mem n c.names -> Some (s, c) | Some _ | None -> None)
+  | Some (_, N.Num _) | None -> None
+
+(* Whether [i] is 0 and [n] has a saved entry, in this module or in a loaded library, that is not marked
+   ([saved_entry.refused_at_save]), whichever library saved it and whichever load brought it. *)
+let unmarked_at_0 n i =
+  i = 0 && match N.Map.find_opt n !entries with Some e -> not e.refused_at_save | None -> false
+
+(* Whether instance [i] of the Lean name [n] is exempt (see [key_conflict]): instance 0 of S or of a name S.f of a
+   conflict record of S, when its saved entry is not marked ([unmarked_at_0]). *)
+let exempt n i = unmarked_at_0 n i && (N.Map.mem n !key_conflicts || Option.has_some (conflict_naming n))
 
 (* n -> i -> (the replaced constant, the holding one): a load replaced the constant of (n, i) by a different one
    from a library that never loaded the replaced one's (see [merge]); [Lean Print Ids] lists it. *)
@@ -1121,14 +1122,8 @@ let keys_conflict_msg s ~replaced ~holding kind =
       ++ str ", and the importer cannot infer whether the type of its field " ++ int unread ++ str " is a proposition")
 
 (* Check (k)'s test: the conflict record of S that refuses an entry named S.f ([n]), for a field of S whose keys are
-   in conflict, at instance [i], unless it is exempt there ([exempt_entry]); with S. *)
-let key_conflict_refusal n i =
-  match N.split_last n with
-  | Some (s, N.Str _) -> (
-    match N.Map.find_opt s !key_conflicts with
-    | Some c when N.Set.mem n c.names && Option.is_empty (exempt_entry n i) -> Some (s, c)
-    | Some _ | None -> None)
-  | Some (_, N.Num _) | None -> None
+   in conflict ([conflict_naming]), at instance [i], unless it is exempt there ([exempt]); with S. *)
+let key_conflict_refusal n i = if unmarked_at_0 n i then None else conflict_naming n
 
 (* Check (k) of [name_for] (also the first step of [declare_def]): [key_conflict_refusal]'s refusal; [add_entry]
    marks an entry that this test refuses where it is saved ([saved_entry.refused_at_save]). *)
@@ -1220,14 +1215,14 @@ let refuse_taken id what i =
 (* The Rocq id of the Lean name [n] at instance [i] (README, "Rocq ids"), after three checks, each refusing the
    entry with its message: (k) [key_conflict_check]; (b) n is S.f for a field of S keyed by name and S has that
    projection at [i] (an entry that reaches here is not that projection: a definition in projection form was bound
-   to it before, see [bound_projection]); (a) [refuse_taken]. An exempt instance 0 ([exempt_entry]) skips (k) and
+   to it before, see [bound_projection]); (a) [refuse_taken]. An exempt instance 0 ([exempt]) skips (k) and
    (b), which without lazy mode ran when the module saved the entry, before the merge that brought what they would
    now meet; (a) reads this module alone. The import never renames. *)
 let name_for n i =
   let id = N.rocq_id n i in
   key_conflict_check n i;
   (match N.Map.find_opt n !proj_keys with
-  | Some (s, m) when Option.is_empty (exempt_entry n i) -> (
+  | Some (s, m) when not (exempt n i) -> (
     match projection_of s i m with
     | Some p ->
       CErrors.user_err
@@ -1245,7 +1240,7 @@ let name_for n i =
    [id] of [fields], in order: (c) an entry S.f at [i], of this or of a loaded module, holds the id of the
    projection keyed by name, skipped at an exempt instance 0 of S as (b) is ([name_for]); (a) [refuse_taken]. *)
 let check_projection_ids n i fields =
-  let exempt = Option.has_some (exempt_entry n i) in
+  let exempt = exempt n i in
   List.iter
     (fun (m, key, id) ->
       let what =
@@ -1566,10 +1561,10 @@ let decide_keys_now (ind : ind) fields =
 
 (* The rule's second half: S's first declaration, at any instance and during any export, fixes the keys its saved
    entry holds ([decided]) in [field_keys], and every later declaration of S reads them there; refused at instance
-   [i] when S has a key conflict ([key_conflicts]), but at an exempt instance 0 ([exempt_entry]), which has the keys
+   [i] when S has a key conflict ([key_conflicts]), but at an exempt instance 0 ([exempt]), which has the keys
    its saved entry decided: no keys were fixed when the module saved it, which, without lazy mode, fixed these. *)
 let keys_of s i ~decided =
-  let exempt = Option.has_some (exempt_entry s i) in
+  let exempt = exempt s i in
   match (N.Map.find_opt s !key_conflicts, N.Map.find_opt s !field_keys) with
   | Some c, _ when not exempt -> CErrors.user_err (keys_conflict_msg s ~replaced:c.replaced ~holding:c.holding c.kind)
   | _, Some (_, keys) -> if exempt then decided else keys
@@ -1753,9 +1748,7 @@ and ensure_exists n i =
        asking for the inductive type? *)
     (* if i = 0 then CErrors.user_err Pp.(N.pp n ++ str " was not instantiated!"); *)
     (* assert (not (upfront_instances ())); *)
-    (* From the saved entry; at an exempt instance 0 ([exempt_entry]), that entry is the exempt one. *)
-    let saved = N.Map.find_opt n !entries in
-    match saved with
+    match N.Map.find_opt n !entries with
     | Some { entry; path; decided; _ } ->
       on_path path (fun () ->
           match entry with
@@ -3288,7 +3281,7 @@ let merge_declared ~l ~saw incoming =
    ~kind ~warn] records in [key_conflicts] that the keys of S conflict, between the libraries [replaced] and
    [holding] (the first pair this merge meets for S, with its [kind]), on the names S.f [names] and those S's record
    already holds (each of them refused later, [key_conflict_check], but at instance 0 when its saved entry is not
-   marked, [exempt_entry]); and it warns when [warn], once per S. *)
+   marked, [exempt]); and it warns when [warn], once per S. *)
 let key_conflict_recorder l =
   let recorded = ref N.Set.empty in
   fun s ~replaced ~holding ~names ~kind ~warn ->
@@ -3397,7 +3390,10 @@ let merge { lib = l; maps = lm } =
   (* Whether the leaf's entry [y] stays out of the state, which holds [x] for its name: [y] is marked and [x] not. *)
   let kept_out (x : saved_entry) (y : saved_entry) = y.refused_at_save && not x.refused_at_save in
   (* The entries and keys this merge changes, for check (B), and the keys of the saved entries of S it replaces by
-     an entry of S of other keys, read before it. *)
+     an entry of S of other keys, read before it. An entry kept out of the state ([kept_out]) changes nothing, so
+     check (B) does not read it: a marked S.f not in projection form, saved by a library whose keys of S, read from a
+     saved entry of S, key that field by index, would otherwise meet keys of the loader that key it by name (row
+     X-lazy-kept-out). *)
   let changed_entries =
     N.Map.filter
       (fun n (e : saved_entry) ->

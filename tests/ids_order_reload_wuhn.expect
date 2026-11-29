@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wuhn.log.out	+	Skipping: Error at line 72 (for RLIN.useWmgp2)
+ids_order_reload_wuhn.log.out	+	missing RLIN.useWmgp
+ids_order_reload_wuhn_map.log.out	-	["RLIN","useWmgp2"]
+ids_order_reload_wuhn_map.log.out	-	["RLIN","useWmgp"]
+ids_order_reload_wuhn_map.log.out	+	["RLIN","Wm","g"]	0	-	RLIN_Wm_g	Test.ids_order_saved_m1.RLIN_Wm_g

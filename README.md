@@ -110,17 +110,17 @@ commands check the ids and print the importer's map:
   10), and that each id of the file decodes to an object, and prints
   `vectors: <n> lines`.
 - `Lean Print Ids.` prints the map from the Lean names of the loaded
-  state to Rocq: one tab-separated line per name and instance
-  (`<name>`, `<instance>`, `-`, the id, the constant's full path; tag
-  `bound` and the constant's own name instead of `-` and an id when the
-  import binds the name to a constant of `LeanImport`), per projection
-  (tag `proj:<m>`) and per conflict a `Require` recorded (tags
-  `conflict` and `keys`; a `keys` line ends with the names S.f an import
-  then refuses at an instance other than an exempt instance 0 ("Rocq
-  ids", item 9), comma-separated), then `ids map: <lines> lines, <ids>
-  ids, <conflicts> conflicts`. It fails, after printing, when two
-  constants of one module share an id. `Lean Print Ids "<file>".`
-  writes the lines to the file instead.
+  state to Rocq: one tab-separated line per name and instance (`<name>`,
+  `<instance>`, `-`, the id, the constant's full path; tag `bound` and
+  the constant's own name instead of `-` and an id when the import binds
+  the name to a constant of `LeanImport`), per projection (tag
+  `proj:<m>`) and per conflict a `Require` recorded (tags `conflict` and
+  `keys`; a `keys` line ends with the names S.f an import then refuses,
+  at instance 0 only where the key conflict refused the saved entry
+  where it was saved ("Rocq ids", item 9), comma-separated), then `ids
+  map: <lines> lines, <ids> ids, <conflicts> conflicts`. It fails, after
+  printing, when two constants of one module share an id. `Lean Print
+  Ids "<file>".` writes the lines to the file instead.
 - `Lean Print Bindings.` prints the names the import binds to constants
   of `LeanImport` instead of declaring them ("Rocq ids", item 10): a
   header line, then one tab-separated line per name and instance, then
@@ -279,13 +279,18 @@ wrong one.
    proposition, read from its head (a Pi into one, or a variable or constant whose type ends in `Prop` after its
    arguments), and it refuses it too, with a message that says so, when that head does not tell. A `Require` counts an
    entry and keys as a conflict only under the same test, so a library that loads the module meets what the module
-   met. Under `Lean Lazy Instantiation`, which saves an entry undeclared (also one whose declaration at instance 0
-   fails, or that the key conflict refuses where it is saved, which then carries that refusal with it and, in a
-   `Require`, does not replace an entry of its name that carries none), a saved entry is refused exactly where
-   non-lazy mode would have refused its declaration, with one exception: in lazy mode a library's saved entry is
-   declared in the module that first uses it, so an id that module already holds refuses it (S.f, whose id the
-   projection of S declared there holds, or S, whose projection's id the S.f declared there from another library's
-   entry holds), where without lazy mode the library declared the entry in its own module.
+   met. `Lean Lazy Instantiation` saves an entry undeclared, also one that the key conflict refuses where it is saved,
+   which then carries that refusal with it and, in a `Require`, does not replace an entry of its name that carries
+   none. For an entry that non-lazy mode also saves, or that the key conflict refuses where it is saved, a saved entry
+   is refused exactly where non-lazy mode would have refused its declaration, with two exceptions, both because lazy
+   mode declares an entry in the module that uses it, and only the instances asked there: an id that module already
+   holds refuses it (S.f, whose id the projection of S declared there holds, or S, whose projection's id the S.f
+   declared there from another library's entry holds), where without lazy mode the library declared the entry in its
+   own module; and an instance other than 0, of S or of such an S.f, that without lazy mode the saving library
+   declared when it saved its entries (one its own entries asked for before it held the conflict, or every instance
+   under `Lean Upfront Instantiation`) is refused. An entry whose declaration at instance 0 fails for another reason
+   where it is saved, which non-lazy mode refuses there, lazy mode saves anyway: a later export line of its name is
+   skipped as a duplicate, and a module that holds what the entry lacked can declare it.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
     instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:
