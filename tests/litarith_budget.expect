@@ -65,7 +65,7 @@ litarith_budget_lit5000.log.out	+	line 24337: RLI434L.lit_5000: 1 argument(s) tr
 litarith_budget_lit5000.log.out	-	the transport pass stops
 litarith_budget_lit5000.log.out	-	(for RLI434L.lit_5000)
 litarith_budget_lit5000.log.out	+	Done!
-litarith_budget_bud_tidy_stop.log.out	+	line 24765: RLI434L.bud_tidy: the transport pass stops: it needs more than 45229 steps or a nesting deeper than 10000
+litarith_budget_bud_tidy_stop.log.out	+	line 24765: RLI434L.bud_tidy: the transport pass stops: it needs more than 45129 steps or a nesting deeper than 10000
 litarith_budget_bud_tidy_stop.log.out	-	argument(s) transported
 litarith_budget_bud_tidy_stop.log.out	+	Done!
 litarith_budget_bud_tidy_stop.log.out	+	Skipping: Error at line 24765 (for RLI434L.bud_tidy)
@@ -82,7 +82,7 @@ litarith_budget_bud_tidy.log.out	+	line 24765: RLI434L.bud_tidy: 1 argument(s) t
 litarith_budget_bud_tidy.log.out	-	the transport pass stops
 litarith_budget_bud_tidy.log.out	-	(for RLI434L.bud_tidy)
 litarith_budget_bud_tidy.log.out	+	Done!
-litarith_budget_bud_dvd_stop.log.out	+	line 24796: RLI434L.bud_dvd: the transport pass stops: it needs more than 20639 steps or a nesting deeper than 10000
+litarith_budget_bud_dvd_stop.log.out	+	line 24796: RLI434L.bud_dvd: the transport pass stops: it needs more than 20641 steps or a nesting deeper than 10000
 litarith_budget_bud_dvd_stop.log.out	-	argument(s) transported
 litarith_budget_bud_dvd_stop.log.out	+	Done!
 litarith_budget_bud_dvd_stop.log.out	+	Skipping: Error at line 24796 (for RLI434L.bud_dvd)
@@ -116,7 +116,7 @@ litarith_budget_bud_hold.log.out	+	line 24804: RLI434L.bud_hold: 1 argument(s) t
 litarith_budget_bud_hold.log.out	-	the transport pass stops
 litarith_budget_bud_hold.log.out	-	(for RLI434L.bud_hold)
 litarith_budget_bud_hold.log.out	+	Done!
-litarith_budget_bud_total_stop.log.out	+	line 25339: RLI434L.bud_total: the transport pass stops: it needs more than 1921220 steps in total
+litarith_budget_bud_total_stop.log.out	+	line 25339: RLI434L.bud_total: the transport pass stops: it needs more than 1921290 steps in total
 litarith_budget_bud_total_stop.log.out	-	argument(s) transported
 litarith_budget_bud_total_stop.log.out	+	Done!
 litarith_budget_bud_total_stop.log.out	+	Skipping: Error at line 25339 (for RLI434L.bud_total)
@@ -212,3 +212,33 @@ litarith_budget_chain_fix.log.out	+	line 26462: RLI434L.chain_fix: 1 argument(s)
 litarith_budget_chain_fix.log.out	-	the transport pass stops
 litarith_budget_chain_fix.log.out	-	(for RLI434L.chain_fix)
 litarith_budget_chain_fix.log.out	+	Done!
+litarith_budget_mod_65537_stop.log.out	+	line 26747: RLI434L.mod_65537: the transport pass stops: it needs more than 7052 steps or a nesting deeper than 10000
+litarith_budget_mod_65537_stop.log.out	-	argument(s) transported
+litarith_budget_mod_65537_stop.log.out	+	Done!
+litarith_budget_mod_65537_part.log.out	+	line 26747: RLI434L.mod_65537: 1 argument(s) transported (
+litarith_budget_mod_65537_part.log.out	-	the transport pass stops
+litarith_budget_mod_65537_part.log.out	-	(for RLI434L.mod_65537)
+litarith_budget_mod_65537_part.log.out	+	Done!
+litarith_budget_mod_65537_over.log.out	+	line 26747: RLI434L.mod_65537: 1 argument(s) transported (
+litarith_budget_mod_65537_over.log.out	-	the transport pass stops
+litarith_budget_mod_65537_over.log.out	-	(for RLI434L.mod_65537)
+litarith_budget_mod_65537_over.log.out	+	Done!
+litarith_budget_mod_65537.log.out	+	line 26747: RLI434L.mod_65537: 1 argument(s) transported (
+litarith_budget_mod_65537.log.out	-	the transport pass stops
+litarith_budget_mod_65537.log.out	-	(for RLI434L.mod_65537)
+litarith_budget_mod_65537.log.out	+	Done!
+litarith_budget_wait_op_op_stop.log.out	+	line 26861: RLI434L.wait_op_op: the transport pass stops: it needs more than 11055 steps or a nesting deeper than 10000
+litarith_budget_wait_op_op_stop.log.out	-	argument(s) transported
+litarith_budget_wait_op_op_stop.log.out	+	Done!
+litarith_budget_wait_op_op_part.log.out	+	line 26861: RLI434L.wait_op_op: 1 argument(s) transported (
+litarith_budget_wait_op_op_part.log.out	-	the transport pass stops
+litarith_budget_wait_op_op_part.log.out	-	(for RLI434L.wait_op_op)
+litarith_budget_wait_op_op_part.log.out	+	Done!
+litarith_budget_wait_op_op_over.log.out	+	line 26861: RLI434L.wait_op_op: 1 argument(s) transported (
+litarith_budget_wait_op_op_over.log.out	-	the transport pass stops
+litarith_budget_wait_op_op_over.log.out	-	(for RLI434L.wait_op_op)
+litarith_budget_wait_op_op_over.log.out	+	Done!
+litarith_budget_wait_op_op.log.out	+	line 26861: RLI434L.wait_op_op: 1 argument(s) transported (
+litarith_budget_wait_op_op.log.out	-	the transport pass stops
+litarith_budget_wait_op_op.log.out	-	(for RLI434L.wait_op_op)
+litarith_budget_wait_op_op.log.out	+	Done!

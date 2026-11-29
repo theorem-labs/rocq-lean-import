@@ -13,7 +13,7 @@
    for (the charged term layer, LeanChargedTerm), but for one: the export's constants of a Lean name, which the
    importer lists ([consts]), are charged by the length of the list once it is returned, since that length is
    not known before; for each entry [setup] runs once for the SProp pass, and once each for the detector and the
-   relevant pass when they run, and asks for 47 fixed names, 56 when literal arithmetic's lemmas are registered
+   relevant pass when they run, and asks for 47 fixed names, 57 when literal arithmetic's lemmas are registered
    ([l_refs]), but always 47 for the detector, which runs without literal arithmetic. The pass asks Rocq for no
    unbounded reduction or retyping. It reads types and exposes products and sorts by its own charged head
    reduction (unfolding of a transparent constant, beta, zeta, cast, projection of a constructor:
@@ -188,6 +188,8 @@ type l_refs = {
   lr_pred : Constr.t;  (** [toN_pred] *)
   lr_bool : Constr.t;  (** Corelib's [bool], of the [N.leb] checks *)
   lr_true : Constr.t;
+  lr_of_add_eq : Constr.t;  (** [toN_of_add_eq], of a held [%] ([certify_mod]) *)
+  lr_fun : Constr.t;  (** [toN_fun] *)
 }
 
 (* [sprop_transport_any] at the universe [l]. *)
@@ -221,8 +223,10 @@ let n_literal nt v =
    below the highest. *)
 let n_literal_nodes v = if Z.equal v Z.zero then 1 else (2 * Z.numbits v) + 1
 
-(* Lean's [a / b] ([a / 0] is 0) and [a - b] (truncated at 0). *)
+(* Lean's [a / b] ([a / 0] is 0), [a % b] ([a % 0] is [a]) and [a - b] (truncated at 0). *)
 let nat_div a b = if Z.equal b Z.zero then Z.zero else Z.div a b
+
+let nat_mod a b = if Z.equal b Z.zero then a else Z.rem a b
 
 let nat_sub a b = Z.max Z.zero (Z.sub a b)
 
@@ -418,6 +422,8 @@ let l_refs () =
           lr_pred = lib_term "lean.toN_pred";
           lr_bool = lib_term "core.bool.type";
           lr_true = lib_term "core.bool.true";
+          lr_of_add_eq = lib_term "lean.toN_of_add_eq";
+          lr_fun = lib_term "lean.toN_fun";
         }
     | _ -> None
   with Not_found -> None
@@ -465,18 +471,26 @@ let fin_op_specs =
 (* A row of [fin_op_specs] at one entry: its constants in the export. *)
 type fin_op_row = { fin_spec : fin_op_spec; fin_op_consts : Constant.t list op_names }
 
-(* Lean's [/] at one entry, which a reader of literal arithmetic reads as the form [Div]: its constants (the Fin
-   case's [div] row's), Lean's [Nat.div_eq_of_lt_le] and literal arithmetic's references, which its certificate
-   uses ([certify_div]). *)
-type div_reader = { div_op : Constant.t list op_names; div_thms : Constant.t list; div_lr : l_refs }
+(* Lean's [/] and [%] at one entry, which a reader of literal arithmetic reads as the forms [Div] and [Mod]: the
+   constants of [/] (the Fin case's [div] row's) and of [%] ([st.mod_op]), Lean's [Nat.div_eq_of_lt_le] and
+   [Nat.mod_add_div] and literal arithmetic's references, which their certificates use ([certify_div],
+   [certify_mod]). *)
+type div_reader = {
+  div_op : Constant.t list op_names;
+  div_thms : Constant.t list;
+  div_lr : l_refs;
+  mod_op : Constant.t list op_names;
+  mod_thms : Constant.t list;
+}
 
 (* The forms of a closed Nat term: a literal of the importer's form ([Zero], [Succ], [Double], see
    [large_literal]), a term that unfolds to another ([Unfold]: a constant of type Nat, or
    [OfNat.ofNat Nat n (instOfNatNat m)] to [m]), an operation of a row as the term applies it ([Op (row, h, args)]:
    the export's function [h] applied to two operands, or the class function [h] applied to its Nat instance's
    arguments and two operands, the operands last), and, for a reader of Lean's [/] only, a division
-   ([Div (dv, args)], the same two shapes), certified through Lean's [Nat.div_eq_of_lt_le]. No reader reads [%] as a
-   form ([mod_operands] is the Fin case's own). *)
+   ([Div (dv, args)], the same two shapes), certified through Lean's [Nat.div_eq_of_lt_le], and a remainder
+   ([Mod (dv, args)], the same two shapes), certified through Lean's [Nat.mod_add_div]. The ordinary reader reads
+   no [%] ([mod_operands] is the Fin case's own). *)
 type nat_form =
   | Zero
   | Succ of Constr.t
@@ -484,6 +498,7 @@ type nat_form =
   | Unfold of Constr.t
   | Op of op_row * Constr.t * Constr.t array
   | Div of div_reader * Constr.t array
+  | Mod of div_reader * Constr.t array
 
 (* The two operands of an operation's arguments (the last two), and its form [f], [f a b] the operation: the
    function, or the class function applied to its type arguments and instance (built uncharged). *)
@@ -676,7 +691,10 @@ let nat_form st r depth c =
     match List.find_opt (fun row -> is_op st row.op_consts k args) r.form_rows with
     | Some row -> Some (Op (row, h, args))
     | None -> (
-      match r.div with Some dv when is_op st dv.div_op k args -> Some (Div (dv, args)) | Some _ | None -> None))
+      match r.div with
+      | Some dv when is_op st dv.div_op k args -> Some (Div (dv, args))
+      | Some dv when is_op st dv.mod_op k args -> Some (Mod (dv, args))
+      | Some _ | None -> None))
   | _ -> None
 
 (* The memo of [c]: its constant's table when it is a constant without universe instance, which never evicts
@@ -732,7 +750,10 @@ and compute st r depth c =
       match (value a, value b) with Some x, Some y -> row.spec.z x y | _ -> None)
     | Div (_, args) -> (
       let a, b = operands args in
-      match (value a, value b) with Some x, Some y -> Some (nat_div x y) | _ -> None))
+      match (value a, value b) with Some x, Some y -> Some (nat_div x y) | _ -> None)
+    | Mod (_, args) -> (
+      let a, b = operands args in
+      match (value a, value b) with Some x, Some y -> Some (nat_mod x y) | _ -> None))
 
 (* The number of [Nat_succ] and [Nat_double] applications of [c] when it is a literal of the importer's form, read
    from the term itself, and -1 when it is none: the walk down those applications, one step each besides
@@ -745,7 +766,7 @@ let literal_levels st depth c =
     | Some (Succ m | Double m) ->
       C.tick st.ch 1;
       walk (depth + 1) (n + 1) m
-    | Some (Unfold _ | Op _ | Div _) | None -> -1
+    | Some (Unfold _ | Op _ | Div _ | Mod _) | None -> -1
   in
   walk depth 0 c
 
@@ -837,7 +858,7 @@ let rec literal_of st depth c =
     | Some (Unfold b) ->
       C.tick st.ch 1;
       literal_of st (depth + 1) b
-    | Some (Zero | Succ _ | Double _ | Op _ | Div _) | None -> None
+    | Some (Zero | Succ _ | Double _ | Op _ | Div _ | Mod _) | None -> None
 
 (* The export's function of [row] without universes, as a term, and its [toN] lemma, kept per operation. *)
 let rec lemma_of st row =
@@ -1026,6 +1047,9 @@ and certify_node ?known st r depth t =
       | Some (Div (dv, args)) ->
         let a, b = operands args in
         certify_div st r dv depth t v a b
+      | Some (Mod (dv, args)) ->
+        let a, b = operands args in
+        certify_mod st r dv depth t v a b
       | None -> None)
 
 (* [t] = [a / b] of value [v] = [q], [b] positive: Lean's [Nat.div_eq_of_lt_le q b a lo hi : a / b = q] with
@@ -1058,6 +1082,52 @@ and certify_div st r dv depth t v a b =
         | Some e -> Some (v, app lr.lr_of_eq [| t; k; lit v; e; pk |], sa + sb + sx + sk + sz + 3)
         | None -> None)
       | _ -> None))
+  | _ -> None
+
+(* [t] = [a % b] of value [v] = [r], [b] positive: Lean's [Nat.mod_add_div a b : a % b + b * (a / b) = a] ([thm]),
+   the value [vs] of [s] = [b * (a / b)] certified (its quotient [q] through [certify_div], so [q * b ≤ a <
+   (q + 1) * b]), then [toN_of_add_eq] with the theorem's [+] ([toN_fun] to the export's [Nat.add] and its
+   [toN_add]): [r = a - s], the kernel computing [N.sub] on the binary literals; the theorem's [a % b] read as [t]
+   along [bridge]. Each binary literal it builds is charged by its nodes before it is built. [None] when the
+   theorem is not declared, or not of that shape. *)
+and certify_mod st r dv depth t v a b =
+  let sub = certify st r (depth + 1) in
+  let add_lemma = Option.bind (List.find_opt (fun row -> row.spec.op = Add) st.rows) (lemma_of st) in
+  match (dv.mod_thms, add_lemma, sub a, sub b) with
+  | thm :: _, Some (g, hg), Some (va, pa, sa), Some (vb, _, sb) when Z.sign vb > 0 -> (
+    match theorem_parts st depth thm [ a; b ] 0 with
+    | Some ([], concl) -> (
+      match snd (Constr.decompose_app concl) with
+      | [| _; lhs; _ |] -> (
+        let h, largs = Constr.decompose_app lhs in
+        if Array.length largs <> 6 then None
+        else
+          let f_add = C.app_ch st.ch h (C.sub_ch st.ch largs 0 4) and s = largs.(5) in
+          match sub s with
+          | None -> None
+          | Some (vs, ps, ss) -> (
+            C.tick st.ch 16;
+            let nt = st.refs and lr = dv.div_lr in
+            let lit z =
+              C.tick st.ch (n_literal_nodes z);
+              n_literal nt z
+            in
+            let hfg = lam2 nt (refl_nat nt (app (C.lift_ch st.ch depth 2 f_add) [| r2; r1 |])) in
+            let hadd = app lr.lr_fun [| f_add; g; lib_term "lean.N.add"; hfg; hg |] in
+            let e = app (Constr.mkConstU (thm, UVars.Instance.empty)) [| a; b |] in
+            let motive =
+              Constr.mkLambda (Context.nameR (Id.of_string "z"), nat_type nt, eq_nat nt (app f_add [| r1; s |]) a)
+            in
+            match bridge st depth largs.(4) t motive e with
+            | None -> None
+            | Some e ->
+              let nv = lit v in
+              Some
+                ( v,
+                  app lr.lr_of_add_eq [| f_add; hadd; t; s; a; lit vs; lit va; nv; ps; pa; e; refl_n nt nv |],
+                  sa + sb + ss + 3 )))
+      | _ -> None)
+    | Some _ | None -> None)
   | _ -> None
 
 (* The generated lemmas, per pair of terms: a later argument with the same two terms reuses the lemma. The
@@ -1346,7 +1416,7 @@ and fin_read_node st r depth c =
   | Some (Form (Op (row, _, args))) ->
     let x, y = operands args in
     both x y row.spec.z
-  | Some (Form (Div _)) -> None (* the ordinary reader reads no division *)
+  | Some (Form (Div _ | Mod _)) -> None (* the ordinary reader reads no division and no remainder *)
   | Some (Bit (row, x, y)) -> both x y row.fin_spec.fin_z
   | None -> (
     match C.whd ~stop:(fin_known st (depth + 1)) st.ch st.ch.C.genv (depth + 1) 0 c with
@@ -1440,10 +1510,13 @@ let has_nat_from st bound depth c =
    round reduces the term to its normal form ([ev_nf], each head step by [ev_head]), with each held operation
    left as it is, then puts the value of each in its place. A Nat operation ([Nat.add], [mul], [pow], [sub],
    [div], [mod]) is held when an operand or its value is [hold_min] or more, or an operand is held; below that
-   the evaluation computes it and so does the kernel. [Nat.beq] and [Nat.ble] are never held: on two literals
-   below [hold_min] the evaluation computes their Bool constructor, on anything else the pair gets no lemma. A
-   held [%], a [Nat.mod] with a value anywhere in a normal form, and an operation the evaluation cannot value (an
-   operand with no value, a value of more than [max_bits] bits), give the pair no lemma. A closed
+   the evaluation computes it and so does the kernel; a held [%] gets its value through Lean's [Nat.mod_add_div]
+   ([certify_mod]). An operation an operand of which waits (a match, fixpoint or projection of the second class
+   below, or an operation that waits) waits too: it is left as it is for that round. [Nat.beq] and [Nat.ble] are
+   never held: on two literals below [hold_min] the evaluation computes their Bool constructor, on anything else
+   the pair gets no lemma. A [Nat.mod] with a value that the evaluation did not hold at a position it evaluates
+   (in a parameter, a type or a proof of a normal form), and an operation the evaluation cannot value (an operand
+   with no value that does not wait, a value of more than [max_bits] bits), give the pair no lemma. A closed
    [decide p inst] whose proposition holds a Nat term of [hold_min] or more is held as a whole, its value [true]
    proved by Lean's [decide_eq_true] from a proof of [p] ([prove_prop]). A match, a fixpoint or a projection whose
    scrutinee, recursive argument or subject is a constructor is contracted (the first class); one that waits on a
@@ -1462,16 +1535,18 @@ let has_nat_from st bound depth c =
    (by pointer); [ev_nf], [ev_nat] and [ev_ctor] a visit per node of the tree; [ec_canon], [held_ops] and
    [fill_ops] [C.node_steps] per node of the tree, [fill_ops] also a step per operation compared; the first five
    read a literal of the importer's form at once ([is_literal]'s memo); [nf_compare] and [C.equal] a visit per
-   pair of nodes compared, a physically equal pair at once; [value], [is_literal], [certify] and [certify_div] a
-   step per node computed, memoized by pointer or constant; [C.whd], [C.type_of], [type_level], [C.expose_sort]
-   and [has_nat_from] each step and substitution, a replacement placed again by its size; [C.free] and
-   [C.closed] [C.node_steps] at a miss; [C.size] a visit per node by pointer. What reaches the kernel is bounded by
+   pair of nodes compared, a physically equal pair at once; [value], [is_literal], [certify], [certify_div] and
+   [certify_mod] a step per node computed, memoized by pointer or constant; [C.whd], [C.type_of], [type_level],
+   [C.expose_sort] and [has_nat_from] each step and substitution, a replacement placed again by its size; [C.free]
+   and [C.closed] [C.node_steps] at a miss; [C.size] a visit per node by pointer. What reaches the kernel is bounded by
    the charges: a lemma's statement pays the tree size of its two terms ([lemma_terms_ok]); each builder of the
    evaluation's proofs ([ec_proof], [eq_sym], [decide_lemma], [nonneg_proof], [ec_eq_proof]) pays the tree size of
    each term it places, at each place, before it builds ([pay_trees]); the Nat certificates ([certify],
    [nat_eq_proof]) place each statement term once more and a binary literal of at most [2 * max_bits + 1] nodes
    per step, charged by the step ([certify_div]'s by its nodes). A pair whose proof would need more than the cap
-   is declined at the cap. *)
+   is declined at the cap. This account is not yet a bound: some builders place terms they do not pay, and
+   [certify_mod] places [s] and [a] more than once (its motive, [e], the final application), its binary literals
+   charged by their nodes; the change that pays every placed term (G-p) corrects it. *)
 
 (* The most charges of one outer pair's evaluation, both sides, every round and every nested evaluation
    together; more, and the pair gets no lemma while the pass goes on. *)
@@ -1488,8 +1563,8 @@ let hold_min = Z.of_int 65536
    ([hold_op], [compare_arm]), and holds no other ([canon_held], [held_ops]). *)
 let below_hold vs = List.for_all (fun v -> Z.lt v hold_min) vs
 
-(* The value function and operands of a form the evaluation holds: an [Op] of a row, or a [Div] ([class_arm],
-   [ec_canon]). *)
+(* The value function and operands of a form the evaluation holds: an [Op] of a row, a [Div] or a [Mod]
+   ([class_arm], [ec_canon]). *)
 let held_operands = function
   | Some (Op (row, _, args)) ->
     let a, b = operands args in
@@ -1497,20 +1572,25 @@ let held_operands = function
   | Some (Div (_, args)) ->
     let a, b = operands args in
     Some ((fun x y -> Some (nat_div x y)), a, b)
+  | Some (Mod (_, args)) ->
+    let a, b = operands args in
+    Some ((fun x y -> Some (nat_mod x y)), a, b)
   | Some (Zero | Succ _ | Double _ | Unfold _) | None -> None
 
 (* The evaluation that met it ends: an outer pair gets no lemma, a nested evaluation no proof. *)
 exception Eval_stop
 
 (* The evaluation of one pair or one nested evaluation: the round's memo of [ev_whnf], its table of held
-   operations and their representatives ([held_rep]), the representatives themselves, and its wait (a match,
-   fixpoint or projection waits on a held operation in this round), all fresh at each round ([new_round]);
-   whether it held any operation, and whether it held one at a position the evaluation evaluates ([ev_head]'s
-   [hold_op] or held [decide]), which a lemma needs ([ec_eq_proof]). *)
+   operations and their representatives ([held_rep]), the representatives themselves, the operations left as
+   they are because an operand waits ([hold_op]), and its wait (a match, fixpoint, projection or operation waits
+   on a held operation in this round), all fresh at each round ([new_round]); whether it held any operation, and
+   whether it held one at a position the evaluation evaluates ([ev_head]'s [hold_op] or held [decide]), which a
+   lemma needs ([ec_eq_proof]). *)
 type ev = {
   mutable ev_memo : Constr.t C.memo;
   mutable ev_tab : (Constant.t * Z.t * Z.t, (Constr.t * Constr.t * Constr.t * Constr.t) list ref) C.table;
   mutable ev_reps : Constr.t list;
+  mutable ev_waiting : Constr.t list;
   mutable ev_wait : bool;
   mutable ev_held : bool;
   mutable ev_held_eval : bool;
@@ -1521,16 +1601,19 @@ let new_ev () =
     ev_memo = C.memo ();
     ev_tab = C.held_table ();
     ev_reps = [];
+    ev_waiting = [];
     ev_wait = false;
     ev_held = false;
     ev_held_eval = false;
   }
 
-(* The start of a round: no memo entry, representative or wait of an earlier round is read again. *)
+(* The start of a round: no memo entry, representative, waiting operation or wait of an earlier round is read
+   again. *)
 let new_round ev =
   ev.ev_memo <- C.memo ();
   ev.ev_tab <- C.held_table ();
   ev.ev_reps <- [];
+  ev.ev_waiting <- [];
   ev.ev_wait <- false
 
 (* The round's representative of the held operation [t] = [f a b] on the values [va] and [vb], of head constant
@@ -1574,6 +1657,15 @@ let is_rep st ev c =
       C.tick st.ch 1;
       r == c)
     ev.ev_reps
+
+(* Whether [c] is one of the round's operations left as they are because an operand waits ([hold_op]), each
+   compared charged. *)
+let is_waiting st ev c =
+  List.exists
+    (fun r ->
+      C.tick st.ch 1;
+      r == c)
+    ev.ev_waiting
 
 (* The number of parameters of the inductive type of the constructor [cstr] and the relevance of each of its
    arguments after them, read once per entry and constructor, a miss charged by the constructor's context. *)
@@ -1629,7 +1721,7 @@ let is_mod st k = mem_const st k st.mod_op.funs
    [None] when it has more than [max_bits] bits. Each comparison charged. *)
 let op_value st ls k a b =
   if mem_const st k ls.divs.funs then Some (nat_div a b)
-  else if is_mod st k then Some (if Z.equal b Z.zero then a else Z.rem a b)
+  else if is_mod st k then Some (nat_mod a b)
   else match fun_row st k ls.ev_reader.form_rows with Some row -> row.spec.z a b | None -> None
 
 let bool_ctor ls b =
@@ -1647,39 +1739,41 @@ let is_held_decide st ls depth c =
     | _ -> false)
   | _ -> false
 
-(* A match's scrutinee, a fixpoint's recursive argument or a projection's subject [t], evaluated, that is not a
-   constructor: a held operation (the second class: a held function, a held [decide] or a representative of a
-   class function's form), or a match, fixpoint or projection that [ev_head] left as it is because it waits on
-   one (the second class too: a chain of waits, each link a scrutinee, recursive argument or subject of the
-   second class, one step for each link), which a later round may replace by its value (the round's wait records
-   it; [ec_eval]'s [max_rounds] bounds the rounds a chain takes), or anything else (the third class): [Eval_stop].
-   [waits] reads again the links [ev_head] already accepted, only to charge one step for each and to check the
-   nesting one level deeper for each. A match whose type has parameters ([pms], not empty) waits on no chain (the
-   third class): its parameters stay as the source wrote them and only convert with those of its scrutinee's type,
-   so the motive of a cast that abstracts a held operation of the chain may be ill-typed, or its check may not end
-   ([Decidable (a ≤ b)]'s match on [Int.decLe a b], an [if] on an [Int] comparison); that is decided before
-   [waits], so a refused chain costs no step. A fixpoint and a projection pass no parameters and are never
-   guarded. Unlike [held_ops]'s, the test reads no arity: [t] is [ev_whnf]'s result, whose held operations
-   [hold_op] and [ev_head] built at the arities [held_ops] reads (two arguments for a held function or [decide],
-   six for a representative of a class function's form). *)
-let stuck ?(pms = [||]) st ls ev depth t =
-  let rec waits depth t =
-    let h, args = Constr.decompose_app t in
-    let link s =
-      C.tick st.ch 1;
-      C.check_depth (depth + 1);
-      waits (depth + 1) s
-    in
-    match Constr.kind h with
-    | Constr.Const (k, _) -> mem_const st k ls.held || is_held_decide st ls depth t || is_rep st ev t
-    | Constr.Case (_, _, _, _, _, s, _) -> link s
-    | Constr.Fix ((ri, i), _) when Array.length args > ri.(i) -> link args.(ri.(i))
-    | Constr.Proj (_, _, s) -> link s
-    | _ -> false
+(* Whether [t], evaluated, waits on a held operation that a later round may replace by its value: a held
+   operation (a held function, a held [decide] or a representative of a class function's form), an operation that
+   [hold_op] left as it is because an operand waits ([is_waiting]), or a match, fixpoint or projection that
+   [ev_head] left as it is because it waits on one (a chain of waits, each link a scrutinee, recursive argument or
+   subject that waits, one step for each link). It reads again the links [ev_head] already accepted, only to charge
+   one step for each and to check the nesting one level deeper for each. The test reads no arity: [t] is
+   [ev_whnf]'s result, whose held operations [hold_op] and [ev_head] built at the arities [held_ops] reads (two
+   arguments for a held function or [decide], six for a representative of a class function's form). *)
+let rec waits st ls ev depth t =
+  let h, args = Constr.decompose_app t in
+  let link s =
+    C.tick st.ch 1;
+    C.check_depth (depth + 1);
+    waits st ls ev (depth + 1) s
   in
+  match Constr.kind h with
+  | Constr.Const (k, _) ->
+    mem_const st k ls.held || is_held_decide st ls depth t || is_rep st ev t || is_waiting st ev t
+  | Constr.Case (_, _, _, _, _, s, _) -> link s
+  | Constr.Fix ((ri, i), _) when Array.length args > ri.(i) -> link args.(ri.(i))
+  | Constr.Proj (_, _, s) -> link s
+  | _ -> false
+
+(* A match's scrutinee, a fixpoint's recursive argument or a projection's subject [t], evaluated, that is not a
+   constructor: one that [waits] (the second class), which a later round may replace by its value (the round's
+   wait records it; [ec_eval]'s [max_rounds] bounds the rounds a chain takes), or anything else (the third class):
+   [Eval_stop]. A match whose type has parameters ([pms], not empty) waits on no chain (the third class): its
+   parameters stay as the source wrote them and only convert with those of its scrutinee's type, so the motive of
+   a cast that abstracts a held operation of the chain may be ill-typed, or its check may not end ([Decidable (a ≤
+   b)]'s match on [Int.decLe a b], an [if] on an [Int] comparison); that is decided before [waits], so a refused
+   chain costs no step. A fixpoint and a projection pass no parameters and are never guarded. *)
+let stuck ?(pms = [||]) st ls ev depth t =
   let chain = Option.is_empty (head_const t) in
   if chain && Array.length pms > 0 then raise Eval_stop
-  else if waits depth t then ev.ev_wait <- true
+  else if waits st ls ev depth t then ev.ev_wait <- true
   else raise Eval_stop
 
 (* [c], closed, in weak head normal form, a literal's [Nat_double] folded: the round's memo first (the nesting
@@ -1697,8 +1791,9 @@ let rec ev_whnf st ls ev depth c =
    before it: the unfolding of a transparent constant, beta, zeta, a cast;
    a match, a fixpoint applied to more arguments than its recursive index, or a projection, contracted once its
    scrutinee, recursive argument or subject, evaluated one level deeper ([ev_ctor]), is a constructor (the
-   first class), left as it is with the round's wait set when that is a held operation, or a match, fixpoint or
-   projection left as it is because it waits on one (the second class, [stuck]), [Eval_stop] when it is anything
+   first class), left as it is with the round's wait set when that is a held operation or an operation that waits
+   on one ([is_waiting], [hold_op]), or a match, fixpoint or projection left as it is because it waits on one (the
+   second class, [stuck]), [Eval_stop] when it is anything
    else, or such a match, fixpoint or projection read at a match whose type has parameters (the third class), and
    when a constructor's arguments are not as many as the branch binds or a projection's index is past them. It
    stops at a constructor, a literal's [Nat_double], a held operation ([held_arm], [class_arm]), a held [decide],
@@ -1763,27 +1858,30 @@ and ev_head st ls ev depth c =
 
 (* A held function applied to two arguments ([hold_op] at its own form). *)
 and held_arm st ls ev depth h k args =
-  hold_op st ls ev depth k h (op_value st ls k) (fun () -> is_mod st k) args.(0) args.(1)
+  hold_op st ls ev depth k h (op_value st ls k) args.(0) args.(1)
 
 (* A class function at Nat's instance applied to its type arguments, instance and two operands, in a form the
-   evaluator's reader reads (an [Op] of a row or a [Div]): held in that form ([hold_op]), never first unfolded to
-   the function of its instance, so that it is the term the source holds, in the evaluated positions as in a
-   match's return predicate or a dependent field's type; any other such application unfolds. The form [f] of an
-   [Op] is built uncharged ([op_fun]), that of a [Div] charged. *)
+   evaluator's reader reads (an [Op] of a row, a [Div] or a [Mod]): held in that form ([hold_op]), never first
+   unfolded to the function of its instance, so that it is the term the source holds, in the evaluated positions
+   as in a match's return predicate or a dependent field's type; any other such application unfolds. The form [f]
+   of an [Op] is built uncharged ([op_fun]), that of a [Div] or a [Mod] charged. *)
 and class_arm st ls ev depth c h k u args =
   let form = nat_form st ls.ev_reader depth c in
   match held_operands form with
   | Some (z, a, b) ->
     let f = match form with Some (Op _) -> op_fun h args | _ -> C.app_ch st.ch h (C.sub_ch st.ch args 0 4) in
-    hold_op st ls ev depth k f z (fun () -> false) a b
+    hold_op st ls ev depth k f z a b
   | None -> unfold st ls ev depth c k u args
 
 (* The operation [f fa fb] of head constant [k] and value function [z]: each operand evaluated to a literal or a
    held operation ([ev_nat]) and read by the evaluator's reader. The literal of its value when the value and both
    operands are below [hold_min] and both operands are literals; else the operation is held, as the round's
-   representative of its form and operand values. [Eval_stop] for a held [%] ([is_mod]: no certificate proves its
-   value), an operand of no value and a value of more than [max_bits] bits. *)
-and hold_op st ls ev depth k f z is_mod fa fb =
+   representative of its form and operand values, a [%] too ([certify_mod] proves its value). An operand of no
+   value that [waits] makes the operation wait with it: [f a b] is left as it is for this round, the round's wait
+   set, and kept among the round's waiting operations, which a match, fixpoint, projection or operation over it
+   waits on in turn ([waits]). [Eval_stop] for an operand of no value that does not wait and a value of more than
+   [max_bits] bits. *)
+and hold_op st ls ev depth k f z fa fb =
   let a = ev_nat st ls ev (depth + 1) fa in
   let b = ev_nat st ls ev (depth + 1) fb in
   match (value st ls.ev_reader depth a, value st ls.ev_reader depth b) with
@@ -1791,12 +1889,19 @@ and hold_op st ls ev depth k f z is_mod fa fb =
     match z va vb with
     | Some v when below_hold [ va; vb; v ] && is_literal st (depth + 1) a && is_literal st (depth + 1) b ->
       nat_lit st v
-    | Some _ when is_mod () -> raise Eval_stop
     | Some _ ->
       ev.ev_held_eval <- true;
       held_rep st ev depth k f a b (C.app_ch st.ch f [| a; b |]) va vb
     | None -> raise Eval_stop)
-  | _ -> raise Eval_stop
+  | va, vb ->
+    let ready v x = Option.has_some v || waits st ls ev (depth + 1) x in
+    if ready va a && ready vb b then begin
+      ev.ev_wait <- true;
+      let t = C.app_ch st.ch f [| a; b |] in
+      ev.ev_waiting <- t :: ev.ev_waiting;
+      t
+    end
+    else raise Eval_stop
 
 (* [Nat.beq] and [Nat.ble] applied to two arguments: on two literals below [hold_min], their Bool constructor
    (the kernel converts the comparison); with no Lean [Bool] read ([setup_l]), unfolded as any constant; on
@@ -1899,9 +2004,10 @@ let fill_ops st depth ops c fill =
   in
   go depth 0 c
 
-(* [c] with each closed Nat operation [ev_head] would hold (an [Op] of a row or a [Div]), wherever it stands,
-   replaced by the round's representative of its form and operand values ([held_rep]), so that the casts of
-   [ec_proof] abstract every occurrence of one held operation in one form together. Each node charged; the
+(* [c] with each closed Nat operation [ev_head] would hold (an [Op] of a row or a [Div]; a [Mod] is held only where
+   [ev_head] meets it, see [held_ops]), wherever it stands, replaced by the round's representative of its form and
+   operand values ([held_rep]), so that the casts of [ec_proof] abstract every occurrence of one held operation in
+   one form together. Each node charged; the
    closedness of an operation by [C.closed], tested at an operation only: tested at each node, it would read
    again each suffix of a unary literal's successor chain, which share one slot of its memo, so that a literal of
    [n] successors would cost about [n * n] steps. A literal of the importer's form holds no operation: it is
@@ -1917,9 +2023,12 @@ let rec ec_canon st ls ev depth c =
     let replaced =
       if not (Constr.isApp c) then None
       else
-        match held_operands (nat_form st ls.ev_reader depth c) with
-        | Some (z, a, b) when C.closed st.ch depth c -> canon_held st ls ev depth c z a b
-        | Some _ | None -> None
+        match nat_form st ls.ev_reader depth c with
+        | Some (Mod _) -> None
+        | form -> (
+          match held_operands form with
+          | Some (z, a, b) when C.closed st.ch depth c -> canon_held st ls ev depth c z a b
+          | Some _ | None -> None)
     in
     (match replaced with Some r -> r | None -> Constr.map (ec_canon st ls ev (depth + 1)) c)
 
@@ -2116,8 +2225,10 @@ let le_proof st ls depth x y =
    operands only as [canon_held] holds it (an operand or the value [hold_min] or more, or an operand a
    representative), so that a small one in a parameter, a proof or a type ([Nat.pow 2 8] in a [Fin]'s bound and its
    [decide] proof) is not abstracted by a motive that holds it where the kernel needs its value. [Eval_stop] at a
-   valued [Nat.mod], however small (no certificate proves its value). Each node charged, closedness by [C.closed],
-   one step for each operation or representative an occurrence is compared with. *)
+   valued [Nat.mod] that is not a representative, however small: only one [ev_head] held, at a position the
+   evaluation evaluates, gets its value proved ([certify_mod]); one in a parameter, a type or a proof could leave
+   the motive ill-typed. Each node charged, closedness by [C.closed], one step for each operation or representative
+   an occurrence is compared with. *)
 let rec held_ops st ls ev depth c =
   let acc = ref [] in
   let rec walk depth c =
@@ -2144,7 +2255,8 @@ let rec held_ops st ls ev depth c =
     in
     if candidate then
       match held_value st ls ev depth c with
-      | Some _ when (match Constr.kind h with Constr.Const (k, _) -> is_mod st k | _ -> false) ->
+      | Some _ when (match Constr.kind h with Constr.Const (k, _) -> is_mod st k | _ -> false) && not (is_rep st ev c)
+        ->
         raise Eval_stop
       | Some (_, small) when small () -> Array.iter (walk (depth + 1)) args
       | Some (v, _) ->
@@ -3070,7 +3182,7 @@ let may_apply st ty body =
 
 (* The export's constants of the Lean name [path]: one step for the call and one per constant of the list the
    importer returns, charged once it is returned (its length is not known before). [setup] asks for 47 fixed
-   names once per entry for the SProp pass and for the relevant pass, 56 with literal arithmetic ([setup_l]), and
+   names once per entry for the SProp pass and for the relevant pass, 57 with literal arithmetic ([setup_l]), and
    always 47 for the detector, which runs without it; the importer builds each list from the instances it declared
    of that one name. *)
 let consts ctx ch path =
@@ -3096,8 +3208,9 @@ let one_relevant_nat nt ty =
   | _ -> false
 
 (* Literal arithmetic's view of the export at one entry, when [l_refs ()] is [Some] (in [setup], inside the stop
-   handler of [transport], each read charged): 9 fixed names more; the constants of the Fin case's rows of
-   [sub_names] and [div_names] (found by those very names) for the [Sub] row and the [Div] form; Lean's [Bool]
+   handler of [transport], each read charged): 10 fixed names more; the constants of the Fin case's rows of
+   [sub_names] and [div_names] (found by those very names) for the [Sub] row and the [Div] form, and those of [%]
+   ([mod_op]) for the [Mod] form; Lean's [Bool]
    (the inductive type that ends [Decidable.decide]'s declared type, each product peeled one step, its level read
    from its arity); Lean's [Int.NonNeg] (the inductive type that heads [Int.le]'s body, each lambda peeled one
    step); and the function without universes of [Nat.pred] with its [toN_pred] proof. Each read that fails gives
@@ -3114,6 +3227,7 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
       (List.find_opt (mono_const ch) (consts ctx ch [ "Nat"; "pred" ]))
   in
   let div_thms = consts ctx ch [ "Nat"; "div_eq_of_lt_le" ] in
+  let mod_thms = consts ctx ch [ "Nat"; "mod_add_div" ] in
   let beqs = consts ctx ch [ "Nat"; "beq" ] in
   let bles = consts ctx ch [ "Nat"; "ble" ] in
   let decides = consts ctx ch [ "Decidable"; "decide" ] in
@@ -3155,7 +3269,7 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
   let all_rows = rows @ ev_rows in
   {
     lr;
-    ev_reader = nat_reader all_rows (Some { div_op = divs; div_thms; div_lr = lr });
+    ev_reader = nat_reader all_rows (Some { div_op = divs; div_thms; div_lr = lr; mod_op; mod_thms });
     divs;
     held = List.concat_map (fun row -> row.op_consts.funs) all_rows @ divs.funs @ mod_op.funs;
     beqs;

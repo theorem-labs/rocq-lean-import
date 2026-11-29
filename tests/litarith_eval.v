@@ -70,6 +70,12 @@ From LeanImport Require Import Lean.
    - chain_motive2 (26671): motive_proof's shape behind a chain at a match of Bool (no parameter): the chain waits,
      the cast's motive abstracts the held 65536 + 1 inside Fin (65536 + 1) and inside a proof by decide; the kernel
      refuses the pair's lemma and the argument keeps Lean's term.
+   - G-a1 (lines 26672 to 26993, after every other range): the waiting operation, wait_op, wait_op_op,
+     wait_fix_op, wait_dec_op (26853 to 26873): cast; wait_never, wait_unvalued (26881, 26889): no line; at 60 s,
+     wait_rounds_15 to _17 (26931 to 26955) on gw, a chain whose terms stay small: 15 and 16 rounds both places
+     cast, 17 the replacement field's lemma only; wait_cap (26964): its first place at the pair cap, the
+     replacement field's lemma only; wait_nested (26993): a waiting operation inside a nested evaluation
+     (nonneg_proof's, behind wnf, which only the nested evaluation unfolds), cast.
    tests/litarith_eval.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -93,6 +99,17 @@ Set Lean Entry Timeout 10.
 Redirect "litarith_eval_chain_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 26562 26603.
 Redirect "litarith_eval_chain_4.log" Lean Import "../dumps/lean434/litarith.ndjson" 26604 26609.
 Redirect "litarith_eval_chain_5.log" Lean Import "../dumps/lean434/litarith.ndjson" 26610 26672.
+Redirect "litarith_eval_ga1_0.log" Lean Import "../dumps/lean434/litarith.ndjson" 26672 26747.
+Redirect "litarith_eval_ga1_1.log" Lean Import "../dumps/lean434/litarith.ndjson" 26748 26755.
+Redirect "litarith_eval_ga1_2.log" Lean Import "../dumps/lean434/litarith.ndjson" 26756 26763.
+Redirect "litarith_eval_ga1_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 26764 26771.
+Redirect "litarith_eval_ga1_4.log" Lean Import "../dumps/lean434/litarith.ndjson" 26772 26779.
+Redirect "litarith_eval_ga1_5.log" Lean Import "../dumps/lean434/litarith.ndjson" 26780 26787.
+Redirect "litarith_eval_ga1_6.log" Lean Import "../dumps/lean434/litarith.ndjson" 26788 26795.
+Redirect "litarith_eval_ga1_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26796 26931.
+Set Lean Entry Timeout 60.
+Redirect "litarith_eval_ga1_8.log" Lean Import "../dumps/lean434/litarith.ndjson" 26931 26994.
+Set Lean Entry Timeout 10.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
 Check RLI434L_tidy_big__nat_eq_2.
@@ -121,9 +138,10 @@ Redirect "litarith_eval_same_heads.log" Check RLI434L_same_heads__nat_eq_1.
    tidy_big holds 4294967296 / 4096, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on (the
    sub-lemma of a held division, M7): the definitional UIP, and propext with the sort eliminations of Iff. *)
 Definition litarith_toN_lemmas : unit := let _ := @toN_pred in let _ := @toN_sub in let _ := @toN_nat in
-  let _ := @Nat_le_of_toN in tt.
+  let _ := @Nat_le_of_toN in let _ := @toN_fun in tt.
 Redirect "litarith_eval_assumptions_toN.log" Print Assumptions litarith_toN_lemmas.
-Definition litarith_uip_lemmas : unit := let _ := @toN_of_eq in let _ := @sprop_transport_any in tt.
+Definition litarith_uip_lemmas : unit := let _ := @toN_of_eq in let _ := @toN_of_add_eq in
+  let _ := @sprop_transport_any in tt.
 Redirect "litarith_eval_assumptions_uip.log" Print Assumptions litarith_uip_lemmas.
 Redirect "litarith_eval_assumptions_tidy.log" Print Assumptions RLI434L_tidy_big__nat_eq_2.
 Redirect "litarith_eval_assumptions_div.log" Print Assumptions Nat_div_eq_of_lt_le.
@@ -138,3 +156,10 @@ Check RLI434L_chain_rounds_15__nat_eq_1.
 Check RLI434L_chain_rounds_16__nat_eq_1.
 Check RLI434L_guard_fix__nat_eq_1.
 Fail Check RLI434L_chain_motive2__nat_eq_1.
+Check RLI434L_wait_op__nat_eq_2.
+Check RLI434L_wait_op_op__nat_eq_2.
+Check RLI434L_wait_fix_op__nat_eq_1.
+Check RLI434L_wait_dec_op__nat_eq_1.
+Check RLI434L_wait_rounds_15__nat_eq_1.
+Check RLI434L_wait_rounds_16__nat_eq_1.
+Check RLI434L_wait_nested__nat_eq_3.

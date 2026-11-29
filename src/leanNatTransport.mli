@@ -72,7 +72,7 @@ val transport : context -> Environ.env -> entry:Names.Id.t -> Constr.types -> Co
     for all its parts, separately for the SProp pass, the detector and the relevant pass, and, inside one pair of
     literal arithmetic, to the pair's cap; but for the lists of [consts]: their length is known only once [consts]
     returns, and each is charged by its length then ([consts] is asked, once per entry and on each one's own
-    budget, for 47 fixed names by the SProp pass and by the relevant pass when it runs, and 56 when literal
+    budget, for 47 fixed names by the SProp pass and by the relevant pass when it runs, and 57 when literal
     arithmetic is on, and for the 47 only by the detector). It
     calls no unbounded reduction or retyping of Rocq, and an argument whose type it cannot read by its own bounded
     head reduction gets no cast. It logs a generated lemma the kernel refuses (its terms only up to

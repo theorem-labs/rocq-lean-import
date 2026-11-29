@@ -13,7 +13,8 @@ From LeanImport Require Import Lean.
    - h_operand (24307): (4294967296 - (4294967296 - 5)) - 2, a small operation over a held operand;
    - lit_4999, lit_5000, lit_5001 (24326, 24337, 24352): 65536 - 60537 to 65536 - 60535, where the importer's
      literal changes form (unary below 5000, binary from it);
-   - mod_65535 (24360): 65535 % 7, computed; mod_in_form_cls (24388): 65536 % 7 by the class function in a
+   - mod_65535 (24360): 65535 % 7, computed; mod_65536 (24368): 65536 % 7, a held %, its value through Lean's
+     Nat.mod_add_div (the remainder certificate); mod_in_form_cls (24388): 65536 % 7 by the class function in a
      constructor's parameter, which no reader reads; beq_small_t, beq_small_f, ble_small (24395, 24406, 24412):
      Nat.beq and Nat.ble on two literals below 65536, computed to their Bool constructor;
    - sub_held (24441), sub_held_l (24452): 65536 - 31 and 4294967296 - 16 at Nat; sub_trunc (24460): a held
@@ -36,9 +37,14 @@ From LeanImport Require Import Lean.
    - held_small_param (26145): a pair at Fin (Nat.pow 2 8) × Nat whose held 65536 - 31 stands at an evaluated
      position and whose direct Nat.pow 2 8, below 65536, in the Fin's bound and its proof's type is not held (a
      motive abstracting it there is ill-typed), beside the Nat place 2 ^ 32 against 4294967296 of the same
-     argument: both places cast.
+     argument: both places cast;
+   - the remainder certificate (lines 26672 to 26795, after every other range): mod_65537 (26747) 65537 % 7;
+     mod_fn (26755) Lean's Nat.mod 65536 7 at an evaluated position, held, and collected by held_ops as the
+     round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0; mod_bigdiv (26771) 65536 % 70000;
+     mod_held_operand (26787) (65536 * 3) % 7; mod_under_op (26795) 65536 % 7 + 65536. And no line:
+     mod_div0 (26779) 65536 % 0, no certificate for a divisor 0.
    No line, the entry declared:
-   - unvalued_head (24315): axF 3 + 3, an operand no reader reads; mod_65536 (24368): a held %; mod_in_form
+   - unvalued_head (24315): axF 3 + 3, an operand no reader reads; mod_in_form
      (24378): Lean's Nat.mod 65536 7 in a constructor's parameter, a held %; beq_big, beq_big1, ble_big, beq_held
      (24418 to 24436): Nat.beq and Nat.ble on an operand of 65536 or more, or held; pow_1025b (24514): 2 ^ 1024 on
      both sides, 1025 bits, which no reader values: the kernel converts the two constants without computing it.
@@ -55,6 +61,7 @@ Redirect "litarith_hold_bits.log" Lean Import "../dumps/lean434/litarith.ndjson"
 Set Lean Entry Timeout 10.
 Redirect "litarith_hold_d.log" Lean Import "../dumps/lean434/litarith.ndjson" 26044 26051.
 Redirect "litarith_hold_rep.log" Lean Import "../dumps/lean434/litarith.ndjson" 26077 26146.
+Redirect "litarith_hold_mod.log" Lean Import "../dumps/lean434/litarith.ndjson" 26672 26796.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
 Check RLI434L_div_held_l__nat_eq_2.
@@ -93,3 +100,10 @@ Check RLI434L_lbits_1024__nat_eq_2.
 Check RLI434L_pow_1024b__nat_eq_2.
 Check RLI434L_mpf_a__proof_1__nat_eq_1.
 Check RLI434L_mpf_a__proof_2__nat_eq_1.
+Check RLI434L_mod_65536__nat_eq_2.
+Check RLI434L_mod_65537__nat_eq_2.
+Check RLI434L_mod_fn__nat_eq_2.
+Check RLI434L_mod_rem0__nat_eq_2.
+Check RLI434L_mod_bigdiv__nat_eq_2.
+Check RLI434L_mod_held_operand__nat_eq_2.
+Check RLI434L_mod_under_op__nat_eq_2.

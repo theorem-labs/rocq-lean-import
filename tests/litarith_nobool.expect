@@ -15,3 +15,13 @@ litarith_nobool_dvd.log.out	-	RLI434L.dvd_256:
 litarith_nobool_dvd.log.out	+	(for RLI434L.dvd_256)
 litarith_nobool_dvd.log.out	+	Done!
 litarith_nobool_dvd.log.out	-	the transport pass fails
+litarith_nobool_mod.log.out	+	line 24368: RLI434L.mod_65536
+litarith_nobool_mod.log.out	-	RLI434L.mod_65536: 
+litarith_nobool_mod.log.out	-	(for RLI434L.mod_65536)
+litarith_nobool_mod.log.out	+	Done!
+litarith_nobool_mod.log.out	-	the transport pass fails
+litarith_nobool_mod2.log.out	+	line 26747: RLI434L.mod_65537
+litarith_nobool_mod2.log.out	-	RLI434L.mod_65537: 
+litarith_nobool_mod2.log.out	-	(for RLI434L.mod_65537)
+litarith_nobool_mod2.log.out	+	Done!
+litarith_nobool_mod2.log.out	-	the transport pass fails

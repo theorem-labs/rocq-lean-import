@@ -11,9 +11,9 @@ From LeanImport Require Import Lean.
      needs 31,435 steps, its argument 7,471, and the pair is cast. The src/ of the fix's parent walks every chain at
      every place and stops at the entry's own part (more than 1000000 steps); the kernel's check of Lean's value
      then outlasts the limit.
-   - walk_limit (line 796): the same with 160 times each: its own part, the walk's, needs 16,838 steps, its argument
-     6,091 (the lemma of walk_lits read from the cache). At 16,837 the pass stops at the entry's own part; at
-     16,838 it casts.
+   - walk_limit (line 796): the same with 160 times each: its own part, the walk's, needs 16,839 steps, its argument
+     6,091 (the lemma of walk_lits read from the cache). At 16,838 the pass stops at the entry's own part; at
+     16,839 it casts.
    - walk_open (line 1403): l holds x under 600 Nat.succ, a run of Nat_succ that is no literal (its base is the
      entry's variable x), walked in one loop: the entry's own part needs 2,818 steps, its argument 6,091 (the lemma of
      walk_lits read from the cache, as for walk_limit). At 6,090 the pass stops at the argument, at 6,091 and at the
@@ -27,10 +27,10 @@ From LeanImport Require Import Lean.
      outlasts the limit.
    - walk_evict (line 1602): l holds 1000 to 1016 in turn, then 1001 to 1016 twice: 17 literals of 16 levels or
      more, so that the walk drops 1000, the least recently met, from the 16 it keeps, and then finds each of
-     1001 to 1016 among them. Its own part, the walk's, needs 21,472 steps, its argument 6,091 (the cached lemma): at
-     21,471 the pass stops at the entry's own part, at 21,472 it casts. A walk that kept no new literal once 16 are
+     1001 to 1016 among them. Its own part, the walk's, needs 21,473 steps, its argument 6,091 (the cached lemma): at
+     21,472 the pass stops at the entry's own part, at 21,473 it casts. A walk that kept no new literal once 16 are
      kept, or put the new one in place of the most recent, walks 1016 or 1015 again in each round, and stops at
-     21,472.
+     21,473.
    Each limit row runs under Succeed, which undoes the import, so that the next row imports the same entry again.
    tests/transport_walk.expect checks the logs. *)
 Set Warnings "+unknown-option".
@@ -39,9 +39,9 @@ Set Lean Entry Timeout 10.
 Redirect "transport_walk_lib.log" Lean Import "../dumps/lean434/walk.ndjson" 1 767.
 Redirect "transport_walk_lits.log" Lean Import "../dumps/lean434/walk.ndjson" 767 768.
 
-Set Lean Transport Step Budget 16837.
-Redirect "transport_walk_limit_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
 Set Lean Transport Step Budget 16838.
+Redirect "transport_walk_limit_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
+Set Lean Transport Step Budget 16839.
 Redirect "transport_walk_limit_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
 Set Lean Transport Step Budget 6090.
 Redirect "transport_walk_open_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
@@ -53,9 +53,9 @@ Redirect "transport_walk_open.log" Lean Import "../dumps/lean434/walk.ndjson" 14
 Redirect "transport_walk_rebuild_lib.log" Lean Import "../dumps/lean434/walk.ndjson" 1404 1464.
 Redirect "transport_walk_rebuild.log" Lean Import "../dumps/lean434/walk.ndjson" 1464 1465.
 
-Set Lean Transport Step Budget 21471.
-Redirect "transport_walk_evict_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1602 1603.
 Set Lean Transport Step Budget 21472.
+Redirect "transport_walk_evict_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1602 1603.
+Set Lean Transport Step Budget 21473.
 Redirect "transport_walk_evict_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1602 1603.
 Unset Lean Transport Step Budget.
 Redirect "transport_walk_evict.log" Lean Import "../dumps/lean434/walk.ndjson" 1602 1603.

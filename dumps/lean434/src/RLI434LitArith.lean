@@ -542,4 +542,59 @@ theorem chain_motive (h : Q 65536 ch_km) : Q 65536 (⟨1, by decide⟩ : Fin (65
 noncomputable def ch_km2 : Fin (65536 + 1) := cond (isz (65536 - 1)) ⟨0, by decide⟩ ⟨1, by decide⟩
 theorem chain_motive2 (h : Q 65536 ch_km2) : Q 65536 (⟨1, by decide⟩ : Fin (65536 + 1)) := h
 
+-- G-a1 (gcurl-table-a1): the remainder certificate (a held % through Lean's Nat.mod_add_div: above the threshold,
+-- by Lean's function, a remainder 0, a divisor above the dividend, a divisor 0, a held operand, a % under an
+-- operation) and the waiting operation (an operation an operand of which waits; tests/litarith_hold.v,
+-- tests/litarith_eval.v, tests/litarith_budget.v)
+def mk_hm3 : Nat × Nat := (65537 % 7, 65536 - 31)
+def mk_hm3' : Nat × Nat := (3, 65505)
+def mk_hmf : Nat × Nat := (Nat.mod 65536 7, 65536 - 31)
+def mk_hmf' : Nat × Nat := (2, 65505)
+def mk_hm0 : Nat × Nat := (65536 % 4096, 65536 - 31)
+def mk_hm0' : Nat × Nat := (0, 65505)
+def mk_hmb : Nat × Nat := (65536 % 70000, 65536 - 31)
+def mk_hmb' : Nat × Nat := (65536, 65505)
+def mk_hmz : Nat × Nat := (65536 % 0, 65536 - 31)
+def mk_hmz' : Nat × Nat := (65536, 65505)
+def mk_hmh : Nat × Nat := ((65536 * 3) % 7, 65536 - 31)
+def mk_hmh' : Nat × Nat := (6, 65505)
+def mk_hmp : Nat × Nat := (65536 % 7 + 65536, 65536 - 31)
+def mk_hmp' : Nat × Nat := (65538, 65505)
+theorem mod_65537 (h : Q 65536 mk_hm3) : Q 65536 mk_hm3' := h
+theorem mod_fn (h : Q 65536 mk_hmf) : Q 65536 mk_hmf' := h
+theorem mod_rem0 (h : Q 65536 mk_hm0) : Q 65536 mk_hm0' := h
+theorem mod_bigdiv (h : Q 65536 mk_hmb) : Q 65536 mk_hmb' := h
+theorem mod_div0 (h : Q 65536 mk_hmz) : Q 65536 mk_hmz' := h
+theorem mod_held_operand (h : Q 65536 mk_hmh) : Q 65536 mk_hmh' := h
+theorem mod_under_op (h : Q 65536 mk_hmp) : Q 65536 mk_hmp' := h
+noncomputable def mk_wo1 : Nat × Nat := (cz (65536 - 1) + 65536, 65536 - 31)
+def mk_wo1' : Nat × Nat := (65537, 65505)
+noncomputable def mk_wo2 : Nat × Nat := ((cz (65536 - 1) + 65536) * 2, 65536 - 31)
+def mk_wo2' : Nat × Nat := (131074, 65505)
+noncomputable def mk_wof : Nat × Nat := (cz (cz (65536 - 1) + 65536), 65536 - 31)
+noncomputable def mk_wod : Nat × Nat := (cond (decide (256 ∣ 256 * 65536)) 1 0 + 65536, 65536 - 31)
+noncomputable def mk_wou : Nat × Nat := (cond (decide (257 ∣ 256 * 65536)) 1 0 + 65536, 65536 - 31)
+noncomputable def mk_wou' : Nat × Nat := (cond (decide (257 ∣ 256 * 65536)) 1 0 + 65536, 65505)
+noncomputable def mk_wox : Nat × Nat := (cz (65536 - 1) + axN, 65536 - 31)
+noncomputable def mk_wox' : Nat × Nat := (cz (65536 - 1) + axN, 65505)
+theorem wait_op (h : Q 65536 mk_wo1) : Q 65536 mk_wo1' := h
+theorem wait_op_op (h : Q 65536 mk_wo2) : Q 65536 mk_wo2' := h
+theorem wait_fix_op (h : Q 65536 mk_wof) : Q 65536 ch_one := h
+theorem wait_dec_op (h : Q 65536 mk_wod) : Q 65536 mk_wo1' := h
+theorem wait_never (h : Q 65536 mk_wou) : Q 65536 mk_wou' := h
+theorem wait_unvalued (h : Q 65536 mk_wox) : Q 65536 mk_wox' := h
+
+-- G-a1 r2: rounds of a waiting operation over a chain whose terms stay small (gw keeps its argument), the cap
+-- reached by a waiting operation, and a waiting operation inside a nested evaluation, behind a definition (wnf)
+-- that only the nested evaluation unfolds (tests/litarith_eval.v)
+noncomputable def gw : Nat → Nat → Nat
+  | 0, x => x
+  | k + 1, x => Nat.casesOn (motive := fun _ => Nat) (x - 65536) (gw k x) (fun _ => gw k x)
+theorem wait_rounds_15 (h : Q 65536 (cz (gw 15 65536) + 1, 65536 - 31)) : Q 65536 ((2, 65505) : Nat × Nat) := h
+theorem wait_rounds_16 (h : Q 65536 (cz (gw 16 65536) + 1, 65536 - 31)) : Q 65536 ((2, 65505) : Nat × Nat) := h
+theorem wait_rounds_17 (h : Q 65536 (cz (gw 17 65536) + 1, 65536 - 31)) : Q 65536 ((2, 65505) : Nat × Nat) := h
+theorem wait_cap (h : Q 65536 (cz (gr 16 65536) + cz (gr 16 65536), 65536 - 31)) : Q 65536 ((2, 65505) : Nat × Nat) := h
+noncomputable def wnf (n : Nat) : Nat := cz (n - 1) + n
+noncomputable def mk_wn : Nat × Nat := (cond (decide ((0 : Int) ≤ Int.ofNat (wnf 65536) - 1)) 1 0, 65536 - 31)
+theorem wait_nested (h : Q 65536 mk_wn) : Q 65536 ch_one := h
 end RLI434L

@@ -571,10 +571,14 @@ What it changes:
   `Nat.pow`, `Nat.sub`, `Nat.div` and `Nat.mod` with an operand or a
   value of 65536 or more, or a held operand, and each closed `decide p`
   whose `p` holds a `Nat` term of 65536 or more; below that it computes
-  the operation, as the kernel does. The next round puts each held
+  the operation, as the kernel does. An operation an operand of which
+  has no value but waits (a `match`, fixpoint or projection that waits on
+  a held operation, or another such operation) waits with it: it is left
+  as it is for that round. The next round puts each held
   operation's value in its place, by a lemma of its own: `toN_sub` for
   `-`, Lean's `Nat.div_eq_of_lt_le` with `Nat_le_of_toN` and `toN_of_eq`
-  for `/`, the certificates above for `+`, `*` and `^`, and Lean's
+  for `/`, Lean's `Nat.mod_add_div` with `toN_of_add_eq` and `toN_fun`
+  for `%`, the certificates above for `+`, `*` and `^`, and Lean's
   `decide_eq_true` for a `decide`, from a proof of `p`: `a ∣ b` by its
   witness, `≤` and `=` at `Nat` by the certificates, `=` at another data
   type by the same evaluation, and Lean's `Int.NonNeg`. When the two
@@ -589,10 +593,11 @@ What it changes:
   directly or through other matches, fixpoints or projections that wait on
   it, after the last of 16 rounds of
   replacement, at such a chain under a `match` whose type has parameters
-  (an `if`, an `Option`), when an operation has an operand of no value or
-  a value of more than 1024 bits, at a held `%`
-  and at a closed `Nat.mod` with a value anywhere in a normal form, however
-  small (no lemma proves its value), at `Nat.beq` and `Nat.ble` on anything
+  (an `if`, an `Option`), when an operation has an operand of no value
+  that does not wait or a value of more than 1024 bits, at a closed
+  `Nat.mod` with a value that the evaluation did not hold where it
+  evaluates (in a parameter, a type or a proof of a normal form), however
+  small (no lemma proves its value there), at `Nat.beq` and `Nat.ble` on anything
   but two literals below 65536 (which it computes), when the two values
   differ (the other places of the argument are still cast), and when the
   pair would need more than 200 000 steps, every nested evaluation and the
@@ -651,7 +656,7 @@ most OCaml's `max_int`, 2^62 - 1 on 64-bit systems). The pass of proof casts, th
 the second pass of relevant casts each have parts and a total of their own, and no step of one is charged to
 another. Two charges come after their work. The importer's list of the export's constants of a Lean name, whose
 length is known only once the list is returned, is charged by that length then; the first and the second pass each
-ask for 47 fixed names, once per entry, and 56 when the lemmas of literal arithmetic are registered, and the
+ask for 47 fixed names, once per entry, and 57 when the lemmas of literal arithmetic are registered, and the
 detector for the 47 only. The first pass's list of its proof
 cast places, one cell per cast it placed, is charged to the second pass, one step per cell, when the second pass
 starts. A reused

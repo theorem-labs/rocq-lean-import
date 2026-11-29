@@ -449,9 +449,10 @@ Register reflective_Char_legacy_mk_prim as lean.Char.legacy.mk.reflective_prim.
    kernel converts each value with that literal on the unary [Nat]; the importer generates one only when
    the value and every operand of it but a divisor are below 65536. Literal arithmetic (two closed terms
    of a data type that the importer evaluates) adds the lemmas of Lean's [-] ([toN_pred], [toN_sub]), of a
-   division ([Nat_le_of_toN], [toN_of_eq], with Lean's [Nat.div_eq_of_lt_le]) and the cast at a type of
-   any universe ([sprop_transport_any]); [toN_nat], [Nat_le_of_toN] and the [toN] lemmas rely on no
-   axiom, [toN_of_eq] and [sprop_transport_any] only on the definitional UIP of [eq]. *)
+   division ([Nat_le_of_toN], [toN_of_eq], with Lean's [Nat.div_eq_of_lt_le]), of a remainder
+   ([toN_of_add_eq], [toN_fun], with Lean's [Nat.mod_add_div]) and the cast at a type of any universe
+   ([sprop_transport_any]); [toN_nat], [Nat_le_of_toN], [toN_fun] and the [toN] lemmas rely on no axiom,
+   [toN_of_eq], [toN_of_add_eq] and [sprop_transport_any] only on the definitional UIP of [eq]. *)
 Section nat_transport.
   Import ZArith NArith Lia.
   Local Unset Universe Polymorphism.
@@ -582,6 +583,22 @@ Section nat_transport.
   Lemma toN_of_eq (x y : Nat) (w : N) (E : @eq@{Set} Nat x y) (H : Logic.eq (toN y) w) : Logic.eq (toN x) w.
   Proof. destruct E; exact H. Qed.
 
+  (* The binary value of a term [r] that Lean proves [add r s = m] of (a proof of Lean's library such as
+     [Nat.mod_add_div]), from the values of [s] and [m]. *)
+  Lemma toN_of_add_eq (add : Nat -> Nat -> Nat) (Hadd : forall a b, Logic.eq (toN (add a b)) (N.add (toN a) (toN b)))
+    (r s m : Nat) (ws wm wr : N) (Hs : Logic.eq (toN s) ws) (Hm : Logic.eq (toN m) wm)
+    (E : @eq@{Set} Nat (add r s) m) (Hw : Logic.eq (N.sub wm ws) wr) : Logic.eq (toN r) wr.
+  Proof.
+    assert (H : Logic.eq (add r s) m) by (destruct E; reflexivity).
+    apply (f_equal toN) in H. rewrite Hadd, Hs, Hm in H. lia.
+  Qed.
+
+  (* [toN] of an operation [f] that is [g] on open terms ([Hfg] closed by [Logic.eq_refl]). *)
+  Lemma toN_fun (f g : Nat -> Nat -> Nat) (h : N -> N -> N) (Hfg : forall a b, Logic.eq (f a b) (g a b))
+    (Hg : forall a b, Logic.eq (toN (g a b)) (h (toN a) (toN b))) (a b : Nat)
+    : Logic.eq (toN (f a b)) (h (toN a) (toN b)).
+  Proof. rewrite Hfg; apply Hg. Qed.
+
   Register N.add as lean.N.add.
   Register N.mul as lean.N.mul.
   Register N.pow as lean.N.pow.
@@ -624,4 +641,6 @@ Register toN_pred as lean.toN_pred.
 Register toN_sub as lean.toN_sub.
 Register Nat_le_of_toN as lean.Nat_le_of_toN.
 Register toN_of_eq as lean.toN_of_eq.
+Register toN_of_add_eq as lean.toN_of_add_eq.
+Register toN_fun as lean.toN_fun.
 Register rel_transport as lean.rel_transport.

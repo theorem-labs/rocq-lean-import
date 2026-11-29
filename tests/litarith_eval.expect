@@ -133,3 +133,31 @@ litarith_eval_chain_5.log.out	-	(for RLI434L.chain_motive2)
 litarith_eval_chain_5.log.out	-	RLI434L.chain_motive2: the transport pass fails
 litarith_eval_chain_5.log.out	+	Done!
 litarith_eval_chain_5.log.out	-	the transport pass fails
+litarith_eval_ga1_7.log.out	+	line 26881: RLI434L.wait_never
+litarith_eval_ga1_7.log.out	-	RLI434L.wait_never: 
+litarith_eval_ga1_7.log.out	-	(for RLI434L.wait_never)
+litarith_eval_ga1_7.log.out	+	line 26889: RLI434L.wait_unvalued
+litarith_eval_ga1_7.log.out	-	RLI434L.wait_unvalued: 
+litarith_eval_ga1_7.log.out	-	(for RLI434L.wait_unvalued)
+litarith_eval_ga1_7.log.out	+	line 26853: RLI434L.wait_op: 1 argument(s) transported (
+litarith_eval_ga1_7.log.out	-	(for RLI434L.wait_op)
+litarith_eval_ga1_7.log.out	+	line 26861: RLI434L.wait_op_op: 1 argument(s) transported (
+litarith_eval_ga1_7.log.out	-	(for RLI434L.wait_op_op)
+litarith_eval_ga1_7.log.out	+	line 26867: RLI434L.wait_fix_op: 1 argument(s) transported (
+litarith_eval_ga1_7.log.out	-	(for RLI434L.wait_fix_op)
+litarith_eval_ga1_7.log.out	+	line 26873: RLI434L.wait_dec_op: 1 argument(s) transported (
+litarith_eval_ga1_7.log.out	-	(for RLI434L.wait_dec_op)
+litarith_eval_ga1_7.log.out	+	Done!
+litarith_eval_ga1_7.log.out	-	the transport pass fails
+litarith_eval_ga1_8.log.out	+	line 26931: RLI434L.wait_rounds_15: 1 argument(s) transported (RLI434L_wait_rounds_15__nat_eq_1, RLI434L_same_heads__nat_eq_1)
+litarith_eval_ga1_8.log.out	-	(for RLI434L.wait_rounds_15)
+litarith_eval_ga1_8.log.out	+	line 26943: RLI434L.wait_rounds_16: 1 argument(s) transported (RLI434L_wait_rounds_16__nat_eq_1, RLI434L_same_heads__nat_eq_1)
+litarith_eval_ga1_8.log.out	-	(for RLI434L.wait_rounds_16)
+litarith_eval_ga1_8.log.out	+	line 26955: RLI434L.wait_rounds_17: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
+litarith_eval_ga1_8.log.out	-	(for RLI434L.wait_rounds_17)
+litarith_eval_ga1_8.log.out	+	line 26964: RLI434L.wait_cap: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
+litarith_eval_ga1_8.log.out	-	(for RLI434L.wait_cap)
+litarith_eval_ga1_8.log.out	+	line 26993: RLI434L.wait_nested: 1 argument(s) transported (RLI434L_wait_nested__nat_eq_3)
+litarith_eval_ga1_8.log.out	-	(for RLI434L.wait_nested)
+litarith_eval_ga1_8.log.out	+	Done!
+litarith_eval_ga1_8.log.out	-	the transport pass fails
