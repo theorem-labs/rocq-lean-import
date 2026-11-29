@@ -1849,8 +1849,9 @@ let has_nat_from st bound depth c =
    proof of [t = v] goes back through the rounds: [eq_refl v] is cast, along a lemma [l = s] for each held
    operation [s] of value [l], from [N[l]] to [N[s]]; the kernel converts [N[l]] with the next round's normal
    form, and [t] with the first one. Every step is charged before it, and an outer pair's charges, its nested
-   evaluations included, are at most [pair_cap] ([C.with_pair]); a pair declined at the cap leaves its charges in
-   the argument's part, and no node pair inside it is evaluated ([nat_diff]).
+   evaluations included, are at most its cap ([C.with_pair]): [pair_cap ()], or inside a nest what is left of the
+   nest's cap; a pair declined at the cap leaves its charges in the argument's part, and no node pair inside it is
+   evaluated; a pair that was evaluated and got no lemma shares its cap with the node pairs inside it ([nat_diff]).
 
    The evaluation substitutes closed terms without copying them ([C.subst_closed]), so a term it builds is a
    graph whose tree may hold far more nodes than the charges that built it. Each walker of the evaluation's terms
@@ -1879,8 +1880,26 @@ let has_nat_from st bound depth c =
    Transport Step Budget"). A pair whose proof would need more than the cap is declined at the cap. *)
 
 (* The most charges of one outer pair's evaluation, both sides, every round and every nested evaluation
-   together; more, and the pair gets no lemma while the pass goes on. *)
-let pair_cap = 200_000
+   together; more, and the pair gets no lemma while the pass goes on ([C.with_pair]). [Set Lean Transport Pair Cap
+   N.] sets it (README, "Lean Transport Pair Cap"), 0 and the negative values refused. Unset, it is
+   [default_pair_cap], 400,000 steps: the largest need among the pairs that cast only above 200,000, measured on the
+   test suite, the 14 corpus roots, the nine Decode closures and both corpus readings, is 325,397 steps (bud_total in
+   tests/litarith_check.v), a margin of 22.9 %. The rows written for the cap itself are not in that set: those of
+   tests/litarith_budget.v and tests/litarith_eval.v set 200000, the cap they test, and the fixture wait_cap, written
+   for the cap, needs 395,932 in tests/litarith_eval.v (which sets 200000 around it) and 442,012 in
+   tests/litarith_check.v (which runs at this default, where its first place is declined as at 200000). Nor are the
+   pairs that get no lemma at any cap (roots' pairs that end with nothing held at up to 451,847). Step counts read
+   Rocq ids through the hashes of the memos and tables, and the importer names those ids from the Lean names
+   (README, "Differences in name handling"), so a change of that naming re-pins them, and the default is measured
+   again. A pair's steps are its part's too, so a cap at or above the step budget declines no pair: the part stops
+   the pass first. *)
+let default_pair_cap = 400_000
+
+let pair_cap_option = ref None
+
+let () = declare_positive_int_option ~key:[ "Lean"; "Transport"; "Pair"; "Cap" ] ~unit:"steps" pair_cap_option
+
+let pair_cap () = Option.default default_pair_cap !pair_cap_option
 
 (* The most replacement rounds of one side (of a pair or of a nested evaluation). *)
 let max_rounds = 16
@@ -2699,14 +2718,15 @@ and ec_eval st ls ev depth t =
    positions it does not evaluate (a constructor's parameters, proofs, types, a match's return predicate): the
    kernel converts the two terms as without the pass, whereas a lemma abstracting only such an operation may
    have a motive the kernel refuses only after computing it ([RLI434S.stop_opaque]'s bound [2 ^ 32] did not
-   end within 10 s); [`Capped] when an outer pair needs more than [pair_cap]; [`No] otherwise (an [Eval_stop],
-   [`Unknown], a sub-lemma not generated). An outer pair runs in [C.with_pair] (the cap's one handler, its
-   [C.Out_of_pair] giving [`Capped]); a nested one, from [prove_prop], runs inside the outer pair, whose cap counts
-   its charges. The final cast's eight nodes (with the level of the cast and of [eq]) are charged and each term it
-   places paid at its place ([ty] three times, [nd], and [a] and [d] once each) but, when [outer], the outer pair's
-   own [a] and [d]: the lemma's statement pays them ([lemma_terms_ok]), and the proof places [a] once and [d] four
-   times (here and three times in [eq_sym]), the fixed number of the bound (README, "c"). *)
-and ec_eq_proof ?(outer = false) st ls depth ty level a d =
+   end within 10 s); [`Capped] when an outer pair needs more than [cap] ([pair_cap ()], or what is left of a nest's
+   cap when [nat_diff] gives it); [`No] otherwise (an [Eval_stop], [`Unknown], a sub-lemma not generated). An outer
+   pair runs in [C.with_pair] (the cap's one handler, its [C.Out_of_pair] giving [`Capped]); a nested one, from
+   [prove_prop], runs inside the outer pair, whose cap counts its charges. The final cast's eight nodes (with the
+   level of the cast and of [eq]) are charged and each term it places paid at its place ([ty] three times, [nd], and
+   [a] and [d] once each) but, when [outer], the outer pair's own [a] and [d]: the lemma's statement pays them
+   ([lemma_terms_ok]), and the proof places [a] once and [d] four times (here and three times in [eq_sym]), the
+   fixed number of the bound (README, "c"). *)
+and ec_eq_proof ?(outer = false) ?(cap = pair_cap ()) st ls depth ty level a d =
   let pair () =
     let ev = new_ev () in
     match
@@ -2739,7 +2759,7 @@ and ec_eq_proof ?(outer = false) st ls depth ty level a d =
               (Check.check_built "ec_eq_proof" ~given:[ es; pa ] ~own:(if outer then [ a; d ] else []) paid
                  (app (transport_any ls.lr level) [| ty; motive; nd; d; es; pa |])))))
   in
-  match C.with_pair st.ch pair_cap pair with Some r -> r | None -> `Capped
+  match C.with_pair st.ch cap pair with Some r -> r | None -> `Capped
 
 (* A proof of the closed proposition [p], or [None]: [a ∣ b] at Nat ([Dvd.dvd Nat Nat.instDvd], [a > 0])
    through [Exists.intro] with the witness [b / a] and a Nat lemma; otherwise [p] reduced at its head ([C.whd]
@@ -2817,10 +2837,11 @@ and nonneg_proof st ls depth ind u x =
 (* The rule of literal arithmetic (README, "Transport of proof arguments across Nat literals"): [a] (in the
    argument's type) and [d] (in the expected type), closed, with different heads (two constants, two constructors,
    or one of each), of a closed type [ty] whose level [type_level] reads, are a [Val_hole] when [ec_eq_proof]
-   proves [a = d]; [`Capped] when their pair needs more than [pair_cap]. [`No_hole] in every other case, two
-   different values included: the kernel converts the two terms, or refuses the argument, as without the pass,
-   and the pass looks inside them as before. *)
-let ec_hole st ls depth a d =
+   proves [a = d]; [`Capped] when their pair needs more than its cap ([cap], by default [pair_cap ()]); [`Ended]
+   when it was evaluated and gave no lemma (two different values included); [`No_hole] for a place that is no such
+   pair: the kernel converts the two terms, or refuses the argument, as without the pass, and the pass looks inside
+   them as before, inside a nest with what is left of the nest's cap ([nat_diff]). *)
+let ec_hole ?cap st ls depth a d =
   let heads_differ =
     match (Constr.kind (fst (Constr.decompose_app a)), Constr.kind (fst (Constr.decompose_app d))) with
     | Constr.Const (ka, _), Constr.Const (kd, _) -> not (Constant.CanOrd.equal ka kd)
@@ -2835,12 +2856,12 @@ let ec_hole st ls depth a d =
     | Some ty -> (
       match type_level st depth ty with
       | Some level when C.closed st.ch depth ty -> (
-        match ec_eq_proof ~outer:true st ls depth ty level a d with
+        match ec_eq_proof ~outer:true ?cap st ls depth ty level a d with
         | `Proof proof ->
           let vcast = transport_any ls.lr level in
           `Hole (Val_hole { va = a; vd = d; vty = ty; vlevel = level; vproof = proof; vcast })
         | `Capped -> `Capped
-        | `Differ | `No | `Nothing_held -> `No_hole)
+        | `Differ | `No | `Nothing_held -> `Ended)
       | Some _ | None -> `No_hole)
 
 (* Where two types differ: [Keep] takes the expected type's subterm (a difference there is the kernel's to
@@ -2874,10 +2895,13 @@ let rel_cast_parts st c =
    side is a cast of the relevant path of the other side's term ([Rel_hole]: the term lifted once and compared,
    charged). [depth] is the nesting of the place the types come from. A hole equal to an earlier one is that one
    (but a [Rel_hole], which may be open, is a hole of its own at each place); each earlier hole compared is
-   charged. Below a pair that [ec_hole] declined at the cap no node pair is evaluated (each evaluation would read
-   again subterms the declined pair's evaluation read, at up to [pair_cap] steps each); the Nat and Fin holes
-   there are found as before. With [~lit:false] (the relevant path, which casts Fin holes only) [ec_hole] is not
-   asked. *)
+   charged. Below a pair that [ec_hole] declined at the cap no node pair is evaluated. A pair that [ec_hole]
+   evaluated and that ended with no lemma ([`Ended]) starts a nest: the node pairs below it are evaluated with what
+   is left of its cap ([pair_cap ()] less the steps [ec_hole] charged for it), each place's steps taken off in turn,
+   so that the pairs of one nest count one cap together (each evaluation reads again subterms the pair above read);
+   a pair declined at what is left spends the nest, and no pair is evaluated once nothing is left. The Nat and Fin
+   holes there are found as before. With [~lit:false] (the relevant path, which casts Fin holes only) [ec_hole] is
+   not asked. *)
 let nat_diff ?(lit = true) st depth a d =
   let rel = in_relevant_pass st in
   let pairs = ref [] and count = ref 0 in
@@ -2923,7 +2947,7 @@ let nat_diff ?(lit = true) st depth a d =
       else None
     | None, None | Some _, Some _ -> None
   in
-  let rec go depth capped a d =
+  let rec go depth nest a d =
     C.tick st.ch 1;
     C.check_depth depth;
     if a == d then Keep
@@ -2937,10 +2961,40 @@ let nat_diff ?(lit = true) st depth a d =
       match fin_hole st depth a d with
       | Some h -> add depth h
       | None ->
-      match (match st.l with Some ls when lit && not capped -> ec_hole st ls depth a d | Some _ | None -> `No_hole) with
-      | `Hole h -> add depth h
-      | (`Capped | `No_hole) as r ->
-        let go = go (depth + 1) (capped || r = `Capped) in
+      let found, used =
+        match st.l with
+        | Some ls when lit -> (
+          let pair cap =
+            let before = st.ch.C.steps in
+            let res = ec_hole ~cap st ls depth a d in
+            (res, before - st.ch.C.steps)
+          in
+          match nest with
+          | `Capped -> (`No_hole, 0)
+          | `Nest r when !r <= 0 -> (`Capped, 0)
+          | `Nest r -> pair !r
+          | `Free -> pair (pair_cap ()))
+        | Some _ | None -> (`No_hole, 0)
+      in
+      match found with
+      | `Hole h ->
+        (match nest with `Nest r -> r := !r - used | `Free | `Capped -> ());
+        add depth h
+      | (`Capped | `Ended | `No_hole) as res ->
+        let nest' =
+          match (res, nest) with
+          | `Capped, `Nest r ->
+            (* an inner pair declined at the nest's remaining cap spends the nest: no further pair of it is evaluated *)
+            r := 0;
+            `Capped
+          | `Capped, _ | _, `Capped -> `Capped
+          | _, `Nest r ->
+            r := !r - used;
+            nest
+          | `Ended, `Free -> `Nest (ref (pair_cap () - used))
+          | `No_hole, `Free -> `Free
+        in
+        let go = go (depth + 1) nest' in
         (match (Constr.kind a, Constr.kind d) with
         | Constr.App _, Constr.App _ ->
           let ha, aa = Constr.decompose_app a and hd, ad = Constr.decompose_app d in
@@ -2968,7 +3022,7 @@ let nat_diff ?(lit = true) st depth a d =
           if is_keep s1 then Keep else Proj_s s1
         | _ -> Keep)
   in
-  let shape = go depth false a d in
+  let shape = go depth `Free a d in
   let holes = Array.make !count (Nat_hole (a, d)) in
   List.iter (fun (k, h) -> holes.(k) <- h) !pairs;
   (shape, holes)

@@ -2,7 +2,7 @@ From LeanImport Require Import Lean.
 
 (* Lean Transport Check Charges (README): every proof builder of literal arithmetic and of the Nat certificates
    checks that the tree it built is no larger than the steps it charged (the drop of the step counter across
-   it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27787: every fixture of the
+   it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27818: every fixture of the
    literal-arithmetic tests, the nested division nd_3 (27250) and the nested pair nest_pair (27290) of
    gcurl-table-g-p.md among them), imported with the option on: no entry is refused for a charge, and nd_3,
    nest_pair and div_assume cast as without it. With an under-charge planted (the mutant gp-div-sa:
@@ -22,8 +22,14 @@ From LeanImport Require Import Lean.
    The diff reviews' block (27686 to 27787, tests/litarith_hold.v and tests/litarith_budget.v): mod_param_cls,
    mod_param_fn and cert_succ cast, cert_succ's certificate taking the step of a Nat_succ that is no literal
    (certify_steps, checked against its size: the mutant gp-cert-step, which counts that step's size as its
-   sub-certificate's plus one, has cert_succ refused with certify_steps named), and chain_reset's pair is declined
-   at the cap (no line).
+   sub-certificate's plus one, has cert_succ refused with certify_steps named), and chain_reset's pair casts at the
+   default cap and its builders are checked (its decline at 200000 is tests/litarith_budget.v's row). The nest of
+   tests/litarith_pair_cap.v (27788 to 27818): nest_two casts, its builders checked too.
+   The file runs at the default cap of the pair (README, "Lean Transport Pair Cap"): the pairs that cast only
+   above 200000 cast here, their builders checked (tidy_big, lbits_1023, lbits_1024, bud_total's 33, chain_8,
+   chain_9, mod_rem0), and nest_capped's outer pair, which ends with nothing held at that cap, shares its cap with
+   the pairs below it, the first of which is declined at what is left, so that its Nat place casts (README, "Lean
+   Transport Pair Cap").
    tests/litarith_check.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -61,5 +67,5 @@ Redirect "litarith_check_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 2
 Set Lean Entry Timeout 60.
 Redirect "litarith_check_q.log" Lean Import "../dumps/lean434/litarith.ndjson" 27291 27686.
 Set Lean Entry Timeout 10.
-Redirect "litarith_check_r.log" Lean Import "../dumps/lean434/litarith.ndjson" 27686 27788.
+Redirect "litarith_check_r.log" Lean Import "../dumps/lean434/litarith.ndjson" 27686 27819.
 Unset Lean Transport Check Charges.

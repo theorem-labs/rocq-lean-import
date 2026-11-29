@@ -2,8 +2,8 @@
 litarith_eval_lib.log.out	+	Done!
 litarith_eval_lib.log.out	-	the transport pass fails
 litarith_eval.log.out	+	line 23923: RLI434L.tidy_big
-litarith_eval.log.out	-	RLI434L.tidy_big: 
-litarith_eval.log.out	+	Skipping: Error at line 23923 (for RLI434L.tidy_big)
+litarith_eval.log.out	+	line 23923: RLI434L.tidy_big: 1 argument(s) transported (RLI434L_tidy_big__nat_eq_2)
+litarith_eval.log.out	-	Skipping: Error at line 23923
 litarith_eval.log.out	+	line 23933: RLI434L.c_match: 1 argument(s) transported (
 litarith_eval.log.out	-	(for RLI434L.c_match)
 litarith_eval.log.out	+	line 23941: RLI434L.c_fix: 1 argument(s) transported (
@@ -59,9 +59,9 @@ litarith_eval.log.out	-	RLI434L.type_fun:
 litarith_eval.log.out	-	(for RLI434L.type_fun)
 litarith_eval.log.out	+	Done!
 litarith_eval.log.out	-	the transport pass fails
-litarith_eval_rounds.log.out	+	line 24160: RLI434L.rounds_15: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
+litarith_eval_rounds.log.out	+	line 24160: RLI434L.rounds_15: 1 argument(s) transported (RLI434L_rounds_15__nat_eq_31, RLI434L_same_heads__nat_eq_1)
 litarith_eval_rounds.log.out	-	(for RLI434L.rounds_15)
-litarith_eval_rounds.log.out	+	line 24173: RLI434L.rounds_16: 1 argument(s) transported (RLI434L_rounds_16__nat_eq_6, RLI434L_same_heads__nat_eq_1)
+litarith_eval_rounds.log.out	+	line 24173: RLI434L.rounds_16: 1 argument(s) transported (RLI434L_rounds_16__nat_eq_4, RLI434L_same_heads__nat_eq_1)
 litarith_eval_rounds.log.out	-	(for RLI434L.rounds_16)
 litarith_eval_rounds.log.out	+	line 24190: RLI434L.rounds_17: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
 litarith_eval_rounds.log.out	-	(for RLI434L.rounds_17)

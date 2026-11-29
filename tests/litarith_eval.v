@@ -7,11 +7,12 @@ From LeanImport Require Import Lean.
    litarith test imports first, and this test's theorems are lines 23890 to 24190. Each theorem passes a proof
    of Q 65536 a where Q 65536 d is expected; most pairs are mk_x against mk_x' at a type _ × Nat whose second
    fields are 65536 - 31 against 65505, a held subtraction whose sub-lemma gives the pair a proof to make.
-   Not cast since every term a proof places is paid (gcurl-table-g-p.md, its loss list):
+   Cast at the default cap, though not at the cap of 200000 that the charges of every placed term were first
+   measured at (gcurl-table-g-p.md, its loss list):
    - tidy_big (23923): omega's tidyConstraint on Int literals near 2 ^ 32 and a coefficient of 4096, the assemble
-     roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair needs 206,845 steps
-     in this file's order, more than the cap, so no lemma; the kernel then checks Lean's term and does not end
-     within the 10 s limit, so the entry is skipped, as with the src/ of the fix's parent.
+     roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair needs 207,276 steps
+     in this file's order, more than 200000 and less than the default cap, so it casts; with the src/ of the fix's
+     parent the kernel checks Lean's term and does not end within the 10 s limit, so the entry is skipped there.
    Cast:
    - c_match (23933), c_fix (23941), c_proj (23949): a match, a fixpoint and a projection on a constructor;
      c_match_f (26076, after the lines of every other test): cond false 0 1, the branch of Bool's first
@@ -26,9 +27,10 @@ From LeanImport Require Import Lean.
      place 4999 + 1 against 5000: no lemma for the first pair, the Nat place cast;
    - same_heads (24121): some (65536 - 31) against some 65505, the same heads: the lemma at Nat of the place
      inside; open_pair_l (24132): x + (65536 - 31) against x + 65505 under a forall: the closed place inside;
-   - rounds_16 (24173): 16 replacement rounds, both places cast; rounds_15 (24160) and rounds_17 (24190): 15 and
-     17 replacement rounds, the replacement field's lemma alone (rounds_15's first place's pair needs 200,002
-     steps in this file's order, more than the cap: gcurl-table-g-p.md, its loss list). The three are imported on their own at an Entry
+   - rounds_15 (24160) and rounds_16 (24173): 15 and 16 replacement rounds, both places cast (rounds_15's first
+     place's pair needs 217,652 steps in this file's order, more than 200000, under which it had the replacement
+     field's lemma alone: gcurl-table-g-p.md, its loss list); rounds_17 (24190): 17 replacement rounds, the
+     replacement field's lemma alone. The three are imported on their own at an Entry
      Timeout of 60 s: with no lemma for the first place, the kernel computes 17 x - 65536 steps on the unary
      Nat (12.4 s on the narrowed prototype).
    No line, the entry declared (the kernel converts the pair as without the pass):
@@ -76,8 +78,11 @@ From LeanImport Require Import Lean.
      wait_fix_op, wait_dec_op (26853 to 26873): cast; wait_never, wait_unvalued (26881, 26889): no line; at 60 s,
      wait_rounds_15 to _17 (26931 to 26955) on gw, a chain whose terms stay small: 15 and 16 rounds both places
      cast, 17 the replacement field's lemma only; wait_cap (26964): its first place at the pair cap, the
-     replacement field's lemma only; wait_nested (26993): a waiting operation inside a nested evaluation
-     (nonneg_proof's, behind wnf, which only the nested evaluation unfolds), cast.
+     replacement field's lemma only (its import runs at Set Lean Transport Pair Cap 200000., the cap the row was
+     written for: its first place needs 395,932 steps, less than the default cap; that line and the Unset after it
+     are written between Set Warnings "-unknown-option". and "+unknown-option". so that the file runs as before on an
+     importer without the option, row 37 of tests/lean434_features.txt); wait_nested (26993): a waiting operation
+     inside a nested evaluation (nonneg_proof's, behind wnf, which only the nested evaluation unfolds), cast.
    tests/litarith_eval.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -110,7 +115,13 @@ Redirect "litarith_eval_ga1_5.log" Lean Import "../dumps/lean434/litarith.ndjson
 Redirect "litarith_eval_ga1_6.log" Lean Import "../dumps/lean434/litarith.ndjson" 26788 26795.
 Redirect "litarith_eval_ga1_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26796 26931.
 Set Lean Entry Timeout 60.
+Set Warnings "-unknown-option".
+Set Lean Transport Pair Cap 200000.
+Set Warnings "+unknown-option".
 Redirect "litarith_eval_ga1_8.log" Lean Import "../dumps/lean434/litarith.ndjson" 26931 26994.
+Set Warnings "-unknown-option".
+Unset Lean Transport Pair Cap.
+Set Warnings "+unknown-option".
 Redirect "litarith_eval_gp.log" Lean Import "../dumps/lean434/litarith.ndjson" 27232 27239.
 Set Lean Entry Timeout 10.
 
@@ -127,7 +138,7 @@ Check RLI434L_values_differ_l__nat_eq_1.
 Check RLI434L_same_heads__nat_eq_1.
 Check RLI434L_mpf_a__proof_1__nat_eq_1.
 Check RLI434L_mpf_a__proof_2__nat_eq_1.
-Check RLI434L_rounds_16__nat_eq_6.
+Check RLI434L_rounds_16__nat_eq_4.
 Fail Check RLI434L_motive_proof__nat_eq_2.
 
 (* Row V-heads: same_heads's lemma is the place inside, 65536 - 31 = 65505 at Nat, not the two sides at Option Nat
@@ -137,8 +148,8 @@ Redirect "litarith_eval_same_heads.log" Check RLI434L_same_heads__nat_eq_1.
 (* The lemmas of src/Lean.v that literal arithmetic adds: those on toN rely on nothing, the cast at any type,
    toN_of_eq and toN_of_add_eq only on the definitional UIP of eq (as every entry that names eq does): the whole
    output is that one line, so that an axiom any of the three picked up would show. The generated lemma of
-   div_assume (27238: 4294967296 / 4096 against 1048576, the division tidy_big holds, whose own pair no longer
-   casts: gcurl-table-g-p.md) holds that division, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on
+   div_assume (27238: 4294967296 / 4096 against 1048576, the division tidy_big holds, in a smaller pair of its own:
+   gcurl-table-g-p.md) holds that division, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on
    (the sub-lemma of a held division, M7): the definitional UIP, and propext with the sort eliminations of Iff. *)
 Definition litarith_toN_lemmas : unit := let _ := @toN_pred in let _ := @toN_sub in let _ := @toN_nat in
   let _ := @Nat_le_of_toN in let _ := @toN_fun in tt.

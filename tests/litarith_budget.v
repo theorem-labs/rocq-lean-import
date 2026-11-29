@@ -1,8 +1,13 @@
 From LeanImport Require Import Lean.
 
 (* Literal arithmetic and the step budget (README, "Lean Transport Step Budget"): every step of the evaluation is
-   charged to the part, to the entry's total and to the pair's cap of 200000 steps, which declines the pair (its
-   steps stay in the argument's part, and no pair inside it is evaluated again). dumps/lean434/litarith.ndjson: the
+   charged to the part, to the entry's total and to the pair's cap, which this file sets to 200000 (Set Lean
+   Transport Pair Cap 200000., README "Lean Transport Pair Cap"), the cap every count below was measured at; the cap
+   declines the pair (its steps stay in the argument's part, and no pair inside it is evaluated again). bud_total at
+   the default budget, chain_8 and chain_9 run at the default cap and are undone after it (Succeed), so that the
+   later counts stay those of 200000. Each Pair Cap line is written between Set Warnings "-unknown-option". and
+   Set Warnings "+unknown-option". (README, "Lean Transport Pair Cap"), so that the file runs as before on an
+   importer without that option (row 41 of tests/lean434_features.txt). dumps/lean434/litarith.ndjson: the
    definitions (lines 1 to 23878), the budget entries below by
    their own lines; dumps/lean434/litarith_deep.ndjson (litarith.ndjson and the lines of its row appended, from
    line 45911): the chain of 1218 constants of each side that row E-cap needs and the deep nest of row
@@ -17,6 +22,7 @@ From LeanImport Require Import Lean.
      largest, 337,817 (the last charge, a literal certificate's, takes the pair 90,806 past the cap), more than a
      tenth of the total, so that no N lets the total stop the pass first (gcurl-table-g-q.md): at N = 337,817 it casts
      32 of the arguments (the kernel then outlasts the 10 s limit on the declined one: the entry is skipped), at N - 1 the pass stops at that argument's part.
+     At the default budget and the default cap its 33 pairs cast and the entry imports (undone after it).
    - E-loop (loop_head: Nat.repeat id 4294967296 0 on both sides, a fixpoint that does not end within the pair's
      cap), N-cap (nested_cap: the nested evaluation of a decide's proposition alone needs more than the cap), E-share
      (expo_share, the closed substitution's row: dupT applied 60 times, each argument shared
@@ -45,10 +51,11 @@ From LeanImport Require Import Lean.
      inside it is evaluated, so the Nat place casts (six declines would take the part past its budget).
    - A chain of waits (the lines 26220 to 26671 of litarith.ndjson, after every other range of this file, chain_fix
      last): chain_8 (26524), -(4096 * 117349959766017) + 1 + ... + 1 with 8 additions against its literal at Int,
-     9 replacement rounds: the pair reaches the cap (201,314 steps in this file's order: every term its proof
-     places is paid, gcurl-table-g-p.md), no lemma, and the kernel's check of Lean's term then overflows the stack,
-     so the entry is skipped; chain_9 (26537), 9 additions and 10 rounds: the same (its reason, a stack overflow or
-     the limit, is not asserted, nor chain_8's); chain_refused (26609), (if (0 : Int) ≤ 256 * 256 - 1 then 1 else 0, 65536 - 31) with the 256s
+     9 replacement rounds, and chain_9 (26537), 9 additions and 10 rounds: at 200000 their pairs are declined (every
+     term their proofs place is paid, gcurl-table-g-p.md), and the kernel's check of Lean's term then overflows the
+     stack or the limit, so the entries are skipped; at the default cap their pairs (294,500 and 338,928 steps in
+     this file's order, chain_8 undone before chain_9) cast, so both run at the default cap, one after the other, each
+     undone (litarith_budget_chain_8_d.log, litarith_budget_chain_9_d.log), the lines around them at 200000; chain_refused (26609), (if (0 : Int) ≤ 256 * 256 - 1 then 1 else 0, 65536 - 31) with the 256s
      written unary, a chain at the match of Decidable: a chain read at a match whose type has parameters is the
      third class, so no lemma and no line (without that rule its proof's casts pass the cap).
    - A-step: chain_fix (26462), cond (isz (65536 - 1)) 0 1 in the pair's first field, a match on a fixpoint that
@@ -58,6 +65,9 @@ From LeanImport Require Import Lean.
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
+Set Warnings "-unknown-option".
+Set Lean Transport Pair Cap 200000.
+Set Warnings "+unknown-option".
 Redirect "litarith_budget_lib.log" Lean Import "../dumps/lean434/litarith.ndjson" 1 23879.
 Redirect "litarith_budget_defs_0.log" Lean Import "../dumps/lean434/litarith.ndjson" 24766 24782.
 Redirect "litarith_budget_defs_1.log" Lean Import "../dumps/lean434/litarith.ndjson" 25340 25455.
@@ -122,7 +132,13 @@ Redirect "litarith_budget_bud_total_part.log" Succeed Lean Import "../dumps/lean
 Set Lean Transport Step Budget 337818.
 Redirect "litarith_budget_bud_total_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 25339 25340.
 Unset Lean Transport Step Budget.
-Redirect "litarith_budget_bud_total.log" Lean Import "../dumps/lean434/litarith.ndjson" 25339 25340.
+Set Warnings "-unknown-option".
+Unset Lean Transport Pair Cap.
+Set Warnings "+unknown-option".
+Redirect "litarith_budget_bud_total.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 25339 25340.
+Set Warnings "-unknown-option".
+Set Lean Transport Pair Cap 200000.
+Set Warnings "+unknown-option".
 
 Redirect "litarith_budget_loop_head.log" Lean Import "../dumps/lean434/litarith.ndjson" 25462 25463.
 Redirect "litarith_budget_nested_cap.log" Lean Import "../dumps/lean434/litarith.ndjson" 25668 25669.
@@ -147,7 +163,15 @@ Redirect "litarith_budget_chain_1.log" Lean Import "../dumps/lean434/litarith.nd
 Redirect "litarith_budget_chain_2.log" Lean Import "../dumps/lean434/litarith.ndjson" 26463 26468.
 Redirect "litarith_budget_chain_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 26469 26488.
 Redirect "litarith_budget_chain_4.log" Lean Import "../dumps/lean434/litarith.ndjson" 26489 26501.
-Redirect "litarith_budget_chain_5.log" Lean Import "../dumps/lean434/litarith.ndjson" 26502 26545.
+Redirect "litarith_budget_chain_5.log" Lean Import "../dumps/lean434/litarith.ndjson" 26502 26524.
+Set Warnings "-unknown-option".
+Unset Lean Transport Pair Cap.
+Set Warnings "+unknown-option".
+Redirect "litarith_budget_chain_8_d.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26524 26525.
+Redirect "litarith_budget_chain_9_d.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26537 26538.
+Set Warnings "-unknown-option".
+Set Lean Transport Pair Cap 200000.
+Set Warnings "+unknown-option".
 Redirect "litarith_budget_chain_6.log" Lean Import "../dumps/lean434/litarith.ndjson" 26546 26553.
 Redirect "litarith_budget_chain_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26554 26561.
 Redirect "litarith_budget_chain_8.log" Lean Import "../dumps/lean434/litarith.ndjson" 26562 26567.

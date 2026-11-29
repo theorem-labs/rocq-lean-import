@@ -130,7 +130,8 @@ litarith_budget_bud_total_over.log.out	+	Skipping: Error at line 25339 (for RLI4
 litarith_budget_bud_total_part.log.out	+	Done!
 litarith_budget_bud_total.log.out	+	line 25339: RLI434L.bud_total
 litarith_budget_bud_total.log.out	-	the transport pass stops
-litarith_budget_bud_total.log.out	+	Skipping: Error at line 25339 (for RLI434L.bud_total)
+litarith_budget_bud_total.log.out	-	Skipping: Error at line 25339
+litarith_budget_bud_total.log.out	+	line 25339: RLI434L.bud_total: 33 argument(s) transported (
 litarith_budget_bud_total.log.out	+	Done!
 litarith_budget_loop_head.log.out	+	line 25462: RLI434L.loop_head
 litarith_budget_loop_head.log.out	-	RLI434L.loop_head: 
@@ -170,13 +171,14 @@ litarith_budget_chain_3.log.out	+	Done!
 litarith_budget_chain_3.log.out	-	Error at line
 litarith_budget_chain_4.log.out	+	Done!
 litarith_budget_chain_4.log.out	-	Error at line
-litarith_budget_chain_5.log.out	+	line 26524: RLI434L.chain_8
-litarith_budget_chain_5.log.out	-	RLI434L.chain_8: 
-litarith_budget_chain_5.log.out	+	Skipping: Error at line 26524 (for RLI434L.chain_8)
-litarith_budget_chain_5.log.out	+	line 26537: RLI434L.chain_9
-litarith_budget_chain_5.log.out	-	RLI434L.chain_9: 
-litarith_budget_chain_5.log.out	+	Skipping: Error at line 26537 (for RLI434L.chain_9)
 litarith_budget_chain_5.log.out	+	Done!
+litarith_budget_chain_5.log.out	-	Error at line
+litarith_budget_chain_8_d.log.out	+	line 26524: RLI434L.chain_8: 1 argument(s) transported (
+litarith_budget_chain_8_d.log.out	-	Error at line
+litarith_budget_chain_8_d.log.out	+	Done!
+litarith_budget_chain_9_d.log.out	+	line 26537: RLI434L.chain_9: 1 argument(s) transported (
+litarith_budget_chain_9_d.log.out	-	Error at line
+litarith_budget_chain_9_d.log.out	+	Done!
 litarith_budget_chain_6.log.out	+	Done!
 litarith_budget_chain_6.log.out	-	Error at line
 litarith_budget_chain_7.log.out	+	Done!

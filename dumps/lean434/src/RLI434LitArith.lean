@@ -673,4 +673,11 @@ theorem cert_succ (h : Q 65536 mk_rsx) : Q 65536 mk_rsx' := h
 noncomputable def rz (n : Nat) : Nat := Nat.rec (motive := fun _ => Nat) 0 (fun _ ih => ih) n
 noncomputable def ch_cr : Nat × Nat := (cond (isz (65536 - 1)) 1 (rz 1200), rz 1200)
 theorem chain_reset (h : Q 65536 ch_cr) : Q 65536 ((0, 0) : Nat × Nat) := h
+-- G-c, the nest (tests/litarith_pair_cap.v): nk and nk' drop their two pair arguments, so the outer pair's evaluation
+-- reads neither and ends with nothing held; below it two pairs, each under the wrapper nw (two subtrees of the outer
+-- pair's node): w_match's pair first, then deep_lo's, which needs fewer steps
+def nk (_x _y : Nat × Nat) (n : Nat) : Nat := n
+def nk' (_x _y : Nat × Nat) (n : Nat) : Nat := n
+def nw (x : Nat × Nat) : Nat × Nat := x
+theorem nest_two (h : Q 65536 (nk (nw mk_wm) (nw mk_dp) 8)) : Q 65536 (nk' (nw mk_wm') (nw mk_dp') 8) := h
 end RLI434L

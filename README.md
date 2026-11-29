@@ -601,11 +601,14 @@ What it changes:
   proves its value there, and the pass holds no operation over it), at `Nat.beq` and `Nat.ble` on anything
   but two literals below 65536 (which it computes), when the two values
   differ (the other places of the argument are still cast), and when the
-  pair would need more than 200 000 steps, every nested evaluation and the
+  pair would need more steps than `Lean Transport Pair Cap` allows (400 000
+  by default), every nested evaluation and the
   tree size of every term the proof places, at each place, counted with it (see
   "Lean Transport Step Budget" for the bound): the pass goes on
   with the other places, evaluates no pair inside the declined one, and the
-  declined pair's steps stay charged to the argument's part. Two operations
+  declined pair's steps stay charged to the argument's part; inside a pair
+  that was evaluated and got no lemma it evaluates pairs only while that
+  pair's cap lasts (see "Lean Transport Pair Cap"). Two operations
   of one function and values share a representative only when their form and
   operands are the same term or unfold to the same literal, so the kernel
   never converts `2^32` with `4294967296`; a small operation (below 65536)
@@ -1020,11 +1023,10 @@ the generated lemmas and of the entry's value are not charged, and they run unde
 Entry Memory Limit` as for any entry. Inside one pair of literal
 arithmetic the pass also counts the pair's steps, every nested
 evaluation with them and the tree size of every term its proof places,
-at each place, against a cap of 200 000, which declines that pair: no pair inside
+at each place, against `Lean Transport Pair Cap` (below), which declines that pair: no pair inside
 it is evaluated again, its steps stay charged to the argument's part (so
 that enough declined pairs side by side stop the pass as a part over its
-budget does), and the pass goes on with the other places; there is no
-other option. So what a pair sends the kernel (the statements and proofs
+budget does), and the pass goes on with the other places. So what a pair sends the kernel (the statements and proofs
 of the lemmas declared while it runs and of its own lemma, counted as
 trees) is at most the steps counted for it (those counted against the
 cap, and those of its own lemma's statement, counted when that lemma is
@@ -1035,6 +1037,43 @@ lemma of a Nat or a Fin place outside literal arithmetic counts its
 statement and every term its proof places, at each place (the Fin case's
 proof places the unary literal of the value and the first value twice),
 so what it sends the kernel is at most the steps counted for it.
+
+## Lean Transport Pair Cap
+
+A positive integer option, unset by default (400 000 steps). `Set Lean Transport Pair Cap N.` lets one outer pair of
+literal arithmetic (see "Transport of proof arguments across Nat literals") count at most N steps, every nested
+evaluation and the tree size of every term its proof places, at each place, counted with it. A pair that needs more
+is declined: it gets no lemma, no pair inside it is evaluated, its steps stay charged to the argument's part, and the
+pass goes on with the other places. 0 and negative values are refused (`Lean Transport Pair Cap must be a positive
+number of steps, not N.`). A decimal number above OCaml's `max_int` (2^62 - 1 on 64-bit systems) is refused by
+Rocq's numeral reader before the option sees it (`This number is too large.`); a hexadecimal one above it is not: it
+wraps (`0x4000000000000000` is read as -4611686018427387904) and the option refuses it as a negative value. `Unset`
+restores the default. A pair's steps are also charged to its part and to the entry's total, so a cap at or above
+`Lean Transport Step Budget` declines no pair: the part stops the pass first.
+
+A pair that is evaluated and gets no lemma for another reason (nothing held, two different values, a proof not
+built) is not declined: the pass looks inside its two terms, and the pairs it evaluates there count against what is
+left of that pair's N steps, one place after the other, the checks of each place before its pair counted too. Such
+a nest counts at most N steps, plus the checks of the last place it evaluates and the last charge's overshoot; a
+pair inside it that needs more than what is left is declined, and no further pair of the nest is evaluated. `Nat`
+and `Fin` places inside it are cast as elsewhere.
+
+The default is 400 000 steps: the largest need among the pairs that cast only above 200 000, measured on the tests,
+on the roots and Decode entries of the corpus readings and on the corpus readings, 325 397 steps (the 22nd pair of
+`RLI434L.bud_total` in `tests/litarith_check.v`), and a margin of 22.9 %. Not in that set: the rows written for the
+cap's own mechanism, which `tests/litarith_budget.v` and `tests/litarith_eval.v` run at 200 000, and the fixture
+`wait_cap` written for the cap, which needs 395 932 steps in `tests/litarith_eval.v` (run at 200 000) and 442 012 in
+`tests/litarith_check.v` (run at the default, where it is declined as at 200 000); and pairs that get no lemma at
+any cap (in the roots, pairs that end with nothing held at up to 451 847 steps). Step counts read Rocq ids through
+the hashes of the memos and tables, and the importer names those ids from the Lean names (see "Differences in name
+handling"), so a change of that naming re-pins them. The rows written for the cap's mechanism
+(`tests/litarith_budget.v`, and `wait_cap` in `tests/litarith_eval.v`) set `Set Lean Transport Pair Cap 200000.`,
+the cap they were measured at; `tests/litarith_pair_cap.v` runs the option's rows and the default's.
+
+An importer without this option warns that it is unknown, an error under `Set Warnings "+unknown-option".`, and runs
+at its own fixed cap if it has one. A file that must fail on such an importer turns that warning into an error
+before it sets the option (`tests/litarith_pair_cap.v`); a file that must also run on it sets the option between
+`Set Warnings "-unknown-option".` and `Set Warnings "+unknown-option".` (`tests/litarith_budget.v`).
 
 ## Lean Transport Check Charges
 

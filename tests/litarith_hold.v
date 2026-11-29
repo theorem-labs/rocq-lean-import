@@ -26,10 +26,10 @@ From LeanImport Require Import Lean.
      8's Nat case; lbits_1023, lbits_1024 (24544, 24550): the same products held by the evaluation; pow_1024b
      (24558): 2 ^ 1023 on both sides, held. These five are imported on their own at an Entry Timeout of 60 s
      (the kernel's check of bits_1024 took 13.1 s on the narrowed prototype). bits_1023, bits_1024 and pow_1024b
-     cast, each literal's certificate linear in its nodes (lit_cert, gcurl-table-g-q.md); the pairs of lbits_1023
-     and lbits_1024 reach the cap (no lemma: every term a proof places is paid, gcurl-table-g-p.md, its loss list),
-     and the kernel's check of Lean's terms then overflows the stack, so they are skipped (the reason is not
-     asserted);
+     cast, each literal's certificate linear in its nodes (lit_cert, gcurl-table-g-q.md); lbits_1023 and
+     lbits_1024 cast at the default cap: their pairs need 238,888 and 267,745 steps in this file's order, more
+     than 200000, the cap at which they had no lemma once every term a proof places was paid (gcurl-table-g-p.md,
+     its loss list);
    - div_held_d (26050, after the lines of every other test): Nat.div 4294967296 64 against 67108864, the held
      division in the direct form Nat.div: its sub-lemma is Lean's Nat.div_eq_of_lt_le, stated by HDiv.hDiv, cast
      along the bridge the kernel checks on two variables (at the literals it would compute Nat.div on the unary
@@ -44,9 +44,9 @@ From LeanImport Require Import Lean.
      argument: both places cast;
    - the remainder certificate (lines 26672 to 26795, after every other range): mod_65537 (26747) 65537 % 7;
      mod_fn (26755) Lean's Nat.mod 65536 7 at an evaluated position, held, and collected by held_ops as the
-     round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0 (not cast since
-     every term a proof places is paid: its pair needs 206,404 steps in this file's order, more than the cap;
-     gcurl-table-g-p.md); mod_bigdiv (26771) 65536 % 70000;
+     round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0, cast at the default cap (its pair
+     needs 277,248 steps in this file's order, more than 200000, the cap at which it had no lemma once every term
+     a proof places was paid: gcurl-table-g-p.md); mod_bigdiv (26771) 65536 % 70000;
      mod_held_operand (26787) (65536 * 3) % 7; mod_under_op (26795) 65536 % 7 + 65536. And no line:
      mod_div0 (26779) 65536 % 0, no certificate for a divisor 0.
    No line, the entry declared:

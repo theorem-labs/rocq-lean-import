@@ -92,11 +92,11 @@ litarith_hold_bits.log.out	-	(for RLI434L.bits_1023)
 litarith_hold_bits.log.out	+	line 24538: RLI434L.bits_1024: 1 argument(s) transported (
 litarith_hold_bits.log.out	-	(for RLI434L.bits_1024)
 litarith_hold_bits.log.out	+	line 24544: RLI434L.lbits_1023
-litarith_hold_bits.log.out	-	RLI434L.lbits_1023: 
-litarith_hold_bits.log.out	+	Skipping: Error at line 24544 (for RLI434L.lbits_1023)
+litarith_hold_bits.log.out	+	line 24544: RLI434L.lbits_1023: 1 argument(s) transported (RLI434L_lbits_1023__nat_eq_2)
+litarith_hold_bits.log.out	-	Skipping: Error at line 24544
 litarith_hold_bits.log.out	+	line 24550: RLI434L.lbits_1024
-litarith_hold_bits.log.out	-	RLI434L.lbits_1024: 
-litarith_hold_bits.log.out	+	Skipping: Error at line 24550 (for RLI434L.lbits_1024)
+litarith_hold_bits.log.out	+	line 24550: RLI434L.lbits_1024: 1 argument(s) transported (RLI434L_lbits_1024__nat_eq_2)
+litarith_hold_bits.log.out	-	Skipping: Error at line 24550
 litarith_hold_bits.log.out	+	line 24558: RLI434L.pow_1024b: 1 argument(s) transported (
 litarith_hold_bits.log.out	-	(for RLI434L.pow_1024b)
 litarith_hold_bits.log.out	+	Done!
@@ -117,7 +117,7 @@ litarith_hold_mod.log.out	-	(for RLI434L.mod_65537)
 litarith_hold_mod.log.out	+	line 26755: RLI434L.mod_fn: 1 argument(s) transported (
 litarith_hold_mod.log.out	-	(for RLI434L.mod_fn)
 litarith_hold_mod.log.out	+	line 26763: RLI434L.mod_rem0
-litarith_hold_mod.log.out	-	RLI434L.mod_rem0: 
+litarith_hold_mod.log.out	+	line 26763: RLI434L.mod_rem0: 1 argument(s) transported (RLI434L_mod_rem0__nat_eq_2)
 litarith_hold_mod.log.out	-	(for RLI434L.mod_rem0)
 litarith_hold_mod.log.out	+	line 26771: RLI434L.mod_bigdiv: 1 argument(s) transported (
 litarith_hold_mod.log.out	-	(for RLI434L.mod_bigdiv)
