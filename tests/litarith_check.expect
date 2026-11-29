@@ -47,3 +47,7 @@ litarith_check_7.log.out	+	line 27238: RLI434L.div_assume: 1 argument(s) transpo
 litarith_check_7.log.out	+	line 27250: RLI434L.nd_3: 1 argument(s) transported (
 litarith_check_7.log.out	+	line 27290: RLI434L.nest_pair: 1 argument(s) transported (
 litarith_check_7.log.out	+	Done!
+litarith_check_q.log.out	-	Lean Transport Check Charges
+litarith_check_q.log.out	+	line 27547: RLI434L.lit_qbig: 8 argument(s) transported (
+litarith_check_q.log.out	+	line 27685: RLI434L.bud_total_s: 24 argument(s) transported (
+litarith_check_q.log.out	+	Done!

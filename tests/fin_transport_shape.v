@@ -120,7 +120,7 @@ Check RLI434SW_binder_depth.
 
 (* W09b: non-identical parameter trees compare equal; their walk is charged. *)
 Redirect "fin_transport_shape_parameters_equal_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8970 9036.
-Set Lean Transport Step Budget 15710.
+Set Lean Transport Step Budget 15788.
 Redirect "fin_transport_shape_parameters_equal_parameters.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9036 9037.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_parameters_equal.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9036 9037.

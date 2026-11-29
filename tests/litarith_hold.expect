@@ -87,20 +87,17 @@ litarith_hold.log.out	-	RLI434L.pow_1025b:
 litarith_hold.log.out	-	(for RLI434L.pow_1025b)
 litarith_hold.log.out	+	Done!
 litarith_hold.log.out	-	the transport pass fails
-litarith_hold_bits.log.out	+	line 24526: RLI434L.bits_1023: the transport pass stops: it needs more than 1000000 steps
-litarith_hold_bits.log.out	-	RLI434L.bits_1023: 1 argument(s)
-litarith_hold_bits.log.out	+	Skipping: Error at line 24526 (for RLI434L.bits_1023)
-litarith_hold_bits.log.out	+	line 24538: RLI434L.bits_1024: the transport pass stops: it needs more than 1000000 steps
-litarith_hold_bits.log.out	-	RLI434L.bits_1024: 1 argument(s)
-litarith_hold_bits.log.out	+	Skipping: Error at line 24538 (for RLI434L.bits_1024)
+litarith_hold_bits.log.out	+	line 24526: RLI434L.bits_1023: 1 argument(s) transported (
+litarith_hold_bits.log.out	-	(for RLI434L.bits_1023)
+litarith_hold_bits.log.out	+	line 24538: RLI434L.bits_1024: 1 argument(s) transported (
+litarith_hold_bits.log.out	-	(for RLI434L.bits_1024)
 litarith_hold_bits.log.out	+	line 24544: RLI434L.lbits_1023
 litarith_hold_bits.log.out	-	RLI434L.lbits_1023: 
 litarith_hold_bits.log.out	+	Skipping: Error at line 24544 (for RLI434L.lbits_1023)
 litarith_hold_bits.log.out	+	line 24550: RLI434L.lbits_1024
 litarith_hold_bits.log.out	-	RLI434L.lbits_1024: 
 litarith_hold_bits.log.out	+	Skipping: Error at line 24550 (for RLI434L.lbits_1024)
-litarith_hold_bits.log.out	+	line 24558: RLI434L.pow_1024b
-litarith_hold_bits.log.out	-	RLI434L.pow_1024b: 
+litarith_hold_bits.log.out	+	line 24558: RLI434L.pow_1024b: 1 argument(s) transported (
 litarith_hold_bits.log.out	-	(for RLI434L.pow_1024b)
 litarith_hold_bits.log.out	+	Done!
 litarith_hold_bits.log.out	-	the transport pass fails
@@ -133,3 +130,15 @@ litarith_hold_mod.log.out	-	RLI434L.mod_div0:
 litarith_hold_mod.log.out	-	(for RLI434L.mod_div0)
 litarith_hold_mod.log.out	+	Done!
 litarith_hold_mod.log.out	-	the transport pass fails
+litarith_hold_lit.log.out	+	line 27395: RLI434L.lit_q8191: 1 argument(s) transported (
+litarith_hold_lit.log.out	-	(for RLI434L.lit_q8191)
+litarith_hold_lit.log.out	+	line 27403: RLI434L.lit_q8192: 1 argument(s) transported (
+litarith_hold_lit.log.out	-	(for RLI434L.lit_q8192)
+litarith_hold_lit.log.out	+	line 27411: RLI434L.lit_q8193: 1 argument(s) transported (
+litarith_hold_lit.log.out	-	(for RLI434L.lit_q8193)
+litarith_hold_lit.log.out	+	line 27419: RLI434L.lit_qres: 1 argument(s) transported (
+litarith_hold_lit.log.out	-	(for RLI434L.lit_qres)
+litarith_hold_lit.log.out	+	line 27547: RLI434L.lit_qbig: 8 argument(s) transported (
+litarith_hold_lit.log.out	-	(for RLI434L.lit_qbig)
+litarith_hold_lit.log.out	+	Done!
+litarith_hold_lit.log.out	-	the transport pass fails

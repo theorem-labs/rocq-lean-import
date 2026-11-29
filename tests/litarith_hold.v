@@ -25,11 +25,11 @@ From LeanImport Require Import Lean.
    - bits_1023, bits_1024 (24526, 24538): products of 1023 and 1024 bits beside the replacement field, revision
      8's Nat case; lbits_1023, lbits_1024 (24544, 24550): the same products held by the evaluation; pow_1024b
      (24558): 2 ^ 1023 on both sides, held. These five are imported on their own at an Entry Timeout of 60 s
-     (the kernel's check of bits_1024 took 13.1 s on the narrowed prototype). Since every term a proof places is
-     paid (gcurl-table-g-p.md, its loss list) none of the five casts: the certificates of bits_1023 and bits_1024
-     take their part past its budget (the pass stops for the entry), and the pairs of lbits_1023, lbits_1024 and
-     pow_1024b reach the cap (no lemma); the kernel then checks Lean's terms of the first four and overflows the
-     stack, so they are skipped (the reason is not asserted), and converts pow_1024b's;
+     (the kernel's check of bits_1024 took 13.1 s on the narrowed prototype). bits_1023, bits_1024 and pow_1024b
+     cast, each literal's certificate linear in its nodes (lit_cert, gcurl-table-g-q.md); the pairs of lbits_1023
+     and lbits_1024 reach the cap (no lemma: every term a proof places is paid, gcurl-table-g-p.md, its loss list),
+     and the kernel's check of Lean's terms then overflows the stack, so they are skipped (the reason is not
+     asserted);
    - div_held_d (26050, after the lines of every other test): Nat.div 4294967296 64 against 67108864, the held
      division in the direct form Nat.div: its sub-lemma is Lean's Nat.div_eq_of_lt_le, stated by HDiv.hDiv, cast
      along the bridge the kernel checks on two variables (at the literals it would compute Nat.div on the unary
@@ -45,7 +45,7 @@ From LeanImport Require Import Lean.
    - the remainder certificate (lines 26672 to 26795, after every other range): mod_65537 (26747) 65537 % 7;
      mod_fn (26755) Lean's Nat.mod 65536 7 at an evaluated position, held, and collected by held_ops as the
      round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0 (not cast since
-     every term a proof places is paid: its pair needs 207,786 steps in this file's order, more than the cap;
+     every term a proof places is paid: its pair needs 206,404 steps in this file's order, more than the cap;
      gcurl-table-g-p.md); mod_bigdiv (26771) 65536 % 70000;
      mod_held_operand (26787) (65536 * 3) % 7; mod_under_op (26795) 65536 % 7 + 65536. And no line:
      mod_div0 (26779) 65536 % 0, no certificate for a divisor 0.
@@ -56,6 +56,15 @@ From LeanImport Require Import Lean.
      both sides, 1025 bits, which no reader values: the kernel converts the two constants without computing it.
    No line, the kernel refuses the entry at the 10 s limit:
    - bits_1025 (24506): a product of 1025 bits, which no reader values.
+   Cast with (G-q), each literal of 8192 or more certified by lit_cert (gcurl-table-g-q.md §2):
+   - lit_q8191, lit_q8192, lit_q8193 (27395, 27403, 27411): 65536 + k beside
+     the replacement field, the literal k below, at and above small_literal (8192); lit_qres (27419): the sum
+     of 65537 to 65544, whose literals take the eight forms Nat_succ^r (binary form of i - r), r = 1 to 8;
+     lit_qbig (27547): eight arguments, each 2 ^ 1023 + i + 1 (i = 1 to 8, the same eight forms at 1024 bits),
+     where a certificate stating another form than the literal's own would leave the kernel a conversion that
+     does not end (at 17 bits, lit_qres, the kernel converts the two forms): each a cast, every literal of
+     8192 or more certified by lit_cert. These rows are imported at an Entry Timeout of 60 s, as the bits rows:
+     lit_qbig's pass takes about 7.5 s and the kernel's checks of its eight lemmas follow.
    tests/litarith_hold.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -68,6 +77,9 @@ Set Lean Entry Timeout 10.
 Redirect "litarith_hold_d.log" Lean Import "../dumps/lean434/litarith.ndjson" 26044 26051.
 Redirect "litarith_hold_rep.log" Lean Import "../dumps/lean434/litarith.ndjson" 26077 26146.
 Redirect "litarith_hold_mod.log" Lean Import "../dumps/lean434/litarith.ndjson" 26672 26796.
+Set Lean Entry Timeout 60.
+Redirect "litarith_hold_lit.log" Lean Import "../dumps/lean434/litarith.ndjson" 27291 27548.
+Set Lean Entry Timeout 10.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
 Check RLI434L_div_held_l__nat_eq_2.
@@ -99,6 +111,9 @@ Check RLI434L_sub_trunc__nat_eq_2.
 Check RLI434L_div_held__nat_eq_2.
 Check RLI434L_two_pairs_subfail__nat_eq_1.
 Check RLI434L_z_ord__nat_eq_1.
+Check RLI434L_bits_1023__nat_eq_1.
+Check RLI434L_bits_1024__nat_eq_1.
+Check RLI434L_pow_1024b__nat_eq_2.
 Check RLI434L_mpf_a__proof_1__nat_eq_1.
 Check RLI434L_mpf_a__proof_2__nat_eq_1.
 Check RLI434L_mod_65536__nat_eq_2.
@@ -107,3 +122,15 @@ Check RLI434L_mod_fn__nat_eq_2.
 Check RLI434L_mod_bigdiv__nat_eq_2.
 Check RLI434L_mod_held_operand__nat_eq_2.
 Check RLI434L_mod_under_op__nat_eq_2.
+Check RLI434L_lit_q8191__nat_eq_2.
+Check RLI434L_lit_q8192__nat_eq_2.
+Check RLI434L_lit_q8193__nat_eq_2.
+Check RLI434L_lit_qres__nat_eq_2.
+Check RLI434L_lit_qbig__nat_eq_1.
+Check RLI434L_lit_qbig__nat_eq_2.
+Check RLI434L_lit_qbig__nat_eq_3.
+Check RLI434L_lit_qbig__nat_eq_4.
+Check RLI434L_lit_qbig__nat_eq_5.
+Check RLI434L_lit_qbig__nat_eq_6.
+Check RLI434L_lit_qbig__nat_eq_7.
+Check RLI434L_lit_qbig__nat_eq_8.

@@ -61,7 +61,7 @@ litarith_eval.log.out	+	Done!
 litarith_eval.log.out	-	the transport pass fails
 litarith_eval_rounds.log.out	+	line 24160: RLI434L.rounds_15: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
 litarith_eval_rounds.log.out	-	(for RLI434L.rounds_15)
-litarith_eval_rounds.log.out	+	line 24173: RLI434L.rounds_16: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
+litarith_eval_rounds.log.out	+	line 24173: RLI434L.rounds_16: 1 argument(s) transported (RLI434L_rounds_16__nat_eq_6, RLI434L_same_heads__nat_eq_1)
 litarith_eval_rounds.log.out	-	(for RLI434L.rounds_16)
 litarith_eval_rounds.log.out	+	line 24190: RLI434L.rounds_17: 1 argument(s) transported (RLI434L_same_heads__nat_eq_1)
 litarith_eval_rounds.log.out	-	(for RLI434L.rounds_17)
@@ -96,7 +96,7 @@ litarith_eval_chain_0.log.out	+	Done!
 litarith_eval_chain_0.log.out	-	the transport pass fails
 litarith_eval_chain_1.log.out	+	Done!
 litarith_eval_chain_1.log.out	-	Error at line
-litarith_eval_chain_2.log.out	+	line 26545: RLI434L.chain_rounds_15: 1 argument(s) transported (RLI434L_chain_rounds_15__nat_eq_2, RLI434L_same_heads__nat_eq_1)
+litarith_eval_chain_2.log.out	+	line 26545: RLI434L.chain_rounds_15: 1 argument(s) transported (RLI434L_chain_rounds_15__nat_eq_1, RLI434L_same_heads__nat_eq_1)
 litarith_eval_chain_2.log.out	-	(for RLI434L.chain_rounds_15)
 litarith_eval_chain_2.log.out	+	line 26553: RLI434L.chain_rounds_16: 1 argument(s) transported (RLI434L_chain_rounds_16__nat_eq_1, RLI434L_same_heads__nat_eq_1)
 litarith_eval_chain_2.log.out	-	(for RLI434L.chain_rounds_16)

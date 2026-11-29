@@ -9,7 +9,7 @@ From LeanImport Require Import Lean.
    fields are 65536 - 31 against 65505, a held subtraction whose sub-lemma gives the pair a proof to make.
    Not cast since every term a proof places is paid (gcurl-table-g-p.md, its loss list):
    - tidy_big (23923): omega's tidyConstraint on Int literals near 2 ^ 32 and a coefficient of 4096, the assemble
-     roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair needs 205,557 steps
+     roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair needs 206,845 steps
      in this file's order, more than the cap, so no lemma; the kernel then checks Lean's term and does not end
      within the 10 s limit, so the entry is skipped, as with the src/ of the fix's parent.
    Cast:
@@ -26,9 +26,9 @@ From LeanImport Require Import Lean.
      place 4999 + 1 against 5000: no lemma for the first pair, the Nat place cast;
    - same_heads (24121): some (65536 - 31) against some 65505, the same heads: the lemma at Nat of the place
      inside; open_pair_l (24132): x + (65536 - 31) against x + 65505 under a forall: the closed place inside;
-   - rounds_15 (24160), rounds_16 (24173) and rounds_17 (24190): 15, 16 and 17 replacement rounds, the
-     replacement field's lemma alone (the first place's pair of rounds_15 and rounds_16 needs 200,083 and 200,001
-     steps in this file's order since every term a proof places is paid, more than the cap: gcurl-table-g-p.md). The three are imported on their own at an Entry
+   - rounds_16 (24173): 16 replacement rounds, both places cast; rounds_15 (24160) and rounds_17 (24190): 15 and
+     17 replacement rounds, the replacement field's lemma alone (rounds_15's first place's pair needs 200,002
+     steps in this file's order, more than the cap: gcurl-table-g-p.md, its loss list). The three are imported on their own at an Entry
      Timeout of 60 s: with no lemma for the first place, the kernel computes 17 x - 65536 steps on the unary
      Nat (12.4 s on the narrowed prototype).
    No line, the entry declared (the kernel converts the pair as without the pass):
@@ -127,6 +127,7 @@ Check RLI434L_values_differ_l__nat_eq_1.
 Check RLI434L_same_heads__nat_eq_1.
 Check RLI434L_mpf_a__proof_1__nat_eq_1.
 Check RLI434L_mpf_a__proof_2__nat_eq_1.
+Check RLI434L_rounds_16__nat_eq_6.
 Fail Check RLI434L_motive_proof__nat_eq_2.
 
 (* Row V-heads: same_heads's lemma is the place inside, 65536 - 31 = 65505 at Nat, not the two sides at Option Nat
@@ -153,7 +154,7 @@ Check RLI434L_chain_fix__nat_eq_1.
 Check RLI434L_chain_proj__nat_eq_1.
 Check RLI434L_chain_1__nat_eq_4.
 Check RLI434L_chain_2__nat_eq_3.
-Check RLI434L_chain_rounds_15__nat_eq_2.
+Check RLI434L_chain_rounds_15__nat_eq_1.
 Check RLI434L_chain_rounds_16__nat_eq_1.
 Check RLI434L_guard_fix__nat_eq_1.
 Fail Check RLI434L_chain_motive2__nat_eq_1.

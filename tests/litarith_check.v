@@ -2,7 +2,7 @@ From LeanImport Require Import Lean.
 
 (* Lean Transport Check Charges (README): every proof builder of literal arithmetic and of the Nat certificates
    checks that the tree it built is no larger than the steps it charged (the drop of the step counter across
-   it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27290: every fixture of the
+   it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27685: every fixture of the
    literal-arithmetic tests, the nested division nd_3 (27250) and the nested pair nest_pair (27290) of
    gcurl-table-g-p.md among them), imported with the option on: no entry is refused for a charge, and nd_3,
    nest_pair and div_assume cast as without it. With an under-charge planted (the mutant gp-div-sa:
@@ -14,7 +14,12 @@ From LeanImport Require Import Lean.
    (26561) 11.6 / 11.0 s and wait_rounds_17 (26955) 9.9 / 10.3 s (gcurl-table-g-p.md §1.5): each is imported on its
    own at an Entry Timeout of 60 s, as tests/litarith_eval.v imports them, and the file's 10 s is restored
    right after it, so that their builders are checked in every run.
-   tests/litarith_check.expect checks the log. *)
+   With G-q rounds_16 and chain_rounds_15 take 0.45 / 0.36 s and 0.38 / 0.43 s on / off (their first place
+   casts again); their imports stay at 60 s, as at G-p.
+   G-q's block (27291 to 27685, gcurl-table-g-q.md), lit_qbig's eight literals of 1,024 bits and
+   bud_total_s's 24 held decides among it, at an Entry Timeout of 60 s: every lit_cert certificate checked,
+   lit_qbig's eight and bud_total_s's 24 cast.
+   tests/litarith_check.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -48,4 +53,7 @@ Set Lean Entry Timeout 60.
 Redirect "litarith_check_wait_rounds_17.log" Lean Import "../dumps/lean434/litarith.ndjson" 26955 26956.
 Set Lean Entry Timeout 10.
 Redirect "litarith_check_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26956 27291.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_q.log" Lean Import "../dumps/lean434/litarith.ndjson" 27291 27686.
+Set Lean Entry Timeout 10.
 Unset Lean Transport Check Charges.

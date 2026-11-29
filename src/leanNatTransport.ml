@@ -1114,6 +1114,103 @@ let div_statement st depth thm k a b =
     | _ -> None)
   | Some _ | None -> None
 
+(* (G-q) The certificate [Logic.eq (toN t) w] of a literal [t] of the importer's form ([is_literal]) of value [v],
+   [w] the binary literal of [v], as one term whose tree is linear in [t]'s nodes. [t]'s nodes are read from the
+   term itself, so that the certificate states [t] as it is, whatever its form ([Nat_succ] applied [r] times to a
+   binary form, README "Natural number literals"): [Nat_zero] and then each [Nat_succ] or [Nat_double], with its own
+   head, is let-bound once on the one below, and every positive literal the steps need is let-bound once on a
+   smaller one ([xH], or [xO] or [xI] on its half); the chain of steps ([toN_succ_step], [toN_double_step], from
+   [eq_refl N0] at [Nat_zero]) names them by de Bruijn index, so that no step places the rest of the literal. The
+   walk down [t] is charged a step per node; the certificate's tree size is computed before it is built, charged,
+   and returned as its size. [None] when [t] is no such chain down to [Nat_zero] or its value is not [v]. *)
+let lit_cert st depth t v =
+  let nt = st.refs in
+  let mark = charge_mark st.ch in
+  let rec nodes depth acc c =
+    C.check_depth depth;
+    match Constr.kind c with
+    | Constr.Construct ((ind, 1), _) when Ind.CanOrd.equal ind nt.nt_nat -> Some (c, acc)
+    | Constr.App (h, [| m |]) when is_nat_succ nt h || is_double_head nt h ->
+      C.tick st.ch 1;
+      nodes (depth + 1) ((h, is_nat_succ nt h) :: acc) m
+    | _ -> None
+  in
+  match nodes depth [] t with
+  | None -> None
+  | Some (zero, ops) ->
+    let leaf c = match C.size st.ch depth c with Some n -> n | None -> 1 in
+    let nat = nat_type nt in
+    let posi =
+      match Constr.kind nt.nt_xh with Constr.Construct ((ind, _), u) -> Constr.mkIndU (ind, u) | _ -> assert false
+    in
+    let s_nat = leaf nat and s_pos = leaf posi and s_npos = leaf nt.nt_npos and s_n0 = leaf nt.nt_n0 in
+    let s_refl = leaf nt.nt_refl and s_n = leaf nt.nt_n in
+    (* the bindings, in order (the first outermost), each with its own tree size; a binding is named by its place *)
+    let binds = ref [] and k = ref 0 and size = ref 0 in
+    let bind name ty s_ty c s_c =
+      binds := (name, ty, c) :: !binds;
+      size := !size + 1 + s_c + s_ty;
+      incr k;
+      !k
+    in
+    let rel_at kk j = Constr.mkRel (kk - j + 1) in
+    let module ZT = Hashtbl.Make (struct
+      type t = Z.t
+
+      let equal = Z.equal
+      let hash = Z.hash
+    end) in
+    let pos = ZT.create 64 in
+    (* the binding of the positive literal of [u] > 0 *)
+    let rec ensure_pos u =
+      match ZT.find_opt pos u with
+      | Some j -> j
+      | None ->
+        let j =
+          if Z.equal u Z.one then bind "p" posi s_pos nt.nt_xh (leaf nt.nt_xh)
+          else
+            let h = if Z.testbit u 0 then nt.nt_xi else nt.nt_xo in
+            let i = ensure_pos (Z.shift_right u 1) in
+            bind "p" posi s_pos (app h [| rel_at !k i |]) (2 + leaf h)
+        in
+        ZT.add pos u j;
+        j
+    in
+    let w_of u = if Z.sign u = 0 then None else Some (ensure_pos u) in
+    let s_w = function None -> s_n0 | Some _ -> 2 + s_npos in
+    let x = ref (bind "x" nat s_nat zero (leaf zero)) and u = ref Z.zero and p = ref None and steps = ref [] in
+    let proof_size = ref (1 + s_refl + s_n + s_n0) in
+    List.iter
+      (fun (h, succ) ->
+        let u' = if succ then Z.succ !u else Z.shift_left !u 1 in
+        let p' = w_of u' in
+        let x' = bind "x" nat s_nat (app h [| rel_at !k !x |]) (2 + leaf h) in
+        let lemma = if succ then nt.nt_succ_step else nt.nt_double_step in
+        steps := (lemma, !x, !p, p') :: !steps;
+        proof_size := !proof_size + 3 + leaf lemma + s_w !p + (2 * s_w p') + s_refl + s_n;
+        x := x';
+        u := u';
+        p := p')
+      ops;
+    if not (Z.equal !u v) then None
+    else begin
+      let n = !size + !proof_size in
+      C.tick st.ch n;
+      let kk = !k in
+      let w = function None -> nt.nt_n0 | Some j -> app nt.nt_npos [| rel_at kk j |] in
+      let proof =
+        List.fold_left
+          (fun prf (lemma, xm, pm, pw) -> app lemma [| rel_at kk xm; w pm; w pw; prf; refl_n nt (w pw) |])
+          (refl_n nt nt.nt_n0) (List.rev !steps)
+      in
+      Some
+        ( check_cert st.ch "lit_cert" mark n
+            (List.fold_left
+               (fun body (name, ty, c) -> Constr.mkLetIn (Context.nameR (Id.of_string name), c, ty, body))
+               proof !binds),
+          n )
+    end
+
 (* The value [v] of [t] by the reader [r], a proof of [Logic.eq (toN t) w] for [w] the binary literal of [v], and
    the size of that proof; [None] when [t] has no value or an operation it needs has no [toN] lemma. Every step
    states its own term, so that the kernel only compares a term with itself, and checks each binary operation on
@@ -1151,6 +1248,10 @@ and certify_node ?known st r depth t =
       let s = refl () in
       Some (v, check_cert st.ch "certify_node" mark s (refl_n nt w), s)
     else
+      (* (G-q) a literal of the importer's form: one certificate linear in its nodes ([lit_cert]) *)
+      match if is_literal st depth t then lit_cert st depth t v else None with
+      | Some (p, n) -> Some (v, p, n)
+      | None ->
       (* Each step pays the terms and literals it places, at each place, and the nodes it builds; its size is its
          proof's tree size, which a reuse of the proof pays again ([certify]'s memo hit). *)
       let sub m = certify st r (depth + 1) m in
@@ -1756,7 +1857,8 @@ let has_nat_from st bound depth c =
    [dvd_proof], [le_proof], [nonneg_proof], [ec_eq_proof]) each term they place ([pay_trees]); the Nat certificates
    ([certify], [certify_div], [certify_mod], [bridge], [nat_eq_proof]) each term and binary literal they place
    ([paid_tree], [paid_lit]), a certificate's size being at least its proof's tree size (a proof it places twice,
-   [certify_div]'s certificate of the dividend, counted twice), paid again at each reuse ([certify]'s memo). The
+   [certify_div]'s certificate of the dividend, counted twice), paid again at each reuse ([certify]'s memo); a
+   literal's certificate ([lit_cert]) its tree size, computed before it is built, its bindings counted once. The
    one exception is the outer pair's own [a] and [d]: its statement pays them once, and its proof places [a] once
    and [d] four times more unpaid ([ec_eq_proof] with [outer], [eq_sym] with [own_x]), hence c = 4 (README, "Lean
    Transport Step Budget"). A pair whose proof would need more than the cap is declined at the cap. *)
