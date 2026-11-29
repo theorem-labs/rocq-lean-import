@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_wl2n_1.log.out	+	Skipping: Error at line 66 (for RLIN.Wm.g)
+ids_order_saved_wl2n_2.log.out	+	Skipping: Error at line 66 (for RLIN.Wm.g)
+ids_order_saved_wl2n.log.out	+	Skipping: Error at line 66 (for RLIN.Wm.g)
+ids_order_saved_wl2n.log.out	+	the entry RLIN.Wm.f of Test.ids_order_saved_mf is not in projection form, and the keys of RLIN.Wm from Test.ids_order_saved_m1 key its field 0 by name

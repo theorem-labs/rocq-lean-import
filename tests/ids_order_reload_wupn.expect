@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wupn.log.out	+	line 185: RLIN.useWk2
+ids_order_reload_wupn.log.out	-	Error at line
+ids_order_reload_wupn_map.log.out	+	["RLIN","useWk2"]	0	-	RLIN_useWk2	Test.ids_order_reload_wupn.RLIN_useWk2
+ids_order_reload_wupn_map.log.out	+	["RLIN","Wk"]	1	-	RLIN_Wk__i1	Test.ids_order_saved_wupn.RLIN_Wk__i1

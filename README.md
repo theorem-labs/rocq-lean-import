@@ -279,18 +279,19 @@ wrong one.
    proposition, read from its head (a Pi into one, or a variable or constant whose type ends in `Prop` after its
    arguments), and it refuses it too, with a message that says so, when that head does not tell. A `Require` counts an
    entry and keys as a conflict only under the same test, so a library that loads the module meets what the module
-   met. `Lean Lazy Instantiation` saves an entry undeclared, also one that the key conflict refuses where it is saved,
-   which then carries that refusal with it and, in a `Require`, does not replace an entry of its name that carries
-   none. For an entry that non-lazy mode also saves, or that the key conflict refuses where it is saved, a saved entry
-   is refused exactly where non-lazy mode would have refused its declaration, with two exceptions, both because lazy
-   mode declares an entry in the module that uses it, and only the instances asked there: an id that module already
-   holds refuses it (S.f, whose id the projection of S declared there holds, or S, whose projection's id the S.f
-   declared there from another library's entry holds), where without lazy mode the library declared the entry in its
-   own module; and an instance other than 0, of S or of such an S.f, that without lazy mode the saving library
-   declared when it saved its entries (one its own entries asked for before it held the conflict, or every instance
-   under `Lean Upfront Instantiation`) is refused. An entry whose declaration at instance 0 fails for another reason
-   where it is saved, which non-lazy mode refuses there, lazy mode saves anyway: a later export line of its name is
-   skipped as a duplicate, and a module that holds what the entry lacked can declare it.
+   met. `Lean Lazy Instantiation` saves an entry undeclared: one that non-lazy mode also saves, and one that the key
+   conflict refuses where it is saved, which then carries that refusal with it and, in a `Require`, does not replace
+   an entry of its name that carries none. Such an entry, once saved, is refused exactly where non-lazy mode would
+   have refused its declaration (a later export line of its name too, in an import without lazy mode), with two
+   exceptions, both because lazy mode declares an entry in the module that uses it, and only the instances asked
+   there: an id that module already holds refuses it (S.f, whose id the projection of S declared there holds, or S,
+   whose projection's id the S.f declared there from another library's entry holds), where without lazy mode the
+   library declared the entry in its own module; and an instance other than 0, of S or of an S.f of its conflict, that
+   without lazy mode the saving library declared when it saved its entries (one its own entries asked for before it
+   held the conflict, or every instance under `Lean Upfront Instantiation`) is refused. Lazy mode also saves an entry
+   whose declaration fails for another reason where it is saved, at instance 0, or at any instance under `Lean Upfront
+   Instantiation`, which non-lazy mode refuses there: a later export line of its name is skipped as a duplicate, and a
+   module that holds what the entry lacked can declare it.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
     instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:

@@ -1122,7 +1122,8 @@ let keys_conflict_msg s ~replaced ~holding kind =
       ++ str ", and the importer cannot infer whether the type of its field " ++ int unread ++ str " is a proposition")
 
 (* Check (k)'s test: the conflict record of S that refuses an entry named S.f ([n]), for a field of S whose keys are
-   in conflict ([conflict_naming]), at instance [i], unless it is exempt there ([exempt]); with S. *)
+   in conflict ([conflict_naming]), at instance [i], unless its saved entry is unmarked at instance 0
+   ([unmarked_at_0]), which makes such a name [exempt]; with S. *)
 let key_conflict_refusal n i = if unmarked_at_0 n i then None else conflict_naming n
 
 (* Check (k) of [name_for] (also the first step of [declare_def]): [key_conflict_refusal]'s refusal; [add_entry]
@@ -2577,13 +2578,19 @@ let check_saved_field name entry =
    roots that share a transitive dependency: the shared declaration is
    emitted once per root, and an export imported after another, in this module
    or in a loaded library, repeats the declarations they share. The guard skips
-   such an entry: declaring it again would overwrite the Lean->Rocq map
+   such an entry (a marked one, outside lazy mode, only if the key conflict's
+   test passes, below): declaring it again would overwrite the Lean->Rocq map
    (corrupting downstream references) or be refused, its id being taken. The
    import uses the constant of the library that declared it. *)
 let add_entry entry =
   let name = entry_name entry in
   match N.Map.find_opt name !entries with
-  | Some { lib; _ } when not (is_predeclared_dispatch_name name) ->
+  | Some { lib; refused_at_save; _ } when not (is_predeclared_dispatch_name name) ->
+    (* A marked entry ([saved_entry.refused_at_save]) stands for the refusal of its declaration without lazy mode,
+       where no entry was saved and a later line of the name is declared, so refused again: outside lazy mode the
+       line first meets the key conflict's test ([key_conflict_check] at instance 0), which refuses it there. A
+       lazy import keeps the skip: lazy mode would save the line's entry, marked, too. *)
+    if refused_at_save && not (lazy_instances ()) then key_conflict_check name 0;
     Feedback.msg_warning
       Pp.(
         str "Skipping duplicate declaration for " ++ N.pp name
