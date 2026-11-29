@@ -1,0 +1,12 @@
+# Log file, polarity, literal substring (tab-separated).
+transport_check_work.log.out	-	Lean Transport Check Charges
+transport_check_work.log.out	+	line 766: RLI434W.instances: 1 argument(s) transported (
+transport_check_work.log.out	+	Done!
+transport_check_total.log.out	-	Lean Transport Check Charges
+transport_check_total.log.out	+	line 1145: RLI434D1.under: 14 argument(s) transported (
+transport_check_total.log.out	+	line 1266: RLI434D1.at: 14 argument(s) transported (
+transport_check_total.log.out	+	line 1389: RLI434D1.over: 14 argument(s) transported (
+transport_check_total.log.out	+	Done!
+transport_check_shape.log.out	-	Lean Transport Check Charges
+transport_check_shape.log.out	+	line 9036: RLI434SW.parameters_equal: 1 argument(s) transported (
+transport_check_shape.log.out	+	Done!

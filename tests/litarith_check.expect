@@ -1,0 +1,49 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_check.log.out	-	Lean Transport Check Charges
+litarith_check.log.out	+	Done!
+litarith_check_rounds_15.log.out	-	Lean Transport Check Charges
+litarith_check_rounds_15.log.out	+	line 24160: RLI434L.rounds_15: 1 argument(s) transported (
+litarith_check_rounds_15.log.out	-	(for RLI434L.rounds_15)
+litarith_check_rounds_15.log.out	+	Done!
+litarith_check_1.log.out	-	Lean Transport Check Charges
+litarith_check_1.log.out	+	Done!
+litarith_check_rounds_16.log.out	-	Lean Transport Check Charges
+litarith_check_rounds_16.log.out	+	line 24173: RLI434L.rounds_16: 1 argument(s) transported (
+litarith_check_rounds_16.log.out	-	(for RLI434L.rounds_16)
+litarith_check_rounds_16.log.out	+	Done!
+litarith_check_2.log.out	-	Lean Transport Check Charges
+litarith_check_2.log.out	+	Done!
+litarith_check_rounds_17.log.out	-	Lean Transport Check Charges
+litarith_check_rounds_17.log.out	+	line 24190: RLI434L.rounds_17: 1 argument(s) transported (
+litarith_check_rounds_17.log.out	-	(for RLI434L.rounds_17)
+litarith_check_rounds_17.log.out	+	Done!
+litarith_check_3.log.out	-	Lean Transport Check Charges
+litarith_check_3.log.out	-	Skipping: Error at line 24558 (for RLI434L.pow_1024b)
+litarith_check_3.log.out	+	Done!
+litarith_check_chain_rounds_15.log.out	-	Lean Transport Check Charges
+litarith_check_chain_rounds_15.log.out	+	line 26545: RLI434L.chain_rounds_15: 1 argument(s) transported (
+litarith_check_chain_rounds_15.log.out	-	(for RLI434L.chain_rounds_15)
+litarith_check_chain_rounds_15.log.out	+	Done!
+litarith_check_4.log.out	-	Lean Transport Check Charges
+litarith_check_4.log.out	+	Done!
+litarith_check_chain_rounds_16.log.out	-	Lean Transport Check Charges
+litarith_check_chain_rounds_16.log.out	+	line 26553: RLI434L.chain_rounds_16: 1 argument(s) transported (
+litarith_check_chain_rounds_16.log.out	-	(for RLI434L.chain_rounds_16)
+litarith_check_chain_rounds_16.log.out	+	Done!
+litarith_check_5.log.out	-	Lean Transport Check Charges
+litarith_check_5.log.out	+	Done!
+litarith_check_chain_rounds_17.log.out	-	Lean Transport Check Charges
+litarith_check_chain_rounds_17.log.out	+	line 26561: RLI434L.chain_rounds_17: 1 argument(s) transported (
+litarith_check_chain_rounds_17.log.out	-	(for RLI434L.chain_rounds_17)
+litarith_check_chain_rounds_17.log.out	+	Done!
+litarith_check_6.log.out	-	Lean Transport Check Charges
+litarith_check_6.log.out	+	Done!
+litarith_check_wait_rounds_17.log.out	-	Lean Transport Check Charges
+litarith_check_wait_rounds_17.log.out	+	line 26955: RLI434L.wait_rounds_17: 1 argument(s) transported (
+litarith_check_wait_rounds_17.log.out	-	(for RLI434L.wait_rounds_17)
+litarith_check_wait_rounds_17.log.out	+	Done!
+litarith_check_7.log.out	-	Lean Transport Check Charges
+litarith_check_7.log.out	+	line 27238: RLI434L.div_assume: 1 argument(s) transported (
+litarith_check_7.log.out	+	line 27250: RLI434L.nd_3: 1 argument(s) transported (
+litarith_check_7.log.out	+	line 27290: RLI434L.nest_pair: 1 argument(s) transported (
+litarith_check_7.log.out	+	Done!

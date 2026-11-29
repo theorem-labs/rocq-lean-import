@@ -7,11 +7,12 @@ From LeanImport Require Import Lean.
    litarith test imports first, and this test's theorems are lines 23890 to 24190. Each theorem passes a proof
    of Q 65536 a where Q 65536 d is expected; most pairs are mk_x against mk_x' at a type _ × Nat whose second
    fields are 65536 - 31 against 65505, a held subtraction whose sub-lemma gives the pair a proof to make.
-   Cast:
+   Not cast since every term a proof places is paid (gcurl-table-g-p.md, its loss list):
    - tidy_big (23923): omega's tidyConstraint on Int literals near 2 ^ 32 and a coefficient of 4096, the assemble
-     roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair's lemma at omega's
-     Constraint, through sprop_transport_any; the test's own entry, which the src/ of the fix's parent leaves to
-     the kernel, refused at the 10 s limit;
+     roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair needs 205,557 steps
+     in this file's order, more than the cap, so no lemma; the kernel then checks Lean's term and does not end
+     within the 10 s limit, so the entry is skipped, as with the src/ of the fix's parent.
+   Cast:
    - c_match (23933), c_fix (23941), c_proj (23949): a match, a fixpoint and a projection on a constructor;
      c_match_f (26076, after the lines of every other test): cond false 0 1, the branch of Bool's first
      constructor;
@@ -25,8 +26,9 @@ From LeanImport Require Import Lean.
      place 4999 + 1 against 5000: no lemma for the first pair, the Nat place cast;
    - same_heads (24121): some (65536 - 31) against some 65505, the same heads: the lemma at Nat of the place
      inside; open_pair_l (24132): x + (65536 - 31) against x + 65505 under a forall: the closed place inside;
-   - rounds_15 (24160) and rounds_16 (24173): 15 and 16 replacement rounds, both places cast; rounds_17
-     (24190): 17 rounds, the replacement field's lemma alone. The three are imported on their own at an Entry
+   - rounds_15 (24160), rounds_16 (24173) and rounds_17 (24190): 15, 16 and 17 replacement rounds, the
+     replacement field's lemma alone (the first place's pair of rounds_15 and rounds_16 needs 200,083 and 200,001
+     steps in this file's order since every term a proof places is paid, more than the cap: gcurl-table-g-p.md). The three are imported on their own at an Entry
      Timeout of 60 s: with no lemma for the first place, the kernel computes 17 x - 65536 steps on the unary
      Nat (12.4 s on the narrowed prototype).
    No line, the entry declared (the kernel converts the pair as without the pass):
@@ -109,10 +111,10 @@ Redirect "litarith_eval_ga1_6.log" Lean Import "../dumps/lean434/litarith.ndjson
 Redirect "litarith_eval_ga1_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26796 26931.
 Set Lean Entry Timeout 60.
 Redirect "litarith_eval_ga1_8.log" Lean Import "../dumps/lean434/litarith.ndjson" 26931 26994.
+Redirect "litarith_eval_gp.log" Lean Import "../dumps/lean434/litarith.ndjson" 27232 27239.
 Set Lean Entry Timeout 10.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
-Check RLI434L_tidy_big__nat_eq_2.
 Check RLI434L_c_match__nat_eq_2.
 Check RLI434L_c_fix__nat_eq_1.
 Check RLI434L_c_proj__nat_eq_1.
@@ -125,8 +127,6 @@ Check RLI434L_values_differ_l__nat_eq_1.
 Check RLI434L_same_heads__nat_eq_1.
 Check RLI434L_mpf_a__proof_1__nat_eq_1.
 Check RLI434L_mpf_a__proof_2__nat_eq_1.
-Check RLI434L_rounds_15__nat_eq_31.
-Check RLI434L_rounds_16__nat_eq_4.
 Fail Check RLI434L_motive_proof__nat_eq_2.
 
 (* Row V-heads: same_heads's lemma is the place inside, 65536 - 31 = 65505 at Nat, not the two sides at Option Nat
@@ -135,15 +135,16 @@ Redirect "litarith_eval_same_heads.log" Check RLI434L_same_heads__nat_eq_1.
 
 (* The lemmas of src/Lean.v that literal arithmetic adds: those on toN rely on nothing, the cast at any type and
    toN_of_eq only on the definitional UIP of eq (as every entry that names eq does). The generated lemma of
-   tidy_big holds 4294967296 / 4096, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on (the
-   sub-lemma of a held division, M7): the definitional UIP, and propext with the sort eliminations of Iff. *)
+   div_assume (27238: 4294967296 / 4096 against 1048576, the division tidy_big holds, whose own pair no longer
+   casts: gcurl-table-g-p.md) holds that division, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on
+   (the sub-lemma of a held division, M7): the definitional UIP, and propext with the sort eliminations of Iff. *)
 Definition litarith_toN_lemmas : unit := let _ := @toN_pred in let _ := @toN_sub in let _ := @toN_nat in
   let _ := @Nat_le_of_toN in let _ := @toN_fun in tt.
 Redirect "litarith_eval_assumptions_toN.log" Print Assumptions litarith_toN_lemmas.
 Definition litarith_uip_lemmas : unit := let _ := @toN_of_eq in let _ := @toN_of_add_eq in
   let _ := @sprop_transport_any in tt.
 Redirect "litarith_eval_assumptions_uip.log" Print Assumptions litarith_uip_lemmas.
-Redirect "litarith_eval_assumptions_tidy.log" Print Assumptions RLI434L_tidy_big__nat_eq_2.
+Redirect "litarith_eval_assumptions_held_div.log" Print Assumptions RLI434L_div_assume__nat_eq_2.
 Redirect "litarith_eval_assumptions_div.log" Print Assumptions Nat_div_eq_of_lt_le.
 
 (* Every lemma a cast of a chain uses exists; the lemma the kernel refused was not declared. *)
@@ -152,7 +153,7 @@ Check RLI434L_chain_fix__nat_eq_1.
 Check RLI434L_chain_proj__nat_eq_1.
 Check RLI434L_chain_1__nat_eq_4.
 Check RLI434L_chain_2__nat_eq_3.
-Check RLI434L_chain_rounds_15__nat_eq_1.
+Check RLI434L_chain_rounds_15__nat_eq_2.
 Check RLI434L_chain_rounds_16__nat_eq_1.
 Check RLI434L_guard_fix__nat_eq_1.
 Fail Check RLI434L_chain_motive2__nat_eq_1.
@@ -163,3 +164,4 @@ Check RLI434L_wait_dec_op__nat_eq_1.
 Check RLI434L_wait_rounds_15__nat_eq_1.
 Check RLI434L_wait_rounds_16__nat_eq_1.
 Check RLI434L_wait_nested__nat_eq_3.
+Check RLI434L_div_assume__nat_eq_2.

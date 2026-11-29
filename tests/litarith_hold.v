@@ -25,7 +25,11 @@ From LeanImport Require Import Lean.
    - bits_1023, bits_1024 (24526, 24538): products of 1023 and 1024 bits beside the replacement field, revision
      8's Nat case; lbits_1023, lbits_1024 (24544, 24550): the same products held by the evaluation; pow_1024b
      (24558): 2 ^ 1023 on both sides, held. These five are imported on their own at an Entry Timeout of 60 s
-     (the kernel's check of bits_1024 took 13.1 s on the narrowed prototype);
+     (the kernel's check of bits_1024 took 13.1 s on the narrowed prototype). Since every term a proof places is
+     paid (gcurl-table-g-p.md, its loss list) none of the five casts: the certificates of bits_1023 and bits_1024
+     take their part past its budget (the pass stops for the entry), and the pairs of lbits_1023, lbits_1024 and
+     pow_1024b reach the cap (no lemma); the kernel then checks Lean's terms of the first four and overflows the
+     stack, so they are skipped (the reason is not asserted), and converts pow_1024b's;
    - div_held_d (26050, after the lines of every other test): Nat.div 4294967296 64 against 67108864, the held
      division in the direct form Nat.div: its sub-lemma is Lean's Nat.div_eq_of_lt_le, stated by HDiv.hDiv, cast
      along the bridge the kernel checks on two variables (at the literals it would compute Nat.div on the unary
@@ -40,7 +44,9 @@ From LeanImport Require Import Lean.
      argument: both places cast;
    - the remainder certificate (lines 26672 to 26795, after every other range): mod_65537 (26747) 65537 % 7;
      mod_fn (26755) Lean's Nat.mod 65536 7 at an evaluated position, held, and collected by held_ops as the
-     round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0; mod_bigdiv (26771) 65536 % 70000;
+     round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0 (not cast since
+     every term a proof places is paid: its pair needs 207,786 steps in this file's order, more than the cap;
+     gcurl-table-g-p.md); mod_bigdiv (26771) 65536 % 70000;
      mod_held_operand (26787) (65536 * 3) % 7; mod_under_op (26795) 65536 % 7 + 65536. And no line:
      mod_div0 (26779) 65536 % 0, no certificate for a divisor 0.
    No line, the entry declared:
@@ -93,17 +99,11 @@ Check RLI434L_sub_trunc__nat_eq_2.
 Check RLI434L_div_held__nat_eq_2.
 Check RLI434L_two_pairs_subfail__nat_eq_1.
 Check RLI434L_z_ord__nat_eq_1.
-Check RLI434L_bits_1023__nat_eq_1.
-Check RLI434L_bits_1024__nat_eq_1.
-Check RLI434L_lbits_1023__nat_eq_2.
-Check RLI434L_lbits_1024__nat_eq_2.
-Check RLI434L_pow_1024b__nat_eq_2.
 Check RLI434L_mpf_a__proof_1__nat_eq_1.
 Check RLI434L_mpf_a__proof_2__nat_eq_1.
 Check RLI434L_mod_65536__nat_eq_2.
 Check RLI434L_mod_65537__nat_eq_2.
 Check RLI434L_mod_fn__nat_eq_2.
-Check RLI434L_mod_rem0__nat_eq_2.
 Check RLI434L_mod_bigdiv__nat_eq_2.
 Check RLI434L_mod_held_operand__nat_eq_2.
 Check RLI434L_mod_under_op__nat_eq_2.

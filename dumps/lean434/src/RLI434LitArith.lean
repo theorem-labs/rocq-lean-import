@@ -597,4 +597,29 @@ theorem wait_cap (h : Q 65536 (cz (gr 16 65536) + cz (gr 16 65536), 65536 - 31))
 noncomputable def wnf (n : Nat) : Nat := cz (n - 1) + n
 noncomputable def mk_wn : Nat × Nat := (cond (decide ((0 : Int) ≤ Int.ofNat (wnf 65536) - 1)) 1 0, 65536 - 31)
 theorem wait_nested (h : Q 65536 mk_wn) : Q 65536 ch_one := h
+-- G-p (gcurl-table-g-p): planted pairs whose certificate places a growing operand at every step, a chain
+-- 65536 + 1 + ... + 1 of K additions held as one operation: K = 25 (the step rows) and K = 100 (declined at
+-- the pair's cap with every placed term paid; tests/litarith_budget.v)
+set_option maxRecDepth 100000 in
+def mk_pa25 : Nat × Nat := (65536 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1, 65536 - 31)
+def mk_pa25' : Nat × Nat := (65561, 65505)
+theorem pl_add_25 (h : Q 65536 mk_pa25) : Q 65536 mk_pa25' := h
+set_option maxRecDepth 100000 in
+def mk_pa100 : Nat × Nat := (65536 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1, 65536 - 31)
+def mk_pa100' : Nat × Nat := (65636, 65505)
+theorem pl_add_100 (h : Q 65536 mk_pa100) : Q 65536 mk_pa100' := h
+-- G-p (gcurl-table-g-p): a held division whose pair casts with every placed term paid, for the Print Assumptions
+-- row of tests/litarith_eval.v (its sub-lemma is Lean's Nat.div_eq_of_lt_le; tidy_big, which held the same
+-- division, no longer casts)
+theorem div_assume (h : Q 65536 (4294967296 / 4096)) : Q 65536 1048576 := h
+-- G-p (gcurl-table-g-p, its review): ND, a nested division 524288 / 2 / 2 / 2 (each dividend the division before:
+-- certify_div places its dividend's certificate twice, each place paid); NP, a nested pair: a held decide of an equality
+-- at Nat × Nat (prove_prop's nested pair) and one of an Int comparison (Int.NonNeg, nonneg_proof's nested pair), the
+-- division in Lean's function form (the bridge) (tests/litarith_budget.v)
+theorem nd_3 (h : Q 65536 (524288 / 2 / 2 / 2)) : Q 65536 65536 := h
+def mk_np : Nat × Nat :=
+  (cond (decide ((Nat.div 131072 2, 1) = (65536, 1))) 1 0 +
+    cond (decide ((0 : Int) ≤ Int.ofNat (Nat.div 131072 2) - 1)) 1 0, 65536 - 31)
+def mk_np' : Nat × Nat := (2, 65505)
+theorem nest_pair (h : Q 65536 mk_np) : Q 65536 mk_np' := h
 end RLI434L

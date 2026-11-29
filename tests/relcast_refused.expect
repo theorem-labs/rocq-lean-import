@@ -35,7 +35,7 @@ relcast_after_refused.log.out	+	Done!
 relcast_refused_theorem.log.out	+	RLI434RC.theorem_closed: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_after_refused__rel_eq_1)
 relcast_refused_theorem.log.out	-	Error at line
 relcast_refused_theorem.log.out	+	Done!
-relcast_refused_total.log.out	+	RLI434RC.rel_total_hi: the relevant pass stops: it needs more than 1500000 steps in total; no relevant argument is cast
+relcast_refused_total.log.out	+	RLI434RC.rel_total_hi: the relevant pass stops: it needs more than 1600000 steps in total; no relevant argument is cast
 relcast_refused_total.log.out	+	RLI434RC.rel_total_hi: 1 argument(s) transported (RLI434RC_rel_total_hi__nat_eq_1)
 relcast_refused_total.log.out	-	relevant argument(s) cast
 relcast_refused_total.log.out	-	Error at line

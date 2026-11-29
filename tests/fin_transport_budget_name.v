@@ -13,8 +13,8 @@ Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "fin_transport_budget_name_base.log" Lean Import "../dumps/lean434/bitwise.ndjson" 1 17917.
 Redirect "fin_transport_budget_name_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17917 17928.
-Set Lean Transport Step Budget 20769.
+Set Lean Transport Step Budget 24529.
 Redirect "fin_transport_budget_name_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
-Set Lean Transport Step Budget 20770.
+Set Lean Transport Step Budget 24530.
 Redirect "fin_transport_budget_name_part.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
 Unset Lean Transport Step Budget.

@@ -601,7 +601,8 @@ What it changes:
   but two literals below 65536 (which it computes), when the two values
   differ (the other places of the argument are still cast), and when the
   pair would need more than 200 000 steps, every nested evaluation and the
-  tree size of the proof's evaluated terms counted with it: the pass goes on
+  tree size of every term the proof places, at each place, counted with it (see
+  "Lean Transport Step Budget" for the bound): the pass goes on
   with the other places, evaluates no pair inside the declined one, and the
   declined pair's steps stay charged to the argument's part. Two operations
   of one function and values share a representative only when their form and
@@ -1014,12 +1015,49 @@ stops: ...`) and the first pass's value goes on. The budgets bound the optional 
 the generated lemmas and of the entry's value are not charged, and they run under `Lean Entry Timeout` and `Lean
 Entry Memory Limit` as for any entry. Inside one pair of literal
 arithmetic the pass also counts the pair's steps, every nested
-evaluation with them and the tree size of the evaluated terms its proof
-holds, against a cap of 200 000, which declines that pair: no pair inside
+evaluation with them and the tree size of every term its proof places,
+at each place, against a cap of 200 000, which declines that pair: no pair inside
 it is evaluated again, its steps stay charged to the argument's part (so
 that enough declined pairs side by side stop the pass as a part over its
 budget does), and the pass goes on with the other places; there is no
-other option.
+other option. So what a pair sends the kernel (the statements and proofs
+of the lemmas declared while it runs and of its own lemma, counted as
+trees) is at most the steps counted for it (those counted against the
+cap, and those of its own lemma's statement, counted when that lemma is
+declared) plus c times the tree sizes of its own two terms, with c = 4:
+the statement counts the two terms once, and the proof places the first
+term once and the second four times more without counting them. The
+lemma of a Nat or a Fin place outside literal arithmetic counts its
+statement and every term its proof places, at each place (the Fin case's
+proof places the unary literal of the value and the first value twice),
+so what it sends the kernel is at most the steps counted for it.
+
+## Lean Transport Check Charges
+
+A boolean option, off by default, that checks the charges above.
+`Set Lean Transport Check Charges.` makes each proof builder of literal
+arithmetic, of the Nat certificates and of the Fin case, and each lemma
+statement the pass counts, read the step counter where it
+starts charging and where it has charged: the drop is the steps it
+charged, its payments and the walks that measured the trees it paid.
+It then counts the tree it built, as the step budget counts a tree
+(each node with its universe data), without charging the count, less
+the trees of the proofs it was given (each built and checked by its own
+builder) and of the outer pair's own two terms (which the lemma's
+statement counts); a certificate's tree is also compared with its size,
+which a reuse counts again. When the tree is larger, the import refuses
+the entry with the message `Lean Transport Check Charges: <builder>
+built a proof of <n> nodes for <m> steps charged` (or `for <m> its
+size`). Off, no tree is counted. On, no step changes, but each check
+walks the tree built (a tree counted once in an entry is not walked
+again in it: the counts are kept, by term, until the entry ends), so an
+import takes longer, and an entry near the Lean Entry Timeout can reach
+it. `Unset Lean Transport Check Charges.`
+restores the default. `tests/litarith_check.v` imports the
+literal-arithmetic fixtures (`dumps/lean434/litarith.ndjson`) with it
+on, and `tests/transport_check.v` the exports of the transport tests
+(`transport_work.ndjson`, `nat_budget_total.ndjson` and
+`fin_shape_work.ndjson`, whose Nat and Fin places it checks).
 
 ## Corpus import settings
 

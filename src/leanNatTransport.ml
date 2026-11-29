@@ -223,6 +223,123 @@ let n_literal nt v =
    below the highest. *)
 let n_literal_nodes v = if Z.equal v Z.zero then 1 else (2 * Z.numbits v) + 1
 
+(* The tree size of [c] paid before a place of it is built, and returned: a certificate counts it in its proof's
+   tree size ([certify]). *)
+let paid_tree ch depth c =
+  let n = C.size ch depth c in
+  C.pay ch n;
+  match n with Some n -> n | None -> 0
+
+(* The nodes of the binary literal of [v] charged before a place of it is built, and returned. *)
+let paid_lit ch v =
+  let n = n_literal_nodes v in
+  C.tick ch n;
+  n
+
+(* The universe data of a node of instance [u] (its qualities and levels), which [C.size] counts with the node. *)
+let inst_size u =
+  let q, l = UVars.Instance.length u in
+  q + l
+
+(* [n] fixed steps charged and returned: a builder that also counts them in a certificate's size counts this same
+   number. *)
+let paid_n ch n =
+  C.tick ch n;
+  n
+
+(* [Set Lean Transport Check Charges] (README, "Lean Transport Check Charges"), off by default. With it on, each proof
+   builder reads the step counter of the part ([C.steps]: every [C.tick] and [C.pay] lowers it, and the pair's
+   counter by as much) where it starts charging ([charge_mark]) and where it has charged ([charged_since]): the drop
+   is what it charged, the walks that measured the trees it paid included. It then counts the tree it built as
+   [C.size] counts it (each node with its universe data), uncharged, by pointer memoized for the entry ([check_memo]), less
+   the trees of the proofs it was given (each built and checked by its own builder) and of the outer pair's own
+   terms it placed ([outer_terms]: the lemma's statement pays them); a larger tree raises [Under_charge], which the
+   pass lets through ([transport], [relevant_pass]), so that the import refuses the entry with a message naming the
+   builder. A certificate is checked also against its size, which a reuse pays again ([check_cert]). Off, a builder
+   reads the option and the counter and does nothing more. *)
+let { Goptions.get = check_charges } =
+  Goptions.declare_bool_option_and_ref ~stage:Interp ~key:[ "Lean"; "Transport"; "Check"; "Charges" ] ~value:false ()
+
+exception Under_charge of string * int * int * string
+
+module Phys_table = Hashtbl.Make (struct
+  type t = Constr.t
+
+  let equal = ( == )
+  let hash = Hashtbl.hash
+end)
+
+(* The tree sizes the checks have counted in the entry, by pointer: one table, shared by every check of the entry and
+   emptied at its end ([transport]). A term's tree size depends on the term only, so a size an earlier check kept is
+   the one a later check would count; a subterm at several places still counts at each, a tree's size being the sum
+   of its children's. *)
+let check_memo : int Phys_table.t = Phys_table.create 256
+
+(* The tree size of a term as [C.size] counts it (each node with its universe data: [C.universe_data]), by pointer
+   memoized in [check_memo], saturating at [max_int]. *)
+let checked_size =
+  let udata c =
+    match Constr.kind c with
+    | Constr.Const (_, u) | Constr.Ind (_, u) | Constr.Construct (_, u) | Constr.Case (_, u, _, _, _, _, _)
+    | Constr.Array (u, _, _, _) ->
+      inst_size u
+    | Constr.Sort (Sorts.Type l) -> List.length (Univ.Universe.repr l)
+    | Constr.Sort (Sorts.QSort (_, l)) -> 1 + List.length (Univ.Universe.repr l)
+    | _ -> 0
+  in
+  let add a b = if a > max_int - b then max_int else a + b in
+  let rec size c =
+    match Phys_table.find_opt check_memo c with
+    | Some n -> n
+    | None ->
+      let n = Constr.fold (fun a x -> add a (size x)) (1 + udata c) c in
+      Phys_table.add check_memo c n;
+      n
+  in
+  size
+
+(* The outer pair's own two terms while it runs ([ec_hole]), read by the checks only. *)
+let outer_terms : (Constr.t * Constr.t) option ref = ref None
+
+(* Those of [cs] that are (physically) the outer pair's own [a] or [d]. *)
+let own_terms cs =
+  match !outer_terms with Some (a, d) -> List.filter (fun c -> c == a || c == d) cs | None -> []
+
+let charge_mark ch = ch.C.steps
+
+let charged_since ch mark = mark - ch.C.steps
+
+(* [res], built by [builder], which charged [paid] steps, with the option on checked: its tree less the trees of
+   [given] and [own] at most [paid]. *)
+let check_built builder ?(given = []) ?(own = []) paid res =
+  if check_charges () then begin
+    let tr = checked_size in
+    let t = List.fold_left (fun a c -> a - tr c) (tr res) (given @ own) in
+    if t > paid then raise (Under_charge (builder, t, paid, "steps charged"))
+  end;
+  res
+
+(* A certificate [p], kept with the size [size], with the option on: its tree at most its size. *)
+let check_size builder size p =
+  if check_charges () then begin
+    let t = checked_size p in
+    if t > size then raise (Under_charge (builder, t, size, "its size"))
+  end;
+  p
+
+(* A certificate [res] of size [size], built by [builder] since [mark]: as [check_built], and its whole tree at most
+   its size. *)
+let check_cert ch builder ?(given = []) mark size res =
+  if check_charges () then begin
+    let paid = charged_since ch mark in
+    let tr = checked_size in
+    let t = tr res in
+    if t > size then raise (Under_charge (builder, t, size, "its size"));
+    let t' = List.fold_left (fun a c -> a - tr c) t given in
+    if t' > paid then raise (Under_charge (builder, t', paid, "steps charged"))
+  end;
+  res
+
 (* Lean's [a / b] ([a / 0] is 0), [a % b] ([a % 0] is [a]) and [a - b] (truncated at 0). *)
 let nat_div a b = if Z.equal b Z.zero then Z.zero else Z.div a b
 
@@ -948,7 +1065,9 @@ let rel_sides c =
    120 s in its declaration). [None] when the two terms do not have that shape. Each comparison, lift and copy
    charged. *)
 let bridge st depth c t motive e =
-  if C.equal st.ch depth c t then Some e
+  (* with the tree size of what it places besides [e] (paid before it builds): [motive], [c], [t], the abstracted
+     [c] once and [t] twice (each at most the term's own tree), the last two arguments, and its fixed nodes *)
+  if C.equal st.ch depth c t then Some (e, 0)
   else
     let nt = st.refs in
     let hc, ac = Constr.decompose_app c and ht, at = Constr.decompose_app t in
@@ -958,7 +1077,12 @@ let bridge st depth c t motive e =
       || not (C.equal st.ch depth ac.(nc - 2) at.(n_t - 2) && C.equal st.ch depth ac.(nc - 1) at.(n_t - 1))
     then None
     else begin
-      C.tick st.ch (nc + n_t);
+      let mark = charge_mark st.ch in
+      let fixed = paid_n st.ch (nc + n_t + 14) in
+      let tr x = paid_tree st.ch depth x in
+      let placed =
+        fixed + tr motive + tr c + tr t + tr c + tr t + tr t + tr ac.(nc - 2) + tr ac.(nc - 1)
+      in
       let abs h args n =
         Constr.mkApp
           ( C.lift_ch st.ch depth 2 h,
@@ -969,7 +1093,10 @@ let bridge st depth c t motive e =
       let refl = Constr.mkConstructU ((nt.nt_eq, 1), eq_inst) in
       let body = Constr.mkCast (app refl [| nat; tx |], Constr.DEFAULTcast, eq_nat nt cx tx) in
       let lam n b = Constr.mkLambda (Context.nameR (Id.of_string n), nat, b) in
-      Some (app nt.nt_transport [| motive; c; t; app (lam "x" (lam "y" body)) [| ac.(nc - 2); ac.(nc - 1) |]; e |])
+      Some
+        ( check_built "bridge" ~given:[ e ] (charged_since st.ch mark)
+            (app nt.nt_transport [| motive; c; t; app (lam "x" (lam "y" body)) [| ac.(nc - 2); ac.(nc - 1) |]; e |]),
+          placed )
     end
 
 (* [Nat_le_of_toN x y nx ny px py (eq_refl true)]: [x <= y] from the binary literals [nx], [ny] of their values and
@@ -1003,6 +1130,7 @@ let rec certify ?known st r depth t =
     res
   | C.Miss slot ->
     let res = certify_node ?known st r depth t in
+    (match res with Some (_, p, size) -> ignore (check_size "certify" size p) | None -> ());
     memo_add st r.certs r.const_certs t slot res;
     res
 
@@ -1013,36 +1141,70 @@ and certify_node ?known st r depth t =
   | Some v ->
     C.tick st.ch 1;
     let w = n_literal nt v in
-    if Z.lt v small_literal && is_literal st depth t then Some (v, refl_n nt w, 1)
+    (* [refl_n w] where it is placed: its application, [eq_refl] and [N] charged, [w] by its nodes *)
+    let refl () =
+      let fixed = paid_n st.ch 3 in
+      fixed + paid_lit st.ch v
+    in
+    if Z.lt v small_literal && is_literal st depth t then
+      let mark = charge_mark st.ch in
+      let s = refl () in
+      Some (v, check_cert st.ch "certify_node" mark s (refl_n nt w), s)
     else
-      (* The current part has paid each child's size (the child was built in it, or [certify] charged its full
-         size again on reuse) and this node's step, all within its budget of at most [max_int] steps: so the
-         sums of sizes below, each at most what this part paid, cannot overflow. *)
+      (* Each step pays the terms and literals it places, at each place, and the nodes it builds; its size is its
+         proof's tree size, which a reuse of the proof pays again ([certify]'s memo hit). *)
       let sub m = certify st r (depth + 1) m in
       let step lemma m vm =
         Option.map
-          (fun (vm, pm, sm) -> (v, app lemma [| m; n_literal nt vm; w; pm; refl_n nt w |], sm + 1))
+          (fun (vm, pm, sm) ->
+            (* the application and the lemma; [m], [vm]'s literal, [w], and [refl_n w] *)
+            let mark = charge_mark st.ch in
+            let fixed = paid_n st.ch 2 in
+            let s = sm + fixed + paid_tree st.ch depth m + paid_lit st.ch vm + paid_lit st.ch v + refl () in
+            (v, check_cert st.ch "certify_node" ~given:[ pm ] mark s (app lemma [| m; n_literal nt vm; w; pm; refl_n nt w |]), s))
           (certify ~known:vm st r (depth + 1) m)
       in
       (match nat_form st r depth t with
-      | Some Zero -> Some (v, refl_n nt w, 1)
+      | Some Zero ->
+        let mark = charge_mark st.ch in
+        let s = refl () in
+        Some (v, check_cert st.ch "certify_node" mark s (refl_n nt w), s)
       | Some (Succ m) -> step nt.nt_succ_step m (Z.pred v)
       | Some (Double m) -> step nt.nt_double_step m (Z.shift_right v 1)
       | Some (Unfold b) ->
         Option.map
-          (fun (_, pb, sb) -> (v, app nt.nt_unfold_step [| t; b; w; refl_nat nt t; pb |], sb + 1))
+          (fun (_, pb, sb) ->
+            (* the application and the lemma; [t], [b], [w]; [refl_nat t]: its application, [eq_refl], [Nat], [t] *)
+            let mark = charge_mark st.ch in
+            let fixed = paid_n st.ch 5 in
+            let s =
+              sb + fixed + paid_tree st.ch depth t + paid_tree st.ch depth b + paid_lit st.ch v + paid_tree st.ch depth t
+            in
+            (v, check_cert st.ch "certify_node" ~given:[ pb ] mark s (app nt.nt_unfold_step [| t; b; w; refl_nat nt t; pb |]), s))
           (certify ~known:v st r (depth + 1) b)
       | Some (Op (row, h, args)) ->
         let f = op_fun h args and a, b = operands args in
         (match (lemma_of st row, sub a, sub b) with
         | Some (g, hg), Some (va, pa, sa), Some (vb, pb, sb) ->
+          (* the application, [op_step], [g], [hn], and [hfg]'s two lambdas, two binder types, [refl_nat]'s
+             application, [eq_refl], [Nat], the application of [f] to two variables (a node of its own when [f] is a
+             constant) and the two variables: 14 nodes; [f] twice (an argument and in [hfg]), [hg], [a], [b], the
+             literals of [va], [vb] and [v], and [refl_n w] *)
+          let mark = charge_mark st.ch in
+          let fixed = paid_n st.ch 14 in
           let hfg = lam2 nt (refl_nat nt (app (C.lift_ch st.ch depth 2 f) [| r2; r1 |])) in
           let hn = lib_term row.spec.n_fun in
+          let s =
+            sa + sb + fixed
+            + paid_tree st.ch depth f + paid_tree st.ch depth f + paid_tree st.ch depth hg + paid_tree st.ch depth a
+            + paid_tree st.ch depth b + paid_lit st.ch va + paid_lit st.ch vb + paid_lit st.ch v + refl ()
+          in
           Some
             ( v,
-              app nt.nt_op_step
-                [| f; g; hn; hfg; hg; a; b; n_literal nt va; n_literal nt vb; w; pa; pb; refl_n nt w |],
-              sa + sb + 1 )
+              check_cert st.ch "certify_node" ~given:[ pa; pb ] mark s
+                (app nt.nt_op_step
+                   [| f; g; hn; hfg; hg; a; b; n_literal nt va; n_literal nt vb; w; pa; pb; refl_n nt w |]),
+              s )
         | _ -> None)
       | Some (Div (dv, args)) ->
         let a, b = operands args in
@@ -1059,27 +1221,41 @@ and certify_node ?known st r depth t =
 and certify_div st r dv depth t v a b =
   let sub = certify st r (depth + 1) in
   match (dv.div_thms, sub a, sub b) with
-  | thm :: _, Some (va, pa, sa), Some (vb, _, sb) when Z.sign vb > 0 -> (
+  | thm :: _, Some (va, pa, sa), Some (vb, _, _) when Z.sign vb > 0 -> (
     let k = nat_lit st v in
     match div_statement st depth thm k a b with
     | None -> None
     | Some (x_lo, z_hi, c) -> (
       match (sub x_lo, sub k, sub z_hi) with
       | Some (vx, px, sx), Some (_, pk, sk), Some (vz, pz, sz) -> (
-        C.tick st.ch 12;
+        (* Every place below paid before it is built: the terms by their tree sizes, the binary literals by their
+           nodes, the nodes this function builds by a fixed count; the size returned is at least the proof's tree
+           size. [pa] is placed twice, in [lo] and in [pa1]: its size is paid again at [pa1]'s place and counted
+           twice. *)
         let nt = st.refs and lr = dv.div_lr in
-        let lit z =
-          C.tick st.ch (n_literal_nodes z);
-          n_literal nt z
+        let tr c = paid_tree st.ch depth c and nl z = paid_lit st.ch z in
+        let mark = charge_mark st.ch in
+        let fixed = paid_n st.ch 33 in
+        (* the motive (7 nodes with [eq]'s universe, and [k]); [lo] (6, [x_lo], [a], two literals); [pa1] (5, [a],
+           [va]'s literal, [va + 1]'s twice, and [pa] again); [hi] (8, [a], [z_hi], two literals); [e] (2, [k], [b],
+           [a]); the result (2, [t], [k], [v]'s literal): 30 nodes, charged 33 *)
+        let again = paid_n st.ch sa in
+        let placed =
+          fixed + tr k + tr x_lo + tr a + nl vx + nl va + again + tr a + nl va + nl (Z.succ va) + nl (Z.succ va) + tr a
+          + tr z_hi + nl (Z.succ va) + nl vz + tr k + tr b + tr a + tr t + tr k + nl v
         in
         let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), nat_type nt, eq_nat nt r1 k) in
-        let nvx = lit vx and nva = lit va and nva1 = lit (Z.succ va) and nvz = lit vz in
+        let nvx = n_literal nt vx and nva = n_literal nt va and nva1 = n_literal nt (Z.succ va)
+        and nvz = n_literal nt vz in
         let lo = le_of_toN st lr x_lo a nvx nva px pa in
         let pa1 = app nt.nt_succ_step [| a; nva; nva1; pa; refl_n nt nva1 |] in
         let hi = le_of_toN st lr (nat_succ nt a) z_hi nva1 nvz pa1 pz in
         let e = app (Constr.mkConstU (thm, UVars.Instance.empty)) [| k; b; a; lo; hi |] in
         match bridge st depth c t motive e with
-        | Some e -> Some (v, app lr.lr_of_eq [| t; k; lit v; e; pk |], sa + sb + sx + sk + sz + 3)
+        | Some (e, sbr) ->
+          let s = sa + sx + sk + sz + placed + sbr in
+          Some
+            (v, check_cert st.ch "certify_div" ~given:[ pa; px; pk; pz ] mark s (app lr.lr_of_eq [| t; k; n_literal nt v; e; pk |]), s)
         | None -> None)
       | _ -> None))
   | _ -> None
@@ -1094,7 +1270,7 @@ and certify_mod st r dv depth t v a b =
   let sub = certify st r (depth + 1) in
   let add_lemma = Option.bind (List.find_opt (fun row -> row.spec.op = Add) st.rows) (lemma_of st) in
   match (dv.mod_thms, add_lemma, sub a, sub b) with
-  | thm :: _, Some (g, hg), Some (va, pa, sa), Some (vb, _, sb) when Z.sign vb > 0 -> (
+  | thm :: _, Some (g, hg), Some (va, pa, sa), Some (vb, _, _) when Z.sign vb > 0 -> (
     match theorem_parts st depth thm [ a; b ] 0 with
     | Some ([], concl) -> (
       match snd (Constr.decompose_app concl) with
@@ -1106,11 +1282,15 @@ and certify_mod st r dv depth t v a b =
           match sub s with
           | None -> None
           | Some (vs, ps, ss) -> (
-            C.tick st.ch 16;
             let nt = st.refs and lr = dv.div_lr in
-            let lit z =
-              C.tick st.ch (n_literal_nodes z);
-              n_literal nt z
+            let tr c = paid_tree st.ch depth c and nl z = paid_lit st.ch z in
+            let mark = charge_mark st.ch in
+            let fixed = paid_n st.ch 34 in
+            (* [hfg] (10 nodes and [f_add]); [hadd] (4, [f_add], [g], [hg]); [e] (2, [a], [b]); the motive (8, [f_add],
+               [s], [a]); the result (2, [f_add], [t], [s], [a], three literals, [refl_n] (3 and [v]'s literal)) *)
+            let placed =
+              fixed + tr f_add + tr f_add + tr hg + tr a + tr b + tr f_add + tr s + tr a + tr f_add + tr t + tr s + tr a
+              + nl vs + nl va + nl v + nl v
             in
             let hfg = lam2 nt (refl_nat nt (app (C.lift_ch st.ch depth 2 f_add) [| r2; r1 |])) in
             let hadd = app lr.lr_fun [| f_add; g; lib_term "lean.N.add"; hfg; hg |] in
@@ -1120,12 +1300,15 @@ and certify_mod st r dv depth t v a b =
             in
             match bridge st depth largs.(4) t motive e with
             | None -> None
-            | Some e ->
-              let nv = lit v in
+            | Some (e, sbr) ->
+              let nv = n_literal nt v in
+              let size = sa + ss + placed + sbr in
               Some
                 ( v,
-                  app lr.lr_of_add_eq [| f_add; hadd; t; s; a; lit vs; lit va; nv; ps; pa; e; refl_n nt nv |],
-                  sa + sb + ss + 3 )))
+                  check_cert st.ch "certify_mod" ~given:[ pa; ps ] mark size
+                    (app lr.lr_of_add_eq
+                       [| f_add; hadd; t; s; a; n_literal nt vs; n_literal nt va; nv; ps; pa; e; refl_n nt nv |]),
+                  size )))
       | _ -> None)
     | Some _ | None -> None)
   | _ -> None
@@ -1167,9 +1350,12 @@ exception Refused
    pass's [<entry>__rel_eq_<k>] in [rel_lemma_cache], [k] counted by that pass's own state: no name with this
    infix is an SProp pass's name, so that pass's choice of names and the steps of its tries are those it has
    without relevant casts. *)
+(* The statement [x = y] at [ty] of level [level] of a generated lemma (src/Lean.v's [eq@{level}]). *)
+let lemma_statement nt ty level x y = app (Constr.mkIndU (nt.nt_eq, inst1 level)) [| ty; x; y |]
+
 let declare_lemma st infix cache ty level x y proof =
   let nt = st.refs in
-  let lemma_ty = app (Constr.mkIndU (nt.nt_eq, inst1 level)) [| ty; x; y |] in
+  let lemma_ty = lemma_statement nt ty level x y in
   st.next <- st.next + 1;
   let id = Id.of_string (Id.to_string st.entry ^ infix ^ string_of_int st.next) in
   let taken id =
@@ -1231,11 +1417,24 @@ let eq_lemma st depth x y proof = eq_lemma_at st depth (nat_type st.refs) Univ.L
 let nat_eq_proof st r depth x y () =
   match (certify st r depth x, certify st r depth y) with
   | Some (vx, cx, _), Some (vy, cy, _) when Z.equal vx vy ->
-    Some (app st.refs.nt_nat_eq [| x; y; n_literal st.refs vx; cx; cy |])
+    (* two nodes, [x], [y] and the literal paid at their places (the certificates where they were built) *)
+    let mark = charge_mark st.ch in
+    C.tick st.ch 2;
+    ignore (paid_tree st.ch depth x + paid_tree st.ch depth y + paid_lit st.ch vx);
+    Some
+      (check_built "nat_eq_proof" ~given:[ cx; cy ] (charged_since st.ch mark)
+         (app st.refs.nt_nat_eq [| x; y; n_literal st.refs vx; cx; cy |]))
   | _ -> None
 
-(* The lemma [x = y] at Nat by the reader [r]'s certificates, as a term. *)
+(* The lemma [x = y] at Nat by the reader [r]'s certificates, as a term. Its statement's own four nodes ([eq]'s
+   application, [eq] at its level, [Nat]) are charged; [lemma_terms_ok] pays [x] and [y]. *)
 let nat_lemma st r depth x y =
+  let mark = charge_mark st.ch in
+  C.tick st.ch 4;
+  if check_charges () then
+    ignore
+      (check_built "nat_lemma (its statement)" ~given:[ x; y ] (charged_since st.ch mark)
+         (lemma_statement st.refs (nat_type st.refs) Univ.Level.set x y));
   Option.map (fun c -> Constr.mkConstU (c, UVars.Instance.empty)) (eq_lemma st depth x y (nat_eq_proof st r depth x y))
 
 (* The unary literal [Nat_succ^v Nat_zero] of [v], a value below [fin_ceiling]: its [v] steps charged before
@@ -1253,14 +1452,23 @@ let nat_unary st v =
    (eq_refl l) (eq_refl x)], so that the kernel converts each of [x] and [y] with [l] on its own, computing it on
    the unary [Nat]. Two such terms converted with each other ([(224 : UInt8) &&& 128] against [128]) can take
    the kernel's lazy conversion through a far longer path. [x] and [y] are shared, not copied, and [x], closed,
-   needs no lift under [n]; the other nodes are a fixed few. *)
-let fin_eq_proof st x y v () =
+   needs no lift under [n]. Its seventeen nodes of its own ([sprop_transport]'s application and constant; the
+   motive's binder, its type, its body's [eq] application, [eq] at its level, [Nat] and [Rel 1]; each [eq_refl]'s
+   application, constructor at its level and [Nat]) are charged, and [l] twice, [x] twice and [y] paid at their
+   places, before they are placed (README, "Lean Transport Step Budget"). *)
+let fin_eq_proof st depth x y v () =
   let nt = st.refs in
+  let mark = charge_mark st.ch in
   let l = nat_unary st v in
+  C.tick st.ch 17;
+  ignore
+    (paid_tree st.ch depth l + paid_tree st.ch depth l + paid_tree st.ch depth x + paid_tree st.ch depth x
+    + paid_tree st.ch depth y);
   let refl = Constr.mkConstructU ((nt.nt_eq, 1), eq_inst) in
   Some
-    (app nt.nt_transport
-       [| lam1 nt (eq_nat nt x r1); l; y; app refl [| nat_type nt; l |]; app refl [| nat_type nt; x |] |])
+    (check_built "fin_eq_proof" (charged_since st.ch mark)
+       (app nt.nt_transport
+          [| lam1 nt (eq_nat nt x r1); l; y; app refl [| nat_type nt; l |]; app refl [| nat_type nt; x |] |]))
 
 (* A closed term reduced to a [Fin] (src/Lean.v's, Lean's [Fin] predeclared) through records of one field
    each ([UInt32.ofBitVec], [BitVec.ofFin]): those constructors with their arguments but the last, outermost
@@ -1538,15 +1746,20 @@ let has_nat_from st bound depth c =
    pair of nodes compared, a physically equal pair at once; [value], [is_literal], [certify], [certify_div] and
    [certify_mod] a step per node computed, memoized by pointer or constant; [C.whd], [C.type_of], [type_level],
    [C.expose_sort] and [has_nat_from] each step and substitution, a replacement placed again by its size; [C.free]
-   and [C.closed] [C.node_steps] at a miss; [C.size] a visit per node by pointer. What reaches the kernel is bounded by
-   the charges: a lemma's statement pays the tree size of its two terms ([lemma_terms_ok]); each builder of the
-   evaluation's proofs ([ec_proof], [eq_sym], [decide_lemma], [nonneg_proof], [ec_eq_proof]) pays the tree size of
-   each term it places, at each place, before it builds ([pay_trees]); the Nat certificates ([certify],
-   [nat_eq_proof]) place each statement term once more and a binary literal of at most [2 * max_bits + 1] nodes
-   per step, charged by the step ([certify_div]'s by its nodes). A pair whose proof would need more than the cap
-   is declined at the cap. This account is not yet a bound: some builders place terms they do not pay, and
-   [certify_mod] places [s] and [a] more than once (its motive, [e], the final application), its binary literals
-   charged by their nodes; the change that pays every placed term (G-p) corrects it. *)
+   and [C.closed] [C.node_steps] at a miss; [C.size] a visit per node by pointer. What reaches the kernel from an outer
+   pair, as a tree (the statements and proofs of the lemmas declared while it runs and of its own lemma), is at
+   most the steps counted for it (against its cap, and for its own lemma's statement when that lemma is declared)
+   plus c = 4 times the tree sizes of the pair's own two terms [a] and [d] together. Every place of a term in a
+   proof is paid before it is built, by the term's tree size, and every node a builder makes is charged by a fixed
+   count, its universe data with it: a lemma's statement its type and own nodes ([nat_lemma], [hole_lemma]) and its
+   two terms ([lemma_terms_ok]); the builders of the evaluation's proofs ([ec_proof], [eq_sym], [decide_lemma],
+   [dvd_proof], [le_proof], [nonneg_proof], [ec_eq_proof]) each term they place ([pay_trees]); the Nat certificates
+   ([certify], [certify_div], [certify_mod], [bridge], [nat_eq_proof]) each term and binary literal they place
+   ([paid_tree], [paid_lit]), a certificate's size being at least its proof's tree size (a proof it places twice,
+   [certify_div]'s certificate of the dividend, counted twice), paid again at each reuse ([certify]'s memo). The
+   one exception is the outer pair's own [a] and [d]: its statement pays them once, and its proof places [a] once
+   and [d] four times more unpaid ([ec_eq_proof] with [outer], [eq_sym] with [own_x]), hence c = 4 (README, "Lean
+   Transport Step Budget"). A pair whose proof would need more than the cap is declined at the cap. *)
 
 (* The most charges of one outer pair's evaluation, both sides, every round and every nested evaluation
    together; more, and the pair gets no lemma while the pass goes on. *)
@@ -2117,24 +2330,40 @@ let pay_trees st depth cs =
        (fun acc c -> match acc with None -> None | Some _ -> C.add_size acc (C.size st.ch depth c))
        (Some 0) cs)
 
-(* [e : x = y] at [ty] of level [level] turned into [y = x]: a fixed few nodes. *)
-let eq_sym st ls ty level x y e =
+(* [e : x = y] at [ty] of level [level] turned into [y = x]: its eleven nodes charged (eight, and the level of [eq],
+   [eq_refl] and the cast, each a node of universe data), and the tree size of each term it places paid at each
+   place, before it builds: [ty] four times (an argument, the motive's binder, in [eq] and in [eq_refl]), [x] three
+   times (in the motive, an argument, in [eq_refl]) and [y] once; [x]'s three not when [own_x], the outer pair's own
+   term, which the lemma's statement pays ([ec_eq_proof]). [e] is paid where it was built. *)
+let eq_sym ?(own_x = false) st ls ty level x y e =
   let nt = st.refs in
   let inst = inst1 level in
-  C.tick st.ch 1;
+  let mark = charge_mark st.ch in
+  C.tick st.ch 11;
+  pay_trees st 0 ([ ty; ty; ty; ty; y ] @ if own_x then [] else [ x; x; x ]);
   let eq = Constr.mkIndU (nt.nt_eq, inst) and refl = Constr.mkConstructU ((nt.nt_eq, 1), inst) in
   let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), ty, app eq [| ty; r1; x |]) in
-  app (transport_any ls.lr level) [| ty; motive; x; y; e; app refl [| ty; x |] |]
+  check_built "eq_sym" ~given:[ e ] ~own:(own_terms [ x; x; x ]) (charged_since st.ch mark)
+    (app (transport_any ls.lr level) [| ty; motive; x; y; e; app refl [| ty; x |] |])
 
 (* A proof of [true = s] at Lean's [Bool] for a held [s], a [decide p inst] of value [true], through Lean's
-   [decide_eq_true p inst proof]; [None] with no Lean [Bool] or no [decide_eq_true]. *)
+   [decide_eq_true p inst proof]; [None] with no Lean [Bool] or no [decide_eq_true]. Its four nodes charged and
+   [p] and [inst] paid at their places ([proof] where it was built); [eq_sym] pays its own. Two of the four are
+   [e]'s application and constant; the other two pay for the lemma constant (one node) that [dvd_proof] places
+   outside its own 2 + u and for the one [prove_prop]'s [nat_lemma] returns into [proof]. Do not trim the four to
+   2: the option cannot see that cut, since those constants sit inside the proof this builder is given. *)
 let decide_lemma st ls s proof =
   match (Constr.kind s, ls.bool, ls.decide_thms) with
   | Constr.App (_, [| p; inst |]), Some (ind, blevel), k :: _ ->
-    C.tick st.ch 1;
+    let mark = charge_mark st.ch in
+    C.tick st.ch 4;
+    pay_trees st 0 [ p; inst ];
     let bty = Constr.mkIndU (ind, UVars.Instance.empty) in
     let tt = Constr.mkConstructU ((ind, 2), UVars.Instance.empty) in
-    let e = app (Constr.mkConstU (k, UVars.Instance.empty)) [| p; inst; proof |] in
+    let e =
+      check_built "decide_lemma" ~given:[ proof ] (charged_since st.ch mark)
+        (app (Constr.mkConstU (k, UVars.Instance.empty)) [| p; inst; proof |])
+    in
     Some (bty, blevel, eq_sym st ls bty blevel s tt e)
   | _ -> None
 
@@ -2162,25 +2391,41 @@ let ec_proof st ls depth ty level v rounds =
         in
         match hv with
         | HNat _ -> (
-          pay_trees st depth [ body; v ];
+          (* eight nodes (the application, [sprop_transport], the motive's lambda and binder, [eq]'s application,
+             [eq] and its level, the lemma) and [body], [v], [ty], [l], [s] at their places *)
+          let mark = charge_mark st.ch in
+          C.tick st.ch 8;
+          pay_trees st depth [ body; v; ty; l; s ];
+          let paid = charged_since st.ch mark in
           match nat_lemma st ls.ev_reader depth l s with
           | None -> None
           | Some lemma ->
             let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), nat_type nt, app eq [| ty; body; v |]) in
-            cast (app nt.nt_transport [| motive; l; s; lemma; p |]) (j - 1))
+            cast (check_built "ec_proof (HNat)" ~given:[ p ] paid (app nt.nt_transport [| motive; l; s; lemma; p |])) (j - 1))
         | HDec proof -> (
           match decide_lemma st ls s proof with
           | None -> None
           | Some (bty, blevel, e) ->
-            pay_trees st depth [ body; v ];
+            (* seven nodes (the application, the cast and its level, the motive's lambda, [eq]'s application, [eq]
+               and its level) and [body], [v], [bty] twice, [ty], [l], [s] at their places *)
+            let mark = charge_mark st.ch in
+            C.tick st.ch 7;
+            pay_trees st depth [ body; v; bty; bty; ty; l; s ];
             let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), bty, app eq [| ty; body; v |]) in
-            cast (app (transport_any ls.lr blevel) [| bty; motive; l; s; e; p |]) (j - 1))
+            cast
+              (check_built "ec_proof (HDec)" ~given:[ e; p ] (charged_since st.ch mark)
+                 (app (transport_any ls.lr blevel) [| bty; motive; l; s; e; p |]))
+              (j - 1))
       end
     in
     cast p (m - 1)
   in
-  pay_trees st depth [ v ];
-  List.fold_right (fun r acc -> Option.bind acc (fun p -> step p r)) rounds (Some (app refl [| ty; v |]))
+  (* [eq_refl], its level and its application; [v] and [ty] at their places *)
+  let mark = charge_mark st.ch in
+  C.tick st.ch 3;
+  pay_trees st depth [ v; ty ];
+  let p0 = check_built "ec_proof (eq_refl)" (charged_since st.ch mark) (app refl [| ty; v |]) in
+  List.fold_right (fun r acc -> Option.bind acc (fun p -> step p r)) rounds (Some p0)
 
 let head_is_ind c = Constr.isInd (fst (Constr.decompose_app c))
 
@@ -2205,7 +2450,14 @@ let dvd_proof st ls depth args reduced =
         match Constr.decompose_app (beta_app st depth epred [| c |]) with
         | _, [| _; x; y |] ->
           Option.map
-            (fun e -> app (Constr.mkConstructU ((ind, 1), u)) [| ety; epred; c; e |])
+            (fun e ->
+              (* two nodes and the constructor's universe data, and [ety], [epred] and the witness [c] paid at their
+                 places *)
+              let mark = charge_mark st.ch in
+              C.tick st.ch (2 + inst_size u);
+              pay_trees st depth [ ety; epred; c ];
+              check_built "dvd_proof" ~given:[ e ] (charged_since st.ch mark)
+                (app (Constr.mkConstructU ((ind, 1), u)) [| ety; epred; c; e |]))
             (nat_lemma st ls.ev_reader depth x y)
         | _ -> None)
       | _ -> None)
@@ -2216,7 +2468,12 @@ let dvd_proof st ls depth args reduced =
 let le_proof st ls depth x y =
   match (certify st ls.ev_reader depth x, certify st ls.ev_reader depth y) with
   | Some (vx, px, _), Some (vy, py, _) when Z.leq vx vy ->
-    Some (le_of_toN st ls.lr x y (n_literal st.refs vx) (n_literal st.refs vy) px py)
+    (* six nodes, [x], [y] and the two binary literals paid at their places *)
+    let nx = n_literal st.refs vx and ny = n_literal st.refs vy in
+    let mark = charge_mark st.ch in
+    C.tick st.ch 6;
+    pay_trees st depth [ x; y; nx; ny ];
+    Some (check_built "le_proof" ~given:[ px; py ] (charged_since st.ch mark) (le_of_toN st ls.lr x y nx ny px py))
   | _ -> None
 
 (* The held operations of the normal form [c] that [ec_eval] replaces: each maximal closed application of a held
@@ -2332,8 +2589,11 @@ and ec_eval st ls ev depth t =
    end within 10 s); [`Capped] when an outer pair needs more than [pair_cap]; [`No] otherwise (an [Eval_stop],
    [`Unknown], a sub-lemma not generated). An outer pair runs in [C.with_pair] (the cap's one handler, its
    [C.Out_of_pair] giving [`Capped]); a nested one, from [prove_prop], runs inside the outer pair, whose cap counts
-   its charges. *)
-and ec_eq_proof st ls depth ty level a d =
+   its charges. The final cast's eight nodes (with the level of the cast and of [eq]) are charged and each term it
+   places paid at its place ([ty] three times, [nd], and [a] and [d] once each) but, when [outer], the outer pair's
+   own [a] and [d]: the lemma's statement pays them ([lemma_terms_ok]), and the proof places [a] once and [d] four
+   times (here and three times in [eq_sym]), the fixed number of the bound (README, "c"). *)
+and ec_eq_proof ?(outer = false) st ls depth ty level a d =
   let pair () =
     let ev = new_ev () in
     match
@@ -2354,11 +2614,17 @@ and ec_eq_proof st ls depth ty level a d =
           match ec_proof st ls depth ty level nd rd with
           | None -> `No
           | Some pd ->
-            (* [pa : a = na], [pd : d = nd], so [nd = d], then [a = d]: [nd] at two places *)
-            pay_trees st depth [ nd; nd ];
+            (* [pa : a = na], [pd : d = nd], so [nd = d], then [a = d] *)
+            let mark = charge_mark st.ch in
+            C.tick st.ch 8;
+            pay_trees st depth ([ nd; ty; ty; ty ] @ if outer then [] else [ a; d ]);
+            let paid = charged_since st.ch mark in
             let eq = Constr.mkIndU (st.refs.nt_eq, inst1 level) in
             let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), ty, app eq [| ty; a; r1 |]) in
-            `Proof (app (transport_any ls.lr level) [| ty; motive; nd; d; eq_sym st ls ty level d nd pd; pa |]))))
+            let es = eq_sym ~own_x:outer st ls ty level d nd pd in
+            `Proof
+              (check_built "ec_eq_proof" ~given:[ es; pa ] ~own:(own_terms [ a; d ]) paid
+                 (app (transport_any ls.lr level) [| ty; motive; nd; d; es; pa |])))))
   in
   match C.with_pair st.ch pair_cap pair with Some r -> r | None -> `Capped
 
@@ -2417,13 +2683,21 @@ and nonneg_proof st ls depth ind u x =
       | Some (ity, level) -> (
         match ec_eq_proof st ls (depth + 1) ity level nx x with
         | `Proof e ->
-          pay_trees st depth [ nx; k ];
+          (* nine nodes and twice [Int.NonNeg]'s universe data; [ity] twice (an argument, the motive's binder),
+             [nx], [x] and [k] at their places *)
+          let mark = charge_mark st.ch in
+          C.tick st.ch (9 + (2 * inst_size u));
+          pay_trees st depth [ nx; k; ity; ity; x ];
           let mk = app (Constr.mkConstructU ((ind, 1), u)) [| k |] in
           let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), ity, app (Constr.mkIndU (ind, u)) [| r1 |]) in
-          Some (app (transport_any ls.lr level) [| ity; motive; nx; x; e; mk |])
+          Some
+            (check_built "nonneg_proof" ~given:[ e ] (charged_since st.ch mark)
+               (app (transport_any ls.lr level) [| ity; motive; nx; x; e; mk |]))
         | `Nothing_held ->
+          let mark = charge_mark st.ch in
+          C.tick st.ch (2 + inst_size u);
           pay_trees st depth [ k ];
-          Some (app (Constr.mkConstructU ((ind, 1), u)) [| k |])
+          Some (check_built "nonneg_proof" (charged_since st.ch mark) (app (Constr.mkConstructU ((ind, 1), u)) [| k |]))
         | `Differ | `No | `Capped -> None))
     | _ -> None)
 
@@ -2448,7 +2722,10 @@ let ec_hole st ls depth a d =
     | Some ty -> (
       match type_level st depth ty with
       | Some level when C.closed st.ch depth ty -> (
-        match ec_eq_proof st ls depth ty level a d with
+        match
+          outer_terms := Some (a, d);
+          Fun.protect ~finally:(fun () -> outer_terms := None) (fun () -> ec_eq_proof ~outer:true st ls depth ty level a d)
+        with
         | `Proof proof ->
           let vcast = transport_any ls.lr level in
           `Hole (Val_hole { va = a; vd = d; vty = ty; vlevel = level; vproof = proof; vcast })
@@ -2783,13 +3060,38 @@ let rec rel_slave holes masters k j =
     | Rel_hole { on_a; parts; _ } when masters.(j) = k -> Some (on_a, parts)
     | Nat_hole _ | Fin_hole _ | Val_hole _ | Rel_hole _ -> rel_slave holes masters k (j + 1)
 
+(* The statement [x = y] at Nat of a Nat or a Fin hole's lemma: its own four nodes ([eq]'s application, [eq] at its
+   level, [Nat]) charged, as [nat_lemma] charges them, and checked with the option on; [lemma_terms_ok] pays [x]
+   and [y]. *)
+let hole_statement st builder x y =
+  let mark = charge_mark st.ch in
+  C.tick st.ch 4;
+  if check_charges () then
+    ignore
+      (check_built builder ~given:[ x; y ] (charged_since st.ch mark)
+         (lemma_statement st.refs (nat_type st.refs) Univ.Level.set x y))
+
 (* The lemma of a hole: of its two closed Nat terms, of the values of its two Fin terms, of literal arithmetic's
    pair, or the lemma of a relevant cast itself; [None] when it is not generated; [Refused] when the kernel refuses
    it. *)
 let hole_lemma st depth = function
-  | Nat_hole (x, y) -> eq_lemma st depth x y (nat_eq_proof st st.nat depth x y)
-  | Fin_hole { sa; sd; fv; _ } -> eq_lemma st depth sa.fval sd.fval (fin_eq_proof st sa.fval sd.fval fv)
-  | Val_hole { va; vd; vty; vlevel; vproof; _ } -> eq_lemma_at st depth vty vlevel va vd (fun () -> Some vproof)
+  | Nat_hole (x, y) ->
+    hole_statement st "hole_lemma (Nat_hole statement)" x y;
+    eq_lemma st depth x y (nat_eq_proof st st.nat depth x y)
+  | Fin_hole { sa; sd; fv; _ } ->
+    hole_statement st "hole_lemma (Fin_hole statement)" sa.fval sd.fval;
+    eq_lemma st depth sa.fval sd.fval (fin_eq_proof st depth sa.fval sd.fval fv)
+  | Val_hole { va; vd; vty; vlevel; vproof; _ } ->
+    (* the statement's [eq] application and [eq] at its level charged, its type [vty] paid; [lemma_terms_ok] pays
+       [va] and [vd] *)
+    let mark = charge_mark st.ch in
+    C.tick st.ch 3;
+    pay_trees st depth [ vty ];
+    if check_charges () then
+      ignore
+        (check_built "hole_lemma (its statement)" ~given:[ va; vd ] (charged_since st.ch mark)
+           (lemma_statement st.refs vty vlevel va vd));
+    eq_lemma_at st depth vty vlevel va vd (fun () -> Some vproof)
   | Rel_hole { parts; _ } -> ( match Constr.kind parts.re with Constr.Const (c, _) -> Some c | _ -> None)
 
 (* The labels of the lemmas of a cast, in the order of its holes. *)
@@ -3000,6 +3302,7 @@ let detect_rel st d env depth args lo k dom =
   | Some _ -> st.rel_mode <- Rel_found
   | None -> ()
   | exception (C.Out_of_budget | C.Out_of_total) -> st.rel_mode <- Rel_off
+  | exception (Under_charge _ as e) -> raise e
   | exception e when CErrors.noncritical e -> st.rel_mode <- Rel_off
 
 (* Keep the place [site] of a cast the pass placed in its trace: with no detector, nothing; while a detector looks
@@ -3428,6 +3731,13 @@ let lemma_lists ch base_ids extra cells =
    at least one relevant argument and casts an SProp argument at each place of [base]; it may cast more.
    Otherwise ([None]) the SProp pass's result stands: silently when no relevant argument is cast; with a line when
    the pass stops (a part, the nesting, the total), fails or misses a place of [base]. *)
+(* [Under_charge] with the option on: the entry is refused, the builder named. *)
+let under_charge builder t p what =
+  CErrors.user_err
+    Pp.(
+      str "Lean Transport Check Charges: " ++ str builder ++ str " built a proof of " ++ int t ++ str " nodes for "
+      ++ int p ++ str " " ++ str what)
+
 let relevant_pass ctx refs lrefs env entry ty body base base_ids saved =
   let k0 = List.length base in
   let ch = C.create env ~steps:(budget ()) ~total:(total_budget ()) in
@@ -3456,11 +3766,13 @@ let relevant_pass ctx refs lrefs env entry ty body base base_ids saved =
       Pp.(
         str "stops: it needs more than " ++ int (budget ()) ++ str " steps or a nesting deeper than " ++ int C.max_depth)
   | exception C.Out_of_total -> stop Pp.(str "stops: it needs more than " ++ int (total_budget ()) ++ str " steps in total")
+  | exception Under_charge (b, t, p, w) -> under_charge b t p w
   | exception e when CErrors.noncritical e ->
     (* A fixed text and the exception's name, as for the SProp pass. *)
     stop Pp.(str "fails (" ++ str (Printexc.exn_slot_name e) ++ str ")")
 
 let transport ctx env ~entry ty body =
+  Fun.protect ~finally:(fun () -> Phys_table.reset check_memo) @@ fun () ->
   match refs () with
   | Some refs when registered op_specs -> (
     let lrefs = l_refs () in
@@ -3504,6 +3816,7 @@ let transport ctx env ~entry ty body =
           str "the transport pass stops: it needs more than " ++ int (total_budget ())
           ++ str " steps in total; the value is left as Lean's");
       None
+    | exception Under_charge (b, t, p, w) -> under_charge b t p w
     | exception e when CErrors.noncritical e ->
       (* A fixed text and the exception's name: the error itself may hold terms of any size. *)
       ctx.log

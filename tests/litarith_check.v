@@ -1,0 +1,51 @@
+From LeanImport Require Import Lean.
+
+(* Lean Transport Check Charges (README): every proof builder of literal arithmetic and of the Nat certificates
+   checks that the tree it built is no larger than the steps it charged (the drop of the step counter across
+   it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27290: every fixture of the
+   literal-arithmetic tests, the nested division nd_3 (27250) and the nested pair nest_pair (27290) of
+   gcurl-table-g-p.md among them), imported with the option on: no entry is refused for a charge, and nd_3,
+   nest_pair and div_assume cast as without it. With an under-charge planted (the mutant gp-div-sa:
+   certify_div pays its dividend's certificate once though it places it twice) nd_3 is refused with
+   certify_div named. The checks of one entry share one memo of tree sizes: pow_1024b (24558) imports within
+   the 10 s Entry Timeout (without the memo its checks take about 29 s). Seven entries take 9 to 13 s with the option
+   on or off (one pod, on / off): rounds_15 (24160) 10.9 / 11.5 s, rounds_16 (24173) 12.4 / 12.5 s, rounds_17
+   (24190) 12.8 / 12.7 s, chain_rounds_15 (26545) 10.2 / 10.4 s, chain_rounds_16 (26553) 9.6 / 9.2 s, chain_rounds_17
+   (26561) 11.6 / 11.0 s and wait_rounds_17 (26955) 9.9 / 10.3 s (gcurl-table-g-p.md §1.5): each is imported on its
+   own at an Entry Timeout of 60 s, as tests/litarith_eval.v imports them, and the file's 10 s is restored
+   right after it, so that their builders are checked in every run.
+   tests/litarith_check.expect checks the log. *)
+Set Warnings "+unknown-option".
+Set Lean Error Mode "Skip".
+Set Lean Entry Timeout 10.
+Set Lean Transport Check Charges.
+Redirect "litarith_check.log" Lean Import "../dumps/lean434/litarith.ndjson" 1 24160.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_rounds_15.log" Lean Import "../dumps/lean434/litarith.ndjson" 24160 24161.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_1.log" Lean Import "../dumps/lean434/litarith.ndjson" 24161 24173.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_rounds_16.log" Lean Import "../dumps/lean434/litarith.ndjson" 24173 24174.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_2.log" Lean Import "../dumps/lean434/litarith.ndjson" 24174 24190.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_rounds_17.log" Lean Import "../dumps/lean434/litarith.ndjson" 24190 24191.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 24191 26545.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_chain_rounds_15.log" Lean Import "../dumps/lean434/litarith.ndjson" 26545 26546.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_4.log" Lean Import "../dumps/lean434/litarith.ndjson" 26546 26553.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_chain_rounds_16.log" Lean Import "../dumps/lean434/litarith.ndjson" 26553 26554.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_5.log" Lean Import "../dumps/lean434/litarith.ndjson" 26554 26561.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_chain_rounds_17.log" Lean Import "../dumps/lean434/litarith.ndjson" 26561 26562.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_6.log" Lean Import "../dumps/lean434/litarith.ndjson" 26562 26955.
+Set Lean Entry Timeout 60.
+Redirect "litarith_check_wait_rounds_17.log" Lean Import "../dumps/lean434/litarith.ndjson" 26955 26956.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_7.log" Lean Import "../dumps/lean434/litarith.ndjson" 26956 27291.
+Unset Lean Transport Check Charges.
