@@ -291,7 +291,7 @@ wrong one.
    held the conflict, or every instance under `Lean Upfront Instantiation`) is refused. Lazy mode also saves an entry
    whose declaration fails for another reason where it is saved, at instance 0, or at any instance under `Lean Upfront
    Instantiation`, which non-lazy mode refuses there: a later export line of its name is skipped as a duplicate, and a
-   module that holds what the entry lacked can declare it.
+   module can declare it at an instance whose declaration does not fail there, or once it holds what the entry lacked.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
     instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:

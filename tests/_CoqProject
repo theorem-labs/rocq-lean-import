@@ -236,8 +236,8 @@ ids_order_reload_wlr.v
 ids_order_reload_wlrn.v
 ids_order_reload_wlrl.v
 ids_order_reload_wlrln.v
-ids_order_saved_wl2.v
-ids_order_saved_wl2n.v
+ids_order_wl2.v
+ids_order_wl2n.v
 ids_order_saved_wf.v
 ids_order_saved_wfn.v
 ids_order_reload_wf.v

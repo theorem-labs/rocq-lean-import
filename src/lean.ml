@@ -975,11 +975,11 @@ type origin = DirPath.t
    and [refused_at_save]: whether the key conflict refused the entry where it was saved ([key_conflict_refusal] at
    instance 0, with the saving module's records then), as it refuses its declaration there without lazy mode; lazy
    mode saves the entry undeclared, marked, and a use of it at instance 0 is refused exactly when it is marked
-   ([exempt]). [add_entry] saves it, and [ensure_exists] declares its instances on that path, also when an
-   entry of a later export asks for one. The mark is a field of the entry's binding in [entries], written once by
-   [add_entry] with the rest of the entry: a load replaces a binding whole ([merge]), and a leaf holds each binding it
-   holds whole ([leaf_maps] writes a changed binding with its value), so no load and no leaf separates an entry from
-   its mark. *)
+   ([exempt]), a later export line of its name too in an import without lazy mode ([add_entry]'s duplicate guard).
+   [add_entry] saves it, and [ensure_exists] declares its instances on that path, also when an entry of a later export
+   asks for one. The mark is a field of the entry's binding in [entries], written once by [add_entry] with the rest of
+   the entry: a load replaces a binding whole ([merge]), and a leaf holds each binding it holds whole ([leaf_maps]
+   writes a changed binding with its value), so no load and no leaf separates an entry from its mark. *)
 type saved_entry = {
   entry : entry;
   path : LeanParseNdjson.path;
@@ -1126,8 +1126,9 @@ let keys_conflict_msg s ~replaced ~holding kind =
    ([unmarked_at_0]), which makes such a name [exempt]; with S. *)
 let key_conflict_refusal n i = if unmarked_at_0 n i then None else conflict_naming n
 
-(* Check (k) of [name_for] (also the first step of [declare_def]): [key_conflict_refusal]'s refusal; [add_entry]
-   marks an entry that this test refuses where it is saved ([saved_entry.refused_at_save]). *)
+(* Check (k) of [name_for] (also the first step of [declare_def], and of [add_entry]'s duplicate guard outside lazy
+   mode): [key_conflict_refusal]'s refusal; [add_entry] marks an entry that this test refuses where it is saved
+   ([saved_entry.refused_at_save]). *)
 let key_conflict_check n i =
   Option.iter
     (fun (s, c) -> CErrors.user_err (keys_conflict_msg s ~replaced:c.replaced ~holding:c.holding c.kind))
@@ -2585,12 +2586,13 @@ let check_saved_field name entry =
 let add_entry entry =
   let name = entry_name entry in
   match N.Map.find_opt name !entries with
-  | Some { lib; refused_at_save; _ } when not (is_predeclared_dispatch_name name) ->
+  | Some { lib; _ } when not (is_predeclared_dispatch_name name) ->
     (* A marked entry ([saved_entry.refused_at_save]) stands for the refusal of its declaration without lazy mode,
-       where no entry was saved and a later line of the name is declared, so refused again: outside lazy mode the
-       line first meets the key conflict's test ([key_conflict_check] at instance 0), which refuses it there. A
-       lazy import keeps the skip: lazy mode would save the line's entry, marked, too. *)
-    if refused_at_save && not (lazy_instances ()) then key_conflict_check name 0;
+       where no entry was saved, so a later line of the name is declared and is refused there, by the key conflict's
+       test when nothing before it fails. Outside lazy mode the guard runs that test first ([key_conflict_check] at
+       instance 0, which an unmarked entry passes: [unmarked_at_0]). A lazy import keeps the skip; README,
+       "Rocq ids", item 9 claims parity only for an import without lazy mode. *)
+    if not (lazy_instances ()) then key_conflict_check name 0;
     Feedback.msg_warning
       Pp.(
         str "Skipping duplicate declaration for " ++ N.pp name

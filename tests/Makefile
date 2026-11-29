@@ -48,8 +48,8 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   ids_order_saved_win ids_order_reload_wi ids_order_reload_win ids_order_saved_wu ids_order_saved_wun \
   ids_order_reload_wu ids_order_reload_wun ids_order_saved_m1l ids_order_saved_m2l ids_order_saved_wko \
   ids_order_saved_wkon ids_order_reload_wko ids_order_reload_wkon ids_order_reload_wuh ids_order_reload_wuhn \
-  ids_order_reload_wlr ids_order_reload_wlrn ids_order_reload_wlrl ids_order_reload_wlrln ids_order_saved_wl2 \
-  ids_order_saved_wl2n ids_order_saved_wf ids_order_saved_wfn ids_order_reload_wf ids_order_reload_wfn \
+  ids_order_reload_wlr ids_order_reload_wlrn ids_order_reload_wlrl ids_order_reload_wlrln ids_order_wl2 \
+  ids_order_wl2n ids_order_saved_wf ids_order_saved_wfn ids_order_reload_wf ids_order_reload_wfn \
   ids_order_saved_wup ids_order_saved_wupn ids_order_reload_wup ids_order_reload_wupn ids_order_saved_wfu \
   ids_order_saved_wfun ids_order_reload_wfu ids_order_reload_wfun
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
