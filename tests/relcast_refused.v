@@ -21,12 +21,19 @@ Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "relcast_refused_lib.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 1 15434.
+(* refused_mod, refused_mod_sprop and after_refused each take the kernel two or three checks of a large value:
+   4.5 to 5.5 s alone and 5.6 to 7.0 s in a run of the whole suite at make -j2, and one such run on a smaller
+   node took more than 10 s at refused_mod. So their limit is 30 s; the 10 s of every other case stays. *)
+Set Lean Entry Timeout 30.
 Redirect "relcast_refused_mod.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16232 16255.
 Redirect "relcast_refused_mod_sprop.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16255 16284.
+Set Lean Entry Timeout 10.
 Redirect "relcast_refused_255.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16284 16319.
 Redirect "relcast_refused_256.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16319 16326.
 Redirect "relcast_refused_257.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16326 16332.
+Set Lean Entry Timeout 30.
 Redirect "relcast_after_refused.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16332 16334.
+Set Lean Entry Timeout 10.
 
 (* F-cache-later: theorem_closed, rel_total_hi discarded by its total, then cache_after at the head's part. *)
 Redirect "relcast_refused_theorem.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 15434 15435.
