@@ -1,7 +1,7 @@
 (** The parts of README, "Rocq ids", that read no importer state: the projection form of a Lean value (item 6), the
     keys of a structure's fields (item 5), what the parse-only pass keeps of an export (item 9), whether a structure
-    is a record at instance 0 (check (B)'s test, item 9), the objects [Lean Check Ids] enumerates, and
-    [Lean Check Ids Vectors] (item 10). *)
+    is a record at instance 0 (check (B)'s test, item 9), the objects [Lean Check Ids] enumerates, the one reader of
+    the vector files of [Lean Check Ids Vectors] and [Lean Check Bindings], and [Lean Check Ids Vectors] (item 10). *)
 
 open LeanExpr
 
@@ -84,12 +84,30 @@ type obj_key =
 
 val pr_obj_key : obj_key -> Pp.t
 
-(** {1 Lean Check Ids Vectors} *)
+(** {1 Vector files (item 10)} *)
 
-val check_vectors : binding:(LeanName.t -> int -> int option -> string option) -> string -> unit
+val fail_line : string -> int -> Pp.t -> 'a
+(** [fail_line f lnum why] fails with "line <lnum> of <f>: <why>": the failure at a line of a file that
+    [Lean Check Ids Vectors] or [Lean Check Bindings] reads. *)
+
+(** A line of a vector file: its four fields and [v_fail], the failure that names the line ([fail_line]). *)
+type vector_line = { v_fail : 'a. Pp.t -> 'a; v_name : string; v_inst : string; v_tag : string; v_target : string }
+
+val fold_vectors : command:string -> string -> (vector_line -> 'acc -> 'acc) -> 'acc -> int * 'acc
+(** [fold_vectors ~command f line acc], the one reader of the vector files: [line l] on each line [l] of the file [f]
+    in order, [<name>\t<instance>\t<tag>\t<target>], from [acc]; fails, naming the line, at a line that has not four
+    fields, and with [command] (the command's name) when [f] cannot be opened. The number of lines and the last
+    [acc]. *)
+
+val bound_tag : string -> string option
+(** [bound_tag tag]: [Some k] for a tag [bound:<k>], [k] the text after "bound:" (["-"] for [bound:-]); else
+    [None]. *)
+
+val check_vectors : binding:(LeanName.t -> int -> int option -> (string * int option) option) -> string -> unit
 (** [check_vectors ~binding "<file>"] ([Lean Check Ids Vectors]): each line [<name>\t<instance>\t<tag>\t<target>]
-    of the vector file (item 10): fails, naming the line, at the first line that cannot be read, whose id decodes to
-    no object or is not the importer's id of its name, instance and tag, or, for a binding line ([bound:<k>]), whose
-    library constant is not the one [binding name instance k] gives (the importer's registrations: [k], a
-    constructor's position, [None] for [-]); a [-] line of a name [binding] binds fails too. Prints
-    [vectors: <n> lines]. *)
+    of the vector file (item 10, [fold_vectors]): fails, naming the line, at the first line that cannot be read, whose
+    id decodes to no object or is not the importer's id of its name, instance and tag, or, for a binding line
+    ([bound:<k>]), whose library constant is not the one [binding name instance k] gives (the importer's
+    registrations: the constant's full path and, for a constructor, its position; [k], a constructor's position,
+    [None] for [-]). A [-] line of a name [binding name instance None] binds, a constructor's too, fails too, and so
+    does a [bound:-] line of a constructor, which gives no position. Prints [vectors: <n> lines]. *)

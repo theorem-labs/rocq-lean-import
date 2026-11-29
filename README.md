@@ -116,7 +116,8 @@ commands check the ids and print the importer's map:
   import binds the name to a constant of `LeanImport`), per projection
   (tag `proj:<m>`) and per conflict a `Require` recorded (tags
   `conflict` and `keys`; a `keys` line ends with the names S.f an import
-  then refuses, comma-separated), then `ids map: <lines> lines, <ids>
+  then refuses at an instance other than an exempt instance 0 ("Rocq
+  ids", item 9), comma-separated), then `ids map: <lines> lines, <ids>
   ids, <conflicts> conflicts`. It fails, after printing, when two
   constants of one module share an id. `Lean Print Ids "<file>".`
   writes the lines to the file instead.
@@ -267,19 +268,22 @@ wrong one.
    S.f for it that is not in projection form, S being a record at instance 0 (as below), the `Require` prints a
    warning that names S and both libraries, and an import that then declares S at a new instance, or an entry named
    S.f for a field of S, is refused with a message that names both libraries; but instance 0 of S, or of such an S.f,
-   whose entry was saved when that `Require` met the conflict, by the module or by a library it loads, is declared
-   from that entry, as without lazy mode the entry's library declared it when it saved it, and so in a library that
-   loads the module. So a Lean entry S.f that is not in projection form and that only a later export gives is refused
-   at each instance at which S has that projection, and at an instance at which S is declared only after that entry,
-   S is refused instead (item 8). When the import saves an entry S.f that is not in projection form, it refuses it if
-   the keys of S that the module holds, from any library, key S.f's field by name, the import does not bind S at
-   instance 0 to a type of `LeanImport` (item 10), and S is a record at instance 0, that is, its Lean constructor has
-   a field, no field type mentions S, and, when S is a proposition, each field type is a proposition, read from its
-   head (a Pi into one, or a variable or constant whose type ends in `Prop` after its arguments), and it refuses it
-   too, with a message that says so, when that head does not tell. A `Require` counts an entry and keys as a conflict
-   only under the same test, so a library that loads the module meets what the module met, and `Lean Lazy
-   Instantiation` changes none of these outcomes for an entry both modes save (lazy mode also saves one whose
-   declaration at instance 0 fails, which without it is refused when it is saved).
+   whose entry was saved when a `Require` met the conflict (that `Require`, or a later one that meets it again and
+   brings the entry), by the module or by a library it loads, is declared from that entry, as without lazy mode the
+   entry's library declared it when it saved it, and so in a library that loads the module. So a Lean entry S.f that
+   is not in projection form and that only a later export gives is refused at each instance at which S has that
+   projection, and at an instance at which S is declared only after that entry, S is refused instead (item 8). When
+   the import saves an entry S.f that is not in projection form, it refuses it if the keys of S that the module holds,
+   from any library, key S.f's field by name, the import does not bind S at instance 0 to a type of `LeanImport`
+   (item 10), and S is a record at instance 0, that is, its Lean constructor has a field, no field type mentions S,
+   and, when S is a proposition, each field type is a proposition, read from its head (a Pi into one, or a variable
+   or constant whose type ends in `Prop` after its arguments), and it refuses it too, with a message that says so,
+   when that head does not tell. A `Require` counts an entry and keys as a conflict only under the same test, so a
+   library that loads the module meets what the module met, and `Lean Lazy Instantiation` changes none of these
+   outcomes for an entry both modes save (lazy mode also saves one whose declaration at instance 0 fails, which
+   without it is refused when it is saved) but one: in lazy mode a library's saved entry is declared in the module
+   that first uses it, so an id that module already holds (the projection of S it declared itself) refuses it, where
+   without lazy mode the library declared the entry in its own module.
 
 10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
     instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:
@@ -301,22 +305,24 @@ wrong one.
     declares it under its own id, in projection form or not, in both modes (item 9), and the projections of
     `src/Lean.v` keep their library names. The import also binds the quotient's entries (`Quot`, `Quot.mk`,
     `Quot.lift` and `Quot.ind`, which the file has no line for) to the constants of `LeanImport.Lean.Quot`, and, in a
-    module that also loads `ULiftCumulativeRegistration`, `ULift`, `ULift.up` and `ULift.down` at instance 0 and
-    `ULift.rec` at j = 0 and 1 to that library's definitions, where the file gives their ids. On the legacy path it
-    also binds `UInt32`, `BitVec`, `Char` and their constructors, `UInt32.size`, `Nat.isValidChar` and `Nat.pow`, so a
-    generator for a legacy export treats each as bound to its constant of `src/Lean.v`. No two lines have one name,
-    instance and tag, and no two lines have one id. `tests/ids_bound.tsv` is what `Lean Print Bindings "<file>"`
-    writes in a module that loads `LeanImport.Lean` and `ULiftCumulativeRegistration`: UTF-8, lines ended by a line
-    feed, the header `name`, `instance`, `kind`, `k`, `target`, `path`, `condition`, then one line per name and
-    instance the import binds (two for `UInt32`, `Char` and `Char.mk` at 0, one per record the legacy path chooses
-    from), sorted by code point, each its seven fields separated by tabs. `<name>`, `<instance>` and `<target>` are as
-    above; `<kind>` is `type`, `constructor`, `projection`, `recursor`, `definition` or `quotient`; `<k>` is a
-    constructor's position, from 0, the name being Lean's for it (the import binds the export's constructor at that
-    position, whatever its name), and `-` for any other kind; `<path>` is `both` for a binding of both paths and
-    `legacy` for one of the legacy path only (none holds on the new path only); and `<condition>` is `always` for a
-    constant of `LeanImport.Lean`, or `ULiftCumulativeRegistration` for one that holds only in a module that loads
-    that library. Its lines of path `both` are, each once, the `bound:` lines (name, instance, k, target) of
-    `tests/ids_vectors.tsv` and `tests/ids_vectors_bound.tsv` together, as `Lean Check Bindings` checks.
+    module that also loads `ULiftCumulativeRegistration`, `ULift` and `ULift.up` at instance 0 and `ULift.rec` at
+    j = 0 and 1 to that library's definitions, where the file gives their ids. An export that defines `ULift.down`
+    (every Lean 4 export does) declares it under its own id; the import binds it to `ULift_down_cumul` only for an
+    export that has no `ULift.down`. On the legacy path it also binds `UInt32`, `BitVec`, `Char` and their
+    constructors, `UInt32.size`, `Nat.isValidChar` and `Nat.pow`, so a generator for a legacy export treats each as
+    bound to its constant of `src/Lean.v`. No two lines have one name, instance and tag, and no two lines have one id.
+    `tests/ids_bound.tsv` is what `Lean Print Bindings "<file>"` writes in a module that loads `LeanImport.Lean` and
+    `ULiftCumulativeRegistration`: UTF-8, lines ended by a line feed, the header `name`, `instance`, `kind`, `k`,
+    `target`, `path`, `condition`, then one line per name and instance the import binds (two for `UInt32`, `Char` and
+    `Char.mk` at 0, one per record the legacy path chooses from), sorted by code point, each its seven fields
+    separated by tabs. `<name>`, `<instance>` and `<target>` are as above; `<kind>` is `type`, `constructor`,
+    `recursor`, `definition` or `quotient`; `<k>` is a constructor's position, from 0, the name being Lean's for it
+    (the import binds the export's constructor at that position, whatever its name), and `-` for any other kind;
+    `<path>` is `both` for a binding of both paths and `legacy` for one of the legacy path only (none holds on the new
+    path only); and `<condition>` is `always` for a constant of `LeanImport.Lean`, or `ULiftCumulativeRegistration`
+    for one that holds only in a module that loads that library. Its lines of path `both` are, each once, the `bound:`
+    lines (name, instance, k, target) of `tests/ids_vectors.tsv` and `tests/ids_vectors_bound.tsv` together, as
+    `Lean Check Bindings` checks.
 
 Examples: `Nat.le_refl` is `Nat_le_refl`; `7.x` is `_7_x__n1s1p`; `Nat.le.refl` is `Nat_le_refl__s3s2s4`; `Prod.fst`
 at instance 3 is `Prod_fst__i3`; `Prod.rec` at j = 1 is `Prod_rec__s4s3i1`; `Acc.rec` at 0 is `Acc_rec__s3s3` (Rocq's

@@ -43,55 +43,55 @@ st_predeclared_without() { # <member>
 }
 
 st_lean_ml() { # [bad-entry|no-table]: a stand-in src/lean.ml with the three tables laid out as in the real one
-  local pow='      (Nat_pow, [ "Nat"; "pow" ], Legacy_path_only);' asdef=get_predeclared_ind_as_def_any
-  if [[ ${1:-} == bad-entry ]]; then pow='      (Nat_pow, nat_pow_name, Legacy_path_only);'; fi
-  if [[ ${1:-} == no-table ]]; then asdef=get_predeclared_ind_as_def_list; fi
+  local pow='    (Nat_pow, [ "Nat"; "pow" ], Legacy_path_only);' asdef=predeclared_inds_as_def
+  if [[ ${1:-} == bad-entry ]]; then pow='    (Nat_pow, nat_pow_name, Legacy_path_only);'; fi
+  if [[ ${1:-} == no-table ]]; then asdef=predeclared_inds_as_def_list; fi
   cat <<EOF
 (* Stand-in for the predeclared tables of src/lean.ml. *)
+let predeclared_inds =
+  [
+    (Eq, [ "Eq" ], Both_paths, [ ("", [ "refl" ]) ]);
+    (Nat, [ "Nat" ], Both_paths, [ ("", [ "zero"; "succ" ]) ]);
+    (Nat_le, [ "Nat"; "le" ], Both_paths, [ ("", [ "refl"; "step" ]) ]);
+    (Or, [ "Or" ], Both_paths, [ ("", [ "inl"; "inr" ]) ]);
+    (And, [ "And" ], Both_paths, [ ("", [ "intro" ]) ]);
+    (Fin, [ "Fin" ], Both_paths, [ ("", [ "mk" ]) ]);
+    (UInt32, [ "UInt32" ], Legacy_path_only, [ ("", [ "ofBitVec" ]); (legacy_suffix, [ "mk" ]) ]);
+    (BitVec, [ "BitVec" ], Legacy_path_only, [ ("", [ "ofFin" ]) ]);
+    (Char, [ "Char" ], Legacy_path_only, [ ("", [ "mk" ]); (legacy_suffix, [ "mk" ]) ]);
+  ]
+
 let get_predeclared_ind_any ?(ctors = []) ?(uint32_is_legacy = false) n i =
-  let std indh = get_predeclared_ind indh n i in
-  let uint32 indh = get_predeclared_uint32 ~ctors indh n i in
-  let char indh = get_predeclared_char ~uint32_is_legacy indh n i in
   List.filter_map
-    (fun (indk, indh, paths, lookup) ->
-      if not (on_current_path paths) then None
-      else lookup indh |> Option.map (fun x -> (indk, indh, x)))
-    [
-      (Eq, [ "Eq" ], Both_paths, std);
-      (Nat, [ "Nat" ], Both_paths, std);
-      (Nat_le, [ "Nat"; "le" ], Both_paths, std);
-      (Or, [ "Or" ], Both_paths, std);
-      (And, [ "And" ], Both_paths, std);
-      (Fin, [ "Fin" ], Both_paths, std);
-      (UInt32, [ "UInt32" ], Legacy_path_only, uint32);
-      (BitVec, [ "BitVec" ], Legacy_path_only, std);
-      (Char, [ "Char" ], Legacy_path_only, char);
-    ]
+    (fun (indk, indh, paths, _) ->
+      if on_current_path paths && N.equal n (N.append_list N.anon indh) then Some (indk, indh, lookup indk indh)
+      else None)
+    predeclared_inds
 
-let get_predeclared_ind_some ?(ctors = []) ?(uint32_is_legacy = false) n i =
-  match get_predeclared_ind_any ~ctors ~uint32_is_legacy n i with
-  | [] -> None
-  | [ x ] -> Some x
-  | _ :: _ :: _ -> CErrors.user_err Pp.(str "Multiple predeclared inductive types")
+let $asdef =
+  [
+    (ULift_cumul, [ "ULift" ]);
+  ]
 
-let $asdef n i =
+let get_predeclared_ind_as_def_any n i =
   List.filter_map
     (fun (k, h) ->
       get_predeclared_ind_as_def h n i |> Option.map (fun x -> (k, h, x)))
-    [
-      (ULift_cumul, [ "ULift" ]);
-    ]
+    predeclared_inds_as_def
+
+let predeclared_defs =
+  [
+    (UInt32_size, [ "UInt32"; "size" ], Legacy_path_only);
+    (Nat_isValidChar, [ "Nat"; "isValidChar" ], Legacy_path_only);
+$pow
+  ]
 
 let get_predeclared_def_any n i =
   List.filter_map
     (fun (defk, defh, paths) ->
       if not (on_current_path paths) then None
       else get_predeclared_def defh n i |> Option.map (fun x -> (defk, defh, x)))
-    [
-      (UInt32_size, [ "UInt32"; "size" ], Legacy_path_only);
-      (Nat_isValidChar, [ "Nat"; "isValidChar" ], Legacy_path_only);
-$pow
-    ]
+    predeclared_defs
 EOF
 }
 
@@ -613,7 +613,7 @@ st_rows() {
   st_commit "bad entry"
   st_run --
   st_rc nonzero
-  st_has 'src/lean.ml, get_predeclared_def_any: cannot parse line'
+  st_has 'src/lean.ml, predeclared_defs: cannot parse line'
   st_has 'nat_pow_name'
   st_not_ran
   st_new S4/no-table
@@ -621,7 +621,7 @@ st_rows() {
   st_commit "no table"
   st_run --
   st_rc nonzero
-  st_has 'src/lean.ml, get_predeclared_ind_as_def_any: not found'
+  st_has 'src/lean.ml, predeclared_inds_as_def: not found'
   st_not_ran
   st_row S4
 

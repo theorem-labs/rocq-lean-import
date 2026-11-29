@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_wkvl_a.log.out	-	Error at line
+ids_order_saved_wkvl.log.out	+	line 159: RLIN.Wk.v
+ids_order_saved_wkvl.log.out	-	Error at line
+ids_order_saved_wkvl_map.log.out	-	["RLIN","Wk"

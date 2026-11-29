@@ -49,7 +49,7 @@ export OPAMROOT=$CUT_ROOT/opam OPAMSWITCH=cut OPAMYES=1 OPAMCONFIRMLEVEL=unsafe-
 SCRIPT_REL=ci/build-9.2-cut.sh
 INVENTORY=tests/lean434_features.txt
 PREDECLARED_TEST=tests/predeclared.v
-PREDECLARED_TABLES=(get_predeclared_ind_any get_predeclared_def_any get_predeclared_ind_as_def_any)
+PREDECLARED_TABLES=(predeclared_inds predeclared_defs predeclared_inds_as_def)
 GVISOR_STACK_CAP_KIB=131072 # gVisor caps the stack at 128 MiB
 RT_BUILD_FAILED=125         # RUN_TEST's status when the plugin build, not the test, failed
 # Rocq's message when `Set <Option Name>` names an option that does not exist (an error once
@@ -186,9 +186,9 @@ rocqchk_tests() {
   return 0
 }
 
-# <lean.ml>: one fact per member of the three predeclared tables, "member<TAB><Lean name><TAB><function>",
-# or "table-error<TAB><function><TAB><why>" when a table cannot be found or an entry cannot be parsed.
-# A table is the list that opens on a line holding only "[" after `let <function>` and closes on a line
+# <lean.ml>: one fact per member of the three predeclared tables, "member<TAB><Lean name><TAB><table>",
+# or "table-error<TAB><table><TAB><why>" when a table cannot be found or an entry cannot be parsed.
+# A table is the list that opens on a line holding only "[" after `let <table>` and closes on a line
 # starting with "]"; each entry is `(<Kind>, [ "A"; "B" ]...` on one line, and its Lean name is A.B.
 predeclared_members() {
   local file=$1 line fn='' state=seek n=0 count=0 name parts p joined bad
@@ -271,8 +271,8 @@ predeclared_members() {
 #                                                            the test; once per distinct entry of the row)
 #   lean434 <tests/lean434_*.v file> <has a row: yes|no>
 #   predeclared-file <present|missing>
-#   member <Lean name> <function> <marked in tests/predeclared.v: yes|no>
-#   table-error <function> <why>
+#   member <Lean name> <table> <marked in tests/predeclared.v: yes|no>
+#   table-error <table> <why>
 check_inventory() {
   local root=$1 inv=$1/$INVENTORY line n=0 f state rest file status c verdict kind a b m e test_name
   local -a fld lean434=() cs es

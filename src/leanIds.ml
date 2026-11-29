@@ -211,28 +211,49 @@ let pr_obj_key = function
   | KScheme (n, j) -> Pp.(str "the scheme of " ++ N.pp n ++ str " at instance " ++ int j)
   | KField (s, m, i) -> Pp.(str "the projection of field " ++ int m ++ str " of " ++ N.pp s ++ str " at instance " ++ int i)
 
-(* [Lean Check Ids Vectors]. *)
+(* [Lean Check Ids Vectors] and [Lean Check Bindings]: the vector files (README, "Rocq ids", item 10). *)
+
+let fail_line f lnum why = CErrors.user_err Pp.(str "line " ++ int lnum ++ str " of " ++ str f ++ str ": " ++ why)
+
+type vector_line = { v_fail : 'a. Pp.t -> 'a; v_name : string; v_inst : string; v_tag : string; v_target : string }
+
+let fold_vectors ~command f line acc =
+  let rec go ch lnum acc =
+    match input_line ch with
+    | exception End_of_file -> (lnum - 1, acc)
+    | l -> (
+      let fail why = fail_line f lnum why in
+      match String.split_on_char '\t' l with
+      | [ v_name; v_inst; v_tag; v_target ] ->
+        go ch (lnum + 1) (line { v_fail = fail; v_name; v_inst; v_tag; v_target } acc)
+      | _ -> fail Pp.(str "not four fields separated by tabs"))
+  in
+  match open_in_bin f with
+  | exception Sys_error e -> CErrors.user_err Pp.(str command ++ str ": " ++ str e)
+  | ch -> LeanParseShared.with_channel ch (fun ch -> go ch 1 acc)
+
+let bound_tag tg =
+  if String.starts_with ~prefix:"bound:" tg then Some (String.sub tg 6 (String.length tg - 6)) else None
 
 let check_vectors ~binding f =
-  let fail lnum why = CErrors.user_err Pp.(str "line " ++ int lnum ++ str " of " ++ str f ++ str ": " ++ why) in
-  let number lnum what s =
-    match LeanParseShared.decimal s with Some v -> v | None -> fail lnum Pp.(str "bad " ++ str what ++ str " " ++ str s)
+  let number l what s =
+    match LeanParseShared.decimal s with Some v -> v | None -> l.v_fail Pp.(str "bad " ++ str what ++ str " " ++ str s)
   in
-  let name lnum s =
+  let name l s =
     let comp n = function
-      | `String c -> (try N.append n c with N.Malformed_utf8 -> fail lnum Pp.(str "a component is not UTF-8"))
+      | `String c -> (try N.append n c with N.Malformed_utf8 -> l.v_fail Pp.(str "a component is not UTF-8"))
       | `Int v when v >= 0 -> N.append_num n v
-      | _ -> fail lnum Pp.(str "bad name " ++ str s)
+      | _ -> l.v_fail Pp.(str "bad name " ++ str s)
     in
     match Yojson.Safe.from_string s with
     | `List (_ :: _ as cs) -> List.fold_left comp N.anon cs
-    | _ -> fail lnum Pp.(str "bad name " ++ str s)
-    | exception Yojson.Json_error e -> fail lnum Pp.(str "bad name " ++ str s ++ str ": " ++ str e)
+    | _ -> l.v_fail Pp.(str "bad name " ++ str s)
+    | exception Yojson.Json_error e -> l.v_fail Pp.(str "bad name " ++ str s ++ str ": " ++ str e)
   in
-  let tagged lnum tg =
+  let tagged l tg =
     match String.index_opt tg ':' with
-    | Some k -> (String.sub tg 0 k, number lnum "tag" (String.sub tg (k + 1) (String.length tg - k - 1)))
-    | None -> fail lnum Pp.(str "bad tag " ++ str tg)
+    | Some k -> (String.sub tg 0 k, number l "tag" (String.sub tg (k + 1) (String.length tg - k - 1)))
+    | None -> l.v_fail Pp.(str "bad tag " ++ str tg)
   in
   (* Whether the line's id is a Rocq identifier that no object has as its id (it decodes to nothing). An identifier
      Rocq refuses is left to the comparison, which it fails. *)
@@ -241,43 +262,36 @@ let check_vectors ~binding f =
     | exception e when CErrors.noncritical e -> false
     | id -> Option.is_empty (N.of_rocq_id id)
   in
-  let rec go ch lnum =
-    match input_line ch with
-    | exception End_of_file -> lnum - 1
-    | l ->
-      (match String.split_on_char '\t' l with
-      | [ n; i; tg; target ] -> (
-        let n = name lnum n and i = number lnum "instance" i in
-        let check_id got =
-          if no_object target then fail lnum Pp.(str "the id " ++ str target ++ str " decodes to no object");
-          if not (String.equal (Names.Id.to_string got) target) then
-            fail lnum Pp.(str "the vector gives " ++ str target ++ str ", the importer " ++ Names.Id.print got)
-        in
-        match tg with
-        | "-" -> (
-          match binding n i None with
-          | Some p -> fail lnum Pp.(str "the importer binds this name to " ++ str p ++ str ", the vector gives an id")
-          | None -> check_id (N.rocq_id n i))
-        | _ when String.starts_with ~prefix:"bound:" tg -> (
-          let k = String.sub tg 6 (String.length tg - 6) in
-          let k = if String.equal k "-" then None else Some (number lnum "constructor" k) in
-          let vector = Pp.(str "the vector binds this name to " ++ str target) in
-          match binding n i k with
-          | Some p when String.equal p target -> ()
-          | Some p -> fail lnum Pp.(vector ++ str ", the importer to " ++ str p)
-          | None -> fail lnum Pp.(vector ++ str ", the importer declares it"))
-        | _ -> (
-          match tagged lnum tg with
-          | "field", m -> check_id (N.field_id n m i)
-          | "nat", k -> check_id (N.lemma_id (N.rocq_id n i) `Nat k)
-          | "rel", k -> check_id (N.lemma_id (N.rocq_id n i) `Rel k)
-          | _ -> fail lnum Pp.(str "bad tag " ++ str tg)))
-      | _ -> fail lnum Pp.(str "not four fields separated by tabs"));
-      go ch (lnum + 1)
+  let line l () =
+    let n = name l l.v_name and i = number l "instance" l.v_inst and target = l.v_target in
+    let check_id got =
+      if no_object target then l.v_fail Pp.(str "the id " ++ str target ++ str " decodes to no object");
+      if not (String.equal (Names.Id.to_string got) target) then
+        l.v_fail Pp.(str "the vector gives " ++ str target ++ str ", the importer " ++ Names.Id.print got)
+    in
+    match (l.v_tag, bound_tag l.v_tag) with
+    | "-", _ -> (
+      match binding n i None with
+      | Some (p, _) -> l.v_fail Pp.(str "the importer binds this name to " ++ str p ++ str ", the vector gives an id")
+      | None -> check_id (N.rocq_id n i))
+    | _, Some k -> (
+      let k = if String.equal k "-" then None else Some (number l "constructor" k) in
+      let vector = Pp.(str "the vector binds this name to " ++ str target) in
+      match (binding n i k, k) with
+      | Some (_, Some pos), None ->
+        l.v_fail
+          Pp.(
+            vector ++ str " with no constructor position, the importer as constructor " ++ int pos
+            ++ str " of its type")
+      | Some (p, _), _ when String.equal p target -> ()
+      | Some (p, _), _ -> l.v_fail Pp.(vector ++ str ", the importer to " ++ str p)
+      | None, _ -> l.v_fail Pp.(vector ++ str ", the importer declares it"))
+    | tg, None -> (
+      match tagged l tg with
+      | "field", m -> check_id (N.field_id n m i)
+      | "nat", k -> check_id (N.lemma_id (N.rocq_id n i) `Nat k)
+      | "rel", k -> check_id (N.lemma_id (N.rocq_id n i) `Rel k)
+      | _ -> l.v_fail Pp.(str "bad tag " ++ str tg))
   in
-  let lines =
-    match open_in f with
-    | exception Sys_error e -> CErrors.user_err Pp.(str "Lean Check Ids Vectors: " ++ str e)
-    | ch -> LeanParseShared.with_channel ch (fun ch -> go ch 1)
-  in
+  let lines, () = fold_vectors ~command:"Lean Check Ids Vectors" f line () in
   Feedback.msg_info Pp.(str "vectors: " ++ int lines ++ str " lines")

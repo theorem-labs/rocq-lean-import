@@ -1,0 +1,8 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_mg_require_f.log.out	+	the entry RLIN.Wm.f of Test.ids_order_saved_mf is not in projection form, and the keys of RLIN.Wm from Test.ids_order_saved_m1 key its field 0 by name (RLIN.Wm.f, RLIN.Wm.g), met loading Test.ids_order_saved_mf; Test.ids_order_saved_m1's hold; the two libraries never loaded each other
+ids_order_reload_mg_require_g.log.out	+	the entry RLIN.Wm.g of Test.ids_order_saved_mg is not in projection form, and the keys of RLIN.Wm from Test.ids_order_saved_m1 key its field 1 by name (RLIN.Wm.f, RLIN.Wm.g), met loading Test.ids_order_saved_mg; Test.ids_order_saved_m1's hold; the two libraries never loaded each other
+ids_order_reload_mg.log.out	+	line 60: RLIN.useWmg
+ids_order_reload_mg.log.out	-	Error at line
+ids_order_reload_mg_map.log.out	+	["RLIN","Wm","g"]	0	-	RLIN_Wm_g	Test.ids_order_saved_mg.RLIN_Wm_g
+ids_order_reload_mg_map.log.out	+	["RLIN","useWmg"]	0	-	RLIN_useWmg	Test.ids_order_reload_mg.RLIN_useWmg
+ids_order_reload_mg_map.log.out	+	["RLIN","Wm"]	-	keys	Test.ids_order_saved_mg	Test.ids_order_saved_m1	["RLIN","Wm","f"],["RLIN","Wm","g"]

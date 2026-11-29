@@ -39,7 +39,6 @@ name	instance	kind	k	target	path	condition
 ["UInt32","size"]	0	definition	-	LeanImport.Lean.UInt32_size	legacy	always
 ["UInt32"]	0	type	-	LeanImport.Lean.UInt32	legacy	always
 ["UInt32"]	0	type	-	LeanImport.Lean.UInt32_legacy	legacy	always
-["ULift","down"]	0	projection	-	LeanImport.ULiftCumulativeRegistration.ULift_down_cumul	both	ULiftCumulativeRegistration
 ["ULift","rec"]	0	recursor	-	LeanImport.ULiftCumulativeRegistration.ULift_rec_cumul	both	ULiftCumulativeRegistration
 ["ULift","rec"]	1	recursor	-	LeanImport.ULiftCumulativeRegistration.ULift_ind_cumul	both	ULiftCumulativeRegistration
 ["ULift","up"]	0	constructor	0	LeanImport.ULiftCumulativeRegistration.ULift_up_cumul	both	ULiftCumulativeRegistration

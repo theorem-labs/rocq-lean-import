@@ -1,9 +1,11 @@
 # Log file, polarity, literal substring (tab-separated).
 ids_vectors.log.out	+	vectors: 297359 lines
-ids_vectors_bad.log.out	+	line 1 of ids_vectors_bad.tsv: the vector gives Nat_le_refl, the importer Nat_le_refl__s3s2s4
+ids_vectors_bad.log.out	+	line 1 of ids_vectors_bad.tsv: the vector gives Foo_le_refl, the importer Foo_le_refl__s3s2s4
 ids_vectors_missing.log.out	+	Lean Check Ids Vectors: ids_vectors_missing.tsv
 ids_vectors_hex.log.out	+	line 1 of ids_vectors_hex.tsv: the id x_UU1234567890abcdef12___s23u decodes to no object
 ids_vectors_overflow.log.out	+	line 1 of ids_vectors_overflow.tsv: the id a_b__s1s4611686018427387903 decodes to no object
 ids_vectors_rebound.log.out	+	line 1 of ids_vectors_rebound.tsv: the vector binds this name to LeanImport.Lean.Nat_succ, the importer to LeanImport.Lean.Nat_zero
 ids_vectors_unbound.log.out	+	line 1 of ids_vectors_unbound.tsv: the importer binds this name to LeanImport.Lean.Nat, the vector gives an id
+ids_vectors_ctor.log.out	+	line 1 of ids_vectors_ctor.tsv: the importer binds this name to LeanImport.Lean.Nat_succ, the vector gives an id
+ids_vectors_ctorpos.log.out	+	line 1 of ids_vectors_ctorpos.tsv: the vector binds this name to LeanImport.Lean.Nat_succ with no constructor position, the importer as constructor 1 of its type
 ids_vectors_declared.log.out	+	line 1 of ids_vectors_declared.tsv: the vector binds this name to LeanImport.Lean.Nat_add, the importer declares it

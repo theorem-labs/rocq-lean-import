@@ -2,7 +2,9 @@
 ids_bound_print.log.out	+	name	instance	kind	k	target	path	condition
 ids_bound_print.log.out	+	["Nat","succ"]	0	constructor	1	LeanImport.Lean.Nat_succ	both	always
 ids_bound_print.log.out	+	["ULift","up"]	0	constructor	0	LeanImport.ULiftCumulativeRegistration.ULift_up_cumul	both	ULiftCumulativeRegistration
-ids_bound_print.log.out	+	bindings: 45 lines after the header
-ids_bound.log.out	+	bindings: ids_bound.tsv holds the importer's 45 lines after the header; the 32 bound lines of ids_vectors.tsv, ids_vectors_bound.tsv are its bindings on the new path
+ids_bound_print.log.out	-	["ULift","down"]
+ids_bound_print.log.out	+	bindings: 44 lines after the header
+ids_bound.log.out	+	bindings: ids_bound.tsv holds the importer's 44 lines after the header; the 31 bound lines of ids_vectors.tsv, ids_vectors_bound.tsv are its bindings on the new path
 ids_bound_rebound.log.out	+	line 1 of ids_vectors_rebound.tsv: the bound line ["Nat","succ"]	0	0	LeanImport.Lean.Nat_succ is no binding of the importer on the new path
+ids_bound_ctorpos.log.out	+	line 1 of ids_vectors_ctorpos.tsv: the bound line ["Nat","succ"]	0	-	LeanImport.Lean.Nat_succ is no binding of the importer on the new path
 ids_bound_bad.log.out	+	Lean Check Bindings: no bound line in ids_vectors_bad.tsv for the importer's binding ["And","intro"]	0	0	LeanImport.Lean.And_intro
