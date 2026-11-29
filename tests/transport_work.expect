@@ -1,6 +1,6 @@
 # Log file, polarity, literal substring (tab-separated).
 transport_work_instances_deps.log.out	-	Error at line
-transport_work_instances_resolve.log.out	+	line 766: RLI434W.instances: the transport pass stops: it needs more than 308697 steps
+transport_work_instances_resolve.log.out	+	line 766: RLI434W.instances: the transport pass stops: it needs more than 308693 steps
 transport_work_instances_resolve.log.out	-	argument(s) transported
 transport_work_instances_resolve.log.out	+	Done!
 transport_work_instances_resolve.log.out	-	Error at line
@@ -20,7 +20,7 @@ transport_work_poly_nat.log.out	-	the transport pass stops
 transport_work_poly_nat.log.out	-	argument(s) transported
 transport_work_poly_nat.log.out	-	Error at line
 transport_work_names_deps.log.out	-	Error at line
-transport_work_names_search.log.out	+	line 900: RLI434W.names: the transport pass stops: it needs more than 308022 steps
+transport_work_names_search.log.out	+	line 900: RLI434W.names: the transport pass stops: it needs more than 308018 steps
 transport_work_names_search.log.out	-	argument(s) transported
 transport_work_names_search.log.out	+	Done!
 transport_work_names_search.log.out	-	Error at line
@@ -30,7 +30,7 @@ transport_work_names.log.out	-	the transport pass stops
 transport_work_names.log.out	+	line 900: RLI434W.names: 1 argument(s) transported (RLI434W_names__nat_eq_3)
 transport_work_names.log.out	-	Error at line
 transport_work_endpoints_deps.log.out	-	Error at line
-transport_work_endpoints_endpoints.log.out	+	line 907: RLI434W.endpoints: the transport pass stops: it needs more than 1937347 steps
+transport_work_endpoints_endpoints.log.out	+	line 907: RLI434W.endpoints: the transport pass stops: it needs more than 1937153 steps
 transport_work_endpoints_endpoints.log.out	-	argument(s) transported
 transport_work_endpoints_endpoints.log.out	+	Done!
 transport_work_endpoints_endpoints.log.out	-	Error at line
@@ -46,7 +46,7 @@ transport_work_cache_hit.log.out	-	the transport pass stops
 transport_work_cache_hit.log.out	+	line 909: RLI434W.cache_hit: 1 argument(s) transported (RLI434W_endpoints__nat_eq_1)
 transport_work_cache_hit.log.out	-	Error at line
 transport_work_cache_miss_deps.log.out	-	Error at line
-transport_work_cache_miss_cache.log.out	+	line 1017: RLI434W.cache_miss: the transport pass stops: it needs more than 1954670 steps
+transport_work_cache_miss_cache.log.out	+	line 1017: RLI434W.cache_miss: the transport pass stops: it needs more than 1954476 steps
 transport_work_cache_miss_cache.log.out	-	argument(s) transported
 transport_work_cache_miss_cache.log.out	+	Done!
 transport_work_cache_miss_cache.log.out	-	Error at line
@@ -56,7 +56,7 @@ transport_work_cache_miss.log.out	-	the transport pass stops
 transport_work_cache_miss.log.out	+	line 1017: RLI434W.cache_miss: 1 argument(s) transported (RLI434W_cache_miss__nat_eq_1)
 transport_work_cache_miss.log.out	-	Error at line
 transport_work_equal_nodes_deps.log.out	-	Error at line
-transport_work_equal_nodes_equality.log.out	+	line 1039: RLI434W.equal_nodes: the transport pass stops: it needs more than 419675 steps
+transport_work_equal_nodes_equality.log.out	+	line 1039: RLI434W.equal_nodes: the transport pass stops: it needs more than 419671 steps
 transport_work_equal_nodes_equality.log.out	-	argument(s) transported
 transport_work_equal_nodes_equality.log.out	+	Done!
 transport_work_equal_nodes_equality.log.out	-	Error at line
@@ -66,7 +66,7 @@ transport_work_equal_nodes.log.out	-	the transport pass stops
 transport_work_equal_nodes.log.out	+	line 1039: RLI434W.equal_nodes: 1 argument(s) transported (RLI434W_equal_nodes__nat_eq_1)
 transport_work_equal_nodes.log.out	-	Error at line
 transport_work_motives_deps.log.out	-	Error at line
-transport_work_motives_stop.log.out	+	line 8921: RLI434W.motives: the transport pass stops: it needs more than 465547 steps
+transport_work_motives_stop.log.out	+	line 8921: RLI434W.motives: the transport pass stops: it needs more than 465543 steps
 transport_work_motives_stop.log.out	-	argument(s) transported
 transport_work_motives_stop.log.out	+	Done!
 transport_work_motives_stop.log.out	+	Skipping: Error at line 8921 (for RLI434W.motives)

@@ -8,9 +8,9 @@ From LeanImport Require Import Lean.
      RLI434D1.R : Nat := RLI434D1.take_R t (Eq.refl c11) ... (Eq.refl c11)
   (export lines 1145, 1266 and 1389). The pass gives each argument a lemma c11 = y_j, at 464,000 to 476,000 steps an
   argument (every term a proof places is paid, gcurl-table-g-p.md), and each entry's own part takes about 58,400
-  steps. N below (668,358) is the least N at which at fits (its 6,683,578 steps in all over ten): every part of
-  these three entries stays below N, and in all under needs 6,599,933 steps and at 6,683,578 (10 N - 2), while
-  over needs more than 10 N (6,701,660); the same import at N - 1 and N + 1 (rolled back, Succeed)
+  steps. N below (668,354) is the least N at which at fits (its 6,683,531 steps in all over ten): every part of
+  these three entries stays below N, and in all under needs 6,599,886 steps and at 6,683,531 (10 N - 9), while
+  over needs more than 10 (N + 1) (it stops at N - 1, N and N + 1); the same import at N - 1 and N + 1 (rolled back, Succeed)
   stops for at's total too at N - 1 and is as at N at N + 1. (r7's numbers here, 665,314 and 712,228, were one step
   below what the counters count, 665,315 and 712,229; these are the counters'.): the pass transports the
   arguments of under and at, and stops at over, whose own value the kernel then accepts. The functions take_R are
@@ -24,11 +24,11 @@ Set Lean Transport Step Budget 58440.
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 60.
 Redirect "nat_transport_total_take.log" Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1 1145.
-Set Lean Transport Step Budget 668357.
+Set Lean Transport Step Budget 668353.
 Redirect "nat_transport_total_lo.log" Succeed Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1145.
-Set Lean Transport Step Budget 668359.
+Set Lean Transport Step Budget 668355.
 Redirect "nat_transport_total_hi.log" Succeed Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1145.
-Set Lean Transport Step Budget 668358.
+Set Lean Transport Step Budget 668354.
 Redirect "nat_transport_total.log" Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1145.
 
 Check RLI434D1_under__nat_eq_14.

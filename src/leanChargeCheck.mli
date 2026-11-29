@@ -12,11 +12,9 @@
 val enabled : unit -> bool
 (** Whether the option is on. *)
 
-(** What a builder's tree is compared with: the steps it charged, or the size of the certificate it built. *)
-type measure = Steps_charged | Size
-
-type under_charge = { builder : string; nodes : int; allowed : int; measure : measure }
-(** [builder] built a tree of [nodes] nodes (less those it was given) for [allowed] of [measure]. *)
+type under_charge
+(** A builder's tree larger than what it is compared with: the steps it charged, or the size of the certificate it
+    built ([refuse] names the builder, both numbers and which of the two). *)
 
 exception Under_charge of under_charge
 

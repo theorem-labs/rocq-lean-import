@@ -134,8 +134,9 @@ Fail Check RLI434L_motive_proof__nat_eq_2.
    (its statement names no Option); open_pair_l's place under the binder is the same pair, and uses that lemma. *)
 Redirect "litarith_eval_same_heads.log" Check RLI434L_same_heads__nat_eq_1.
 
-(* The lemmas of src/Lean.v that literal arithmetic adds: those on toN rely on nothing, the cast at any type and
-   toN_of_eq only on the definitional UIP of eq (as every entry that names eq does). The generated lemma of
+(* The lemmas of src/Lean.v that literal arithmetic adds: those on toN rely on nothing, the cast at any type,
+   toN_of_eq and toN_of_add_eq only on the definitional UIP of eq (as every entry that names eq does): the whole
+   output is that one line, so that an axiom any of the three picked up would show. The generated lemma of
    div_assume (27238: 4294967296 / 4096 against 1048576, the division tidy_big holds, whose own pair no longer
    casts: gcurl-table-g-p.md) holds that division, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on
    (the sub-lemma of a held division, M7): the definitional UIP, and propext with the sort eliminations of Iff. *)

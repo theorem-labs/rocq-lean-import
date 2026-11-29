@@ -65,6 +65,17 @@ From LeanImport Require Import Lean.
      does not end (at 17 bits, lit_qres, the kernel converts the two forms): each a cast, every literal of
      8192 or more certified by lit_cert. These rows are imported at an Entry Timeout of 60 s, as the bits rows:
      lit_qbig's pass takes about 7.5 s and the kernel's checks of its eight lemmas follow.
+   The diff reviews' rows (lines 27686 to 27761, after every other range), each a cast:
+   - mod_param_cls (27740): mk_rpc against mk_rpc' at Tag (65536 % 7 + 65536) × Nat, a % under a held + in a
+     constructor's parameter, where the evaluation evaluates nothing: an operation over a % it did not hold is
+     not held either (canon_held reads no % operand), so the pair casts by its second field's lemma, as
+     mod_in_form_cls does (a representative there would put the + in the cast's motive, which the kernel
+     refuses);
+   - mod_param_fn (27753): the same by Lean's functions, Tag (Nat.add (Nat.mod 65536 7) 65536), beside the Nat
+     place 2 ^ 32 against 4294967296 of the same argument: the evaluation stops the pair at the Nat.mod, as at
+     mod_in_form (no lemma, no refusal line), and the Nat place casts;
+   - cert_succ (27761): Nat.succ (2 ^ 16) + 65536 beside the replacement field: the certificate of the held +
+     takes the step of a Nat_succ that is no literal (certify_steps), over the held 2 ^ 16.
    tests/litarith_hold.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -80,6 +91,7 @@ Redirect "litarith_hold_mod.log" Lean Import "../dumps/lean434/litarith.ndjson" 
 Set Lean Entry Timeout 60.
 Redirect "litarith_hold_lit.log" Lean Import "../dumps/lean434/litarith.ndjson" 27291 27548.
 Set Lean Entry Timeout 10.
+Redirect "litarith_hold_param.log" Lean Import "../dumps/lean434/litarith.ndjson" 27686 27762.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
 Check RLI434L_div_held_l__nat_eq_2.
@@ -134,3 +146,10 @@ Check RLI434L_lit_qbig__nat_eq_5.
 Check RLI434L_lit_qbig__nat_eq_6.
 Check RLI434L_lit_qbig__nat_eq_7.
 Check RLI434L_lit_qbig__nat_eq_8.
+Check RLI434L_mod_param_cls__nat_eq_1.
+Check RLI434L_cert_succ__nat_eq_2.
+Fail Check RLI434L_mod_param_fn__nat_eq_1.
+
+(* The remainder certificate's lemma relies on what Lean's Nat.mod_add_div relies on and, through the quotient it
+   certifies (Nat.div_eq_of_lt_le), on what that theorem relies on. *)
+Redirect "litarith_hold_assumptions_mod.log" Print Assumptions RLI434L_mod_65536__nat_eq_2.

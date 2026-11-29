@@ -550,12 +550,13 @@ let op_fun h args = if Array.length args = 6 then Constr.mkApp (h, Array.sub arg
 (* A reader of Nat values and certificates ([value], [certify]): the rows it reads, Lean's [/] when it reads a
    division, and its memos per term and per constant. The ordinary reader ([st.nat]: the Nat holes, the Fin case,
    the entry's gates) reads the rows of [op_specs]; the evaluator's reader of literal arithmetic ([ev_reader]) those
-   and the [Sub] row of [ev_op_specs], in that order, and Lean's [/]. *)
+   and the [Sub] row of [ev_op_specs], in that order, and Lean's [/]. A value is kept with whether it was read
+   through a [%] ([value_rem]). *)
 type nat_reader = {
   form_rows : op_row list;
   div : div_reader option;
-  values : Z.t option C.memo;
-  const_values : (Constant.t, Z.t option) C.table;
+  values : (Z.t option * bool) C.memo;
+  const_values : (Constant.t, Z.t option * bool) C.table;
   certs : (Z.t * Constr.t * int) option C.memo;
   const_certs : (Constant.t, (Z.t * Constr.t * int) option) C.table;
 }
@@ -758,10 +759,11 @@ let rec succ_run st c j =
     succ_run st x (j + 1)
   | _ -> (c, j)
 
-(* The value of the closed Nat term [c] by the reader [r], the nesting checked before the memo is read. A term
-   is computed again only when its slot of the reader's memo holds another term; a constant without universe
-   instance is kept in a table, which never evicts, so it is computed once per entry and reader. *)
-let rec value st r depth c =
+(* The value of the closed Nat term [c] by the reader [r], and whether it was read through a [%] (a [Rem] form, at
+   [c] or below it), the nesting checked before the memo is read. A term is computed again only when its slot of
+   the reader's memo holds another term; a constant without universe instance is kept in a table, which never
+   evicts, so it is computed once per entry and reader. *)
+let rec value_rem st r depth c =
   C.check_depth depth;
   match memo_find st r.values r.const_values c with
   | C.Hit v -> v
@@ -773,41 +775,59 @@ let rec value st r depth c =
 and compute st r depth c =
   C.tick st.ch 1;
   match nat_form st r depth c with
-  | None -> None
-  | Some f ->
-    let value = value st r (depth + 1) in
-    (match f with
-    | Zero -> Some Z.zero
+  | None -> (None, false)
+  | Some f -> (
+    let value = value_rem st r (depth + 1) in
+    (* the operation [z] on the operands [a] and [b], [a] read first, as the reads were before the [%] flag: the
+       order moves the memo's evictions (a long literal's suffixes share its slots), and this one keeps them *)
+    let binary z args =
+      let a, b = operands args in
+      let va, ra = value a in
+      let vb, rb = value b in
+      ((match (va, vb) with Some x, Some y -> z x y | _ -> None), ra || rb)
+    in
+    match f with
+    | Zero -> (Some Z.zero, false)
     | Succ m ->
       (* [c] is [Nat_succ] applied [j] times to [b]; its value is the largest of the run, the one bounded *)
       let b, j = succ_run st m 1 in
-      Option.bind (value b) (fun v -> bounded (Z.add v (Z.of_int j)))
-    | Double m -> Option.bind (value m) (fun v -> bounded (Z.shift_left v 1))
+      let v, rm = value b in
+      (Option.bind v (fun v -> bounded (Z.add v (Z.of_int j))), rm)
+    | Double m ->
+      let v, rm = value m in
+      (Option.bind v (fun v -> bounded (Z.shift_left v 1)), rm)
     | Unfold b -> value b
-    | Op (row, _, args) -> (
-      let a, b = operands args in
-      match (value a, value b) with Some x, Some y -> row.spec.z x y | _ -> None)
-    | Div (_, args) -> (
-      let a, b = operands args in
-      match (value a, value b) with Some x, Some y -> Some (nat_div x y) | _ -> None)
-    | Rem (_, args) -> (
-      let a, b = operands args in
-      match (value a, value b) with Some x, Some y -> Some (nat_mod x y) | _ -> None))
+    | Op (row, _, args) -> binary row.spec.z args
+    | Div (_, args) -> binary (fun x y -> Some (nat_div x y)) args
+    | Rem (_, args) -> (fst (binary (fun x y -> Some (nat_mod x y)) args), true))
 
-(* The number of [Nat_succ] and [Nat_double] applications of [c] when it is a literal of the importer's form, read
-   from the term itself, and -1 when it is none: the walk down those applications, one step each besides
-   [nat_form]'s, the nesting checked at each. *)
-let literal_levels st depth c =
-  let rec walk depth n c =
+(* The value of [c] by the reader [r] ([value_rem]). *)
+let value st r depth c = fst (value_rem st r depth c)
+
+(* The value of [c] by the reader [r] when it is read through no [%], else [None] ([value_rem]): an operation over a
+   [%] that the evaluation did not hold is not held either ([canon_held], [held_value]). *)
+let value_no_rem st r depth c = match value_rem st r depth c with v, false -> v | _, true -> None
+
+(* The walk down [c] when it is a literal of the importer's form, read from the term itself ([literal_levels],
+   [lit_cert]): at each [Nat_succ] or [Nat_double] application [n], one step besides [nat_form]'s, then [f acc n
+   succ] ([succ] whether it is a [Nat_succ]), the nesting checked at each node; [Some (z, acc)] at its [Nat_zero]
+   [z], [None] at any other node. *)
+let literal_fold st depth f acc c =
+  let rec walk depth acc c =
     C.check_depth depth;
     match nat_form st st.nat depth c with
-    | Some Zero -> n
-    | Some (Succ m | Double m) ->
+    | Some Zero -> Some (c, acc)
+    | Some ((Succ m | Double m) as form) ->
       C.tick st.ch 1;
-      walk (depth + 1) (n + 1) m
-    | Some (Unfold _ | Op _ | Div _ | Rem _) | None -> -1
+      walk (depth + 1) (f acc c (match form with Succ _ -> true | _ -> false)) m
+    | Some (Unfold _ | Op _ | Div _ | Rem _) | None -> None
   in
-  walk depth 0 c
+  walk depth acc c
+
+(* The number of [Nat_succ] and [Nat_double] applications of [c] when it is a literal of the importer's form
+   ([literal_fold]), and -1 when it is none. *)
+let literal_levels st depth c =
+  match literal_fold st depth (fun n _ _ -> n + 1) 0 c with Some (_, n) -> n | None -> -1
 
 (* Whether [c] is a literal of the importer's form ([literal_levels]), the answer kept at the root of the term asked
    about in the entry's memo, so that a literal read again (as every operand of a held operation is, several times
@@ -899,8 +919,8 @@ let rec literal_of st depth c =
       literal_of st (depth + 1) b
     | Some (Zero | Succ _ | Double _ | Op _ | Div _ | Rem _) | None -> None
 
-(* The row of the operation [op] at the entry. *)
-let find_row st op = List.find_opt (fun row -> row.spec.op = op) st.rows
+(* The row of the operation [op] at the entry: every row of [op_specs] is one ([setup]). *)
+let find_row st op = List.find (fun row -> row.spec.op = op) st.rows
 
 (* The export's function of [row] without universes, as a term, and its [toN] lemma, kept per operation. *)
 let rec lemma_of st row =
@@ -915,7 +935,7 @@ let rec lemma_of st row =
     let pred = match st.l with Some ls -> ls.pred | None -> None in
     let l =
       Option.bind g (fun g ->
-          let prev = Option.bind row.spec.prev (fun op -> Option.bind (find_row st op) (lemma_of st)) in
+          let prev = Option.bind row.spec.prev (fun op -> lemma_of st (find_row st op)) in
           Option.map
             (fun args -> (g, app (lib_term row.spec.to_n_lemma) args))
             (row.spec.lemma_args st.refs ~prev ~pred g))
@@ -1038,7 +1058,7 @@ let le_of_toN_nodes = 6
 let hfg_nodes = 10
 
 (* The arguments [g], [h], [Hfg] and [Hg] that src/Lean.v's [toN_op_step] and [toN_fun] take after an operation's
-   form [f] of the row [row] ([certify_node]'s [Op] step, [certify_mod]'s [+]): the export's function [g] and its
+   form [f] of the row [row] ([certify_steps]' [Op] step, [certify_mod]'s [+]): the export's function [g] and its
    [toN] lemma [hg] ([lemma_of]'s, which the caller reads first), the row's [N] function, and
    [Hfg = fun a b => eq_refl (f a b)], [f] lifted under its two binders, charged. *)
 let fun_args st depth row f (g, hg) =
@@ -1076,10 +1096,10 @@ module Z_table = Hashtbl.Make (struct
   let hash = Z.hash
 end)
 
-(* [lit_cert]'s walk up a literal, after each of its nodes: the binding of the node's term, its value, the binding of
-   the positive literal of that value ([None] for 0), the steps so far, the last first (each its lemma and the
-   bindings of the term below, of that term's value's literal and of its own value's), and their tree size with the
-   starting [refl_n]'s. *)
+(* [lit_cert]'s walk up a literal, after each of its nodes: the binding of the last term bound (the node's own, the
+   one below for the literal's top, which no step names), the node's value, the binding of the positive literal of
+   that value ([None] for 0), the steps so far, the last first (each its lemma and the bindings of the term below,
+   of that term's value's literal and of its own value's), and their tree size with the starting [refl_n]'s. *)
 type lit_walk = {
   lw_x : int;
   lw_u : Z.t;
@@ -1090,29 +1110,20 @@ type lit_walk = {
 
 (* The certificate [Logic.eq (toN t) w] of a literal [t] of the importer's form ([is_literal]) of value [v],
    [w] the binary literal of [v], as one term whose tree is linear in [t]'s nodes. [t]'s nodes are read from the
-   term itself by [nat_form] (which charges nothing on such a literal), so that the certificate states [t] as it is,
-   whatever its form ([Nat_succ] applied [r] times to a binary form, README "Natural number literals"): [Nat_zero]
-   and then each [Nat_succ] or [Nat_double], with its own head, is let-bound once on the one below, and every
-   positive literal the steps need is let-bound once on a smaller one ([xH], or [xO] or [xI] on its half); the chain
-   of steps ([toN_succ_step], [toN_double_step], from [eq_refl N0] at [Nat_zero]) names them by de Bruijn index, so
-   that no step places the rest of the literal. The walk down [t] is charged a step per node. The certificate's
-   tree size is counted while the values of its bindings are built (a node or two each on an earlier binding), and
-   charged before its steps and its chain of bindings are built; it is returned as its size. [None] when [t] is no
-   such chain down to [Nat_zero] or its value is not [v]. *)
+   term itself ([literal_fold]: [nat_form] charges nothing on such a literal), so that the certificate states [t] as
+   it is, whatever its form ([Nat_succ] applied [r] times to a binary form, README "Natural number literals"):
+   [Nat_zero] and then each [Nat_succ] or [Nat_double] below the top, with its own head, is let-bound once on the
+   one below, and every positive literal the steps need is let-bound once on a smaller one ([xH], or [xO] or [xI]
+   on its half); the chain of steps ([toN_succ_step], [toN_double_step], from [eq_refl N0] at [Nat_zero]) names
+   them by de Bruijn index, so that no step places the rest of the literal; the top's own step states it. The walk
+   down [t] is charged a step per node. The certificate's tree size is counted while the values of its bindings
+   are built (a node or two each on an earlier binding), and charged before its steps and its chain of bindings
+   are built; it is returned as its size. [None] when [t] is no such chain down to [Nat_zero] or its value is not
+   [v]. *)
 let lit_cert st depth t v =
   let nt = st.refs in
   let mark = Check.mark st.ch in
-  let rec nodes depth acc c =
-    C.check_depth depth;
-    match nat_form st st.nat depth c with
-    | Some Zero -> Some (c, acc)
-    | Some ((Succ m | Double m) as f) ->
-      C.tick st.ch 1;
-      let succ = match f with Succ _ -> true | _ -> false in
-      nodes (depth + 1) ((fst (Constr.decompose_app c), succ) :: acc) m
-    | Some (Unfold _ | Op _ | Div _ | Rem _) | None -> None
-  in
-  match nodes depth [] t with
+  match literal_fold st depth (fun acc c succ -> (fst (Constr.decompose_app c), succ) :: acc) [] t with
   | None -> None
   | Some (zero, ops) ->
     (* the tree size of a leaf: the node with its universe data *)
@@ -1148,20 +1159,24 @@ let lit_cert st depth t v =
     in
     let w_of u = if Z.sign u = 0 then None else Some (ensure_pos u) in
     let s_w = function None -> s_n0 | Some _ -> 2 + s_npos in
+    (* the step at the node of head [h] after the walk [acc]: its term bound, but at the top *)
+    let step top acc (h, succ) =
+      let u = if succ then Z.succ acc.lw_u else Z.shift_left acc.lw_u 1 in
+      let p = w_of u in
+      let x = if top then acc.lw_x else bind "x" nat s_nat (app h [| rel_at !k acc.lw_x |]) (2 + leaf h) in
+      let lemma = if succ then nt.nt_succ_step else nt.nt_double_step in
+      {
+        lw_x = x;
+        lw_u = u;
+        lw_p = p;
+        lw_steps = (lemma, acc.lw_x, acc.lw_p, p) :: acc.lw_steps;
+        lw_size = acc.lw_size + 3 + leaf lemma + s_w acc.lw_p + (2 * s_w p) + s_refl + s_n;
+      }
+    in
+    (* [ops] from the node above [Nat_zero] to the top *)
+    let rec up acc = function [] -> acc | [ op ] -> step true acc op | op :: ops -> up (step false acc op) ops in
     let walk =
-      List.fold_left
-        (fun acc (h, succ) ->
-          let u = if succ then Z.succ acc.lw_u else Z.shift_left acc.lw_u 1 in
-          let p = w_of u in
-          let x = bind "x" nat s_nat (app h [| rel_at !k acc.lw_x |]) (2 + leaf h) in
-          let lemma = if succ then nt.nt_succ_step else nt.nt_double_step in
-          {
-            lw_x = x;
-            lw_u = u;
-            lw_p = p;
-            lw_steps = (lemma, acc.lw_x, acc.lw_p, p) :: acc.lw_steps;
-            lw_size = acc.lw_size + 3 + leaf lemma + s_w acc.lw_p + (2 * s_w p) + s_refl + s_n;
-          })
+      up
         {
           lw_x = bind "x" nat s_nat zero (leaf zero);
           lw_u = Z.zero;
@@ -1201,7 +1216,7 @@ let refl_size st v =
 let refl_cert st v w =
   let mark = Check.mark st.ch in
   let s = refl_size st v in
-  Some (v, Check.check_cert st.ch "certify_node" mark s (refl_n st.refs w), s)
+  Some (v, Check.check_cert st.ch "refl_cert" mark s (refl_n st.refs w), s)
 
 (* The value [v] of [t] by the reader [r], a proof of [Logic.eq (toN t) w] for [w] the binary literal of [v], and
    the size of that proof; [None] when [t] has no value or an operation it needs has no [toN] lemma. Every step
@@ -1222,19 +1237,17 @@ let rec certify ?known st r depth t =
     memo_add st r.certs r.const_certs t slot res;
     res
 
-(* [certify] of a term its memo does not hold: [refl_cert] of a literal below [small_literal], [lit_cert] of a larger
-   literal of the importer's form (one certificate linear in its nodes), else [certify_steps]. *)
+(* [certify] of a term its memo does not hold: of a literal of the importer's form, [refl_cert] below
+   [small_literal] and [lit_cert] (one certificate linear in its nodes) from it on; else [certify_steps]. *)
 and certify_node ?known st r depth t =
   match (match known with Some v -> Some v | None -> value st r depth t) with
   | None -> None
   | Some v -> (
     C.tick st.ch 1;
     let w = n_literal st.refs v in
-    if Z.lt v small_literal && is_literal st depth t then refl_cert st v w
-    else
-      match if is_literal st depth t then lit_cert st depth t v else None with
-      | Some (p, n) -> Some (v, p, n)
-      | None -> certify_steps st r depth t v w)
+    if not (is_literal st depth t) then certify_steps st r depth t v w
+    else if Z.lt v small_literal then refl_cert st v w
+    else match lit_cert st depth t v with Some (p, n) -> Some (v, p, n) | None -> certify_steps st r depth t v w)
 
 (* The certificate of [t], of value [v] and binary literal [w], by the step of its form ([nat_form]) on the
    certificates of the terms it is made of. Each step pays the terms and literals it places, at each place, and the
@@ -1252,7 +1265,7 @@ and certify_steps st r depth t v w =
         let refl = refl_size st v in
         let s = sm + fixed + paid_places st.ch depth [ Tree m; Lit vm; Lit v ] + refl in
         ( v,
-          Check.check_cert st.ch "certify_node" ~given:[ pm ] mark s
+          Check.check_cert st.ch "certify_steps" ~given:[ pm ] mark s
             (app lemma [| m; n_literal nt vm; w; pm; refl_n nt w |]),
           s ))
       (certify ~known:vm st r (depth + 1) m)
@@ -1269,7 +1282,7 @@ and certify_steps st r depth t v w =
         let fixed = paid_n st.ch 5 in
         let s = sb + fixed + paid_places st.ch depth [ Tree t; Tree b; Lit v; Tree t ] in
         ( v,
-          Check.check_cert st.ch "certify_node" ~given:[ pb ] mark s
+          Check.check_cert st.ch "certify_steps" ~given:[ pb ] mark s
             (app nt.nt_unfold_step [| t; b; w; refl_nat nt t; pb |]),
           s ))
       (certify ~known:v st r (depth + 1) b)
@@ -1290,7 +1303,7 @@ and certify_steps st r depth t v w =
       in
       Some
         ( v,
-          Check.check_cert st.ch "certify_node" ~given:[ pa; pb ] mark s
+          Check.check_cert st.ch "certify_steps" ~given:[ pa; pb ] mark s
             (app nt.nt_op_step [| f; g; hn; hfg; hg; a; b; n_literal nt va; n_literal nt vb; w; pa; pb; refl_n nt w |]),
           s )
     | _ -> None)
@@ -1362,7 +1375,7 @@ and certify_div st r dv depth t v a b =
    lemma ([lemma_of]), and when [b] is 0 or [a], [b] or [s] has no certificate. *)
 and certify_mod st r dv depth t v a b =
   let sub = certify st r (depth + 1) in
-  let add = Option.bind (find_row st Add) (fun row -> Option.map (fun l -> (row, l)) (lemma_of st row)) in
+  let add = let row = find_row st Add in Option.map (fun l -> (row, l)) (lemma_of st row) in
   match (dv.mod_thms, add, sub a, sub b) with
   | thm :: _, Some (row, ((_, hg) as l)), Some (va, pa, sa), Some (vb, _, _) when Z.sign vb > 0 -> (
     match mod_statement st depth thm a b with
@@ -1528,10 +1541,16 @@ let nat_eq_proof st r depth x y () =
          (app st.refs.nt_nat_eq [| x; y; n_literal st.refs vx; cx; cy |]))
   | _ -> None
 
-(* The lemma [x = y] at Nat by the reader [r]'s certificates, as a term; its statement charged ([nat_statement]). *)
+(* The lemma [x = y] at Nat by the reader [r]'s certificates, as a term: its statement charged ([nat_statement]),
+   and the lemma's constant, a node with no universe, charged when it is returned, so that a builder that places
+   it pays nothing for it ([ec_proof], [decide_lemma], [dvd_proof]). *)
 let nat_lemma st r depth x y =
   nat_statement st "nat_lemma (its statement)" x y;
-  Option.map (fun c -> Constr.mkConstU (c, UVars.Instance.empty)) (eq_lemma st depth x y (nat_eq_proof st r depth x y))
+  Option.map
+    (fun c ->
+      C.tick st.ch 1;
+      Constr.mkConstU (c, UVars.Instance.empty))
+    (eq_lemma st depth x y (nat_eq_proof st r depth x y))
 
 (* The unary literal [Nat_succ^v Nat_zero] of [v], a value below [fin_ceiling]: its [v] steps charged before
    its [v] nodes are built. *)
@@ -2308,15 +2327,15 @@ let fill_ops st depth ops c fill =
   in
   go depth 0 c
 
-(* [c] with each closed Nat operation [ev_head] would hold (an [Op] of a row or a [Div]; a [Rem] is held only where
-   [ev_head] meets it, see [held_ops]), wherever it stands, replaced by the round's representative of its form and
-   operand values ([held_rep]), so that the casts of [ec_proof] abstract every occurrence of one held operation in
-   one form together. Each node charged; the
-   closedness of an operation by [C.closed], tested at an operation only: tested at each node, it would read
-   again each suffix of a unary literal's successor chain, which share one slot of its memo, so that a literal of
-   [n] successors would cost about [n * n] steps. A literal of the importer's form holds no operation: it is
-   returned as it is, read from [is_literal]'s memo once it has been read; a run of [Nat_succ] that is not one is
-   walked in a loop, each suffix not asked again. *)
+(* [c] with each closed Nat operation [ev_head] would hold (an [Op] of a row or a [Div]; a [Rem], or an operation
+   over one, is held only where [ev_head] meets it, see [canon_held] and [held_ops]), wherever it stands, replaced by
+   the round's representative of its form and operand values ([held_rep]), so that the casts of [ec_proof] abstract
+   every occurrence of one held operation in one form together. Each node charged; the closedness of an operation
+   by [C.closed], tested at an operation only: tested at each node, it would read again each suffix of a unary
+   literal's successor chain, which share one slot of its memo, so that a literal of [n] successors would cost about
+   [n * n] steps. A literal of the importer's form holds no operation: it is returned as it is, read from
+   [is_literal]'s memo once it has been read; a run of [Nat_succ] that is not one is walked in a loop, each suffix
+   not asked again. *)
 let rec ec_canon st ls ev depth c =
   match Constr.kind c with
   | Constr.App (h, [| x |]) when is_nat_succ st.refs h ->
@@ -2339,14 +2358,17 @@ let rec ec_canon st ls ev depth c =
 (* [c] = [f fa fb], of value function [z], held as [hold_op] holds it: when an operand or its value is [hold_min]
    or more or an operand is held (a representative of the round, [is_rep]); an operand that is a literal in
    another form ([OfNat.ofNat Nat 8 _]) or a small operation is no held operand, as [hold_op] evaluates both to
-   literals. The representative of [f] on the operands' values, [c] itself when neither operand changes. *)
+   literals. An operand's value read through a [%] is none ([value_no_rem]): a [%] reaches a representative only
+   through [hold_op], where the evaluation evaluates it and [certify_mod] proves its value; one in a parameter, a
+   type or a proof is never held, nor an operation over it ([held_ops] stops the pair at it). The representative
+   of [f] on the operands' values, [c] itself when neither operand changes. *)
 and canon_held st ls ev depth c z fa fb =
   let h, args = Constr.decompose_app c in
   match Constr.kind h with
   | Constr.Const (k, _) -> (
     let a = ec_canon st ls ev (depth + 1) fa in
     let b = ec_canon st ls ev (depth + 1) fb in
-    match (value st ls.ev_reader depth a, value st ls.ev_reader depth b) with
+    match (value_no_rem st ls.ev_reader depth a, value_no_rem st ls.ev_reader depth b) with
     | Some va, Some vb -> (
       match z va vb with
       | Some v when (not (below_hold [ va; vb; v ])) || is_rep st ev a || is_rep st ev b ->
@@ -2432,15 +2454,16 @@ let paid_build st depth builder ~nodes ?given ?own places build =
   let res = build () in
   Check.check_built builder ?given ?own (Check.charged_since st.ch mark) res
 
-(* [e : x = y] at [ty] of level [level] turned into [y = x]: its eleven nodes charged (eight, and the level of [eq],
-   [eq_refl] and the cast, each a node of universe data), and the tree size of each term it places paid at each
-   place, before it builds: [ty] four times (an argument, the motive's binder, in [eq] and in [eq_refl]), [x] three
-   times (in the motive, an argument, in [eq_refl]) and [y] once; [x]'s three not when [own_x], the outer pair's own
-   term, which the lemma's statement pays ([ec_eq_proof]). [e] is paid where it was built. *)
-let eq_sym ?(own_x = false) st ls ty level x y e =
+(* [e : x = y] at [ty] of level [level] turned into [y = x], at the nesting [depth] of its caller: its eleven nodes
+   charged (eight, and the level of [eq], [eq_refl] and the cast, each a node of universe data), and the tree size of
+   each term it places paid at each place, before it builds: [ty] four times (an argument, the motive's binder, in
+   [eq] and in [eq_refl]), [x] three times (in the motive, an argument, in [eq_refl]) and [y] once; [x]'s three not
+   when [own_x], the outer pair's own term, which the lemma's statement pays ([ec_eq_proof]). [e] is paid where it
+   was built. *)
+let eq_sym ?(own_x = false) st ls depth ty level x y e =
   let nt = st.refs in
   let inst = inst1 level in
-  paid_build st 0 "eq_sym" ~nodes:11 ~given:[ e ]
+  paid_build st depth "eq_sym" ~nodes:11 ~given:[ e ]
     ~own:(if own_x then [ x; x; x ] else [])
     ([ ty; ty; ty; ty; y ] @ if own_x then [] else [ x; x; x ])
     (fun () ->
@@ -2449,21 +2472,19 @@ let eq_sym ?(own_x = false) st ls ty level x y e =
       app (transport_any ls.lr level) [| ty; motive; x; y; e; app refl [| ty; x |] |])
 
 (* A proof of [true = s] at Lean's [Bool] for a held [s], a [decide p inst] of value [true], through Lean's
-   [decide_eq_true p inst proof]; [None] with no Lean [Bool] or no [decide_eq_true]. Its four nodes charged and
-   [p] and [inst] paid at their places ([proof] where it was built); [eq_sym] pays its own. Two of the four are
-   [e]'s application and constant; the other two pay for the lemma constant (one node) that [dvd_proof] places
-   outside its own 2 + u and for the one [prove_prop]'s [nat_lemma] returns into [proof]. Do not trim the four to
-   2: the option cannot see that cut, since those constants sit inside the proof this builder is given. *)
-let decide_lemma st ls s proof =
+   [decide_eq_true p inst proof], at the nesting [depth] of its caller; [None] with no Lean [Bool] or no
+   [decide_eq_true]. Its two nodes ([e]'s application and constant) charged and [p] and [inst] paid at their places
+   ([proof] where it was built, a lemma's constant in it by [nat_lemma]); [eq_sym] pays its own. *)
+let decide_lemma st ls depth s proof =
   match (Constr.kind s, ls.bool, ls.decide_thms) with
   | Constr.App (_, [| p; inst |]), Some (ind, blevel), k :: _ ->
     let bty = Constr.mkIndU (ind, UVars.Instance.empty) in
     let tt = Constr.mkConstructU ((ind, 2), UVars.Instance.empty) in
     let e =
-      paid_build st 0 "decide_lemma" ~nodes:4 ~given:[ proof ] [ p; inst ] (fun () ->
+      paid_build st depth "decide_lemma" ~nodes:2 ~given:[ proof ] [ p; inst ] (fun () ->
           app (Constr.mkConstU (k, UVars.Instance.empty)) [| p; inst; proof |])
     in
-    Some (bty, blevel, eq_sym st ls bty blevel s tt e)
+    Some (bty, blevel, eq_sym st ls depth bty blevel s tt e)
   | _ -> None
 
 (* A proof of [N_0 = v] at [ty] (src/Lean.v's [eq] at [level]) from the rounds of a side ([ec_eval]); [None] when
@@ -2490,10 +2511,11 @@ let ec_proof st ls depth ty level v rounds =
         in
         match hv with
         | HNat _ -> (
-          (* eight nodes (the application, [sprop_transport], the motive's lambda and binder, [eq]'s application,
-             [eq] and its level, the lemma) and [body], [v], [ty], [l], [s] at their places *)
+          (* seven nodes (the application, [sprop_transport], the motive's lambda and binder, [eq]'s application,
+             [eq] and its level) and [body], [v], [ty], [l], [s] at their places; the lemma's constant by
+             [nat_lemma] *)
           let mark = Check.mark st.ch in
-          C.tick st.ch 8;
+          C.tick st.ch 7;
           pay_sum st depth [ body; v; ty; l; s ];
           let paid = Check.charged_since st.ch mark in
           match nat_lemma st ls.ev_reader depth l s with
@@ -2501,10 +2523,11 @@ let ec_proof st ls depth ty level v rounds =
           | Some lemma ->
             let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), nat_type nt, app eq [| ty; body; v |]) in
             cast
-              (Check.check_built "ec_proof (HNat)" ~given:[ p ] paid (app nt.nt_transport [| motive; l; s; lemma; p |]))
+              (Check.check_built "ec_proof (HNat)" ~given:[ p; lemma ] paid
+                 (app nt.nt_transport [| motive; l; s; lemma; p |]))
               (j - 1))
         | HDec proof -> (
-          match decide_lemma st ls s proof with
+          match decide_lemma st ls depth s proof with
           | None -> None
           | Some (bty, blevel, e) ->
             (* seven nodes (the application, the cast and its level, the motive's lambda, [eq]'s application, [eq]
@@ -2618,7 +2641,9 @@ let rec held_ops st ls ev depth c =
 (* The value of [c], a held operation, by the evaluator's reader, or [true] with a proof of a [decide]'s
    proposition ([prove_prop]); with it, whether [c] is a held function on two operands that [canon_held] would not
    hold (the operands and the value below [hold_min], neither operand a representative), its operands compared with
-   the representatives only when asked. *)
+   the representatives only when asked. A held function with an operand read through a [%] ([value_rem]) has a
+   value only when it is a representative ([hold_op]'s, where the evaluation evaluates it), as [canon_held] holds
+   no other: [held_ops] then walks into it and stops the pair at the [%]. *)
 and held_value st ls ev depth c =
   let never () = false in
   match Constr.kind c with
@@ -2627,8 +2652,8 @@ and held_value st ls ev depth c =
     | Constr.Const (k, _) when mem_const st k ls.decides ->
       Option.map (fun pr -> (HDec pr, never)) (prove_prop st ls (depth + 1) a)
     | Constr.Const (k, _) -> (
-      match (value st ls.ev_reader (depth + 1) a, value st ls.ev_reader (depth + 1) b) with
-      | Some va, Some vb ->
+      match (value_rem st ls.ev_reader (depth + 1) a, value_rem st ls.ev_reader (depth + 1) b) with
+      | (Some va, ra), (Some vb, rb) when (not (ra || rb)) || is_rep st ev c ->
         Option.map
           (fun v -> (HNat v, fun () -> below_hold [ va; vb; v ] && not (is_rep st ev a || is_rep st ev b)))
           (op_value st ls k va vb)
@@ -2705,7 +2730,7 @@ and ec_eq_proof ?(outer = false) st ls depth ty level a d =
             let paid = Check.charged_since st.ch mark in
             let eq = Constr.mkIndU (st.refs.nt_eq, inst1 level) in
             let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), ty, app eq [| ty; a; r1 |]) in
-            let es = eq_sym ~own_x:outer st ls ty level d nd pd in
+            let es = eq_sym ~own_x:outer st ls depth ty level d nd pd in
             `Proof
               (Check.check_built "ec_eq_proof" ~given:[ es; pa ] ~own:(if outer then [ a; d ] else []) paid
                  (app (transport_any ls.lr level) [| ty; motive; nd; d; es; pa |])))))

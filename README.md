@@ -597,7 +597,8 @@ What it changes:
   that does not wait or a value of more than 1024 bits, at a closed
   `Nat.mod` with a value that the evaluation did not hold where it
   evaluates (in a parameter, a type or a proof of a normal form), however
-  small (no lemma proves its value there), at `Nat.beq` and `Nat.ble` on anything
+  small, alone or as an operand of another held function there (no lemma
+  proves its value there, and the pass holds no operation over it), at `Nat.beq` and `Nat.ble` on anything
   but two literals below 65536 (which it computes), when the two values
   differ (the other places of the argument are still cast), and when the
   pair would need more than 200 000 steps, every nested evaluation and the

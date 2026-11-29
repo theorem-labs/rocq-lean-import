@@ -19,11 +19,26 @@ let refuse u =
       ++ str " nodes for " ++ int u.allowed ++ str " "
       ++ str (match u.measure with Steps_charged -> "steps charged" | Size -> "its size"))
 
+(* The hash of a term for [memo]: a run of applications of a leaf (a constant or a constructor) to one argument, as
+   a literal's [Nat_succ] and [Nat_double] and a binary literal's [xO] and [xI] are, read whole, each head's own hash
+   mixed in, and the term the run ends at by [Hashtbl.hash]. [Hashtbl.hash] alone reads ten values among at most a
+   hundred nodes, the names inside the first heads among them, so that every literal of the same few top levels, and
+   every suffix of a unary one, would share one bucket, which each lookup then scans. The run is a path: reading it
+   costs one visit per node however much the term is shared ([Constr.hash] would walk the whole tree). *)
+let spine_hash c =
+  let rec go h c =
+    match Constr.kind c with
+    | Constr.App (f, [| x |]) when Constr.isConst f || Constr.isConstruct f ->
+      go (Hashset.Combine.combine h (Constr.hash f)) x
+    | _ -> Hashset.Combine.combine h (Hashtbl.hash c)
+  in
+  go 0 c
+
 module Phys_table = Hashtbl.Make (struct
   type t = Constr.t
 
   let equal = ( == )
-  let hash = Hashtbl.hash
+  let hash = spine_hash
 end)
 
 (* The tree sizes the checks have counted in the entry, by pointer: one table, shared by every check of the entry and

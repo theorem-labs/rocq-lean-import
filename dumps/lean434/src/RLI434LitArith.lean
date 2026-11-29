@@ -651,4 +651,26 @@ theorem lit_qbig (h1 : Q 65536 (898846567431157953864652595394512366808988489471
 theorem bud_total_s (h0 : Q 65536 (decide (16384 ∣ 8589934592))) (h1 : Q 65536 (decide (32768 ∣ 8589934592))) (h2 : Q 65536 (decide (65536 ∣ 8589934592))) (h3 : Q 65536 (decide (131072 ∣ 8589934592))) (h4 : Q 65536 (decide (262144 ∣ 8589934592))) (h5 : Q 65536 (decide (524288 ∣ 8589934592))) (h6 : Q 65536 (decide (1048576 ∣ 8589934592))) (h7 : Q 65536 (decide (2097152 ∣ 8589934592))) (h8 : Q 65536 (decide (16384 ∣ 17179869184))) (h9 : Q 65536 (decide (32768 ∣ 17179869184))) (h10 : Q 65536 (decide (65536 ∣ 17179869184))) (h11 : Q 65536 (decide (131072 ∣ 17179869184))) (h12 : Q 65536 (decide (262144 ∣ 17179869184))) (h13 : Q 65536 (decide (524288 ∣ 17179869184))) (h14 : Q 65536 (decide (1048576 ∣ 17179869184))) (h15 : Q 65536 (decide (2097152 ∣ 17179869184))) (h16 : Q 65536 (decide (16384 ∣ 34359738368))) (h17 : Q 65536 (decide (32768 ∣ 34359738368))) (h18 : Q 65536 (decide (65536 ∣ 34359738368))) (h19 : Q 65536 (decide (131072 ∣ 34359738368))) (h20 : Q 65536 (decide (262144 ∣ 34359738368))) (h21 : Q 65536 (decide (524288 ∣ 34359738368))) (h22 : Q 65536 (decide (1048576 ∣ 34359738368))) (h23 : Q 65536 (decide (2097152 ∣ 34359738368))) :
     Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true ∧ Q 65536 true :=
   ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21, h22, h23⟩
+-- The diff reviews of the literal certificates (tests/litarith_hold.v, tests/litarith_check.v): a % in a
+-- constructor's parameter under a held +, a position the evaluation does not evaluate, so that it holds neither: by
+-- the class functions, 65536 % 7 + 65536, the pair cast by its second field's lemma; by Lean's functions,
+-- Nat.add (Nat.mod 65536 7) 65536, beside the Nat place 2 ^ 32 against 4294967296 of the same argument: no lemma for
+-- the pair, the Nat place cast. And a Nat_succ over a held 2 ^ 16, the operand of a held +, whose certificate takes
+-- the step of a Nat_succ that is no literal.
+def mk_rpc : Tag (65536 % 7 + 65536) × Nat := (⟨0⟩, 65536 - 31)
+def mk_rpc' : Tag (65536 % 7 + 65536) × Nat := (⟨0⟩, 65505)
+def mk_rpf : Tag (Nat.add (Nat.mod 65536 7) 65536) × Nat := (⟨0⟩, 65536 - 31)
+def mk_rpf' : Tag (Nat.add (Nat.mod 65536 7) 65536) × Nat := (⟨0⟩, 65505)
+def mk_rsx : Nat × Nat := (Nat.succ (2 ^ 16) + 65536, 65536 - 31)
+def mk_rsx' : Nat × Nat := (131073, 65505)
+theorem mod_param_cls (h : Q 65536 mk_rpc) : Q 65536 mk_rpc' := h
+theorem mod_param_fn (h : Q2 65536 mk_rpf (2 ^ 32)) : Q2 65536 mk_rpf' 4294967296 := h
+theorem cert_succ (h : Q 65536 mk_rsx) : Q 65536 mk_rsx' := h
+-- The diff reviews' row of the pair's cap after a chain (tests/litarith_budget.v): a pair whose first round waits
+-- through a chain (cond's match on isz's, on the held 65536 - 1) and evaluates rz 1200 (1200 turns of a recursor, to
+-- 0), and whose second round evaluates rz 1200 again, cond's branch once isz is decided: each round alone stays
+-- under the cap, the two together pass it, so that the pair is declined, as long as the cap counts every round.
+noncomputable def rz (n : Nat) : Nat := Nat.rec (motive := fun _ => Nat) 0 (fun _ ih => ih) n
+noncomputable def ch_cr : Nat × Nat := (cond (isz (65536 - 1)) 1 (rz 1200), rz 1200)
+theorem chain_reset (h : Q 65536 ch_cr) : Q 65536 ((0, 0) : Nat × Nat) := h
 end RLI434L

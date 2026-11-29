@@ -51,3 +51,11 @@ litarith_check_q.log.out	-	Lean Transport Check Charges
 litarith_check_q.log.out	+	line 27547: RLI434L.lit_qbig: 8 argument(s) transported (
 litarith_check_q.log.out	+	line 27685: RLI434L.bud_total_s: 24 argument(s) transported (
 litarith_check_q.log.out	+	Done!
+litarith_check_r.log.out	-	Lean Transport Check Charges
+litarith_check_r.log.out	+	line 27740: RLI434L.mod_param_cls: 1 argument(s) transported (
+litarith_check_r.log.out	+	line 27753: RLI434L.mod_param_fn: 1 argument(s) transported (
+litarith_check_r.log.out	+	line 27761: RLI434L.cert_succ: 1 argument(s) transported (
+litarith_check_r.log.out	+	line 27787: RLI434L.chain_reset
+litarith_check_r.log.out	-	RLI434L.chain_reset: 
+litarith_check_r.log.out	-	(for RLI434L.chain_reset)
+litarith_check_r.log.out	+	Done!

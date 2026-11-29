@@ -142,3 +142,13 @@ litarith_hold_lit.log.out	+	line 27547: RLI434L.lit_qbig: 8 argument(s) transpor
 litarith_hold_lit.log.out	-	(for RLI434L.lit_qbig)
 litarith_hold_lit.log.out	+	Done!
 litarith_hold_lit.log.out	-	the transport pass fails
+litarith_hold_param.log.out	+	line 27740: RLI434L.mod_param_cls: 1 argument(s) transported (RLI434L_mod_param_cls__nat_eq_1)
+litarith_hold_param.log.out	-	(for RLI434L.mod_param_cls)
+litarith_hold_param.log.out	+	line 27753: RLI434L.mod_param_fn: 1 argument(s) transported (RLI434L_z_ord__nat_eq_1)
+litarith_hold_param.log.out	-	(for RLI434L.mod_param_fn)
+litarith_hold_param.log.out	+	line 27761: RLI434L.cert_succ: 1 argument(s) transported (RLI434L_cert_succ__nat_eq_2)
+litarith_hold_param.log.out	-	(for RLI434L.cert_succ)
+litarith_hold_param.log.out	-	the generated lemma
+litarith_hold_param.log.out	+	Done!
+litarith_hold_param.log.out	-	the transport pass fails
+litarith_hold_assumptions_mod.log.out	=	Axioms:\neq_inst1 relies on definitional UIP.\neq relies on definitional UIP.\nTrue relies on definitional UIP.\nHEq_inst1 relies on definitional UIP.\nIff_intro relies on unchecked sort eliminations.\nIff relies on unchecked sort eliminations.\npropext : forall a b : SProp, Iff a b -> eq a b\n
