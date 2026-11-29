@@ -3,6 +3,7 @@ LeanParseShared
 LeanParse
 LeanParseNdjson
 LeanChargedTerm
+LeanChargeCheck
 LeanNatTransport
 Lean
 G_lean

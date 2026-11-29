@@ -613,15 +613,18 @@ What it changes:
 What it does not change: an entry's declared type (its statement); the relevant (data) arguments of a data
 definition, and of a proposition entry except at the places described above, so that Lean's `rfl` lemmas about data
 still check (a relevant cast stands only inside a proof, whose terms nothing computes with); any kernel check; and
-the axioms: no imported entry becomes an axiom, the `toN` lemmas of `src/Lean.v` are closed under the global
-context, `Nat_eq_of_toN`, `sprop_transport` and `rel_transport` (and literal arithmetic's `toN_of_eq` and
-`sprop_transport_any`) rely only on the definitional UIP of `eq` (as every entry that names `eq` does),
+the axioms: no imported entry becomes an axiom, the `toN` lemmas of `src/Lean.v` (all but `toN_of_eq` and
+`toN_of_add_eq`) are closed under the global context, `Nat_eq_of_toN`, `sprop_transport` and `rel_transport` (and
+literal arithmetic's `toN_of_eq`, `toN_of_add_eq` and `sprop_transport_any`) rely only on the definitional UIP of
+`eq` (as every entry that names `eq` does),
 and a generated lemma relies on no
 axiom of its own (`Print Assumptions`): what it relies on is what the
 export's lemmas it names rely on, so a lemma that certifies a held
 division (literal arithmetic, through Lean's `Nat.div_eq_of_lt_le`)
 relies on that theorem's own `propext` (with the sort eliminations of
-`Iff`), as `Print Assumptions Nat_div_eq_of_lt_le` prints. An entry where the pass casts nothing is
+`Iff`), as `Print Assumptions Nat_div_eq_of_lt_le` prints, and one that certifies a held `%` (through Lean's
+`Nat.mod_add_div`) relies on what `Nat.mod_add_div` relies on and, through the quotient it certifies, on what
+`Nat.div_eq_of_lt_le` relies on. An entry where the pass casts nothing is
 declared with Lean's own value; a cheap scan for the export's `Nat`
 operations and large literals in the entry and the types of the
 constants it names decides which entries are looked at, and it also
@@ -1044,9 +1047,12 @@ It then counts the tree it built, as the step budget counts a tree
 (each node with its universe data), without charging the count, less
 the trees of the proofs it was given (each built and checked by its own
 builder) and of the outer pair's own two terms (which the lemma's
-statement counts); a certificate's tree is also compared with its size,
-which a reuse counts again. When the tree is larger, the import refuses
-the entry with the message `Lean Transport Check Charges: <builder>
+statement counts); a certificate's tree is also compared with its size.
+A reuse of a certificate pays that size again where the reuse happens,
+outside the builder that uses it: no check sees whether it does, and
+only the step pins of the tests catch a dropped repayment. When the
+tree is larger, the import refuses the entry with the message `Lean
+Transport Check Charges: <builder>
 built a proof of <n> nodes for <m> steps charged` (or `for <m> its
 size`). Off, no tree is counted. On, no step changes, but each check
 walks the tree built (a tree counted once in an entry is not walked

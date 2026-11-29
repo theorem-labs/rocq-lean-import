@@ -114,6 +114,13 @@ val size : t -> int -> Constr.t -> int option
     own universe data (the instance of a constant, inductive type, constructor, match or array, the levels of a
     sort), computed on the shared term, each node visited charged; [None] above [max_int]. *)
 
+val instance_size : UVars.Instance.t -> int
+(** The universe data of a node of that instance: its qualities and levels. *)
+
+val universe_data : Constr.t -> int
+(** The universe data a node holds itself, which [size] counts with the node: the instance of a constant,
+    inductive type, constructor, match or array ([instance_size]), the levels (and quality) of a sort. *)
+
 val closed : t -> int -> Constr.t -> bool
 
 val equal : t -> int -> Constr.t -> Constr.t -> bool

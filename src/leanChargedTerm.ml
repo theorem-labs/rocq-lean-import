@@ -295,18 +295,19 @@ let closed_leaf c =
 
 let is_leaf c = Constr.isRel c || closed_leaf c
 
+(* The universe data of a node of instance [u]: its qualities and levels. *)
+let instance_size u =
+  let q, l = UVars.Instance.length u in
+  q + l
+
 (* The universe data a node holds itself, which [Vars.subst_instance_constr] substitutes (theorem-labs/rocq at
    07e45e36, kernel/vars.ml): the instance of a constant, inductive type, constructor, match or array, and the
    levels (and quality) of a sort. *)
 let universe_data c =
-  let inst u =
-    let q, l = UVars.Instance.length u in
-    q + l
-  in
   match Constr.kind c with
   | Constr.Const (_, u) | Constr.Ind (_, u) | Constr.Construct (_, u) | Constr.Case (_, u, _, _, _, _, _)
   | Constr.Array (u, _, _, _) ->
-    inst u
+    instance_size u
   | Constr.Sort (Sorts.Type l) -> List.length (Univ.Universe.repr l)
   | Constr.Sort (Sorts.QSort (_, l)) -> 1 + List.length (Univ.Universe.repr l)
   | _ -> 0
@@ -479,8 +480,7 @@ let smart_map_ch ch f a =
 let instantiate ch depth u c =
   if UVars.Instance.is_empty u then c
   else begin
-    let q, l = UVars.Instance.length u in
-    pay ch (add_size (size ch depth c) (Some (q + l)));
+    pay ch (add_size (size ch depth c) (Some (instance_size u)));
     Vars.subst_instance_constr u c
   end
 
