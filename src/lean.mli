@@ -19,6 +19,12 @@ val check_ids : string -> unit
 val check_vectors : string -> unit
 (** [Lean Check Ids Vectors "<file>"]: [LeanIds.check_vectors] with the importer's bindings ([vector_binding]). *)
 
+val print_bindings : string option -> unit
+(** [Lean Print Bindings] and [Lean Print Bindings "<file>"] *)
+
+val check_bindings : string -> string list -> unit
+(** [Lean Check Bindings "<file>" "<vector file>" ...] *)
+
 val print_ids : string option -> unit
 (** [Lean Print Ids] and [Lean Print Ids "<file>"] *)
 

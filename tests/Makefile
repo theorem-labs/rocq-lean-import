@@ -25,7 +25,7 @@ EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bit
   transport_check transport_walk transport_work uint32_transport_ofnatlt uint32_transport_shiftleft univ_undeclared \
   utf8size_transport_one utf8size_transport_two \
   core ndjson_quot ids_injective ids_vectors ids_vectors_bound ids_red ids_red_value ids_red_type ids_red_form \
-  ids_range ids_range_text ids_print_bound \
+  ids_range ids_range_text ids_print_bound ids_bound \
   ids_taken ids_order_earlier ids_order_later ids_order_reload_a ids_order_reload_b ids_order_reload_c \
   ids_order_reload_d ids_order_reload_ab ids_order_reload_ba ids_order_reload_gh ids_order_reload_hg \
   ids_order_reload_hg2 ids_order_reload_e1 ids_order_reload_e2 ids_order_reload_e3 ids_order_reload_f \
