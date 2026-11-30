@@ -13,6 +13,9 @@ entry_memory_skip.log.out	+	Skipping: Error at line 2493 (for RLI434.boundedVal.
 entry_memory_skip.log.out	<=768	Memory limit of 1 GiB reached (Lean Entry Memory Limit); major heap at the entry's start:
 entry_memory_skip.log.out	+	Skipped 2
 entry_memory_skip.log.out	+	Done!
+# R2: the time to the stop and the compaction's time of an entry the limit stops.
+entry_memory_skip.log.out	+	line 2491: RLI434.boundedVal._proof_1, stopped 
+entry_memory_skip.log.out	+	line 2491: RLI434.boundedVal._proof_1, heap compacted in 
 entry_memory_skip.log.out	-	missing
 entry_memory_skip.log.out	-	not found
 entry_memory_skip.log.out	-	Unknown

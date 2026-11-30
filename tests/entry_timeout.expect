@@ -19,5 +19,13 @@ entry_timeout_skip.log.out	+	Timed out after 1 s (Lean Entry Timeout)
 entry_timeout_skip.log.out	+	Skipping: Error at line 2229 (for RLI434T.needs_slower)
 entry_timeout_skip.log.out	+	missing RLI434T.slower_sum
 entry_timeout_skip.log.out	+	Done!
+# R2: the time to the stop and the compaction's time of the entry the limit stops; none for line 2229, refused for a
+# missing constant.
+entry_timeout_skip.log.out	+	line 2218: RLI434T.slower_sum, stopped 
+entry_timeout_skip.log.out	+	line 2218: RLI434T.slower_sum, heap compacted in 
+entry_timeout_skip.log.out	-	line 2229: RLI434T.needs_slower, stopped
+# R2: none for an entry that imports: the five of entry_timeout_large, under a limit that does not stop them.
+entry_timeout_large.log.out	-	, stopped 
+entry_timeout_large.log.out	-	, heap compacted 
 entry_timeout_inductive.log.out	+	Error at line 2202 (for RLI434T.SlowBox)
 entry_timeout_inductive.log.out	+	Timed out after 1 s (Lean Entry Timeout)

@@ -3046,6 +3046,7 @@ let rec do_input state ~from ~until ch =
             | NdjsonParser pstate -> LeanParseNdjson.path pstate);
           (* freeze is actually pretty costly, so make sure we don't run it for non sideffect lines. *)
           let st = freeze () in
+          let started = Unix.gettimeofday () in
           (match add_entry_limited entry with
           | () ->
             incr lcnt;
@@ -3058,14 +3059,38 @@ let rec do_input state ~from ~until ch =
                declared refuses it like any other error (see Lean Error Mode
                in README.md). *)
             let e = Exninfo.capture e in
+            let stopped = Unix.gettimeofday () in
             let msg = refusal ~name:(N.pp (entry_name entry)) l e in
             unfreeze st;
             (* without this unfreeze, the global state.declared and the
                global env are out of sync *)
             (* An entry stopped by a limit can leave a large heap: compact it
                now that the entry's state is undone, so that the space it held
-               is given back before the next entry. *)
-            (match fst e with EntryTimedOut _ | EntryMemoryLimit _ -> Gc.compact () | _ -> ());
+               is given back before the next entry. The two lines around the
+               compaction give the time from the entry's start to its stop and
+               the time of the compaction, which comes after the stop (R2).
+               They read "line N: NAME, MSG": the ", ", not [line_msg]'s ": ",
+               keeps them apart from the transport pass's lines about the
+               entry, "line N: NAME: MSG". *)
+            (match fst e with
+            | EntryTimedOut _ | EntryMemoryLimit _ ->
+              let stop_line msg =
+                Feedback.msg_info
+                  Pp.(str "line " ++ int !lcnt ++ str ": " ++ N.pp (entry_name entry) ++ str ", " ++ msg)
+              in
+              let seconds t = Pp.str (Printf.sprintf "%.3f" t) in
+              let heap = heap_words () / words_per_mib in
+              stop_line
+                Pp.(
+                  str "stopped " ++ seconds (stopped -. started) ++ str " s after it started; heap " ++ int heap
+                  ++ str " MiB");
+              let before = Unix.gettimeofday () in
+              Gc.compact ();
+              stop_line
+                Pp.(
+                  str "heap compacted in " ++ seconds (Unix.gettimeofday () -. before) ++ str " s, to "
+                  ++ int (heap_words () / words_per_mib) ++ str " MiB")
+            | _ -> ());
             refuse state ~from ~until ch (fst e) msg)))
 
 (* The Error Mode's answer to the refusal [msg] of the current line, refused

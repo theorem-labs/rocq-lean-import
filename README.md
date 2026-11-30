@@ -1232,7 +1232,14 @@ After an entry is stopped by this limit or by `Lean Entry Timeout`, and what
 it had declared is undone, the importer compacts the heap (`Gc.compact`)
 before the next entry, so that the space of the stopped entry is given back
 and two stopped entries do not add up. On a large heap the compaction takes
-seconds or more.
+seconds or more. Before the compaction, and before the entry's refusal, the
+importer prints `line N: NAME, stopped S s after it started; heap H MiB`, with
+S the seconds from the entry's start to its stop and H the size of the major
+heap before the compaction. After the compaction, still before the refusal,
+it prints `line N: NAME, heap compacted in C s, to H MiB`, with C the seconds
+the compaction took and H the size of the major heap after it. A comma, not a
+colon, follows NAME in both lines, so that neither reads as a line of the
+transport pass about the entry (`line N: NAME: ...`).
 
 The value must be a positive number of GiB. `Unset Lean Entry Memory
 Limit.` removes the limit. A file that sets the option should first run
