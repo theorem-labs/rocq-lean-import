@@ -28,9 +28,9 @@ ids_inj_lean434_fin_values_ndjson.log.out	+	ids: 1404 objects, 1404 ids, none sh
 ids_inj_lean434_isvalidchar_ndjson.log.out	+	ids: 693 objects, 693 ids, none shared, 280 labels of Rocq's own free; fields: 9 by name, 0 by index
 ids_inj_lean434_legacy_deferred_4250_ndjson.log.out	+	ids: 70 objects, 70 ids, none shared, 56 labels of Rocq's own free; fields: 2 by name, 0 by index
 ids_inj_lean434_linear_ndjson.log.out	+	ids: 2714 objects, 2714 ids, none shared, 688 labels of Rocq's own free; fields: 30 by name, 0 by index
-ids_inj_lean434_litarith_ndjson.log.out	+	ids: 5751 objects, 5751 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
+ids_inj_lean434_litarith_ndjson.log.out	+	ids: 5771 objects, 5771 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
 ids_inj_lean434_litarith_absent_ndjson.log.out	+	ids: 5697 objects, 5697 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
-ids_inj_lean434_litarith_deep_ndjson.log.out	+	ids: 17201 objects, 17201 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
+ids_inj_lean434_litarith_deep_ndjson.log.out	+	ids: 29281 objects, 29281 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
 ids_inj_lean434_litarith_nobool_ndjson.log.out	+	ids: 5691 objects, 5691 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
 ids_inj_lean434_litarith_planted_ndjson.log.out	+	ids: 5691 objects, 5691 ids, none shared, 952 labels of Rocq's own free; fields: 39 by name, 0 by index
 ids_inj_lean434_memory_twice_ndjson.log.out	+	ids: 713 objects, 713 ids, none shared, 384 labels of Rocq's own free; fields: 17 by name, 0 by index

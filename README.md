@@ -1286,14 +1286,14 @@ pair inside it that needs more than what is left is declined, and no further pai
 and `Fin` places inside it are cast as elsewhere.
 
 The default is 400 000 steps: the largest need among the pairs that cast only above 200 000, measured on the test
-suite, the 14 corpus roots, the nine Decode closures and both corpus readings, is 338 928 steps (`RLI434L.chain_9` in
-`tests/litarith_budget.v`, in that file's order), a margin of 18.0 %. Not in that set: the rows written for the cap
+suite, the 14 corpus roots, the nine Decode closures and both corpus readings, is 342 529 steps (`RLI434L.chain_9` in
+`tests/litarith_budget.v`, in that file's order), a margin of 16.8 %. Not in that set: the rows written for the cap
 itself (the fixture `wait_cap` among them, which needs 395 932 to 442 012 steps, depending on the file's order, and
 is declined at the default in `tests/litarith_check.v`), and the
 pairs that get no lemma at any cap (in the corpus roots, pairs that end with nothing held at up to 451 847 steps).
-Step counts read Rocq ids through the hashes of the memos and tables, and the importer names those ids from the Lean
-names (see "Differences in name handling"), so a change of that naming re-pins them and the default is measured
-again.
+Step counts read Rocq ids through the hashes of the memos and tables, and the naming rule ("Rocq ids" above) fixes
+those ids as a function of the Lean name and instance, so a change of that rule re-pins them and the default is
+measured again.
 
 An importer without this option warns that it is unknown, an error under `Set Warnings "+unknown-option".`; a file
 that must also run on such an importer sets the option with `#[warnings="-unknown-option"] Set Lean Transport Pair

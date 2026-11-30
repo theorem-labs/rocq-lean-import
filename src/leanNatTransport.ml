@@ -1896,7 +1896,9 @@ let has_nat_from st bound depth c =
 (* The most charges of one outer pair's evaluation, both sides, every round and every nested evaluation
    together; more, and the pair gets no lemma while the pass goes on ([C.with_pair]). [Set Lean Transport Pair Cap
    N.] sets it, 0 and the negative values refused; unset, it is [default_pair_cap]. The needs the default was
-   measured against, and why it changes when they do: README, "Lean Transport Pair Cap". *)
+   measured against: README, "Lean Transport Pair Cap". Step counts read Rocq ids through the hashes of the memos and
+   tables, and the naming rule (README, "Rocq ids") fixes those ids as a function of the Lean name and instance, so
+   a change of that rule re-pins them and the default is measured again. *)
 let default_pair_cap = 400_000
 
 let pair_cap_option = ref None

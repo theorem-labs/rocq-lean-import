@@ -53,7 +53,7 @@ From LeanImport Require Import Lean.
      last): chain_8 (26524), -(4096 * 117349959766017) + 1 + ... + 1 with 8 additions against its literal at Int,
      9 replacement rounds, and chain_9 (26537), 9 additions and 10 rounds: at 200000 their pairs are declined (every
      term their proofs place is paid, gcurl-table-g-p.md), and the kernel's check of Lean's term then overflows the
-     stack or the limit, so the entries are skipped; at the default cap their pairs (294,500 and 338,928 steps in
+     stack or the limit, so the entries are skipped; at the default cap their pairs (297,999 and 342,529 steps in
      this file's order, chain_8 undone before chain_9) cast, so both run at the default cap, one after the other, each
      undone (litarith_budget_chain_8_d.log, litarith_budget_chain_9_d.log), the lines around them at 200000; chain_refused (26609), (if (0 : Int) ≤ 256 * 256 - 1 then 1 else 0, 65536 - 31) with the 256s
      written unary, a chain at the match of Decidable: a chain read at a match whose type has parameters is the
