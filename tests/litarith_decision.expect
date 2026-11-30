@@ -14,8 +14,7 @@ litarith_decision.log.out	+	line 2343: RLI434L.dec_t1_down: 1 argument(s) transp
 litarith_decision.log.out	+	line 2352: RLI434L.dec_t2_ud: 1 argument(s) transported (RLI434L_dec_t2_ud__nat_eq_4)
 litarith_decision.log.out	+	line 2360: RLI434L.dec_t2_rep: 1 argument(s) transported (RLI434L_dec_t2_rep__nat_eq_3)
 litarith_decision.log.out	+	line 2372: RLI434L.dec_t3: 1 argument(s) transported (RLI434L_dec_t3__nat_eq_4)
-litarith_decision.log.out	+	line 2386: RLI434L.dec_t4
-litarith_decision.log.out	-	RLI434L.dec_t4: 
+litarith_decision.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_5)
 litarith_decision.log.out	+	line 2396: RLI434L.dec_n_keys: 1 argument(s) transported (RLI434L_dec_n_keys__nat_eq_3)
 litarith_decision.log.out	+	line 2479: RLI434L.dec_lt_up: 1 argument(s) transported (RLI434L_dec_lt_up__nat_eq_5)
 litarith_decision.log.out	+	line 2494: RLI434L.dec_lt_down: 1 argument(s) transported (RLI434L_dec_lt_down__nat_eq_5)

@@ -10,6 +10,6 @@ Set Lean Transport Step Budget 1000000.
 Redirect "nat_transport_step_budget_zero.log" Fail Set Lean Transport Step Budget 0.
 Redirect "nat_transport_step_budget_negative.log" Fail Set Lean Transport Step Budget -1.
 
-(* Unset, the default (1,000,000) applies. *)
+(* Unset, the default (40,000,000) applies. *)
 Unset Lean Transport Step Budget.
 Redirect "nat_transport_step_budget_unset.log" Test Lean Transport Step Budget.

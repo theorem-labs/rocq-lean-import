@@ -25,11 +25,10 @@ From LeanImport Require Import Lean.
    sub-certificate's plus one, has cert_succ refused with certify_steps named), and chain_reset's pair casts at the
    default cap and its builders are checked (its decline at 200000 is tests/litarith_budget.v's row). The nest of
    tests/litarith_pair_cap.v (27788 to 27818): nest_two casts, its builders checked too.
-   The file runs at the default cap of the pair (README, "Lean Transport Pair Cap"): the pairs that cast only
-   above 200000 cast here, their builders checked (tidy_big, lbits_1023, lbits_1024, bud_total's 33, chain_8,
-   chain_9, mod_rem0), and nest_capped's outer pair, which ends with nothing held at that cap, shares its cap with
-   the pairs below it, the first of which is declined at what is left, so that its Nat place casts (README, "Lean
-   Transport Pair Cap").
+   The file runs at the default cap of the pair (36000000 steps; README, "Lean Transport Pair Cap"): the pairs that
+   cast only above 200000 cast here, their builders checked (tidy_big, lbits_1023, lbits_1024, bud_total's 33,
+   chain_8, chain_9, mod_rem0), and so do nested_cap, proof_size and wait_cap, whose pairs were declined at the cap of
+   400000; nest_capped's Nat place casts (its nest at the cap of 400000 is a row of tests/litarith_pair_cap.v).
    The held decisions' fixtures, after every line of litarith.ndjson, each export whole: dumps/lean434/decision.ndjson
    (tests/litarith_decision.v), dumps/lean434/combine.ndjson (tests/litarith_combine.v) and
    dumps/lean434/data.ndjson (tests/litarith_data.v): the rows that cast there cast here, every builder of a held

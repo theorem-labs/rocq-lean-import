@@ -57,7 +57,7 @@ litarith_budget_deep_at.log.out	+	line 65841: RLI434L.deep_at: 1 argument(s) tra
 litarith_budget_deep_at.log.out	-	the transport pass stops
 litarith_budget_deep_at.log.out	-	(for RLI434L.deep_at)
 litarith_budget_deep_at.log.out	+	Done!
-litarith_budget_deep_hi.log.out	+	line 85773: RLI434L.deep_hi: the transport pass stops: it needs more than 1000000 steps or a nesting deeper than 10000
+litarith_budget_deep_hi.log.out	+	line 85773: RLI434L.deep_hi: the transport pass stops: it needs more than 40000000 steps or a nesting deeper than 10000
 litarith_budget_deep_hi.log.out	-	argument(s) transported
 litarith_budget_deep_hi.log.out	+	Done!
 litarith_budget_deep_hi.log.out	-	Error at line

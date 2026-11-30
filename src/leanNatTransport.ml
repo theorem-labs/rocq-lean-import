@@ -97,8 +97,11 @@ let declare_positive_int_option ~key ~unit r =
 (* The budget charges the work of one part of an entry: the entry's own scans and walks are one part, and each
    argument the pass looks at is another. A reused certificate costs its full number of steps again: the kernel
    checks the expanded proof tree. All the parts of one entry together get [total_factor] times the budget.
-   [Set Lean Transport Step Budget N.] sets it (README, "Lean Transport Step Budget"). *)
-let default_budget = 1_000_000
+   [Set Lean Transport Step Budget N.] sets it, 0 and the negative values refused; unset, it is [default_budget]. The
+   needs the default was measured against, and what a limit that is reached costs: README, "Lean Transport Step
+   Budget". It is above [default_pair_cap] by more than an argument does beside its pair, so that a pair over the cap
+   is declined and its part does not stop the pass ([C.tick] tests the part first). *)
+let default_budget = 40_000_000
 
 let total_factor = 10
 
@@ -1928,7 +1931,7 @@ let has_nat_from st bound depth c =
    measured against: README, "Lean Transport Pair Cap". Step counts read Rocq ids through the hashes of the memos and
    tables, and the naming rule (README, "Rocq ids") fixes those ids as a function of the Lean name and instance, so
    a change of that rule re-pins them and the default is measured again. *)
-let default_pair_cap = 400_000
+let default_pair_cap = 36_000_000
 
 let pair_cap_option = ref None
 

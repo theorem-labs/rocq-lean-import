@@ -119,12 +119,13 @@ fin_transport_bitwise_ceiling.log.out	-	RLI434B.sub_65536:
 fin_transport_bitwise_ceiling.log.out	+	Skipping: Error at line 19343 (for RLI434B.div_65536)
 fin_transport_bitwise_ceiling.log.out	-	RLI434B.div_65536: 
 fin_transport_bitwise_ceiling.log.out	+	Skipping: Error at line 19545 (for RLI434B.shr_big)
-fin_transport_bitwise_ceiling.log.out	-	RLI434B.shr_big: 
+# At the 36,000,000 default cap shr_big's pair runs to the nesting limit of 10,000 (check_depth raises the same exception as the part budget, so the stop line prints the 40,000,000 default budget); the entry is still skipped at 30 s.
+fin_transport_bitwise_ceiling.log.out	+	line 19545: RLI434B.shr_big: the transport pass stops: it needs more than 40000000 steps or a nesting deeper than 10000
 fin_transport_bitwise_ceiling.log.out	-	the transport pass fails
 fin_transport_bitwise_ceiling.log.out	+	Done!
 fin_transport_bitwise_deep.log.out	+	line 49561: RLI434B.deep_lo: 1 argument(s) transported (RLI434B_deep_lo__nat_eq_1)
 fin_transport_bitwise_deep.log.out	+	line 49568: RLI434B.deep_at: 1 argument(s) transported (RLI434B_deep_at__nat_eq_1)
-fin_transport_bitwise_deep.log.out	+	line 49575: RLI434B.deep_hi: the transport pass stops: it needs more than 1000000 steps
+fin_transport_bitwise_deep.log.out	+	line 49575: RLI434B.deep_hi: the transport pass stops: it needs more than 40000000 steps
 fin_transport_bitwise_deep.log.out	-	RLI434B.deep_hi: 1 argument(s) transported
 fin_transport_bitwise_deep.log.out	-	(for RLI434B.deep_hi)
 fin_transport_bitwise_deep.log.out	+	line 29559: RLI434B.deepC_lo

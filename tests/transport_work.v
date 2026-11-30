@@ -41,7 +41,7 @@ Redirect "transport_work_endpoints_deps.log" Lean Import "../dumps/lean434/trans
 Set Lean Transport Step Budget 1987200.
 Redirect "transport_work_endpoints_endpoints.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 907 908.
 (* The new lemma's proof places both endpoints again (every term a proof places is paid, gcurl-table-g-p.md):
-   the argument part, 1,987,201, is above the default budget, so the cast is at that part. *)
+   the cast is pinned at the argument part, 1,987,201 (the row above stops at one less). *)
 Set Lean Transport Step Budget 1987201.
 Redirect "transport_work_endpoints.log" Lean Import "../dumps/lean434/transport_work.ndjson" 907 908.
 Unset Lean Transport Step Budget.
@@ -56,7 +56,7 @@ Check RLI434W_cache_hit.
 Redirect "transport_work_cache_miss_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 910 1017.
 Set Lean Transport Step Budget 2004535.
 Redirect "transport_work_cache_miss_cache.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 1017 1018.
-(* As endpoints: the argument part, 2,004,536, is above the default budget. *)
+(* As endpoints: the cast is pinned at the argument part, 2,004,536 (the row above stops at one less). *)
 Set Lean Transport Step Budget 2004536.
 Redirect "transport_work_cache_miss.log" Lean Import "../dumps/lean434/transport_work.ndjson" 1017 1018.
 Unset Lean Transport Step Budget.

@@ -680,4 +680,13 @@ def nk (_x _y : Nat × Nat) (n : Nat) : Nat := n
 def nk' (_x _y : Nat × Nat) (n : Nat) : Nat := n
 def nw (x : Nat × Nat) : Nat × Nat := x
 theorem nest_two (h : Q 65536 (nk (nw mk_wm) (nw mk_dp) 8)) : Q 65536 (nk' (nw mk_wm') (nw mk_dp') 8) := h
+-- The default limits' fixtures (tests/litarith_default_limits.v): a compact pair whose evaluation counts tens of
+-- millions of steps (two nested recursions of a and b steps, rz c to fine-tune the count, next to the held
+-- subtraction 65536 - 31). The definitions mk_lp_<n> := mk_lp a b c and the theorems that apply the knobs idl, idl2
+-- and idl3 to them are appended to litarith_cap.ndjson by script (Lean's own conversion of such a pair overflows its
+-- stack); the row of litarith_cap.ndjson in dumps/lean434/README.md gives a, b, c and the knobs.
+noncomputable def lp (a b : Nat) : Nat :=
+  Nat.rec (motive := fun _ => Nat) 1 (fun _ ih => Nat.rec (motive := fun _ => Nat) ih (fun _ ih2 => ih2) a) b
+def mk_lp' : List Nat := [1, 0, 65505]
+noncomputable def mk_lp (a b c : Nat) : List Nat := [lp a b, rz c, 65536 - 31]
 end RLI434L

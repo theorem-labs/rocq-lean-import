@@ -1,8 +1,8 @@
 From LeanImport Require Import Lean.
 
 (* Lean Transport Pair Cap (README): the cap of the steps of one outer pair of literal arithmetic, an option; its
-   default, 400000 steps; and the nest, an outer pair that was evaluated and got no lemma, whose cap the pairs below
-   it share (gc-table.md §2).
+   default, 36000000 steps (the rows of the default are tests/litarith_default_limits.v); and the nest, an outer
+   pair that was evaluated and got no lemma, whose cap the pairs below it share (gc-table.md §2).
    - The option's values: 1, 2, 1_000, 16 (0x10 and 0X10), max_int (4611686018427387903, and 0x3FFFFFFFFFFFFFFF) and
      max_int - 1 are read as the numbers they write; 0, -1, min_int (-4611686018427387904) and 0x0 are refused by the
      option, and so is 0x4000000000000000, which Rocq reads as min_int; "5" and no value are refused by Rocq; a
@@ -10,16 +10,17 @@ From LeanImport Require Import Lean.
      Fail does not catch on its own line, so it is loaded from tests/litarith_pair_cap_over.v under Fail Load. A
      refused write keeps the value, and Unset gives back the default. The values alternate, so that each Test reads
      another value than the one before.
-   - The limit and the default: P_D, RLI434L.cap_2424_3_9_0 (dumps/lean434/litarith_deep.ndjson line 107852), needs
-     exactly 400000 steps at its place below, and P_D1, RLI434L.cap_2424_0_10_0 (line 107878), 400001: the pair of
-     the chain of the E-cap rows of tests/litarith_budget.v, carried on to dl_2424 and dr_2424, behind the knobs idl,
-     idl2 and idl3 that adjust its count (dumps/lean434/README.md). P_D is declined at the caps 1 and 399999 and casts
-     at 400000, 400001 and the default; P_D1 casts at 400001 and max_int and is declined at the default; at max_int,
-     with a step budget one below P_D1's argument part (401636 steps), the part stops the pass before any cap. Each
-     import runs under Succeed, so that each sees the same state (an entry's count depends on the lemmas declared
-     before it), and each Set follows a cap under which the rows it governs read otherwise.
+   - The limit: P_D, RLI434L.cap_2424_3_9_0 (dumps/lean434/litarith_deep.ndjson line 107852), needs exactly 400000
+     steps at its place below, and P_D1, RLI434L.cap_2424_0_10_0 (line 107878), 400001: the pair of the chain of the
+     E-cap rows of tests/litarith_budget.v, carried on to dl_2424 and dr_2424, behind the knobs idl, idl2 and idl3
+     that adjust its count (dumps/lean434/README.md). P_D is declined at the caps 1 and 399999 and casts at 400000
+     and 400001; P_D1 casts at 400001 and max_int and is declined at 400000, which was the default before the cap of
+     36000000 and is a set cap here; at max_int, with a step budget one below P_D1's argument part (401636 steps),
+     the part stops the pass before any cap. Each import runs under Succeed, so that each sees the same state (an
+     entry's count depends on the lemmas declared before it), and each Set follows a cap under which the rows it
+     governs read otherwise.
    - The nest (README, "Lean Transport Pair Cap"): nest_capped (litarith.ndjson 26219, tests/litarith_budget.v), whose
-     outer pair ends with nothing held at the default: the first pair below it is declined at what is left of its
+     outer pair ends with nothing held at the cap of 400000, set for its row: the first pair below it is declined at what is left of its
      cap and no other is evaluated, so its Nat place casts; at 600000 the outer pair and the first pair below it end
      with nothing held and the second below is declined, pinned through the argument's part (616432 steps: one less
      stops the pass).
@@ -76,8 +77,7 @@ Redirect "litarith_pair_cap_d_lo.log" Succeed Lean Import "../dumps/lean434/lita
 Set Lean Transport Pair Cap 400001.
 Redirect "litarith_pair_cap_d_hi.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107852 107853.
 Redirect "litarith_pair_cap_d1_at.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
-Unset Lean Transport Pair Cap.
-Redirect "litarith_pair_cap_d.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107852 107853.
+Set Lean Transport Pair Cap 400000.
 Redirect "litarith_pair_cap_d1.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
 Set Lean Transport Pair Cap 4611686018427387903.
 Redirect "litarith_pair_cap_d1_max.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
@@ -91,6 +91,7 @@ Unset Lean Transport Pair Cap.
 Redirect "litarith_pair_cap_nest_defs.log" Lean Import "../dumps/lean434/litarith.ndjson" 25463 25662.
 Redirect "litarith_pair_cap_nest_defs_1.log" Lean Import "../dumps/lean434/litarith.ndjson" 26172 26219.
 Redirect "litarith_pair_cap_nest_defs_2.log" Lean Import "../dumps/lean434/litarith.ndjson" 27788 27818.
+Set Lean Transport Pair Cap 400000.
 Redirect "litarith_pair_cap_nest_capped.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26219 26220.
 Set Lean Transport Pair Cap 600000.
 Set Lean Transport Step Budget 616431.

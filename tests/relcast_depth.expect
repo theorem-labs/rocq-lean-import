@@ -23,7 +23,7 @@ relcast_rel_depth_9990.log.out	+	RLI434RD.rel_depth_9990: 0 argument(s) transpor
 relcast_rel_depth_9990.log.out	-	the relevant pass
 relcast_rel_depth_9990.log.out	-	Error at line
 relcast_rel_depth_9990.log.out	+	Done!
-relcast_rel_depth_9991.log.out	+	RLI434RD.rel_depth_9991: the relevant pass stops: it needs more than 1000000 steps or a nesting deeper than 10000; no relevant argument is cast
+relcast_rel_depth_9991.log.out	+	RLI434RD.rel_depth_9991: the relevant pass stops: it needs more than 40000000 steps or a nesting deeper than 10000; no relevant argument is cast
 relcast_rel_depth_9991.log.out	-	relevant argument(s) cast
 relcast_rel_depth_9991.log.out	-	the transport pass stops
 relcast_rel_depth_9991.log.out	-	Error at line

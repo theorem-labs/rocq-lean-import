@@ -5,7 +5,7 @@ From LeanImport Require Import Lean.
    arguments, each cast along its own lemma (README, "Transport of proof arguments across Nat literals"). Its
    transport pass needs 2,220,205 steps in all: 524,616 for its own scans and walks and 1,695,589 for the 128
    arguments it looks at, the largest of which needs 94,622 (from the pass's counters). Each
-   of these parts has the step budget, 1,000,000 by default, and the entry as a whole ten times that (README, "Lean
+   of these parts has the step budget, 40,000,000 by default, and the entry as a whole ten times that (README, "Lean
    Transport Step Budget"), so the pass completes.
    dumps/lean434/utf8size_two.ndjson is exported from Char.utf8Size_eq_two_iff alone (export line 11778). The src/
    of the fix's parent stops the pass at 1,000,000 steps for the whole entry and refuses the entry at the 120 s

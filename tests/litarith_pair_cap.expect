@@ -51,10 +51,6 @@ litarith_pair_cap_d_hi.log.out	+	line 107852: RLI434L.cap_2424_3_9_0: 1 argument
 litarith_pair_cap_d_hi.log.out	-	the transport pass stops
 litarith_pair_cap_d_hi.log.out	-	(for RLI434L.cap_2424_3_9_0)
 litarith_pair_cap_d_hi.log.out	+	Done!
-litarith_pair_cap_d.log.out	+	line 107852: RLI434L.cap_2424_3_9_0: 1 argument(s) transported (
-litarith_pair_cap_d.log.out	-	the transport pass stops
-litarith_pair_cap_d.log.out	-	(for RLI434L.cap_2424_3_9_0)
-litarith_pair_cap_d.log.out	+	Done!
 litarith_pair_cap_d1_at.log.out	+	line 107878: RLI434L.cap_2424_0_10_0: 1 argument(s) transported (
 litarith_pair_cap_d1_at.log.out	-	the transport pass stops
 litarith_pair_cap_d1_at.log.out	-	(for RLI434L.cap_2424_0_10_0)
