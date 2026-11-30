@@ -54,7 +54,8 @@ EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_
   ids_order_reload_wlr ids_order_reload_wlrn ids_order_reload_wlrl ids_order_reload_wlrln ids_order_wl2 \
   ids_order_wl2n ids_order_saved_wf ids_order_saved_wfn ids_order_reload_wf ids_order_reload_wfn \
   ids_order_saved_wup ids_order_saved_wupn ids_order_reload_wup ids_order_reload_wupn ids_order_saved_wfu \
-  ids_order_saved_wfun ids_order_reload_wfu ids_order_reload_wfun
+  ids_order_saved_wfun ids_order_reload_wfu ids_order_reload_wfun ids_print_proj_gap ids_order_saved_z \
+  ids_order_reload_zh
 # The tests of the list $(1) that this make's goals build: all of them for the goal all or for no goal, else
 # those a goal names as <test>.vo. EXPECTS and ROCQCHKS share it.
 goal_tests = $(if $(or $(filter all,$(MAKECMDGOALS)),$(if $(MAKECMDGOALS),,all)),\

@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_z.log.out	-	Error at line
+ids_order_saved_z.log.out	-	(field)
+ids_order_saved_z_map.log.out	+	["RLIN","Wk"]	0	-	RLIN_Wk	Test.ids_order_saved_z.RLIN_Wk
+ids_order_saved_z_map.log.out	-	proj:
