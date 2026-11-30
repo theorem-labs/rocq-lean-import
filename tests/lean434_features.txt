@@ -51,4 +51,4 @@ tests/bvfin_overflow.v	bvfin-lemma-overflow	option:Lean Entry Timeout	RLI434U8.l
 tests/rocqchk_literal.v	rocqchk-nat-literal-2pow62	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
 tests/rocqchk_literal_over.v	rocqchk-nat-literal-2pow62-plus1	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
 tests/rocqchk_literal_text.v	rocqchk-text-literal-unused	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
-tests/ids_red.v	lean-ids-injective	RLIN_A__b__s4s1s2l	-	fixed	e56edeb380554712e8766ba787c8b31ebbee4af1 2d85e1e4558116dc5daa6cadafd15696b68dda43	-
+tests/ids_red.v	lean-ids-injective	RLIN_A__b__s4s1s2l	-	fixed	c49f56bfa3c0700d22f7180d5544dc30b628b693 04b39da9a2de2c39b7c3bd6ee6aac8598d3656f2	-
