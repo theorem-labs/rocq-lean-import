@@ -1043,9 +1043,9 @@ evaluation and the tree size of every term its proof places, at each place, coun
 is declined: it gets no lemma, no pair inside it is evaluated, its steps stay charged to the argument's part, and the
 pass goes on with the other places. 0 and negative values are refused (`Lean Transport Pair Cap must be a positive
 number of steps, not N.`). A decimal number above OCaml's `max_int` (2^62 - 1 on 64-bit systems) is refused by
-Rocq's numeral reader before the option sees it (`This number is too large.`); a hexadecimal one up to 2^63 - 1 is
-not: it wraps (`0x4000000000000000` is read as -4611686018427387904) and the option refuses it as a negative value;
-from 2^63 on, the reader refuses it too. `Unset`
+Rocq's numeral reader before the option sees it (`This number is too large.`); a hexadecimal one above it, up to
+2^63 - 1, is not: it wraps (`0x4000000000000000` is read as -4611686018427387904) and the option refuses it as a
+negative value; from 2^63 on, the reader refuses it too. `Unset`
 restores the default. A pair's steps are also charged to its part and to the entry's total, so a cap at or above
 `Lean Transport Step Budget` declines no pair: the part stops the pass first.
 
@@ -1059,7 +1059,8 @@ and `Fin` places inside it are cast as elsewhere.
 The default is 400 000 steps: the largest need among the pairs that cast only above 200 000, measured on the test
 suite, the 14 corpus roots, the nine Decode closures and both corpus readings, is 338 928 steps (`RLI434L.chain_9` in
 `tests/litarith_budget.v`, in that file's order), a margin of 18.0 %. Not in that set: the rows written for the cap
-itself (the fixture `wait_cap` among them, which needs up to 442 012 steps and is declined at the default), and the
+itself (the fixture `wait_cap` among them, which needs 395 932 to 442 012 steps, depending on the file's order, and
+is declined at the default in `tests/litarith_check.v`), and the
 pairs that get no lemma at any cap (in the corpus roots, pairs that end with nothing held at up to 451 847 steps).
 Step counts read Rocq ids through the hashes of the memos and tables, and the importer names those ids from the Lean
 names (see "Differences in name handling"), so a change of that naming re-pins them and the default is measured

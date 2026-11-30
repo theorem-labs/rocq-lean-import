@@ -68,7 +68,6 @@ type t = {
   mutable steps : int;  (** the steps left to the current part *)
   mutable total : int;  (** the steps left to all the parts of the entry together *)
   mutable pair : int;  (** the steps left to the current pair of literal arithmetic, [max_int] outside one *)
-  mutable in_pair : bool;  (** whether a pair runs *)
   sizes : int option memo;  (** [size] *)
   free : int memo;  (** [free] *)
   normal : Constr.t memo;  (** [nf_beta] *)
@@ -87,9 +86,9 @@ val pay : t -> int option -> unit
     is left is accepted. *)
 
 val with_pair : t -> int -> (unit -> 'a) -> 'a option
-(** [with_pair ch cap f]: [f ()], whose charges are at most [cap] when no pair runs ([None] when they would be
-    more), its result when one runs (the pair's counter counts them with the running pair's). The counter is
-    [max_int] again once [f] returns or raises; any exception but [Out_of_pair] is raised again. *)
+(** [with_pair ch cap f] starts a pair of literal arithmetic and runs [f ()] in it: its charges, nested
+    evaluations included, are at most [cap] ([None] when they would be more). It is called outside any pair. The
+    counter is [max_int] again once [f] returns or raises; any exception but [Out_of_pair] is raised again. *)
 
 type 'a lookup = Hit of 'a | Miss of int  (** [Miss] carries the slot of the term missed *)
 

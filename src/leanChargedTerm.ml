@@ -178,14 +178,13 @@ type t = {
   mutable steps : int;
   mutable total : int;
   mutable pair : int;
-  mutable in_pair : bool;
   sizes : int option memo;
   free : int memo;
   normal : Constr.t memo;
 }
 
 let create genv ~steps ~total =
-  { genv; steps; total; pair = max_int; in_pair = false; sizes = memo (); free = memo (); normal = memo () }
+  { genv; steps; total; pair = max_int; sizes = memo (); free = memo (); normal = memo () }
 
 (* The part, the total and the pair's counter are at most [max_int] and nonnegative before (outside a pair the
    counter is [max_int] less the charges since the last pair, which the total bounds), so no subtraction can
@@ -201,29 +200,22 @@ let tick ch n =
 
 let pay ch = function None -> raise Out_of_budget | Some n -> tick ch n
 
-(* The one handler of the pair's cap: inside a pair [f ()] runs as it is (a nested evaluation counts with the
-   outer pair); else the pair starts with [cap] steps, and ends, on [f]'s result or on any exception, with the
-   counter back at [max_int]; [Out_of_pair] gives [None], any other exception is raised again. *)
+(* The one handler of the pair's cap: it starts a pair of [cap] steps, which [f] runs in (a nested evaluation
+   inside [f] counts with it), and ends it, on [f]'s result or on any exception, with the counter back at
+   [max_int]; [Out_of_pair] gives [None], any other exception is raised again. *)
 let with_pair ch cap f =
-  if ch.in_pair then Some (f ())
-  else begin
-    ch.in_pair <- true;
-    ch.pair <- cap;
-    match f () with
-    | r ->
-      ch.pair <- max_int;
-      ch.in_pair <- false;
-      Some r
-    | exception Out_of_pair ->
-      ch.pair <- max_int;
-      ch.in_pair <- false;
-      None
-    | exception e ->
-      let e = Exninfo.capture e in
-      ch.pair <- max_int;
-      ch.in_pair <- false;
-      Exninfo.iraise e
-  end
+  ch.pair <- cap;
+  match f () with
+  | r ->
+    ch.pair <- max_int;
+    Some r
+  | exception Out_of_pair ->
+    ch.pair <- max_int;
+    None
+  | exception e ->
+    let e = Exninfo.capture e in
+    ch.pair <- max_int;
+    Exninfo.iraise e
 
 (* A read of [m] at [c]: [Hit] with the slot's result when the slot holds that very term, else [Miss] with the slot,
    which the write of the result takes, so that a miss hashes [c] once. *)
