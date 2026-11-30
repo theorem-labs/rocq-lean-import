@@ -6,29 +6,30 @@ From LeanImport Require Import Lean.
    for each of three rows R, a function RLI434D1.take_R of a Nat and 14 proofs of c11 = y_j (c11 is 8 ^ 4 = 4096,
    each y_j a sum of two literals that no other place of the file has) and an entry
      RLI434D1.R : Nat := RLI434D1.take_R t (Eq.refl c11) ... (Eq.refl c11)
-  (export lines 1145, 1266 and 1389). The pass gives each argument a lemma c11 = y_j, at 464,000 to 476,000 steps an
-  argument (every term a proof places is paid, gcurl-table-g-p.md), and each entry's own part takes about 58,400
-  steps. N below (668,358) is the least N at which at fits (its 6,683,578 steps in all over ten): every part of
-  these three entries stays below N, and in all under needs 6,599,933 steps and at 6,683,578 (10 N - 2), while
-  over needs more than 10 N (6,701,660); the same import at N - 1 and N + 1 (rolled back, Succeed)
+  (export lines 1145, 1266 and 1389). The pass gives each argument a lemma c11 = y_j, at 489,000 to 492,000 steps an
+  argument (every term a proof places is paid, gcurl-table-g-p.md, and every term a cast places, gbv-table.md), and
+  each entry's own part takes about 58,400 steps. N below (691,336) is the least N at which at fits (its 6,913,360
+  steps in all over ten): every part of these three entries stays below N, and in all under needs 6,829,715 steps and
+  at 6,913,360 (10 N), while over needs more than 10 N (6,931,442); the same import at N - 1 and N + 1 (rolled back,
+  Succeed)
   stops for at's total too at N - 1 and is as at N at N + 1. (r7's numbers here, 665,314 and 712,228, were one step
   below what the counters count, 665,315 and 712,229; these are the counters'.): the pass transports the
   arguments of under and at, and stops at over, whose own value the kernel then accepts. The functions take_R are
-  one part each, their own walk, of 58,441 to 58,780 steps (each walks its fourteen literals near 4096, each a
+  one part each, their own walk, of 58,442 to 58,781 steps (each walks its fourteen literals near 4096, each a
   chain of Nat_succ, once): the lines before under are imported at take_under's part - 1
-  (58,440), so that the pass stops at take_under, and its value, which has nothing to transport, is Lean's as
+  (58,441), so that the pass stops at take_under, and its value, which has nothing to transport, is Lean's as
   before. An importer without the option fails at the first Set below. tests/nat_transport_total.expect checks
   the logs. *)
 Set Warnings "+unknown-option".
-Set Lean Transport Step Budget 58440.
+Set Lean Transport Step Budget 58441.
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 60.
 Redirect "nat_transport_total_take.log" Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1 1145.
-Set Lean Transport Step Budget 668357.
+Set Lean Transport Step Budget 691335.
 Redirect "nat_transport_total_lo.log" Succeed Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1145.
-Set Lean Transport Step Budget 668359.
+Set Lean Transport Step Budget 691337.
 Redirect "nat_transport_total_hi.log" Succeed Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1145.
-Set Lean Transport Step Budget 668358.
+Set Lean Transport Step Budget 691336.
 Redirect "nat_transport_total.log" Lean Import "../dumps/lean434/nat_budget_total.ndjson" 1145.
 
 Check RLI434D1_under__nat_eq_14.

@@ -55,7 +55,9 @@ From LeanImport Require Import Lean.
    - stop_opaque (9733): both sides reduce to the same opaque definition, which the importer declares with its value:
      head reduction unfolds it, and the two sides reach the same Fin value term;
    - mod_zero (9884): d's value is 127 % 0: a divisor of zero;
-   - mod_novalue (9916): d's value is 127 % (1000 - 1): a divisor the pass does not compute;
+   - mod_novalue (9916): d's value is 127 % (1000 - 1): a divisor of no form of value, which the Fin case reads as
+     the other operands are (999, below 65536: gbv-table.md), so a lemma (before gbv-table.md, no value and no
+     lemma); bvfin.ndjson's mod_novalue_big (tests/bvfin_transport.v) keeps a divisor of no value (70000);
    The src/ of the fix's parent has no Fin case and refuses cast_127 at the 10 s limit (ci/build-9.2-cut.sh
    --revert-fix). tests/fin_transport_shape.expect checks the log. *)
 Set Warnings "+unknown-option".
@@ -103,7 +105,7 @@ Check RLI434SW_ordinary.
 
 (* W03b: charge a polymorphic body before instantiating it on the Fin head path. *)
 Redirect "fin_transport_shape_poly_body_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8486 8862.
-Set Lean Transport Step Budget 4257.
+Set Lean Transport Step Budget 5636.
 Redirect "fin_transport_shape_poly_body_precharge.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8862 8863.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_poly_body.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8862 8863.
@@ -112,7 +114,7 @@ Check RLI434SW_poly_body.
 (* W09a: cast the side closed by the inner lambda. Decline the open side
    under the forall, whose application on its own does not bind x. *)
 Redirect "fin_transport_shape_binder_depth_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8863 8969.
-Set Lean Transport Step Budget 2411.
+Set Lean Transport Step Budget 3758.
 Redirect "fin_transport_shape_binder_depth_closed.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8969 8970.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_binder_depth.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 8969 8970.
@@ -135,7 +137,7 @@ Check RLI434SW_parameters_differ.
 
 (* W10a: beta duplication must pay before copying. *)
 Redirect "fin_transport_shape_beta_subst_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9085 9428.
-Set Lean Transport Step Budget 56074.
+Set Lean Transport Step Budget 57454.
 Redirect "fin_transport_shape_beta_subst_beta.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9428 9429.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_beta_subst.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9428 9429.
@@ -143,7 +145,7 @@ Check RLI434SW_beta_subst.
 
 (* W10a: let duplication must pay before copying. *)
 Redirect "fin_transport_shape_let_subst_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9429 9441.
-Set Lean Transport Step Budget 56070.
+Set Lean Transport Step Budget 57450.
 Redirect "fin_transport_shape_let_subst_zeta.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9441 9442.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_let_subst.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9441 9442.
@@ -153,7 +155,7 @@ Check RLI434SW_let_subst.
    part of the entry (the other Fin hole's argument), below the wide pair's argument part under the measured
    mutant that checks the 64-step limit only after all of wideA's binders are substituted. *)
 Redirect "fin_transport_shape_early_cap_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9442 9824.
-Set Lean Transport Step Budget 6229.
+Set Lean Transport Step Budget 10045.
 Redirect "fin_transport_shape_early_cap.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
 Check RLI434SW_early_cap.
 Unset Lean Transport Step Budget.
@@ -161,7 +163,7 @@ Unset Lean Transport Step Budget.
 (* W10d: charge each wide application copy, including when flattening the new head; one stop case for both
    copies. *)
 Redirect "fin_transport_shape_flatten_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9825 9955.
-Set Lean Transport Step Budget 2654.
+Set Lean Transport Step Budget 4034.
 Redirect "fin_transport_shape_flatten_stop.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9955 9956.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_flatten.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9955 9956.
@@ -186,11 +188,11 @@ Check RLI434SW_head_overflow.
 Unset Lean Transport Step Budget.
 
 (* W14b: the long Fin head in the expected type of an argument: that argument's gate is the first to read the
-   head, and peels its product chain in the argument's own part, the entry's largest part (3,002 steps; the own
+   head, and peels its product chain in the argument's own part, the entry's largest part (4,741 steps; the own
    part 393; counters of this file). The stop case is one step below that
    part; Lean's value then goes to the kernel, whose conversion of the UInt32 values outlasts the 20 s limit. *)
 Redirect "fin_transport_shape_product_peel_arg_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 10300 10327.
-Set Lean Transport Step Budget 3001.
+Set Lean Transport Step Budget 4740.
 Redirect "fin_transport_shape_product_peel_arg_peel.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 10327 10328.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_product_peel_arg.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 10327 10328.

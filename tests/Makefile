@@ -9,7 +9,8 @@ DUMPS := ../dumps
 # A test whose Redirect logs nothing checks has no .expect: for example path_deferred_saved.v, the library
 # tests/path_deferred_reload.v loads, lean434_stack.v, whose log only ci/build-9.2-cut.sh --revert-fix reads, and
 # the tests of the base.
-EXPECT_TESTS := entry_memory entry_timeout entry_timeout_parse fin_transport_bitwise fin_transport_bitwise_absent \
+EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_memory entry_timeout entry_timeout_parse \
+  fin_transport_bitwise fin_transport_bitwise_absent \
   fin_transport_budget_name \
   fin_transport_ceiling fin_transport_charge fin_transport_lemma_refused fin_transport_nest fin_transport_refused \
   fin_transport_shape fin_transport_share \

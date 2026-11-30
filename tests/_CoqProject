@@ -80,6 +80,10 @@ relcast_absent.v
 relcast_refused.v
 relcast_lemma.v
 relcast_depth.v
+bvfin_transport.v
+bvfin_planted.v
+bvfin_budget.v
+bvfin_overflow.v
 entry_timeout.v
 entry_timeout_parse.v
 parse_untagged.v

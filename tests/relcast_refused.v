@@ -30,10 +30,14 @@ Redirect "relcast_after_refused.log" Lean Import "../dumps/lean434/relcast_refus
 
 (* F-cache-later: theorem_closed, rel_total_hi discarded by its total, then cache_after at the head's part. *)
 Redirect "relcast_refused_theorem.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 15434 15435.
-Set Lean Transport Step Budget 160000.
+Set Lean Transport Step Budget 299999.
+Redirect "relcast_refused_total_lo.log" Succeed Lean Import "../dumps/lean434/relcast_refused.ndjson" 16169 16170.
+Set Lean Transport Step Budget 300001.
+Redirect "relcast_refused_total_hi.log" Succeed Lean Import "../dumps/lean434/relcast_refused.ndjson" 16169 16170.
+Set Lean Transport Step Budget 300000.
 Redirect "relcast_refused_total.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16169 16170.
 Unset Lean Transport Step Budget.
-Set Lean Transport Step Budget 149686.
+Set Lean Transport Step Budget 239790.
 Redirect "relcast_refused_cache_head.log" Succeed Lean Import "../dumps/lean434/relcast_refused.ndjson" 16212 16213.
 Unset Lean Transport Step Budget.
 Redirect "relcast_refused_cache.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16212 16213.

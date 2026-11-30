@@ -12,13 +12,13 @@ From LeanImport Require Import Lean.
      every place and stops at the entry's own part (more than 1000000 steps); the kernel's check of Lean's value
      then outlasts the limit.
    - walk_limit (line 796): the same with 160 times each: its own part, the walk's, needs 16,839 steps, its argument
-     6,095 (the lemma of walk_lits read from the cache). At 16,838 the pass stops at the entry's own part; at
+     8,493 (the lemma of walk_lits read from the cache). At 16,838 the pass stops at the entry's own part; at
      16,839 it casts.
    - walk_open (line 1403): l holds x under 600 Nat.succ, a run of Nat_succ that is no literal (its base is the
-     entry's variable x), walked in one loop: the entry's own part needs 2,818 steps, its argument 6,095 (the lemma of
-     walk_lits read from the cache, as for walk_limit). At 6,094 the pass stops at the argument, at 6,095 and at the
+     entry's variable x), walked in one loop: the entry's own part needs 2,818 steps, its argument 8,493 (the lemma of
+     walk_lits read from the cache, as for walk_limit). At 8,492 the pass stops at the argument, at 8,493 and at the
      default it casts; a walk that asked each suffix of the run whether it is a literal would pay a step per level of
-     each suffix, and stop at 6,095. At the src/ of the fix's parent walk_lits stops first, so walk_open's argument
+     each suffix, and stop at 8,493. At the src/ of the fix's parent walk_lits stops first, so walk_open's argument
      finds no cached lemma and needs more: its red there is walk_lits's, not its own.
    - walk_rebuild (line 1464, after kf at line 1413): its value is (fun _ : Nat => True.intro) applied to kf 0 h under
      20 Nat.succ, kf's second argument expected at 2 ^ 40 = 2 ^ 40: the cast is in the base of a run of Nat_succ
@@ -27,7 +27,7 @@ From LeanImport Require Import Lean.
      outlasts the limit.
    - walk_evict (line 1602): l holds 1000 to 1016 in turn, then 1001 to 1016 twice: 17 literals of 16 levels or
      more, so that the walk drops 1000, the least recently met, from the 16 it keeps, and then finds each of
-     1001 to 1016 among them. Its own part, the walk's, needs 21,473 steps, its argument 6,095 (the cached lemma): at
+     1001 to 1016 among them. Its own part, the walk's, needs 21,473 steps, its argument 8,493 (the cached lemma): at
      21,472 the pass stops at the entry's own part, at 21,473 it casts. A walk that kept no new literal once 16 are
      kept, or put the new one in place of the most recent, walks 1016 or 1015 again in each round, and stops at
      21,473.
@@ -43,9 +43,9 @@ Set Lean Transport Step Budget 16838.
 Redirect "transport_walk_limit_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
 Set Lean Transport Step Budget 16839.
 Redirect "transport_walk_limit_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
-Set Lean Transport Step Budget 6094.
+Set Lean Transport Step Budget 8492.
 Redirect "transport_walk_open_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
-Set Lean Transport Step Budget 6095.
+Set Lean Transport Step Budget 8493.
 Redirect "transport_walk_open_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
 Unset Lean Transport Step Budget.
 Redirect "transport_walk_open.log" Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
