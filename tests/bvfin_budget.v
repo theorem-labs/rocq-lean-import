@@ -11,8 +11,10 @@ From LeanImport Require Import Lean.
      P' + 1 and the default. A stop line does not say where in the part the pass stopped, so no row isolates
      fin_hole's charge from the cast's; both rows move when either does (mutants gbv-read-free and the f7 ones).
    - BV-total: tot12 (21727), twelve proof arguments, one Fin cast each (k = 1 to 12, twelve lemmas), the entry's
-     total T = 476,007 steps, its largest part 29,205: at N = 47601 (10 N >= T > 10 (N - 1)) the twelve cast, at N - 1 the
-     pass stops for the total, at N + 1 and the default the twelve cast.
+     total T = 476,017 steps, its largest part 29,205: at N = 47602 (10 N >= T > 10 (N - 1)) the twelve cast, at N - 1 the
+     pass stops for the total, at N + 1 and the default the twelve cast (T was 476,007 and N 47601 before the held
+     decisions of literal arithmetic, whose setup reads Lean's Decidable and False at 10 more steps of the entry's
+     own part).
    The kernel's check of Lean's value after a stop outlasts the 20 s limit at width 32. tests/bvfin_budget.expect
    checks the logs. *)
 Set Warnings "+unknown-option".
@@ -37,11 +39,11 @@ Set Lean Transport Step Budget 19361.
 Redirect "bvfin_budget_hole_over.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
 Unset Lean Transport Step Budget.
 Redirect "bvfin_budget_hole.log" Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
-Set Lean Transport Step Budget 47600.
-Redirect "bvfin_budget_total_stop.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
 Set Lean Transport Step Budget 47601.
-Redirect "bvfin_budget_total_part.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
+Redirect "bvfin_budget_total_stop.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
 Set Lean Transport Step Budget 47602.
+Redirect "bvfin_budget_total_part.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
+Set Lean Transport Step Budget 47603.
 Redirect "bvfin_budget_total_over.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
 Unset Lean Transport Step Budget.
 Redirect "bvfin_budget_total.log" Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.

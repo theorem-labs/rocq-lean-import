@@ -1,0 +1,8 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_combine_taken_lib.log.out	+	Done!
+litarith_combine_taken_lib.log.out	-	Error at line
+litarith_combine_taken.log.out	+	line 2232: RLI434CB.comb_min_false: the generated lemma RLI434CB_comb_min_false__nat_eq_3 is refused: its Rocq id is already declared in this module
+litarith_combine_taken.log.out	-	argument(s) transported
+litarith_combine_taken.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_taken.log.out	-	Error at line
+litarith_combine_taken.log.out	+	Done!

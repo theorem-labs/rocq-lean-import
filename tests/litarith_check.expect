@@ -69,3 +69,36 @@ litarith_check_r.log.out	-	(for RLI434L.chain_reset)
 litarith_check_r.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (
 litarith_check_r.log.out	-	(for RLI434L.nest_two)
 litarith_check_r.log.out	+	Done!
+litarith_check_decision.log.out	-	Lean Transport Check Charges
+litarith_check_decision.log.out	+	line 2159: RLI434L.gate_dec: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2164: RLI434L.gate_dec_sym: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2330: RLI434L.dec_t1_up: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2343: RLI434L.dec_t1_down: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2352: RLI434L.dec_t2_ud: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2360: RLI434L.dec_t2_rep: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2372: RLI434L.dec_t3: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2396: RLI434L.dec_n_keys: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2479: RLI434L.dec_lt_up: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2494: RLI434L.dec_lt_down: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 5808: RLI434L.dec_hold_65536: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 5821: RLI434L.dec_hold_65537: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 6021: RLI434L.dec_inst: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 6077: RLI434L.dec_twice: 1 argument(s) transported (
+litarith_check_decision.log.out	-	Error at line
+litarith_check_decision.log.out	+	Done!
+litarith_check_combine.log.out	-	Lean Transport Check Charges
+litarith_check_combine.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2242: RLI434CB.comb_min_true: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2258: RLI434CB.comb_max_true: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2267: RLI434CB.comb_both: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2469: RLI434CB.min_65536: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2482: RLI434CB.min_65537: 1 argument(s) transported (
+litarith_check_combine.log.out	-	Error at line
+litarith_check_combine.log.out	+	Done!
+litarith_check_data.log.out	-	Lean Transport Check Charges
+litarith_check_data.log.out	+	line 1909: RLI434D.data_ok._proof_1: 1 argument(s) transported (
+litarith_check_data.log.out	+	line 1966: RLI434D.prop_ok: 1 argument(s) transported (
+litarith_check_data.log.out	+	line 2010: RLI434D.prop_pair: 2 argument(s) transported (
+litarith_check_data.log.out	+	line 2063: RLI434D.two_args: 4 argument(s) transported (
+litarith_check_data.log.out	-	Error at line
+litarith_check_data.log.out	+	Done!

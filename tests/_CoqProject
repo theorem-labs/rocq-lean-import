@@ -74,6 +74,11 @@ litarith_nobool.v
 litarith_chain.v
 litarith_check.v
 litarith_pair_cap.v
+litarith_decision.v
+litarith_combine.v
+litarith_combine_taken.v
+litarith_data.v
+litarith_data_taken.v
 transport_work.v
 transport_check.v
 transport_walk.v

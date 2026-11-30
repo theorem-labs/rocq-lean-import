@@ -818,7 +818,27 @@ What it changes:
   for `%`, the certificates above for `+`, `*` and `^`, and Lean's
   `decide_eq_true` for a `decide`, from a proof of `p`: `a ∣ b` by its
   witness, `≤` and `=` at `Nat` by the certificates, `=` at another data
-  type by the same evaluation, and Lean's `Int.NonNeg`. When the two
+  type by the same evaluation, and Lean's `Int.NonNeg`. A `match` on
+  Lean's `Decidable p` whose scrutinee waits through such a chain (an
+  `if` or a `decide` on large `Int` values computed behind definitions,
+  as in Lean's `max`) is a held decision: the scrutinee stays as written,
+  and the next round puts `isTrue p h` or `isFalse p h` in its place, by
+  a lemma that matches on the scrutinee. When `p` reduces to Lean's
+  `Int.NonNeg w`, `h` comes from a nested evaluation of `w`
+  (`Int.ofNat k`: `p` holds; `Int.negSucc m`: it does not); when `p`
+  reduces to `=`, `p` is proved as for a `decide`. The nested proof of
+  `w`'s value, and a proof of `=` at a data type other than `Nat`, is
+  placed as a lemma `<entry>__nat_eq_<k>` of its own (at `Nat` the
+  certificate's lemma is one already), reused for the same two terms
+  later in the file, so that a proof nested in another is not copied
+  into each place of it. A held decision is the one `match` with
+  parameters that a chain may wait through, and only so, and only in an entry whose declared type is a
+  proposition (a proof argument of data is not cast): one whose
+  proof is not such a lemma (none generated, or a `p` that reduces to
+  neither `Int.NonNeg` nor `=`), or that no rule proves, gives the pair
+  no lemma, as the `match` does without it. A `match` whose `p` itself
+  holds an operation the pass would hold (`if ((70000 * 2 : Nat) : Int)
+  ≤ b`) is no held decision: the pair gets no lemma, as without it. When the two
   normal forms are the same value, the lemma `<entry>__nat_eq_<k> : a =
   d` at their type is proved through `sprop_transport_any` and the
   argument cast along it (omega's `tidyConstraint` on `Int` literals near
@@ -830,7 +850,8 @@ What it changes:
   directly or through other matches, fixpoints or projections that wait on
   it, after the last of 16 rounds of
   replacement, at such a chain under a `match` whose type has parameters
-  (an `if`, an `Option`), when an operation has an operand of no value
+  (an `Option`, or an `if` or a `decide` that is no held decision),
+  when an operation has an operand of no value
   that does not wait or a value of more than 1024 bits, at a closed
   `Nat.mod` with a value that the evaluation did not hold where it
   evaluates (in a parameter, a type or a proof of a normal form), however
@@ -849,7 +870,11 @@ What it changes:
   of one function and values share a representative only when their form and
   operands are the same term or unfold to the same literal, so the kernel
   never converts `2^32` with `4294967296`; a small operation (below 65536)
-  in a parameter, proof or type is not held.
+  in a parameter, proof or type is not held. An argument whose expected
+  type is `decide p inst = b` or `b = decide p inst` for a constructor
+  `b` (the proposition of Lean's `of_decide_eq_true`) is looked at even
+  when it holds no large literal: its computation may be all behind
+  definitions.
 
 What it does not change: an entry's declared type (its statement); the relevant (data) arguments of a data
 definition, and of a proposition entry except at the places described above, so that Lean's `rfl` lemmas about data
@@ -871,7 +896,8 @@ operations and large literals in the entry and the types of the
 constants it names decides which entries are looked at, and it also
 passes on an entry that holds itself `OfNat.ofNat T` or a constant
 whose declared type ends in `T`, for `T` a record of one relevant
-field of an inductive type (`UInt8`, `BitVec w`). Two closed
+field of an inductive type (`UInt8`, `BitVec w`), or a closed
+`decide p inst` (with literal arithmetic). Two closed
 `Nat` terms of different values give no lemma, and the argument that
 holds them no cast: the kernel refuses the entry as before. If the kernel refuses a value with relevant casts, the
 import logs `line N: NAME: the relevant pass's value is refused (...); the SProp pass's value goes to the kernel
@@ -888,7 +914,7 @@ accepted, the lemmas that both passes declared stay declared, even if another pl
 the first pass's value or Lean's original value is used; if the entry is refused or stopped by a limit, they go
 with it. A lemma the
 kernel refuses, a place's or one generated while the places are found
-(a held operation's, a `decide`'s), leaves its whole argument to Lean's
+(a held operation's, a `decide`'s, a held decision's), leaves its whole argument to Lean's
 term; no refusal is remembered, so a later argument generates it again.
 
 The pass is optional work, and all of it is charged before it runs (`tick` and `pay` of its charged term layer,

@@ -30,6 +30,11 @@ From LeanImport Require Import Lean.
    chain_9, mod_rem0), and nest_capped's outer pair, which ends with nothing held at that cap, shares its cap with
    the pairs below it, the first of which is declined at what is left, so that its Nat place casts (README, "Lean
    Transport Pair Cap").
+   The held decisions' fixtures, after every line of litarith.ndjson, each export whole: dumps/lean434/decision.ndjson
+   (tests/litarith_decision.v), dumps/lean434/combine.ndjson (tests/litarith_combine.v) and
+   dumps/lean434/data.ndjson (tests/litarith_data.v): the rows that cast there cast here, every builder of a held
+   decision checked (decision_lemma, the HInst cast, the NonNeg casts, the lemma constants), and no entry is refused
+   for a charge.
    tests/litarith_check.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -68,4 +73,7 @@ Set Lean Entry Timeout 60.
 Redirect "litarith_check_q.log" Lean Import "../dumps/lean434/litarith.ndjson" 27291 27686.
 Set Lean Entry Timeout 10.
 Redirect "litarith_check_r.log" Lean Import "../dumps/lean434/litarith.ndjson" 27686 27819.
+Redirect "litarith_check_decision.log" Lean Import "../dumps/lean434/decision.ndjson".
+Redirect "litarith_check_combine.log" Lean Import "../dumps/lean434/combine.ndjson".
+Redirect "litarith_check_data.log" Lean Import "../dumps/lean434/data.ndjson".
 Unset Lean Transport Check Charges.

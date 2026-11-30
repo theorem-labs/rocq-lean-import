@@ -8,6 +8,6 @@ lean434_strings.log.out	+	Done!
 lean434_strings.log.out	-	Skipping: Error at line 343136 (for RLI434.astral)
 # RLI434.astral is declared (Locate names the constant).
 lean434_strings_locate.log.out	+	Constant Test.lean434_strings.RLI434_astral
-# _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5 (export line 174464): its pair needs 315,524 steps with every term a proof places paid (gcurl-table-g-p.md, its loss list), more than 200000 and less than the default cap, so its argument is cast.
+# _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5 (export line 174464): its pair needs 315,524 steps with every term a proof places paid (gcurl-table-g-p.md, its loss list), more than 200000 and less than the default cap, so its argument is cast. Since the held decisions of literal arithmetic (README) a second argument is cast too: the decide gate looks at it, and its pair, which ended with no lemma before, gets one (142,516 steps in the counters of this file).
 lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5
-lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5: 1 argument(s) transported
+lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5: 2 argument(s) transported

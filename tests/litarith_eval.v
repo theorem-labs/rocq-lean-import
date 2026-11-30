@@ -62,12 +62,16 @@ From LeanImport Require Import Lean.
      chain_rounds_17 (26561): 17 rounds, the replacement field's lemma alone. The three are imported on their own
      at an Entry Timeout of 60 s;
    - guard_fix (26589): a fixpoint whose motive holds Tag 65536, its recursive argument cz's fixpoint waiting on
-     the held 65536 - 1: a fixpoint is never guarded.
+     the held 65536 - 1: a fixpoint is never guarded;
+   - chain_refused_small (26653): ite's match on Decidable (0 ≤ 5000 * 14 - 1) over Int.decLe's chain on the held
+     5000 * 14: a held decision (README), the one match with parameters that a chain may wait through (its
+     proposition is closed and holds no term the round would hold), given its constructor at the round's end;
+     before held decisions it was the third class and had no line.
    No line, the entry declared:
    - guard_65535, guard_65536, guard_65537 (26567, 26573, 26579): the same chain of one link under a match of
-     Option (Tag v) for v = 65535, 65536, 65537: a chain read at a match whose type has parameters is the third
-     class, whatever v; chain_refused_small (26653): ite's match on Decidable (0 ≤ 5000 * 14 - 1) over Int.decLe's
-     chain on the held 5000 * 14; chain_motive (26659): K-motive's shape behind a chain at a match of Option Nat;
+     Option (Tag v) for v = 65535, 65536, 65537: a chain read at a match whose type has parameters, other than a
+     held decision, is the third class, whatever v; chain_motive (26659): K-motive's shape behind a chain at a
+     match of Option Nat;
    - chain_unheld (26597): (cond (isz axN) 0 1, 65536 - 31) against the same first field with 65505, a fixpoint on
      an axiom: the inner call meets the axiom (the third class) before the outer link is read.
    A refusal line, no transported line, the entry declared:

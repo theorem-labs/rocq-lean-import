@@ -45,6 +45,11 @@ tests/transport_check.v	transport-check	option:Lean Entry Timeout	option:Lean Tr
 tests/litarith_check.v	litarith-check	option:Lean Entry Timeout	option:Lean Transport Check Charges	fixed	a61738bdcceaeed146dc300ef455606f439f200a	-
 tests/litarith_pair_cap.v	transport-pair-cap	option:Lean Entry Timeout	option:Lean Transport Pair Cap	fixed	272ab762022da337745b1f61018fe1dfb74d9633	-
 tests/litarith_chain.v	litarith-chain	option:Lean Entry Timeout	RLI434L.chain_1	fixed	749063125b2a8f71220d7495611e0444c53c00c7	-
+tests/litarith_decision.v	litarith-held-decision	option:Lean Entry Timeout	RLI434L.gate_dec	fixed	PENDING	-
+tests/litarith_combine.v	litarith-held-decision-combine	option:Lean Entry Timeout	RLI434CB.comb_min_false	fixed	PENDING	-
+tests/litarith_combine_taken.v	litarith-held-decision-combine-taken-id	option:Lean Entry Timeout	RLI434CB.comb_min_false	fixed	PENDING	-
+tests/litarith_data.v	litarith-held-decision-data	option:Lean Entry Timeout	RLI434D.data_ok._proof_1	fixed	PENDING	-
+tests/litarith_data_taken.v	litarith-held-decision-data-taken-id	option:Lean Entry Timeout	RLI434D.two_args	fixed	PENDING	-
 tests/transport_walk.v	transport-walk-literal	option:Lean Entry Timeout	RLI434Wk.walk_lits	fixed	5b8b335940d35af8b89dfc6f353e923805a8f57c	-
 tests/relcast.v	relcast-relevant-position	option:Lean Entry Timeout	RLI434RC.theorem_closed	fixed	4e2aac38f2e69bf8f491a4dc43afb60cc9fdd60a	-
 tests/bvfin_overflow.v	bvfin-lemma-overflow	option:Lean Entry Timeout	RLI434U8.le16_65535	fixed	88c85c273a0f2a1c208a988f445d81e7044e118f	8192
