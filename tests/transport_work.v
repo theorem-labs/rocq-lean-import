@@ -14,7 +14,7 @@ Set Lean Error Mode "Skip".
 
 (* W02: resolve the Nat instance of HAdd.hAdd in the presence of a lifted instance. *)
 Redirect "transport_work_instances_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 1 766.
-Set Lean Transport Step Budget 308693.
+Set Lean Transport Step Budget 357946.
 Redirect "transport_work_instances_resolve.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 766 767.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_instances.log" Lean Import "../dumps/lean434/transport_work.ndjson" 766 767.
@@ -38,11 +38,11 @@ Check RLI434W_names.
 
 (* W07: the new lemma must visit both endpoints, including the large sum. *)
 Redirect "transport_work_endpoints_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 901 907.
-Set Lean Transport Step Budget 1937149.
+Set Lean Transport Step Budget 1987200.
 Redirect "transport_work_endpoints_endpoints.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 907 908.
 (* The new lemma's proof places both endpoints again (every term a proof places is paid, gcurl-table-g-p.md):
-   the argument part, 1,937,150, is above the default budget, so the cast is at that part. *)
-Set Lean Transport Step Budget 1937150.
+   the argument part, 1,987,201, is above the default budget, so the cast is at that part. *)
+Set Lean Transport Step Budget 1987201.
 Redirect "transport_work_endpoints.log" Lean Import "../dumps/lean434/transport_work.ndjson" 907 908.
 Unset Lean Transport Step Budget.
 Check RLI434W_endpoints.
@@ -54,17 +54,17 @@ Check RLI434W_cache_hit.
 
 (* W06b: a miss also pays for all previously checked pairs. *)
 Redirect "transport_work_cache_miss_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 910 1017.
-Set Lean Transport Step Budget 1954472.
+Set Lean Transport Step Budget 2004535.
 Redirect "transport_work_cache_miss_cache.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 1017 1018.
-(* As endpoints: the argument part, 1,954,473, is above the default budget. *)
-Set Lean Transport Step Budget 1954473.
+(* As endpoints: the argument part, 2,004,536, is above the default budget. *)
+Set Lean Transport Step Budget 2004536.
 Redirect "transport_work_cache_miss.log" Lean Import "../dumps/lean434/transport_work.ndjson" 1017 1018.
 Unset Lean Transport Step Budget.
 Check RLI434W_cache_miss.
 
 (* W09c: equal non-identical Nat terms do not get a lemma. Their comparison costs steps. *)
 Redirect "transport_work_equal_nodes_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 1018 1039.
-Set Lean Transport Step Budget 419648.
+Set Lean Transport Step Budget 486106.
 Redirect "transport_work_equal_nodes_equality.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 1039 1040.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_equal_nodes.log" Lean Import "../dumps/lean434/transport_work.ndjson" 1039 1040.
@@ -73,7 +73,7 @@ Check RLI434W_equal_nodes.
 (* W12/W15/W26c: three distinct holes and one duplicate; keep lemma order and charge cumulative proof lift. The one
    stop case serves each of these charges: a pass that drops one of them casts there. *)
 Redirect "transport_work_motives_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 1040 8921.
-Set Lean Transport Step Budget 465459.
+Set Lean Transport Step Budget 559125.
 Redirect "transport_work_motives_stop.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 8921 8922.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_motives.log" Lean Import "../dumps/lean434/transport_work.ndjson" 8921 8922.
@@ -107,7 +107,7 @@ Check RLI434W_computed_arg_product.
 
 (* W17/W19b: a typed argument casts after syntax-directed beta normalization. *)
 Redirect "transport_work_beta_normalize_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 9284 9292.
-Set Lean Transport Step Budget 6284.
+Set Lean Transport Step Budget 10327.
 Redirect "transport_work_beta_normalize_normalize.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 9292 9293.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_beta_normalize.log" Lean Import "../dumps/lean434/transport_work.ndjson" 9292 9293.
@@ -154,14 +154,14 @@ Unset Lean Transport Step Budget.
    candidate's largest part (its argument part; its own part is smaller), below the own part of the measured
    mutant that reads the type of every Nat.succ. *)
 Redirect "transport_work_nested_cast_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 10422 11470.
-Set Lean Transport Step Budget 5477.
+Set Lean Transport Step Budget 9809.
 Redirect "transport_work_nested_cast.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11470 11471.
 Check RLI434W_nested_cast.
 Unset Lean Transport Step Budget.
 
 (* W17/W26b: normalization creates a small shared term alongside the Fin hole. *)
 Redirect "transport_work_normalize_fits_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11471 11546.
-Set Lean Transport Step Budget 8373.
+Set Lean Transport Step Budget 13037.
 Redirect "transport_work_normalize_fits_shared_beta.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 11546 11547.
 Unset Lean Transport Step Budget.
 Redirect "transport_work_normalize_fits.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11546 11547.
@@ -176,7 +176,7 @@ Check RLI434W_normalize_fits.
    after them; its log line, written once the kernel has accepted the transported value, is the check. The
    own parts, from the counters of this file at every part's default budget:
    instances_own 25,431, global_type_own 27,022, dependent_own 25,058, alias_own 24,976, result_own 25,253; no
-   argument part of these entries was above 6,167 there. *)
+   argument part of these entries was above 6,993 there. *)
 
 (* W02: the entry's view collects HAdd.hAdd, which the export has at two universes; the Fin value 4 + 3 reads
    it at Nat's instance. *)
@@ -225,7 +225,7 @@ Unset Lean Transport Step Budget.
 
 (* W11: an occupied physical slot returns the value of the same nonconstant Nat.add. *)
 Redirect "transport_work_shared_some_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11595 11732.
-Set Lean Transport Step Budget 14097.
+Set Lean Transport Step Budget 18853.
 Redirect "transport_work_shared_some.log" Lean Import "../dumps/lean434/transport_work.ndjson" 11732 11733.
 Check RLI434W_shared_some.
 Unset Lean Transport Step Budget.

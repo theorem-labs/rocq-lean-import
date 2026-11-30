@@ -10,3 +10,19 @@ transport_check_total.log.out	+	Done!
 transport_check_shape.log.out	-	Lean Transport Check Charges
 transport_check_shape.log.out	+	line 9036: RLI434SW.parameters_equal: 1 argument(s) transported (
 transport_check_shape.log.out	+	Done!
+transport_check_bvfin.log.out	-	Lean Transport Check Charges
+transport_check_bvfin.log.out	+	line 20689: RLI434BV.sh_w32_k6: 1 argument(s) transported (RLI434BV_sh_w32_k6__nat_eq_1)
+transport_check_bvfin.log.out	+	line 20723: RLI434BV.sh_w32_k18: 1 argument(s) transported (RLI434BV_sh_w32_k18__nat_eq_1)
+transport_check_bvfin.log.out	+	Done!
+transport_check_bvfin_lit.log.out	-	Lean Transport Check Charges
+transport_check_bvfin_lit.log.out	+	line 21343: RLI434BV.lit5000: 1 argument(s) transported (RLI434BV_lit5000__nat_eq_1)
+transport_check_bvfin_lit.log.out	+	Done!
+transport_check_bvfin_rel.log.out	-	Lean Transport Check Charges
+transport_check_bvfin_rel.log.out	+	line 21478: RLI434BV.rel32: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434BV_sh_w32_k6__nat_eq_1)
+transport_check_bvfin_rel.log.out	+	line 21497: RLI434BV.relsp32: 1 argument(s) transported (RLI434BV_sh_w32_k6__nat_eq_1); 1 relevant argument(s) cast ()
+transport_check_bvfin_rel.log.out	+	line 21727: RLI434BV.tot12: 12 argument(s) transported (RLI434BV_tot12__nat_eq_1, RLI434BV_sh_w32_k12__nat_eq_1, RLI434BV_tot12__nat_eq_2, RLI434BV_tot12__nat_eq_3, RLI434BV_tot12__nat_eq_4, RLI434BV_tot12__nat_eq_5, RLI434BV_sh_w32_k6__nat_eq_1, RLI434BV_tot12__nat_eq_6, RLI434BV_tot12__nat_eq_7, RLI434BV_tot12__nat_eq_8, RLI434BV_tot12__nat_eq_9, RLI434BV_tot12__nat_eq_10)
+transport_check_bvfin_rel.log.out	+	Done!
+transport_check_relcast.log.out	-	Lean Transport Check Charges
+transport_check_relcast.log.out	+	RLI434RC.h_pair: 1 argument(s) transported (RLI434RC_h_pair__nat_eq_1); 2 relevant argument(s) cast ()
+transport_check_relcast.log.out	+	RLI434RC.relhole_reverse: 1 argument(s) transported (RLI434RC_relhole_reverse__nat_eq_1); 1 relevant argument(s) cast (RLI434RC_h_pair__nat_eq_1)
+transport_check_relcast.log.out	+	Done!

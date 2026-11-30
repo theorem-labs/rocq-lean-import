@@ -10,8 +10,8 @@ let { Goptions.get = enabled } =
 type measure = Steps_charged | Size
 
 (* [builder] built a tree of [nodes] nodes for [allowed] of [measure]: for [Steps_charged], its tree less the trees
-   of the proofs it was given and of the outer pair's own terms it placed ([check_built]'s [given] and [own]); for
-   [Size], its whole tree. *)
+   of the proofs it was given and of the outer pair's own terms it placed ([check_built]'s [given] and [own]), and
+   the steps it charged plus [extra] less the trees of [replaced]; for [Size], its whole tree. *)
 type under_charge = { builder : string; nodes : int; allowed : int; measure : measure }
 
 exception Under_charge of under_charge
@@ -86,10 +86,12 @@ let mark ch = ch.C.steps
 
 let charged_since ch mark = mark - ch.C.steps
 
-let check_built builder ?(given = []) ?(own = []) paid res =
+let check_built builder ?(given = []) ?(own = []) ?(replaced = []) ?(extra = 0) paid res =
   if enabled () then begin
     let nodes = List.fold_left (fun a c -> a - tree_size c) (tree_size res) (given @ own) in
-    if nodes > paid then raise (Under_charge { builder; nodes; allowed = paid; measure = Steps_charged })
+    let room = List.fold_left (fun a c -> a + tree_size c) 0 replaced in
+    let allowed = paid + extra - room in
+    if nodes > allowed then raise (Under_charge { builder; nodes; allowed; measure = Steps_charged })
   end;
   res
 

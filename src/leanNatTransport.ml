@@ -572,8 +572,10 @@ let nat_reader form_rows div =
   }
 
 (* A reader of the Fin case ([fin_read]): the values it keeps are below [ceiling]; the divisor of a [%] is read
-   by [value], with no ceiling, when [divisor_by_value] (the Fin values: the kernel compares a divisor and does
-   not compute it), else by the reader itself (the parameters); its memo per term and per constant. *)
+   by [value], with no ceiling, when [divisor_by_value] (the Fin values: the kernel compares a divisor that is
+   one of [value]'s forms and does not compute it), and when [value] reads none of it ([BitVec.toNat 32
+   (BitVec.ofNat 32 32)], the remainder of a [BitVec]) by the reader itself, below [ceiling] (the kernel then
+   computes it); else by the reader itself (the parameters); its memo per term and per constant. *)
 type reader = {
   ceiling : Z.t;
   divisor_by_value : bool;
@@ -1480,8 +1482,8 @@ let taken_lemma_msg id x y =
    README, "Rocq ids", item 5), [k] counted by that pass's own state, and keep it in [cache] for a later place with
    the same two terms: the SProp pass's lemmas in [lemma_cache], the relevant pass's in [rel_lemma_cache]. No name
    of one pass is a name of the other, so the SProp pass's names and steps are those it has without relevant
-   casts. A lemma whose id is already declared in the module (the check charged one step), or that the kernel
-   refuses, is logged, and [Refused] raised: the import never renames. *)
+   casts. A lemma whose id is already declared in the module (the check charged one step), that the kernel refuses,
+   or whose check by the kernel overflows the stack, is logged, and [Refused] raised: the import never renames. *)
 let declare_lemma st pass cache ty level x y proof =
   let nt = st.refs in
   let lemma_ty = lemma_statement nt ty level x y in
@@ -1499,6 +1501,13 @@ let declare_lemma st pass cache ty level x y proof =
   | GlobRef.VarRef _ | GlobRef.IndRef _ | GlobRef.ConstructRef _ -> assert false
   | exception e when CErrors.noncritical e ->
     st.ctx.log (refused_lemma_msg id x y proof e);
+    raise Refused
+  | exception Stack_overflow ->
+    (* the kernel's check overflows the stack (literal arithmetic's lemma at [BitVec 32] for [BitVec.ofNat 32 k %
+       BitVec.ofNat 32 32] did, before the Fin case read that pair): a refusal, so that the argument keeps Lean's
+       term (condition (e)) and the entry goes on; the line says why, whatever the lemma's size *)
+    st.ctx.log
+      Pp.(str "the generated lemma " ++ Id.print id ++ str " is refused by the kernel: its check overflows the stack");
     raise Refused
 
 (* The lemma of [cache] for [x] and [y], each entry looked at charged. *)
@@ -1715,9 +1724,12 @@ let fin_known st depth c = Option.has_some (fin_form st depth c)
 
 (* The value of the closed Nat term [c] for the Fin case by the reader [r]: [st.fin_reader] for the two Fin
    values of [fin_hole] ([fin_value]), [st.param_reader] for the parameters and bounds of their chains
-   ([param_value]). It reads a [%] (its dividend by [r], its divisor by [value] or by [r], positive), a form of
-   [nat_form] (a literal, a constant of type Nat, [OfNat.ofNat Nat], a run of [Nat_succ], [+], [*], [^], each
-   operand by [r]), an operation of [fin_op_specs] (each operand by [r]), and a term it reads none of after a head
+   ([param_value]). It reads a [%] (its dividend by [r]; its divisor, positive, by [value] when
+   [r.divisor_by_value] and [value] reads it, else by [r]: the Fin value of [BitVec.ofNat 32 k % BitVec.ofNat 32
+   32] is [BitVec.toNat 32 (BitVec.ofNat 32 k) % BitVec.toNat 32 (BitVec.ofNat 32 32)], a divisor [value] does not
+   read), a form of [nat_form] (a literal, a constant of type Nat, [OfNat.ofNat Nat], a run of [Nat_succ], [+],
+   [*], [^], each operand by [r]), an operation of [fin_op_specs] (each operand by [r]), and a term it reads none
+   of after a head
    reduction ([C.whd], from a count of 0, at most [C.max_head_steps] steps) to a term it reads: [BitVec.toNat x]
    reads the value of the [Fin] that [x] reduces to. The kernel checks a Fin lemma by computing each side on the
    unary [Nat], in time that grows with each number it computes but a divisor ([Nat.mod n m] compares [m] with
@@ -1741,7 +1753,10 @@ and fin_read_node st r depth c =
   let both x y f = match (read x, read y) with Some a, Some b -> Option.bind (f a b) below | _ -> None in
   match fin_form st depth c with
   | Some (Mod (x, y)) -> (
-    let divisor = if r.divisor_by_value then value st st.nat (depth + 1) y else read y in
+    let divisor =
+      if r.divisor_by_value then match value st st.nat (depth + 1) y with Some b -> Some b | None -> read y
+      else read y
+    in
     match (read x, divisor) with Some a, Some b when Z.sign b > 0 -> below (Z.rem a b) | _ -> None)
   | Some (Form Zero) -> Some Z.zero
   | Some (Form (Unfold b)) -> read b
@@ -3149,15 +3164,32 @@ let add_lemma_id st id =
     st.lemmas <- id :: st.lemmas
   end
 
-(* [sd]'s constructors down to its [Fin_mk] around the value [v] and the proof [prf]: the term a Fin cast's motive
-   puts at its hole, each application charged. *)
-let fin_mk st sd v prf =
-  List.fold_right
-    (fun (c, params) inner ->
-      C.tick st.ch (Array.length params + 1);
-      app c (Array.append params [| inner |]))
-    sd.spine
-    (app sd.fin_mk [| sd.bound; v; prf |])
+(* [sd]'s constructors down to its [Fin_mk] around the value [v] and the proof [prf] (two variables of the motive):
+   the term a Fin cast's motive puts at its hole. Before it is built, each node of its own is charged (each
+   constructor's application and constructor, with the constructor's universe data; [Fin_mk]'s two variables) and
+   each parameter of a record and the bound paid at its place (closed, as [fin_hole] reads closed sides only): the
+   rule of gcurl-table-g-p.md, which revision 8's count of one step per parameter did not keep (gbv-table.md, F7).
+   The trees it pays are measured before its mark, in the order it builds their places (the bound, then each
+   record's parameters from the innermost record out), and their sizes paid after it, so that with the option on
+   its check sees its own nodes and payments alone. *)
+let fin_mk st depth sd v prf =
+  let node c = 2 + C.instance_size (snd (Constr.destConstruct c)) in
+  let size c = C.size st.ch depth c in
+  let s_bound = size sd.bound in
+  let s_params = List.fold_right (fun (_, params) inner -> Array.map size params :: inner) sd.spine [] in
+  let mark = Check.mark st.ch in
+  C.tick st.ch (node sd.fin_mk + 2);
+  C.pay st.ch s_bound;
+  let res =
+    List.fold_right2
+      (fun (c, params) sizes inner ->
+        C.tick st.ch (node c);
+        Array.iter (C.pay st.ch) sizes;
+        app c (Array.append params [| inner |]))
+      sd.spine s_params
+      (app sd.fin_mk [| sd.bound; v; prf |])
+  in
+  Check.check_built "fin_mk" (Check.charged_since st.ch mark) res
 
 (* For each [Rel_hole] of [holes], the index of the [Fin_hole] it is cast with (-1 for the other holes): the first
    whose two values are the cast's [ry] (on the cast's side) and [rx] (on the other side). [None] when a [Rel_hole]
@@ -3271,76 +3303,239 @@ let cast_holes st depth dom shape holes fin_head arg =
         let cast p k hole =
           C.tick st.ch 1;
           let lemma = Constr.mkConstU (Option.get lemmas.(k), UVars.Instance.empty) in
-          (* the cast [head pre motive x y lemma p], the motive over [bty] *)
-          let along head pre bty x y =
-            let body =
-              nat_fill st shape (Lazy.force dom1) 0 (fun j bd -> if j = k then Constr.mkRel (bd + 1) else side 1 k j bd)
+          (* Each cast is built term by term, each term by a sub-builder that, with the option on, is checked by itself
+             (gbv-table.md, F7 and F8): its tree, less the terms it places that another sub-builder built and
+             checked ([given]) and less the places of [dom] it pays and does not keep ([replaced]), at most the steps
+             charged from its own mark. A tree the cast places is measured ([size]: its walk, charged) once, where
+             the cast first meets it and before any sub-builder's mark, and its size is paid ([pay]) in the window
+             of each sub-builder that places it; the terms a sub-builder places are lifted and built before its
+             mark. So a window holds the sub-builder's own nodes and its payments alone, whatever the memo of sizes
+             keeps, and a missing payment cannot hide in a walk or a lift. The whole cast is checked too. *)
+          let size c = C.size st.ch depth c in
+          let pay n = C.pay st.ch n in
+          let sub ?(given = []) ?(replaced = []) ?(extra = 0) builder f =
+            let m = Check.mark st.ch in
+            let t = f () in
+            Check.check_built builder ~given ~replaced ~extra (Check.charged_since st.ch m) t
+          in
+          (* The term the motive of the hole [k] puts at the hole [j] (under [n] binders, at the binder depth [bd] of
+             [dom]): a later hole's term of the argument's type and a relevant cast's term, each paid at its place
+             ([kind ^ ", other"]) and recorded as placed, the place of [dom] it fills as replaced; an earlier hole's
+             term is [dom]'s own. *)
+          let other kind n j bd placed replaced =
+            let place t r =
+              let s = size t in
+              placed := t :: !placed;
+              replaced := r :: !replaced;
+              sub (Printf.sprintf "cast_holes (%s, other)" kind) (fun () ->
+                  pay s;
+                  t)
             in
-            app head (Array.append pre [| Constr.mkLambda (Context.anonR, bty, body); x; y; lemma; p |])
+            let t = side n k j bd in
+            match holes.(j) with
+            | Rel_hole { rd; _ } -> place t rd
+            | (Nat_hole _ | Fin_hole _ | Val_hole _) as h -> if j > k then place t (snd (hole_terms h)) else t
+          in
+          (* The cast [head pre motive x y lemma p], the motive over [bty] (gcurl-table-g-p.md's rule, which missed
+             this builder too: gbv-table.md, F8): four nodes of its own charged (the application and the lemma, the
+             lambda, the variable at the hole), and each term it places paid at its place: [head], each of [pre],
+             [x], [y] ([kind ^ ", head"]), [bty] ([kind ^ ", motive"]), [dom] (the motive's body, the expected type
+             with its places abstracted, a copy at each cast: [kind ^ ", body"]), and each term the motive puts at
+             another hole ([other]). *)
+          let along kind head pre bty x y =
+            let mark = Check.mark st.ch in
+            let s_head = size head in
+            let s_bty = size bty in
+            let s_x = size x in
+            let s_y = size y in
+            let s_dom = size dom in
+            let s_pre = Array.map size pre in
+            let placed = ref [] and replaced = ref [] and vars = ref 0 in
+            let body =
+              nat_fill st shape (Lazy.force dom1) 0 (fun j bd ->
+                  if j = k then begin
+                    incr vars;
+                    replaced := snd (hole_terms hole) :: !replaced;
+                    Constr.mkRel (bd + 1)
+                  end
+                  else other kind 1 j bd placed replaced)
+            in
+            let body =
+              (* The variable is one node at each place of the hole: the first is this window's, the others are
+                 charged by [nat_fill]'s visit of each place (a hole that fills more than one place of [dom], as the
+                 widths of [BitVec w] in [parameters_differ]). *)
+              sub ~given:!placed ~replaced:!replaced ~extra:(max 0 (!vars - 1))
+                (Printf.sprintf "cast_holes (%s, body)" kind) (fun () ->
+                  C.tick st.ch 1;
+                  pay s_dom;
+                  body)
+            in
+            let motive =
+              sub ~given:[ body ] (Printf.sprintf "cast_holes (%s, motive)" kind) (fun () ->
+                  C.tick st.ch 1;
+                  pay s_bty;
+                  Constr.mkLambda (Context.anonR, bty, body))
+            in
+            let res =
+              sub ~given:[ motive; p ] (Printf.sprintf "cast_holes (%s, head)" kind) (fun () ->
+                  C.tick st.ch 2;
+                  pay s_head;
+                  pay s_x;
+                  pay s_y;
+                  Array.iter pay s_pre;
+                  app head (Array.append pre [| motive; x; y; lemma; p |]))
+            in
+            Check.check_built (Printf.sprintf "cast_holes (%s)" kind) ~given:[ p ] (Check.charged_since st.ch mark) res
           in
           match hole with
-          | Nat_hole (x, y) -> along nt.nt_transport [||] (nat_type nt) x y
-          | Val_hole { va; vd; vty; vcast; _ } -> along vcast [| vty |] vty va vd
+          | Nat_hole (x, y) -> along "Nat_hole" nt.nt_transport [||] (nat_type nt) x y
+          | Val_hole { va; vd; vty; vcast; _ } -> along "Val_hole" vcast [| vty |] vty va vd
           | Rel_hole _ -> p (* cast with its Fin_hole *)
           | Fin_hole { sa; sd; _ } -> (
-            match rel_slave holes masters k 0 with
-            | None ->
-              (* [fin_head (fun z => forall hz, D[mk z hz]) va vd lemma (fun hz => p) proof]: [mk] is [d]'s
-                 constructors down to its [Fin_mk], [proof] the proof of [d]'s [Fin]. *)
-              let body =
-                nat_fill st shape (Lazy.force dom2) 0 (fun j bd ->
-                    if j = k then fin_mk st sd (Constr.mkRel (bd + 2)) (Constr.mkRel (bd + 1)) else side 2 k j bd)
+            (* The cast's places paid before it is built (gcurl-table-g-p.md's rule, which missed this builder:
+               gbv-table.md, F7), term by term: the application with [fin_head] (and its universe data), the lemma,
+               [va], [vd] and [proof] ("Fin_hole, head"); the motive and the lambda, their own nodes and binder
+               types (the field type of [d]'s [Fin_mk] at the bound and a value, [va] in the lambda's); the motive's
+               body ("Fin_hole, body"): [D], the expected type with its places abstracted, a copy at each cast, with
+               [mk] at the hole ([fin_mk], its own check) and each term the motive puts at another hole ([other]). *)
+            let rel = rel_slave holes masters k 0 in
+            let d = Lazy.force (match rel with None -> dom2 | Some _ -> dom3) in
+            let mark = Check.mark st.ch in
+            let s_va = size sa.fval in
+            let s_vd = size sd.fval in
+            let s_prf = size sd.fprf in
+            let s_dom = size dom in
+            let field_type v =
+              let t = fin_proof_type st depth sd v in
+              (t, size t)
+            in
+            let fill n at_k at_rel =
+              let placed = ref [] and replaced = ref [] in
+              let place t r =
+                placed := t :: !placed;
+                replaced := r :: !replaced;
+                t
               in
-              let motive =
-                Constr.mkLambda (z, nat_type nt, Constr.mkProd (hz, fin_proof_type st depth sd (Constr.mkRel 1), body))
-              in
-              let lam = Constr.mkLambda (hz, fin_proof_type st depth sd sa.fval, C.lift_ch st.ch depth 1 p) in
-              app (app fin_head [| motive; sa.fval; sd.fval; lemma; lam |]) [| sd.fprf |]
-            | Some (on_a, parts) ->
-              (* [fin_head (fun z => forall (e : x = z) hz, D[mk z hz, R z e hz]) va vd lemma (fun e hz => p) e_d
-                 proof], [R z e hz] at each Rel hole of this one being [rel_transport@{u} M x z e f hz] for that
-                 hole's cast [rel_transport@{u} M x y _ f _]: the very cast at [z = y] (but for its proofs) and its
-                 term [f hz] at [z = x], by the definitional UIP of [eq]. [x] and [y] are the two values of this
-                 hole; [e_d : x = vd] is [eq_refl x] when [vd] is [x] (the cast in [a]), the cast's own lemma when
-                 [vd] is [y] (the cast in [d]). *)
-              let x = parts.rx in
-              let e = Context.make_annot (Name (Id.of_string "e")) Sorts.Irrelevant in
-              let body =
-                nat_fill st shape (Lazy.force dom3) 0 (fun j bd ->
-                    if j = k then fin_mk st sd (Constr.mkRel (bd + 3)) (Constr.mkRel (bd + 1))
+              let b =
+                nat_fill st shape d 0 (fun j bd ->
+                    if j = k then place (at_k bd) (snd (hole_terms hole))
                     else
                       match holes.(j) with
-                      | Rel_hole { parts = pj; _ } when masters.(j) = k ->
-                        C.tick st.ch 6;
-                        app pj.rhead
-                          [|
-                            C.liftn_ch st.ch depth 3 (bd + 1) pj.rmotive;
-                            x;
-                            Constr.mkRel (bd + 3);
-                            Constr.mkRel (bd + 2);
-                            C.liftn_ch st.ch depth 3 (bd + 1) pj.rlam;
-                            Constr.mkRel (bd + 1);
-                          |]
-                      | Nat_hole _ | Fin_hole _ | Val_hole _ | Rel_hole _ -> side 3 k j bd)
+                      | Rel_hole { parts = pj; rd; _ } when masters.(j) = k -> place (at_rel pj bd) rd
+                      | Nat_hole _ | Fin_hole _ | Val_hole _ | Rel_hole _ -> other "Fin_hole" n j bd placed replaced)
               in
-              let motive =
-                Constr.mkLambda
-                  ( z,
-                    nat_type nt,
-                    Constr.mkProd
-                      (e, eq_nat nt x (Constr.mkRel 1), Constr.mkProd (hz, fin_proof_type st depth sd (Constr.mkRel 2), body))
-                  )
-              in
-              let lam =
-                Constr.mkLambda
-                  ( e,
-                    eq_nat nt x sa.fval,
-                    Constr.mkLambda (hz, fin_proof_type st depth sd sa.fval, C.lift_ch st.ch depth 2 p) )
-              in
-              let e_d =
-                if on_a then app (Constr.mkConstructU ((nt.nt_eq, 1), eq_inst)) [| nat_type nt; x |] else parts.re
-              in
-              app (app fin_head [| motive; sa.fval; sd.fval; lemma; lam |]) [| e_d; sd.fprf |])
+              sub ~given:!placed ~replaced:!replaced "cast_holes (Fin_hole, body)" (fun () ->
+                  pay s_dom;
+                  b)
+            in
+            let head motive lam extra =
+              sub ~given:(motive :: lam :: Array.to_list extra) "cast_holes (Fin_hole, head)" (fun () ->
+                  C.tick st.ch
+                    (2 + (match Constr.kind fin_head with Constr.Const (_, u) -> 1 + C.instance_size u | _ -> 1));
+                  pay s_va;
+                  pay s_vd;
+                  pay s_prf;
+                  app (app fin_head [| motive; sa.fval; sd.fval; lemma; lam |]) (Array.append extra [| sd.fprf |]))
+            in
+            let res =
+              match rel with
+              | None ->
+                (* [fin_head (fun z => forall hz, D[mk z hz]) va vd lemma (fun hz => p) proof]: [mk] is [d]'s
+                   constructors down to its [Fin_mk], [proof] the proof of [d]'s [Fin]. Four nodes of its own:
+                   the motive's binder, [Nat] and product, the lambda's binder. *)
+                let ft_z, s_ft_z = field_type (Constr.mkRel 1) in
+                let ft_a, s_ft_a = field_type sa.fval in
+                let body =
+                  fill 2 (fun bd -> fin_mk st depth sd (Constr.mkRel (bd + 2)) (Constr.mkRel (bd + 1))) (fun _ _ ->
+                      assert false)
+                in
+                let lp = C.lift_ch st.ch depth 1 p in
+                let motive =
+                  sub ~given:[ body ] "cast_holes (Fin_hole, motive)" (fun () ->
+                      C.tick st.ch 3;
+                      pay s_ft_z;
+                      Constr.mkLambda (z, nat_type nt, Constr.mkProd (hz, ft_z, body)))
+                in
+                let lam =
+                  sub ~given:[ lp ] "cast_holes (Fin_hole, lambda)" (fun () ->
+                      C.tick st.ch 1;
+                      pay s_ft_a;
+                      Constr.mkLambda (hz, ft_a, lp))
+                in
+                head motive lam [||]
+              | Some (on_a, parts) ->
+                (* [fin_head (fun z => forall (e : x = z) hz, D[mk z hz, R z e hz]) va vd lemma (fun e hz => p) e_d
+                   proof], [R z e hz] at each Rel hole of this one being [rel_transport@{u} M x z e f hz] for that
+                   hole's cast [rel_transport@{u} M x y _ f _]: the very cast at [z = y] (but for its proofs) and its
+                   term [f hz] at [z = x], by the definitional UIP of [eq]. [x] and [y] are the two values of this
+                   hole; [e_d : x = vd] is [eq_refl x] when [vd] is [x] (the cast in [a]), the cast's own lemma when
+                   [vd] is [y] (the cast in [d]). Its own terms: the motive's four nodes (its binder, [Nat] and its
+                   two products) and its binder types, the lambda's two (its binders) and its binder types, [x = z]
+                   (five nodes: the application, [eq] and its level, [Nat] and [z]; [x] paid), [x = va] (four; [x] and
+                   [va] paid), [e_d] when it is [eq_refl x] (four: the application, [eq_refl] and its level, [Nat];
+                   [x] paid), else the cast's lemma (paid), and each [R] (six nodes: the application,
+                   [rel_transport] and its level, and three variables; [x], [M] and [f] paid). *)
+                let x = parts.rx in
+                let e = Context.make_annot (Name (Id.of_string "e")) Sorts.Irrelevant in
+                let s_x = size x in
+                let eq_xz =
+                  sub "cast_holes (Fin_hole, x = z)" (fun () ->
+                      C.tick st.ch 5;
+                      pay s_x;
+                      eq_nat nt x (Constr.mkRel 1))
+                in
+                let eq_xva =
+                  sub "cast_holes (Fin_hole, x = va)" (fun () ->
+                      C.tick st.ch 4;
+                      pay s_x;
+                      pay s_va;
+                      eq_nat nt x sa.fval)
+                in
+                let e_d =
+                  if on_a then
+                    sub "cast_holes (Fin_hole, eq_refl x)" (fun () ->
+                        C.tick st.ch 4;
+                        pay s_x;
+                        app (Constr.mkConstructU ((nt.nt_eq, 1), eq_inst)) [| nat_type nt; x |])
+                  else
+                    let s_re = size parts.re in
+                    sub "cast_holes (Fin_hole, e_d)" (fun () ->
+                        pay s_re;
+                        parts.re)
+                in
+                let ft_z, s_ft_z = field_type (Constr.mkRel 2) in
+                let ft_a, s_ft_a = field_type sa.fval in
+                let body =
+                  fill 3
+                    (fun bd -> fin_mk st depth sd (Constr.mkRel (bd + 3)) (Constr.mkRel (bd + 1)))
+                    (fun pj bd ->
+                      let rm = C.liftn_ch st.ch depth 3 (bd + 1) pj.rmotive in
+                      let rl = C.liftn_ch st.ch depth 3 (bd + 1) pj.rlam in
+                      let s_m = size pj.rmotive in
+                      let s_f = size pj.rlam in
+                      sub "cast_holes (Rel_hole)" (fun () ->
+                          C.tick st.ch 6;
+                          pay s_x;
+                          pay s_m;
+                          pay s_f;
+                          app pj.rhead [| rm; x; Constr.mkRel (bd + 3); Constr.mkRel (bd + 2); rl; Constr.mkRel (bd + 1) |]))
+                in
+                let motive =
+                  sub ~given:[ eq_xz; body ] "cast_holes (Fin_hole, motive)" (fun () ->
+                      C.tick st.ch 4;
+                      pay s_ft_z;
+                      Constr.mkLambda (z, nat_type nt, Constr.mkProd (e, eq_xz, Constr.mkProd (hz, ft_z, body))))
+                in
+                let lp = C.lift_ch st.ch depth 2 p in
+                let lam =
+                  sub ~given:[ eq_xva; lp ] "cast_holes (Fin_hole, lambda)" (fun () ->
+                      C.tick st.ch 2;
+                      pay s_ft_a;
+                      Constr.mkLambda (e, eq_xva, Constr.mkLambda (hz, ft_a, lp)))
+                in
+                head motive lam [| e_d |]
+            in
+            Check.check_built "cast_holes (Fin_hole)" ~given:[ p ] (Check.charged_since st.ch mark) res)
         in
         let p = ref arg in
         Array.iteri (fun k h -> p := cast !p k h) holes;

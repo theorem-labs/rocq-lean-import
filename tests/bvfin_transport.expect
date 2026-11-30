@@ -1,0 +1,102 @@
+# Log file, polarity, literal substring (tab-separated). Rows: gbv-table.md §2.
+bvfin_transport.log.out	+	line 20465: RLI434BV.sh_w8_k6: 1 argument(s) transported (RLI434BV_sh_w8_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20503: RLI434BV.sh_w12_k6: 1 argument(s) transported (RLI434BV_sh_w12_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20541: RLI434BV.sh_w15_k6: 1 argument(s) transported (RLI434BV_sh_w15_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20579: RLI434BV.sh_w16_k6: 1 argument(s) transported (RLI434BV_sh_w16_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20617: RLI434BV.sh_w17_k6: 1 argument(s) transported (RLI434BV_sh_w17_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20655: RLI434BV.sh_w24_k6: 1 argument(s) transported (RLI434BV_sh_w24_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20689: RLI434BV.sh_w32_k6: 1 argument(s) transported (RLI434BV_sh_w32_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 20704: RLI434BV.sh_w32_k12: 1 argument(s) transported (RLI434BV_sh_w32_k12__nat_eq_1)
+bvfin_transport.log.out	+	line 20723: RLI434BV.sh_w32_k18: 1 argument(s) transported (RLI434BV_sh_w32_k18__nat_eq_1)
+bvfin_transport.log.out	+	line 20941: RLI434BV.shl_w32_k12: 1 argument(s) transported (RLI434BV_sh_w32_k12__nat_eq_1)
+bvfin_transport.log.out	+	line 20975: RLI434BV.sh_w1_k6
+bvfin_transport.log.out	-	RLI434BV.sh_w1_k6:
+bvfin_transport.log.out	-	(for RLI434BV.sh_w1_k6)
+bvfin_transport.log.out	+	line 20996: RLI434BV.sh_w1_d1: 1 argument(s) transported (RLI434BV_sh_w1_d1__nat_eq_1)
+bvfin_transport.log.out	+	line 21030: RLI434BV.sh_w0_k6
+bvfin_transport.log.out	-	RLI434BV.sh_w0_k6:
+bvfin_transport.log.out	-	(for RLI434BV.sh_w0_k6)
+bvfin_transport.log.out	+	line 21067: RLI434BV.sh_wdef_k6: 1 argument(s) transported (RLI434BV_sh_wdef_k6__nat_eq_1)
+bvfin_transport.log.out	+	line 21092: RLI434BV.open_w
+bvfin_transport.log.out	-	RLI434BV.open_w:
+bvfin_transport.log.out	-	(for RLI434BV.open_w)
+bvfin_transport.log.out	+	line 21105: RLI434BV.open_k
+bvfin_transport.log.out	-	RLI434BV.open_k:
+bvfin_transport.log.out	-	(for RLI434BV.open_k)
+bvfin_transport.log.out	+	line 21116: RLI434BV.differ_k6
+bvfin_transport.log.out	-	RLI434BV.differ_k6:
+bvfin_transport.log.out	-	(for RLI434BV.differ_k6)
+bvfin_transport.log.out	+	line 21131: RLI434BV.dv8_255: 1 argument(s) transported (RLI434BV_dv8_255__nat_eq_1)
+bvfin_transport.log.out	+	line 21146: RLI434BV.dv8_256
+bvfin_transport.log.out	-	RLI434BV.dv8_256:
+bvfin_transport.log.out	-	(for RLI434BV.dv8_256)
+bvfin_transport.log.out	+	line 21165: RLI434BV.dv8_257: 1 argument(s) transported (RLI434BV_dv8_257__nat_eq_1)
+bvfin_transport.log.out	+	line 21184: RLI434BV.dd8_255: 1 argument(s) transported (RLI434BV_dd8_255__nat_eq_1)
+bvfin_transport.log.out	+	line 21195: RLI434BV.dd8_256: 1 argument(s) transported (RLI434BV_dd8_256__nat_eq_1)
+bvfin_transport.log.out	+	line 21210: RLI434BV.dd8_257: 1 argument(s) transported (RLI434BV_dd8_257__nat_eq_1)
+bvfin_transport.log.out	+	line 21225: RLI434BV.dv16_65535: 1 argument(s) transported (RLI434BV_dv16_65535__nat_eq_1)
+bvfin_transport.log.out	+	line 21240: RLI434BV.dv16_65536
+bvfin_transport.log.out	-	RLI434BV.dv16_65536:
+bvfin_transport.log.out	-	(for RLI434BV.dv16_65536)
+bvfin_transport.log.out	+	line 21259: RLI434BV.dv16_65537
+bvfin_transport.log.out	-	RLI434BV.dv16_65537:
+bvfin_transport.log.out	-	(for RLI434BV.dv16_65537)
+bvfin_transport.log.out	+	line 21274: RLI434BV.dd16_65535: 1 argument(s) transported (RLI434BV_dd16_65535__nat_eq_1)
+bvfin_transport.log.out	+	Done!
+bvfin_transport_ceil16.log.out	+	Skipping: Error at line 21285 (for RLI434BV.dd16_65536)
+bvfin_transport_ceil16.log.out	-	RLI434BV.dd16_65536:
+bvfin_transport_ceil16.log.out	+	Skipping: Error at line 21300 (for RLI434BV.dd16_65537)
+bvfin_transport_ceil16.log.out	-	RLI434BV.dd16_65537:
+bvfin_transport_ceil16.log.out	+	Done!
+bvfin_transport_lit.log.out	+	line 21324: RLI434BV.lit4999: 1 argument(s) transported (RLI434BV_lit4999__nat_eq_1)
+bvfin_transport_lit.log.out	+	line 21343: RLI434BV.lit5000: 1 argument(s) transported (RLI434BV_lit5000__nat_eq_1)
+bvfin_transport_lit.log.out	+	line 21362: RLI434BV.lit5001: 1 argument(s) transported (RLI434BV_lit5001__nat_eq_1)
+bvfin_transport_lit.log.out	+	Done!
+bvfin_transport_ceil32.log.out	+	Skipping: Error at line 21378 (for RLI434BV.lit65535)
+bvfin_transport_ceil32.log.out	-	RLI434BV.lit65535:
+bvfin_transport_ceil32.log.out	+	Skipping: Error at line 21397 (for RLI434BV.lit65536)
+bvfin_transport_ceil32.log.out	-	RLI434BV.lit65536:
+bvfin_transport_ceil32.log.out	+	Done!
+bvfin_transport_dz8.log.out	+	line 21407: RLI434BV.dz8
+bvfin_transport_dz8.log.out	-	RLI434BV.dz8:
+bvfin_transport_dz8.log.out	-	(for RLI434BV.dz8)
+bvfin_transport_dz8.log.out	+	Done!
+bvfin_transport_dz32.log.out	+	Skipping: Error at line 21418 (for RLI434BV.dz32)
+bvfin_transport_dz32.log.out	-	RLI434BV.dz32:
+bvfin_transport_dz32.log.out	+	Done!
+bvfin_transport_rel.log.out	+	line 21445: RLI434BV.nest32: 1 argument(s) transported (RLI434BV_nest32__nat_eq_1)
+bvfin_transport_rel.log.out	+	line 21456: RLI434BV.ax_div
+bvfin_transport_rel.log.out	-	RLI434BV.ax_div:
+bvfin_transport_rel.log.out	-	(for RLI434BV.ax_div)
+bvfin_transport_rel.log.out	+	line 21478: RLI434BV.rel32: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434BV_sh_w32_k6__nat_eq_1)
+bvfin_transport_rel.log.out	+	line 21497: RLI434BV.relsp32: 1 argument(s) transported (RLI434BV_sh_w32_k6__nat_eq_1); 1 relevant argument(s) cast ()
+bvfin_transport_rel.log.out	+	line 21727: RLI434BV.tot12: 12 argument(s) transported (RLI434BV_tot12__nat_eq_1, RLI434BV_sh_w32_k12__nat_eq_1, RLI434BV_tot12__nat_eq_2, RLI434BV_tot12__nat_eq_3, RLI434BV_tot12__nat_eq_4, RLI434BV_tot12__nat_eq_5, RLI434BV_sh_w32_k6__nat_eq_1, RLI434BV_tot12__nat_eq_6, RLI434BV_tot12__nat_eq_7, RLI434BV_tot12__nat_eq_8, RLI434BV_tot12__nat_eq_9, RLI434BV_tot12__nat_eq_10)
+bvfin_transport_rel.log.out	+	Done!
+bvfin_transport_dz.log.out	+	line 21781: RLI434BV.ovf_dz_w12
+bvfin_transport_dz.log.out	-	RLI434BV.ovf_dz_w12:
+bvfin_transport_dz.log.out	-	(for RLI434BV.ovf_dz_w12)
+bvfin_transport_dz.log.out	+	line 21819: RLI434BV.ovf_dz_w14
+bvfin_transport_dz.log.out	-	RLI434BV.ovf_dz_w14:
+bvfin_transport_dz.log.out	-	(for RLI434BV.ovf_dz_w14)
+bvfin_transport_dz.log.out	+	line 21829: RLI434BV.ovf_dz_w16
+bvfin_transport_dz.log.out	-	RLI434BV.ovf_dz_w16:
+bvfin_transport_dz.log.out	-	(for RLI434BV.ovf_dz_w16)
+bvfin_transport_dz.log.out	+	line 21863: RLI434BV.ovf_dz_w18
+bvfin_transport_dz.log.out	-	RLI434BV.ovf_dz_w18:
+bvfin_transport_dz.log.out	-	(for RLI434BV.ovf_dz_w18)
+bvfin_transport_dz.log.out	+	line 21901: RLI434BV.ovf_dz_w20
+bvfin_transport_dz.log.out	-	RLI434BV.ovf_dz_w20:
+bvfin_transport_dz.log.out	-	(for RLI434BV.ovf_dz_w20)
+bvfin_transport_dz.log.out	+	Done!
+bvfin_transport_bare.log.out	+	line 22054: RLI434BV.mod_novalue_big
+bvfin_transport_bare.log.out	-	RLI434BV.mod_novalue_big:
+bvfin_transport_bare.log.out	-	(for RLI434BV.mod_novalue_big)
+bvfin_transport_bare.log.out	+	line 22068: RLI434BV.bare_w12: 1 argument(s) transported (RLI434BV_sh_w12_k6__nat_eq_1)
+bvfin_transport_bare.log.out	+	line 22080: RLI434BV.bare_w15: 1 argument(s) transported (RLI434BV_sh_w15_k6__nat_eq_1)
+bvfin_transport_bare.log.out	+	line 22092: RLI434BV.bare_w16: 1 argument(s) transported (RLI434BV_sh_w16_k6__nat_eq_1)
+bvfin_transport_bare.log.out	+	line 22104: RLI434BV.bare_w17: 1 argument(s) transported (RLI434BV_sh_w17_k6__nat_eq_1)
+bvfin_transport_bare.log.out	+	Done!
+bvfin_transport_pa_sprop.log.out	=	Axioms:\neq relies on definitional UIP.\n
+bvfin_transport_pa_rel.log.out	=	Axioms:\neq relies on definitional UIP.\n
+bvfin_transport_pa_lemma.log.out	=	Axioms:\neq_inst1 relies on definitional UIP.\neq relies on definitional UIP.\nTrue relies on definitional UIP.\nHEq__i1 relies on definitional UIP.\n
+bvfin_transport_print.log.out	+	sprop_transport

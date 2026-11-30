@@ -33,9 +33,14 @@ val mark : LeanChargedTerm.t -> int
 val charged_since : LeanChargedTerm.t -> int -> int
 (** The steps charged since the [mark]. *)
 
-val check_built : string -> ?given:Constr.t list -> ?own:Constr.t list -> int -> Constr.t -> Constr.t
-(** [check_built builder ~given ~own paid res]: [res], built by [builder], which charged [paid] steps; with the option
-    on, its tree less the trees of [given] and [own] at most [paid]. *)
+val check_built :
+  string -> ?given:Constr.t list -> ?own:Constr.t list -> ?replaced:Constr.t list -> ?extra:int -> int -> Constr.t ->
+  Constr.t
+(** [check_built builder ~given ~own ~replaced ~extra paid res]: [res], built by [builder], which charged [paid]
+    steps; with the option on, its tree less the trees of [given] and [own] at most [paid] plus [extra] less the trees
+    of [replaced] ([replaced]: the places of a term it paid, a cast's [dom], that it does not keep: it puts other
+    terms there, each paid by its own builder and given; [extra]: nodes of the result that another walk charged, the
+    visit ticks of [nat_fill] at the further places of a cast's variable). *)
 
 val check_cert : LeanChargedTerm.t -> string -> ?given:Constr.t list -> int -> int -> Constr.t -> Constr.t
 (** [check_cert ch builder ~given mark size res]: a certificate [res] of size [size], built by [builder] since [mark];

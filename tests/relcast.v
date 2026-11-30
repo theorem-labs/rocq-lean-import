@@ -98,11 +98,11 @@ Unset Lean Transport Step Budget.
 
 (* The budget fixtures: B-arg (rel_arg), B-own (rel_own), B-detect-part (detect_arg) at budgets around the
    part the default-budget import measures; F-cache-later (rel_total_hi discarded, then cache_after). *)
-Set Lean Transport Step Budget 151561.
+Set Lean Transport Step Budget 242709.
 Redirect "relcast_rel_arg_lo.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
-Set Lean Transport Step Budget 151560.
+Set Lean Transport Step Budget 242708.
 Redirect "relcast_rel_arg_at.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
-Set Lean Transport Step Budget 151559.
+Set Lean Transport Step Budget 242707.
 Redirect "relcast_rel_arg_hi.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
 Unset Lean Transport Step Budget.
 Redirect "relcast_rel_arg.log" Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
@@ -115,7 +115,13 @@ Set Lean Transport Step Budget 9536.
 Redirect "relcast_rel_own_hi.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 16128 16129.
 Unset Lean Transport Step Budget.
 Redirect "relcast_rel_own.log" Lean Import "../dumps/lean434/relcast.ndjson" 16128 16129.
-Set Lean Transport Step Budget 160000.
+(* rel_total_hi's relevant pass stops for its total at N - 1, N and N + 1 (N = 300,000: its largest part 250,837 below
+   each, its total 4,159,185 over each tenth; gbv-table.md §3.1); N - 1 and N + 1 rolled back (Succeed). *)
+Set Lean Transport Step Budget 299999.
+Redirect "relcast_rel_total_hi_lo.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 16169 16170.
+Set Lean Transport Step Budget 300001.
+Redirect "relcast_rel_total_hi_hi.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 16169 16170.
+Set Lean Transport Step Budget 300000.
 Redirect "relcast_rel_total_hi.log" Lean Import "../dumps/lean434/relcast.ndjson" 16169 16170.
 Unset Lean Transport Step Budget.
 Set Lean Transport Step Budget 6400.

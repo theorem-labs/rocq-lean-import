@@ -705,7 +705,12 @@ What it changes:
   proof has at most 256 nodes too, which a Fin lemma of a value above
   about 60 exceeds: its proof holds the unary literal twice), else
   `line N: NAME: the generated lemma ID is refused by the kernel (its
-  statement has more than 256 nodes and is not printed)`.
+  statement has more than 256 nodes and is not printed)`. A lemma whose
+  check by the kernel overflows the stack is refused in the same way,
+  whatever its size: `line N: NAME: the generated lemma ID is refused by
+  the kernel: its check overflows the stack`; the argument keeps Lean's
+  term, and the entry goes on to the kernel (which may refuse Lean's
+  term in its turn).
 - The import's output has one line per entry whose value changes, printed once the kernel has accepted that value:
   `line N: NAME: <k> argument(s) transported (<lemmas>)`, and, when the value holds casts at relevant positions
   (below), `line N: NAME: <k> argument(s) transported (<lemmas>); <r> relevant argument(s) cast (<relevant
@@ -743,9 +748,17 @@ What it changes:
   is reduced at its head (as above, at most 64 steps of its own) until
   the term is one of those forms: `BitVec.toNat 8 (UInt8.toBitVec 224)`
   reads `224 % 2 ^ 8`. A head reduction that stops anywhere else (a `match`,
-  a fixpoint, an axiom) gives no value. The value and every operand of
-  it, but the divisor of a `%`, are below 65536; otherwise there is no
-  lemma. Two such terms whose `Fin` values differ give no lemma either:
+  a fixpoint, an axiom) gives no value. The divisor of a `%` is read
+  through the forms of a closed `Nat` term alone, with no bound (the
+  kernel compares it with the dividend and computes no more of it), and,
+  when it is none of those forms, as the other operands are, below
+  65536: `BitVec.ofNat 32 k % BitVec.ofNat 32 32`, whose `Fin` value is
+  `BitVec.toNat 32 (BitVec.ofNat 32 k) % BitVec.toNat 32 (BitVec.ofNat 32
+  32)`, reads `k % 32` against `BitVec.ofNat 32 k` (Lean v4.34.0's
+  `UInt32.toBitVec_shiftLeft` and `UInt32.toBitVec_shiftRight` give that
+  pair). The value and every operand of it, but a divisor read through
+  those forms, are below 65536, and a divisor is positive; otherwise there
+  is no lemma. Two such terms whose `Fin` values differ give no lemma either:
   they are left to the kernel as without the pass, and the other places
   of the same argument are still cast.
 - A cast at a relevant position, only in the value of an entry whose type is a proposition (`SProp`: a theorem, or
@@ -1262,7 +1275,12 @@ term once and the second four times more without counting them. The
 lemma of a Nat or a Fin place outside literal arithmetic counts its
 statement and every term its proof places, at each place (the Fin case's
 proof places the unary literal of the value and the first value twice),
-so what it sends the kernel is at most the steps counted for it.
+so what it sends the kernel is at most the steps counted for it. The cast
+of each place (of a Nat, a Fin or a literal-arithmetic place: the
+transport along the place's lemma through a motive that is the expected
+type with its places abstracted) counts its own nodes and every term it
+places, at each place, so the casts too send the kernel at most the steps
+counted for them.
 
 ## Lean Transport Pair Cap
 
@@ -1303,15 +1321,23 @@ Cap N.`, which silences that warning for the one command.
 
 A boolean option, off by default, that checks the charges above.
 `Set Lean Transport Check Charges.` makes each proof builder of literal
-arithmetic, of the Nat certificates and of the Fin case, and each lemma
-statement the pass counts, read the step counter where it
+arithmetic, of the Nat certificates and of the Fin case, each lemma
+statement the pass counts, and each cast (of a Nat, a Fin, a
+literal-arithmetic or a relevant place) and each term it builds (its
+head application, its motive, the motive's body, the terms it places at
+later holes, a Fin cast's `fin_mk` and lambda, and each own term of a Fin
+cast that carries relevant places), read the step counter where it
 starts charging and where it has charged: the drop is the steps it
 charged, its payments and the walks that measured the trees it paid.
 It then counts the tree it built, as the step budget counts a tree
 (each node with its universe data), without charging the count, less
 the trees of the proofs it was given (each built and checked by its own
-builder) and of the outer pair's own two terms (which the lemma's
-statement counts); a certificate's tree is also compared with its size.
+builder), of the terms it places that another builder built and checked,
+and of the outer pair's own two terms (which the lemma's statement
+counts); a body's tree is also allowed the trees of the places of the
+expected type it pays and replaces, and one node for each further place
+of the cast's variable (the walk that builds the body charges a step at
+each place); a certificate's tree is also compared with its size.
 A reuse of a certificate pays that size again where the reuse happens,
 outside the builder that uses it: no check sees whether it does, and
 only the step pins of the tests catch a dropped repayment. When the
@@ -1328,8 +1354,10 @@ it. `Unset Lean Transport Check Charges.`
 restores the default. `tests/litarith_check.v` imports the
 literal-arithmetic fixtures (`dumps/lean434/litarith.ndjson`) with it
 on, and `tests/transport_check.v` the exports of the transport tests
-(`transport_work.ndjson`, `nat_budget_total.ndjson` and
-`fin_shape_work.ndjson`, whose Nat and Fin places it checks).
+(`transport_work.ndjson`, `nat_budget_total.ndjson`,
+`fin_shape_work.ndjson`, `bvfin.ndjson`, and `relcast.ndjson` up to its
+Fin casts with relevant places, whose Nat, Fin and relevant places it
+checks).
 
 ## Corpus import settings
 
