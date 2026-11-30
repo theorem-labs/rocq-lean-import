@@ -1,12 +1,12 @@
 # Log file, polarity, literal substring (tab-separated).
-litarith_data.log.out	+	line 1909: RLI434D.data_ok._proof_1: 1 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_4)
+litarith_data.log.out	+	line 1909: RLI434D.data_ok._proof_1: 1 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5)
 litarith_data.log.out	+	line 1921: RLI434D.data_ok
 litarith_data.log.out	-	RLI434D.data_ok: 
 litarith_data.log.out	+	line 1964: RLI434D.data_opt
 litarith_data.log.out	-	RLI434D.data_opt: 
-litarith_data.log.out	+	line 1966: RLI434D.prop_ok: 1 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_4)
-litarith_data.log.out	+	line 2010: RLI434D.prop_pair: 2 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_4)
-litarith_data.log.out	+	line 2063: RLI434D.two_args: 4 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_4, RLI434D_two_args__nat_eq_4)
+litarith_data.log.out	+	line 1966: RLI434D.prop_ok: 1 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5)
+litarith_data.log.out	+	line 2010: RLI434D.prop_pair: 2 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5)
+litarith_data.log.out	+	line 2063: RLI434D.two_args: 4 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5, RLI434D_two_args__nat_eq_5)
 litarith_data.log.out	-	is refused
 litarith_data.log.out	-	the transport pass stops
 litarith_data.log.out	-	Error at line

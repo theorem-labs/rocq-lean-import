@@ -3,38 +3,66 @@ litarith_decision.log.out	+	line 1764: RLI434L.gate_res
 litarith_decision.log.out	-	RLI434L.gate_res: 
 litarith_decision.log.out	+	line 1768: RLI434L.gate_res_sym
 litarith_decision.log.out	-	RLI434L.gate_res_sym: 
-litarith_decision.log.out	+	line 2159: RLI434L.gate_dec: 1 argument(s) transported (RLI434L_gate_dec__nat_eq_4)
-litarith_decision.log.out	+	line 2164: RLI434L.gate_dec_sym: 1 argument(s) transported (RLI434L_gate_dec__nat_eq_4)
+litarith_decision.log.out	+	line 2159: RLI434L.gate_dec: 1 argument(s) transported (RLI434L_gate_dec__nat_eq_5)
+litarith_decision.log.out	+	line 2164: RLI434L.gate_dec_sym: 1 argument(s) transported (RLI434L_gate_dec__nat_eq_5)
 litarith_decision.log.out	+	line 2187: RLI434L.gate_open
 litarith_decision.log.out	-	RLI434L.gate_open: 
 litarith_decision.log.out	+	line 2194: RLI434L.gate_noctor
 litarith_decision.log.out	-	RLI434L.gate_noctor: 
-litarith_decision.log.out	+	line 2330: RLI434L.dec_t1_up: 1 argument(s) transported (RLI434L_dec_t1_up__nat_eq_4)
-litarith_decision.log.out	+	line 2343: RLI434L.dec_t1_down: 1 argument(s) transported (RLI434L_dec_t1_down__nat_eq_4)
-litarith_decision.log.out	+	line 2352: RLI434L.dec_t2_ud: 1 argument(s) transported (RLI434L_dec_t2_ud__nat_eq_4)
-litarith_decision.log.out	+	line 2360: RLI434L.dec_t2_rep: 1 argument(s) transported (RLI434L_dec_t2_rep__nat_eq_3)
-litarith_decision.log.out	+	line 2372: RLI434L.dec_t3: 1 argument(s) transported (RLI434L_dec_t3__nat_eq_4)
-litarith_decision.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_5)
-litarith_decision.log.out	+	line 2396: RLI434L.dec_n_keys: 1 argument(s) transported (RLI434L_dec_n_keys__nat_eq_3)
-litarith_decision.log.out	+	line 2479: RLI434L.dec_lt_up: 1 argument(s) transported (RLI434L_dec_lt_up__nat_eq_5)
-litarith_decision.log.out	+	line 2494: RLI434L.dec_lt_down: 1 argument(s) transported (RLI434L_dec_lt_down__nat_eq_5)
-litarith_decision.log.out	+	line 3658: RLI434L.dec_eq_true
-litarith_decision.log.out	-	RLI434L.dec_eq_true: 
-litarith_decision.log.out	+	line 3673: RLI434L.dec_eq_false
-litarith_decision.log.out	-	RLI434L.dec_eq_false: 
-litarith_decision.log.out	+	line 5778: RLI434L.dec_nat
-litarith_decision.log.out	-	RLI434L.dec_nat: 
-litarith_decision.log.out	+	line 5795: RLI434L.dec_hold_65535
-litarith_decision.log.out	-	RLI434L.dec_hold_65535: 
-litarith_decision.log.out	+	line 5808: RLI434L.dec_hold_65536: 1 argument(s) transported (RLI434L_dec_hold_65536__nat_eq_4)
-litarith_decision.log.out	+	line 5821: RLI434L.dec_hold_65537: 1 argument(s) transported (RLI434L_dec_hold_65537__nat_eq_4)
-litarith_decision.log.out	+	line 5990: RLI434L.dec_held
-litarith_decision.log.out	-	RLI434L.dec_held: 
-litarith_decision.log.out	+	line 6006: RLI434L.dec_held_if
-litarith_decision.log.out	-	RLI434L.dec_held_if: 
-litarith_decision.log.out	+	line 6021: RLI434L.dec_inst: 1 argument(s) transported (RLI434L_dec_inst__nat_eq_4)
-litarith_decision.log.out	+	line 6077: RLI434L.dec_twice: 1 argument(s) transported (RLI434L_dec_twice__nat_eq_1)
+litarith_decision.log.out	+	line 2330: RLI434L.dec_t1_up: 1 argument(s) transported (RLI434L_dec_t1_up__nat_eq_5)
+litarith_decision.log.out	+	line 2343: RLI434L.dec_t1_down: 1 argument(s) transported (RLI434L_dec_t1_down__nat_eq_5)
+litarith_decision.log.out	+	line 2352: RLI434L.dec_t2_ud: 1 argument(s) transported (RLI434L_dec_t2_ud__nat_eq_5)
+litarith_decision.log.out	+	line 2360: RLI434L.dec_t2_rep: 1 argument(s) transported (RLI434L_dec_t2_rep__nat_eq_4)
+litarith_decision.log.out	+	line 2372: RLI434L.dec_t3: 1 argument(s) transported (RLI434L_dec_t3__nat_eq_7)
 litarith_decision.log.out	-	the transport pass stops
 litarith_decision.log.out	-	the transport pass fails
 litarith_decision.log.out	-	Error at line
 litarith_decision.log.out	+	Done!
+# L1: dec_t4's pair needs 290154 steps: declined one step below, cast at it and one above.
+litarith_decision_t4_cap_lo.log.out	+	line 2386: RLI434L.dec_t4
+litarith_decision_t4_cap_lo.log.out	-	RLI434L.dec_t4: 
+litarith_decision_t4_cap_lo.log.out	-	(for RLI434L.dec_t4)
+litarith_decision_t4_cap_lo.log.out	+	Done!
+litarith_decision_t4_cap_at.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_7)
+litarith_decision_t4_cap_at.log.out	-	(for RLI434L.dec_t4)
+litarith_decision_t4_cap_at.log.out	+	Done!
+litarith_decision_t4_cap_hi.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_7)
+litarith_decision_t4_cap_hi.log.out	-	(for RLI434L.dec_t4)
+litarith_decision_t4_cap_hi.log.out	+	Done!
+# L2: dec_t4's argument part is 307043 steps: the pass stops one step below, casts at it and one above.
+litarith_decision_t4_part_stop.log.out	+	line 2386: RLI434L.dec_t4: the transport pass stops: it needs more than 307042 steps or a nesting deeper than 10000
+litarith_decision_t4_part_stop.log.out	-	argument(s) transported
+litarith_decision_t4_part_stop.log.out	-	(for RLI434L.dec_t4)
+litarith_decision_t4_part_stop.log.out	+	Done!
+litarith_decision_t4_part.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_7)
+litarith_decision_t4_part.log.out	-	the transport pass stops
+litarith_decision_t4_part.log.out	-	(for RLI434L.dec_t4)
+litarith_decision_t4_part.log.out	+	Done!
+litarith_decision_t4_part_over.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_7)
+litarith_decision_t4_part_over.log.out	-	the transport pass stops
+litarith_decision_t4_part_over.log.out	-	(for RLI434L.dec_t4)
+litarith_decision_t4_part_over.log.out	+	Done!
+litarith_decision_2.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_7)
+litarith_decision_2.log.out	+	line 2396: RLI434L.dec_n_keys: 1 argument(s) transported (RLI434L_dec_n_keys__nat_eq_5)
+litarith_decision_2.log.out	+	line 2479: RLI434L.dec_lt_up: 1 argument(s) transported (RLI434L_dec_lt_up__nat_eq_6)
+litarith_decision_2.log.out	+	line 2494: RLI434L.dec_lt_down: 1 argument(s) transported (RLI434L_dec_lt_down__nat_eq_6)
+litarith_decision_2.log.out	+	line 3658: RLI434L.dec_eq_true
+litarith_decision_2.log.out	-	RLI434L.dec_eq_true: 
+litarith_decision_2.log.out	+	line 3673: RLI434L.dec_eq_false
+litarith_decision_2.log.out	-	RLI434L.dec_eq_false: 
+litarith_decision_2.log.out	+	line 5778: RLI434L.dec_nat
+litarith_decision_2.log.out	-	RLI434L.dec_nat: 
+litarith_decision_2.log.out	+	line 5795: RLI434L.dec_hold_65535
+litarith_decision_2.log.out	-	RLI434L.dec_hold_65535: 
+litarith_decision_2.log.out	+	line 5808: RLI434L.dec_hold_65536: 1 argument(s) transported (RLI434L_dec_hold_65536__nat_eq_5)
+litarith_decision_2.log.out	+	line 5821: RLI434L.dec_hold_65537: 1 argument(s) transported (RLI434L_dec_hold_65537__nat_eq_5)
+litarith_decision_2.log.out	+	line 5990: RLI434L.dec_held
+litarith_decision_2.log.out	-	RLI434L.dec_held: 
+litarith_decision_2.log.out	+	line 6006: RLI434L.dec_held_if
+litarith_decision_2.log.out	-	RLI434L.dec_held_if: 
+litarith_decision_2.log.out	+	line 6021: RLI434L.dec_inst: 1 argument(s) transported (RLI434L_dec_inst__nat_eq_5)
+litarith_decision_2.log.out	+	line 6077: RLI434L.dec_twice: 1 argument(s) transported (RLI434L_dec_twice__nat_eq_1)
+litarith_decision_2.log.out	-	the transport pass stops
+litarith_decision_2.log.out	-	the transport pass fails
+litarith_decision_2.log.out	-	Error at line
+litarith_decision_2.log.out	+	Done!

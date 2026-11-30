@@ -103,3 +103,32 @@ litarith_check_data.log.out	+	line 2010: RLI434D.prop_pair: 2 argument(s) transp
 litarith_check_data.log.out	+	line 2063: RLI434D.two_args: 4 argument(s) transported (
 litarith_check_data.log.out	-	Error at line
 litarith_check_data.log.out	+	Done!
+litarith_check_memo.log.out	-	Lean Transport Check Charges
+litarith_check_memo.log.out	+	line 1978: RLI434GB.pair_same: 4 argument(s) transported (
+litarith_check_memo.log.out	+	line 2015: RLI434GB.pair_big_small: 4 argument(s) transported (
+litarith_check_memo.log.out	+	line 2021: RLI434GB.pair_small_big: 4 argument(s) transported (
+litarith_check_memo.log.out	+	line 2023: RLI434GB.ent_a: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2025: RLI434GB.ent_b: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2208: RLI434GB.sk_odd: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2225: RLI434GB.sk_even: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2234: RLI434GB.sk_succ: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2252: RLI434GB.sk_succ2: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2261: RLI434GB.sk_lit_only: 2 argument(s) transported (
+litarith_check_memo.log.out	-	Error at line
+litarith_check_memo.log.out	+	Done!
+litarith_check_skip.log.out	-	Lean Transport Check Charges
+litarith_check_skip.log.out	+	line 1070: RLI434SK.sk_odd: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1088: RLI434SK.sk_even: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1098: RLI434SK.sk_succ: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1117: RLI434SK.sk_succ2: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1130: RLI434SK.sk_lit_only
+litarith_check_skip.log.out	-	RLI434SK.sk_lit_only: 
+litarith_check_skip.log.out	-	Error at line
+litarith_check_skip.log.out	+	Done!
+litarith_check_keys.log.out	-	Lean Transport Check Charges
+litarith_check_keys.log.out	+	line 1850: RLI434M3.m3_pair: 1 argument(s) transported (
+litarith_check_keys.log.out	+	line 1863: RLI434M3.m3_sum: 1 argument(s) transported (
+litarith_check_keys.log.out	+	line 1886: RLI434M3.m3_direct: 1 argument(s) transported (
+litarith_check_keys.log.out	+	line 1913: RLI434M3.m3_nest: 1 argument(s) transported (
+litarith_check_keys.log.out	-	Error at line
+litarith_check_keys.log.out	+	Done!

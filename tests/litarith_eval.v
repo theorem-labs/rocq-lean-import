@@ -83,7 +83,7 @@ From LeanImport Require Import Lean.
      wait_rounds_15 to _17 (26931 to 26955) on gw, a chain whose terms stay small: 15 and 16 rounds both places
      cast, 17 the replacement field's lemma only; wait_cap (26964): its first place at the pair cap, the
      replacement field's lemma only (its import runs at Set Lean Transport Pair Cap 200000., the cap the row was
-     written for: its first place needs 395,932 steps, less than the default cap; that line and the Unset after it
+     written for: its first place needs 376,506 steps, less than the default cap; that line and the Unset after it
      carry #[warnings="-unknown-option"], so that the file runs as before on an importer without the option, its
      row of tests/lean434_features.txt); wait_nested (26993): a waiting operation
      inside a nested evaluation (nonneg_proof's, behind wnf, which only the nested evaluation unfolds), cast.

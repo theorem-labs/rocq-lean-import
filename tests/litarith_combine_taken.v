@@ -14,3 +14,6 @@ Set Lean Entry Timeout 10.
 Redirect "litarith_combine_taken_lib.log" Lean Import "../dumps/lean434/combine.ndjson" 1 2232.
 Definition RLI434CB_comb_min_false__nat_eq_3 := 0.
 Redirect "litarith_combine_taken.log" Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
+
+(* r5 error: The reference RLI434CB_comb_min_false__nat_eq_2 was not found *)
+Check RLI434CB_comb_min_false__nat_eq_2.

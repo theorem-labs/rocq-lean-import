@@ -80,6 +80,12 @@ litarith_combine_taken.v
 litarith_data.v
 litarith_data_taken.v
 litarith_default_limits.v
+litarith_combine_taken4.v
+litarith_combine_taken5.v
+litarith_data_taken4.v
+litarith_data_taken5.v
+litarith_memo.v
+litarith_skip.v
 transport_work.v
 transport_check.v
 transport_walk.v

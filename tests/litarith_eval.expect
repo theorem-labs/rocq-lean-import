@@ -122,7 +122,7 @@ litarith_eval_chain_3.log.out	+	Done!
 litarith_eval_chain_3.log.out	-	the transport pass fails
 litarith_eval_chain_4.log.out	+	Done!
 litarith_eval_chain_4.log.out	-	Error at line
-litarith_eval_chain_5.log.out	+	line 26653: RLI434L.chain_refused_small: 1 argument(s) transported (RLI434L_chain_refused_small__nat_eq_5)
+litarith_eval_chain_5.log.out	+	line 26653: RLI434L.chain_refused_small: 1 argument(s) transported (RLI434L_chain_refused_small__nat_eq_6)
 litarith_eval_chain_5.log.out	-	(for RLI434L.chain_refused_small)
 litarith_eval_chain_5.log.out	+	line 26659: RLI434L.chain_motive
 litarith_eval_chain_5.log.out	-	RLI434L.chain_motive: 

@@ -586,6 +586,19 @@ type reader = {
   rconsts : (Constant.t, Z.t option) C.table;
 }
 
+(* A held decision an outer pair valued ([decision_value]): its scrutinee [ds] and proposition [dp], its constructor
+   [dctor], and the proof [dproof] of [dctor = ds] at [ddty] (Lean's [Decidable dp], level [dlevel]): the lemma's
+   constant ([val_lemma]), or the proof itself when no constant is given ([dconst] false). *)
+type valued_dec = {
+  ds : Constr.t;
+  dp : Constr.t;
+  dctor : Constr.t;
+  dproof : Constr.t;
+  dconst : bool;
+  ddty : Constr.t;
+  dlevel : Univ.Level.t;
+}
+
 (* Literal arithmetic's view of the export at one entry ([setup_l], when [l_refs ()] is [Some]). *)
 type lstate = {
   lr : l_refs;
@@ -604,6 +617,9 @@ type lstate = {
   lfalse : inductive option;  (** Lean's [False], from [Not] in the type of [Decidable.isFalse] *)
   pred : (Constr.t * Constr.t) option;  (** the export's [Nat.pred] without universes and its [toN_pred] proof *)
   ctors : (constructor, int * bool array) C.table;  (** [ctor_info], per constructor *)
+  mutable valued : valued_dec list;
+      (** the held decisions the current outer pair valued, the last first ([find_valued]); empty at each pair's
+          start ([ec_hole]) *)
 }
 
 (* The place of a cast the walk placed: the ordinal of the application in the walk's order, applications
@@ -1902,8 +1918,9 @@ let has_nat_from st bound depth c =
    graph whose tree may hold far more nodes than the charges that built it. Each walker of the evaluation's terms
    pays its own walk: [ev_whnf] and [ev_head] a step per head reduction and per read and write of the round's memo
    (by pointer); [ev_nf], [ev_nat] and [ev_ctor] a visit per node of the tree; [ec_canon], [held_ops] and
-   [fill_ops] [C.node_steps] per node of the tree, [fill_ops] also a step per operation compared; the first five
-   read a literal of the importer's form at once ([is_literal]'s memo); [nf_compare] and [C.equal] a visit per
+   [fill_ops] [C.node_steps] per node of the tree, [fill_ops] also a step per operation compared (a [Nat_succ]
+   compared with none); these six read a literal of the importer's form at once ([is_literal]'s memo); a held
+   decision is valued once per outer pair ([decision_value], [find_valued]); [nf_compare] and [C.equal] a visit per
    pair of nodes compared, a physically equal pair at once; [value], [is_literal], [certify], [certify_div] and
    [certify_mod] a step per node computed, memoized by pointer or constant; [C.whd], [C.type_of], [type_level],
    [C.expose_sort] and [has_nat_from] each step and substitution, a replacement placed again by its size; [C.free]
@@ -1914,7 +1931,7 @@ let has_nat_from st bound depth c =
    proof is paid before it is built, by the term's tree size, and every node a builder makes is charged by a fixed
    count, its universe data with it: a lemma's statement its type and own nodes ([nat_statement], [val_statement])
    and its two terms ([lemma_terms_ok]); the builders of the evaluation's proofs ([ec_proof], [eq_sym],
-   [decide_lemma], [decision_lemma], [refute_nonneg], [decision_value], [dvd_proof], [le_proof], [nonneg_proof],
+   [decide_lemma], [decision_lemma], [refute_nonneg], [decision_value], [find_valued], [dvd_proof], [le_proof], [nonneg_proof],
    [ec_eq_proof]) each term they place ([pay_sum], [paid_build]); the Nat
    certificates ([certify], [certify_div], [certify_mod], [bridge], [nat_eq_proof]) each term and binary literal they
    place ([paid_places]), a certificate's size being at least its proof's tree size (a proof it places twice,
@@ -2466,7 +2483,11 @@ let rec ev_nf st ls ev depth c =
 (* [c] with each held operation of [ops] (physically, wherever it stands: under binders, in a match's parameters
    and return predicate, a fixpoint's types and bodies, a constructor's parameters and proofs) replaced by
    [fill k n], [k] its index in [ops], [n] the binders above it. Each node visited charged, with one step for
-   each operation it is compared with; a replacement is placed as it is (a literal or a [Rel]). *)
+   each operation it is compared with; a replacement is placed as it is (a literal or a [Rel]). No operation is an
+   application of [Nat_succ] (each is headed by a constant, or is a held decision, of type [Decidable p]), and a
+   literal of the importer's form holds none: a literal is returned as it is, read from [is_literal]'s memo once it
+   has been read, compared with no operation; a run of [Nat_succ] that is not one is walked in a loop
+   ([map_succ_run]), each application of it compared with no operation and not asked again, its base walked. *)
 let fill_ops st depth ops c fill =
   let m = Array.length ops in
   let rec index c k =
@@ -2477,10 +2498,14 @@ let fill_ops st depth ops c fill =
     end
   in
   let rec go depth n c =
-    C.tick st.ch (C.node_steps c);
-    C.check_depth depth;
-    let k = index c 0 in
-    if k >= 0 then fill k n else Constr.map_with_binders succ (go (depth + 1)) n c
+    match Constr.kind c with
+    | Constr.App (h, [| x |]) when is_nat_succ st.refs h ->
+      if is_literal st depth c then c else map_succ_run st depth c h x (fun depth b -> go depth n b)
+    | _ ->
+      C.tick st.ch (C.node_steps c);
+      C.check_depth depth;
+      let k = index c 0 in
+      if k >= 0 then fill k n else Constr.map_with_binders succ (go (depth + 1)) n c
   in
   go depth 0 c
 
@@ -2863,6 +2888,26 @@ let refute_nonneg st depth nnind nnu iind iu lfalse n =
       in
       Constr.mkLambda (irr_annot "h", app (Constr.mkIndU (nnind, nnu)) [| n |], body))
 
+(* The value of the held decision [s] of proposition [p] when the outer pair valued it before ([ls.valued],
+   [decision_value]): each entry looked at charged a step, its scrutinee and proposition compared ([C.equal]), as
+   [find_cached] reads the file's lemmas; then the place of its proof paid, the lemma's constant one node, a proof that
+   is no constant its tree ([pay_sum]), and, with the option on, checked as [find_valued]'s ([Check.check_built]), so
+   that the cast that places it ([ec_proof]'s [HInst] arm) pays nothing more for it. *)
+let find_valued st ls depth s p =
+  let rec find = function
+    | [] -> None
+    | d :: rest ->
+      C.tick st.ch 1;
+      if C.equal st.ch depth s d.ds && C.equal st.ch depth p d.dp then Some d else find rest
+  in
+  Option.map
+    (fun d ->
+      let mark = Check.mark st.ch in
+      if d.dconst then C.tick st.ch 1 else pay_sum st depth [ d.dproof ];
+      let e = Check.check_built "find_valued" (Check.charged_since st.ch mark) d.dproof in
+      HInst (d.dctor, e, d.ddty, d.dlevel))
+    (find ls.valued)
+
 (* The held operations of the normal form [c] that [ec_eval] replaces: each maximal closed application of a held
    function, held [decide] or representative of a class function's form ([ev_reps]), whose value [held_value]
    gives, anywhere in [c] (under binders, in parameters, types and proofs too); a held function applied to two
@@ -2956,9 +3001,16 @@ and held_value st ls ev depth c =
    decision whose proof would be placed otherwise ([val_lemma] none, or [p]'s head reduct no [eq] and no
    [Int.NonNeg]) gets none, so that its match ends as the guard ends it (the third class). [None] also with no Lean
    [Decidable] or [False] read, no level, and when no rule gives a proof; [Refused] when the kernel refuses a lemma.
-   The cast of [h] along [w = nw] pays each term it places at its place ([eq_sym] its own). *)
+   The cast of [h] along [w = nw] pays each term it places at its place ([eq_sym] its own). A decision is valued once
+   per outer pair: the proof of [ctor = s] is placed as the lemma [ctor = s] at [Decidable p] ([val_lemma]), or as
+   itself when [val_lemma] gives none, and kept in the pair's list ([ls.valued]); a later occurrence of the same
+   scrutinee and proposition, in this round, a later one or a nested evaluation of the pair, gets that constructor
+   and proof ([find_valued]), with no evaluation. *)
 and decision_value st ls depth p s =
   C.tick st.ch 1;
+  match find_valued st ls depth s p with
+  | Some v -> Some v
+  | None -> (
   match (ls.decidable, ls.lfalse) with
   | Some (dind, du), Some lfalse -> (
     let dty = app (Constr.mkIndU (dind, du)) [| p |] in
@@ -2967,6 +3019,10 @@ and decision_value st ls depth p s =
     | Some dlevel -> (
       let held holds h =
         let ctor, e = decision_lemma st depth dind du lfalse dty dlevel p holds h s in
+        let c = val_lemma st depth dty dlevel ctor s e in
+        let e = Option.default e c in
+        ls.valued <-
+          { ds = s; dp = p; dctor = ctor; dproof = e; dconst = Option.has_some c; ddty = dty; dlevel } :: ls.valued;
         Some (HInst (ctor, e, dty, dlevel))
       in
       (* [pr : x = y] at [ty] of level [level] as the lemma's constant; [None] when [val_lemma] gives none *)
@@ -3033,7 +3089,7 @@ and decision_value st ls depth p s =
                            app (transport_any ls.lr ilevel)
                              [| ity; motive (Constr.mkProd (irr_annot "h", nn r1, lf)); nw; w; back; r |])))))
           | _ -> None))))
-  | _ -> None
+  | _ -> None)
 
 (* The rounds of [t]: the normal forms [N_0], ..., [N_K], the held operations of each and the terms put in their
    place (none in [N_K], the value). Each round starts with an empty memo, table and wait ([new_round]).
@@ -3187,7 +3243,8 @@ and nonneg_proof st ls depth ind u x =
    proves [a = d]; [`Ended] when their pair was evaluated and gave no lemma: two different values, nothing held,
    a proof not built, or more steps than [cap] (declined: [C.with_pair], which starts the pair); [`No_hole] for a
    place that is no such pair: the kernel converts the two terms, or refuses the argument, as without the pass,
-   and the pass looks inside them as before ([nat_diff], with what is left of the cap below an evaluated pair). *)
+   and the pass looks inside them as before ([nat_diff], with what is left of the cap below an evaluated pair). A pair
+   starts with no decision valued ([ls.valued], [decision_value]). *)
 let ec_hole ~cap st ls depth a d =
   let heads_differ =
     match (Constr.kind (fst (Constr.decompose_app a)), Constr.kind (fst (Constr.decompose_app d))) with
@@ -3203,6 +3260,7 @@ let ec_hole ~cap st ls depth a d =
     | Some ty -> (
       match type_level st depth ty with
       | Some level when C.closed st.ch depth ty -> (
+        ls.valued <- [];
         match C.with_pair st.ch cap (fun () -> ec_eq_proof ~outer:true st ls depth ty level a d) with
         | Some (`Proof proof) ->
           let vcast = transport_any ls.lr level in
@@ -4301,6 +4359,7 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
     lfalse;
     pred;
     ctors = C.constructor_table ();
+    valued = [];
   }
 
 (* The pass at the entry [entry]: the entry's view of the export, read once and charged as the rest of its part

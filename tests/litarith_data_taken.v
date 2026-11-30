@@ -11,3 +11,6 @@ Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Definition RLI434D_two_args__nat_eq_3 := 0.
 Redirect "litarith_data_taken.log" Lean Import "../dumps/lean434/data.ndjson".
+
+(* r5 error: The reference RLI434D_two_args__nat_eq_6 was not found *)
+Check RLI434D_two_args__nat_eq_6.

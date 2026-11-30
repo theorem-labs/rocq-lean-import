@@ -33,7 +33,10 @@ From LeanImport Require Import Lean.
    (tests/litarith_decision.v), dumps/lean434/combine.ndjson (tests/litarith_combine.v) and
    dumps/lean434/data.ndjson (tests/litarith_data.v): the rows that cast there cast here, every builder of a held
    decision checked (decision_lemma, the HInst cast, the NonNeg casts, the lemma constants), and no entry is refused
-   for a charge.
+   for a charge. Then dumps/lean434/memo.ndjson (tests/litarith_memo.v), dumps/lean434/skip.ndjson
+   (tests/litarith_skip.v) and dumps/lean434/keys.ndjson (tests/litarith_memo.v), each whole: a decision valued once
+   per pair, its own lemma placed as a constant and found again in the pair's list (find_valued checked), and the
+   literals the walk returns as they are; the rows that cast there cast here.
    tests/litarith_check.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -72,7 +75,15 @@ Set Lean Entry Timeout 60.
 Redirect "litarith_check_q.log" Lean Import "../dumps/lean434/litarith.ndjson" 27291 27686.
 Set Lean Entry Timeout 10.
 Redirect "litarith_check_r.log" Lean Import "../dumps/lean434/litarith.ndjson" 27686 27819.
+(* dec_inst (line 6021 of decision.ndjson) took 8.709 s in one plain-build run (the kernel converts unary 70000 * 2
+   against 140000 in the lemma check): 30 s leaves more than three times that time on a slower runner, and 10 s is
+   restored after. *)
+Set Lean Entry Timeout 30.
 Redirect "litarith_check_decision.log" Lean Import "../dumps/lean434/decision.ndjson".
+Set Lean Entry Timeout 10.
 Redirect "litarith_check_combine.log" Lean Import "../dumps/lean434/combine.ndjson".
 Redirect "litarith_check_data.log" Lean Import "../dumps/lean434/data.ndjson".
+Redirect "litarith_check_memo.log" Lean Import "../dumps/lean434/memo.ndjson".
+Redirect "litarith_check_skip.log" Lean Import "../dumps/lean434/skip.ndjson".
+Redirect "litarith_check_keys.log" Lean Import "../dumps/lean434/keys.ndjson".
 Unset Lean Transport Check Charges.

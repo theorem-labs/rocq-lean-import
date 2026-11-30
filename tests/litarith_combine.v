@@ -13,29 +13,33 @@ From LeanImport Require Import Lean.
      the bound; opt_guard (2559), an Option match over a chain through a held decision: the guard of a match whose
      type has parameters stays for every other type.
    - The pair's cap and the part's budget at comb_min_false's need, after the lines before it (1 to 2231), each
-     import under Succeed so that each sees the same state: its pair needs 48,869 steps (counters of this file), so
-     at the cap 48868 the pair is declined and no line is written, at 48869 and 48870 it casts; its argument's part
-     is 56,995 steps, so at the budget 56994 the pass stops, at 56995 and 56996 it casts. Each Pair Cap line carries
+     import under Succeed so that each sees the same state: its pair needs 42,422 steps (counters of this file; the
+     literals of its normal forms are not walked, and its decision's own lemma is placed as a constant), so at the
+     cap 42421 the pair is declined and no line is written, at 42422 and 42423 it casts; its argument's part is
+     50,554 steps, so at the budget 50553 the pass stops, at 50554 and 50555 it casts. Each Pair Cap line carries
      #[warnings="-unknown-option"], as in tests/litarith_budget.v.
    The row whose lemma id is taken is tests/litarith_combine_taken.v (an export is imported once per file).
    tests/litarith_combine.expect checks the logs. *)
-(* r5 log lacks: "litarith_combine.log" line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_4) *)
+(* r5 log lacks: "litarith_combine.log" line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_5) *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "litarith_combine_lib.log" Lean Import "../dumps/lean434/combine.ndjson" 1 2232.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 48868.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 42421.
 Redirect "litarith_combine_cap_lo.log" Succeed Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 48869.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 42422.
 Redirect "litarith_combine_cap_at.log" Succeed Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 48870.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 42423.
 Redirect "litarith_combine_cap_hi.log" Succeed Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 56994.
+Set Lean Transport Step Budget 50553.
 Redirect "litarith_combine_part_stop.log" Succeed Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
-Set Lean Transport Step Budget 56995.
+Set Lean Transport Step Budget 50554.
 Redirect "litarith_combine_part.log" Succeed Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
-Set Lean Transport Step Budget 56996.
+Set Lean Transport Step Budget 50555.
 Redirect "litarith_combine_part_over.log" Succeed Lean Import "../dumps/lean434/combine.ndjson" 2232 2233.
 Unset Lean Transport Step Budget.
 Redirect "litarith_combine.log" Lean Import "../dumps/lean434/combine.ndjson" 2232.
+
+(* r5 error: The reference RLI434CB_comb_min_false__nat_eq_5 was not found *)
+Check RLI434CB_comb_min_false__nat_eq_5.

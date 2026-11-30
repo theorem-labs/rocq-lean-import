@@ -1,0 +1,29 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_data_taken5_lib.log.out	+	Done!
+litarith_data_taken5_lib.log.out	-	Error at line
+# At the cap 36605 the third pair is declined: two arguments cast, the lemma _5 refused.
+litarith_data_taken5_lo.log.out	+	line 2063: RLI434D.two_args: the generated lemma RLI434D_two_args__nat_eq_5 is refused: its Rocq id is already declared in this module
+litarith_data_taken5_lo.log.out	+	line 2063: RLI434D.two_args: 2 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5)
+litarith_data_taken5_lo.log.out	-	RLI434D.two_args: 3 argument(s) transported
+litarith_data_taken5_lo.log.out	-	(for RLI434D.two_args)
+litarith_data_taken5_lo.log.out	-	Error at line
+litarith_data_taken5_lo.log.out	+	Done!
+# At 36606, 36607 and the default the third pair casts too: three arguments.
+litarith_data_taken5_at.log.out	+	line 2063: RLI434D.two_args: the generated lemma RLI434D_two_args__nat_eq_5 is refused: its Rocq id is already declared in this module
+litarith_data_taken5_at.log.out	+	line 2063: RLI434D.two_args: 3 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5, RLI434D_two_args__nat_eq_6)
+litarith_data_taken5_at.log.out	-	RLI434D.two_args: 4 argument(s) transported
+litarith_data_taken5_at.log.out	-	(for RLI434D.two_args)
+litarith_data_taken5_at.log.out	-	Error at line
+litarith_data_taken5_at.log.out	+	Done!
+litarith_data_taken5_hi.log.out	+	line 2063: RLI434D.two_args: the generated lemma RLI434D_two_args__nat_eq_5 is refused: its Rocq id is already declared in this module
+litarith_data_taken5_hi.log.out	+	line 2063: RLI434D.two_args: 3 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5, RLI434D_two_args__nat_eq_6)
+litarith_data_taken5_hi.log.out	-	RLI434D.two_args: 4 argument(s) transported
+litarith_data_taken5_hi.log.out	-	(for RLI434D.two_args)
+litarith_data_taken5_hi.log.out	-	Error at line
+litarith_data_taken5_hi.log.out	+	Done!
+litarith_data_taken5.log.out	+	line 2063: RLI434D.two_args: the generated lemma RLI434D_two_args__nat_eq_5 is refused: its Rocq id is already declared in this module
+litarith_data_taken5.log.out	+	line 2063: RLI434D.two_args: 3 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5, RLI434D_two_args__nat_eq_6)
+litarith_data_taken5.log.out	-	RLI434D.two_args: 4 argument(s) transported
+litarith_data_taken5.log.out	-	(for RLI434D.two_args)
+litarith_data_taken5.log.out	-	Error at line
+litarith_data_taken5.log.out	+	Done!

@@ -823,7 +823,12 @@ What it changes:
   `if` or a `decide` on large `Int` values computed behind definitions,
   as in Lean's `max`) is a held decision: the scrutinee stays as written,
   and the next round puts `isTrue p h` or `isFalse p h` in its place, by
-  a lemma that matches on the scrutinee. When `p` reduces to Lean's
+  a lemma that matches on the scrutinee, itself placed as a lemma
+  `<entry>__nat_eq_<k>` (as the proofs below). A decision is valued once
+  per pair: the same scrutinee and proposition met again in the pair, in
+  a later round or in the nested evaluation of another decision, get that
+  constructor and lemma at the cost of a lookup, and the next pair starts
+  with none. When `p` reduces to Lean's
   `Int.NonNeg w`, `h` comes from a nested evaluation of `w`
   (`Int.ofNat k`: `p` holds; `Int.negSucc m`: it does not); when `p`
   reduces to `=`, `p` is proved as for a `decide`. The nested proof of

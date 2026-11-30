@@ -12,8 +12,11 @@ From LeanImport Require Import Lean.
      same two terms); two_args (2063), two such proof arguments in one proposition.
    The row whose lemma id is taken is tests/litarith_data_taken.v (an export is imported once per file).
    tests/litarith_data.expect checks the log. *)
-(* r5 log lacks: "litarith_data.log" line 1909: RLI434D.data_ok._proof_1: 1 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_4) *)
+(* r5 log lacks: "litarith_data.log" line 1909: RLI434D.data_ok._proof_1: 1 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5) *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "litarith_data.log" Lean Import "../dumps/lean434/data.ndjson".
+
+(* r5 error: The reference RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5 was not found *)
+Check RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5.
