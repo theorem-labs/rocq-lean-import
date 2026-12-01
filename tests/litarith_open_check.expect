@@ -24,6 +24,8 @@ litarith_open_check_2.log.out	+	line 23279: RLI434O.o_dup: 1 argument(s) transpo
 litarith_open_check_2.log.out	+	line 23294: RLI434O.o_own: 1 argument(s) transported (RLI434O_o_right__nat_eq_2)
 litarith_open_check_2.log.out	+	line 23381: RLI434O.o_inner: 1 argument(s) transported (RLI434O_o_inner__nat_eq_
 litarith_open_check_2.log.out	+	line 23413: RLI434O.o_taken: 1 argument(s) transported (RLI434O_o_right__nat_eq_2, RLI434O_o_taken__nat_eq_2)
+litarith_open_check_2.log.out	+	line 24425: RLI434O.o_own_big: 1 argument(s) transported (RLI434O_o_own_big__nat_eq_
+litarith_open_check_2.log.out	+	line 24435: RLI434O.o_own_two: 1 argument(s) transported (RLI434O_o_own_big__nat_eq_2, RLI434O_o_own_two__nat_eq_1)
 litarith_open_check.log.out	-	RLI434O.o_none: 
 litarith_open_check.log.out	-	RLI434O.o_bound: 
 litarith_open_check.log.out	-	RLI434O.o_nothing: 
@@ -38,6 +40,7 @@ litarith_open_check_2.log.out	-	RLI434O.o_u32:
 litarith_open_check_2.log.out	-	RLI434O.o_fold: 
 litarith_open_check_2.log.out	-	RLI434O.o_succ: 
 litarith_open_check_2.log.out	-	RLI434O.o_fix: 
+litarith_open_check_2.log.out	-	RLI434O.o_lethead: 
 litarith_open_check.log.out	-	(for RLI434O.o_big)
 litarith_open_check.log.out	-	(for RLI434O.o_right)
 litarith_open_check.log.out	-	(for RLI434O.o_left)
@@ -60,6 +63,8 @@ litarith_open_check_2.log.out	-	(for RLI434O.o_dup)
 litarith_open_check_2.log.out	-	(for RLI434O.o_own)
 litarith_open_check_2.log.out	-	(for RLI434O.o_inner)
 litarith_open_check_2.log.out	-	(for RLI434O.o_taken)
+litarith_open_check_2.log.out	-	(for RLI434O.o_own_big)
+litarith_open_check_2.log.out	-	(for RLI434O.o_own_two)
 litarith_open_check.log.out	-	(for RLI434O.o_none)
 litarith_open_check.log.out	-	(for RLI434O.o_bound)
 litarith_open_check.log.out	-	(for RLI434O.o_nothing)
@@ -74,6 +79,7 @@ litarith_open_check_2.log.out	-	(for RLI434O.o_u32)
 litarith_open_check_2.log.out	-	(for RLI434O.o_fold)
 litarith_open_check_2.log.out	-	(for RLI434O.o_succ)
 litarith_open_check_2.log.out	-	(for RLI434O.o_fix)
+litarith_open_check_2.log.out	-	(for RLI434O.o_lethead)
 litarith_open_check.log.out	-	RLI434O.o_data: 
 litarith_open_check.log.out	+	Done!
 litarith_open_check_rel_a.log.out	+	Done!

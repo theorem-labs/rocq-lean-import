@@ -42,17 +42,25 @@ From LeanImport Require Import Lean.
      found). The side that found a sub-term is not read for its other occurrences.
      o_fix: a sub-term that is not replaced covers nothing (the sub-terms are decided until none changes).
      o_fix_rev: o_fix's two sides swapped: the first sub-term is decided again after the second is dropped.
-     o_whd_value_63, _64 and _65: the expected side is a chain of 63, 64 or 65 aliases that ends at a constructor
-     holding the sub-term's value: the unfoldings read 63 and 64 aliases, so those rows cast, and at 65 the 64-step
-     bound cuts the read short and the sub-term is left (one-sided otherwise). o_whd_same_63, _64 and _65: the same
-     chains ending at the product itself: no row casts, and each imports (the kernel compares the product with
-     itself); at 65 the bound leaves the sub-term alone where the unread body holds it.
+     o_whd_value_63, _64 and _65: the expected side is a chain of 61, 62 or 63 aliases that ends at a constructor
+     holding the sub-term's value, 63, 64 or 65 head steps (an unfolding for each alias, then the body's unfolding
+     and a beta step): the unfoldings read the 63 and 64 steps, so those rows cast, and at 65 the 64-step bound cuts
+     the read short and the sub-term is left (one-sided otherwise). o_whd_same_63, _64 and _65: the same chains
+     ending at the product itself: no row casts, and each imports (the kernel compares the product with itself); at
+     65 the bound leaves the sub-term alone where the unread body holds it.
+     o_lethead: the expected side's head is a let of the value (a local definition) whose body holds the argument
+     side's product: the rule unfolds the let in its context, finds the product there and replaces it on neither;
+     replaced on the argument's side only, the kernel would unfold the let and compute the product on the unary Nat.
      o_inner: the argument's side is one closed sub-term that holds the expected side's: both are replaced (a side
      is read, and unfolded, with its replacements made).
      o_places: two open places of one argument hold one sub-term, each place decided by itself: the first is cast on
      both sides, the second on neither.
    - A closed function argument that holds an operation (o_notdata: its type is a product, which is no data type): the
      search goes into the lambda's body and casts the sub-term there.
+   - The argument's own cast pays for the values it places (tests/litarith_open_check.v checks its charges): o_own_big
+     (o_nat's shape), a sub-term whose value, the binary literal of 10 ^ 18, holds more nodes than the sub-term;
+     o_own_two, two sub-terms on the argument's side, the first one's value (10 ^ 18's) placed in the motive of the
+     second's cast.
    - A lemma of the expected side that is not generated after the argument's own cast is built (o_taken: the id
      RLI434O_o_taken__nat_eq_2 is declared below, before the row's import, so the lemma is refused): the whole
      argument keeps Lean's term, the argument's own cast included. tests/litarith_open_check.v and
@@ -103,7 +111,7 @@ Redirect "litarith_open_cap_s_lo.log" Succeed Lean Import "../dumps/lean434/lita
 Unset Lean Transport Pair Cap.
 Redirect "litarith_open_nest_lib.log" Lean Import "../dumps/lean434/litarith_open.ndjson" 21532 21552.
 Redirect "litarith_open_nest_two_lib.log" Lean Import "../dumps/lean434/litarith_open.ndjson" 21553 21578.
-(* o_nest, least cap 16710. The second-place lemma is absent below the two-place limit. *)
+(* o_nest, least cap 16710. Below it the place gets no lemma. *)
 Set Lean Transport Pair Cap 16709.
 Redirect "litarith_open_nest_lo.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 21552 21553.
 Set Lean Transport Pair Cap 16710.

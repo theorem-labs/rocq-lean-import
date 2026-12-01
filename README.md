@@ -918,11 +918,13 @@ What it changes:
   over its own type, on the expected type's side by a hole cast along `v = s`.
   A sub-term that occurs on both sides is replaced on both or on neither. One that both searches find is replaced
   on both, where they find it. One that a single search finds is replaced only when the other side does not hold
-  it: neither in its term, where the search did not go, nor one unfolding away (the pass unfolds that side at its
-  head, up to 64 steps, with its own replacements made, and reads each step): a side that is a constant whose body
-  holds the same sub-term is such a side. If the head-step limit cuts the search short, leave the sub-term alone:
-  the unread body may still contain it. Otherwise the kernel could compare the value on only one side with the
-  unevaluated sub-term on the other, and compute it on the unary `Nat`.
+  it: neither anywhere in its term outside its own replacements, nor in any of up to 64 head-unfolding steps (the
+  pass reduces that side at its head, with its own replacements made, and reads each step; a step unfolds a
+  constant, a local definition such as a `let` of the value, a beta redex, a cast or a constructor's field): a side
+  that is a constant, or a let-bound variable, whose body holds the same sub-term is such a side. If the head-step
+  limit cuts the search short, leave the sub-term alone: the unread body may still contain it. Otherwise the kernel
+  could compare the value on only one side with the unevaluated sub-term on the other, and compute it on the unary
+  `Nat`.
   The search, the sub-term pairs and this rule of one place count against one `Lean Transport Pair Cap` (a nest).
   A sub-term stays as it is when its pair gets no lemma, when it is declined at what is left of the cap, or when it
   is not evaluated because nothing is left. If the kernel refuses a lemma of either side, or a lemma is not
@@ -1375,7 +1377,8 @@ places, at each place, so the casts too send the kernel at most the steps
 counted for them.
 At each place where the two types differ in shape, the part also pays for the test of the entry's type (once per
 entry, by whichever rule asks first) and of whether each side is closed, and at an open place for its search and
-for the rule of the two sides. The value of each let whose type is a proposition and passes the gate is a part.
+for the rule of the two sides. The value of each let whose type is a proposition is a part, as each argument the
+pass looks at is.
 
 The default is 40 000 000 steps. The budget must exceed `Lean Transport Pair Cap` by the argument's other work,
 so that a pair over the cap is declined and the pass goes on with the entry's other places: a part must hold the
@@ -1383,8 +1386,9 @@ cap, 36 000 000 steps, and what the argument does beside the pair, measured with
 when the default was set as 62 763 steps before the pair, 3 014 that the pair's count passes the cap by, and 5 after
 the pair is declined. The sum is 36 065 782 steps; the default leaves a margin of 10.9 % over it. The largest part
 of an argument whose pair casts, measured then, is 29 634 123 steps. Ten times the budget, 400 000 000, is the
-entry's total. Its reference is the largest measured total of an entry that imports with its casts:
-67 608 504 steps, with 332 391 496 steps of headroom (491.6 % over that need). A pass that casts nothing
+entry's total. Its reference is the largest total of an entry that imports with its casts, measured with step
+counters on the corpus roots when open places and lets were added (an entry with 50 casts): 67 302 308 steps, with
+332 697 692 steps of headroom (494.3 % over that need). A pass that casts nothing
 may stop at the total. It then sends Lean's original value to the kernel, as it would without a cast
 (`tests/lean434_strings.v` checks two such imports). A limit that is reached first costs its steps: a pair that
 runs to the cap takes about 1.6 s, and an entry that stops at 360 000 000 total steps took 31 to 56 s.

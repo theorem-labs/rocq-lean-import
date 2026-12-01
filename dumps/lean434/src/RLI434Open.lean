@@ -460,4 +460,20 @@ theorem o_whd_same_64 (x : Int) (h : Q 65536 (IP.mk x (((8 : Int) * 1024) * 1024
 def unfoldSame63 : Int → IP := unfoldSame62
 theorem o_whd_same_65 (x : Int) (h : Q 65536 (IP.mk x (((8 : Int) * 1024) * 1024))) : Q 65536 (unfoldSame63 x) := h
 
+-- Lean Transport Check Charges at the argument's own cast (tests/litarith_open_check.v): each cast of the argument
+-- along its own type's sub-terms pays for the values it places and keeps room only for the sub-terms they replace.
+-- o_own_big (o_nat's shape): the value of 10 ^ 18 (its binary literal) holds more nodes than the power does;
+-- o_own_two: two sub-terms on the argument's side, the first one's value larger than its sub-term and placed in the
+-- motive of the second
+theorem o_own_big (n : Nat) (h : Q 65536 (np n ((10 : Nat) ^ 18))) : Q 65536 (np3 n n 1000000000000000000) := h
+theorem o_own_two (n : Nat) (h : Q 65536 (np3 ((10 : Nat) ^ 18) (100 * 1000) n)) : Q 65536 (np n n) := h
+
+-- the other side's head is a local definition (a let of the value): the rule unfolds it in its context and finds the
+-- product there, so the product is replaced on neither side; replaced on the argument's side only, the kernel would
+-- unfold the let and compute the product on the unary Nat
+theorem gq (d : IP) (_ : Q 65536 d) : True := trivial
+theorem o_lethead (x : Int) (h : Q 65536 (IP.mk x (((8 : Int) * 1024) * 1024))) : True :=
+  let f : Int → IP := fun y => IP.mk y (((8 : Int) * 1024) * 1024)
+  gq (f x) h
+
 end RLI434O
