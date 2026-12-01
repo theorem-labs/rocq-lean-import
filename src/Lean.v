@@ -603,16 +603,80 @@ Section nat_transport.
   Register N.mul as lean.N.mul.
   Register N.pow as lean.N.pow.
   Register N.sub as lean.N.sub.
+  Register N.eqb as lean.N.eqb.
+  Register N.leb as lean.N.leb.
 End nat_transport.
 
 (* Literal arithmetic: the cast at the type of the two terms, universe-polymorphic in the universe [u] of
-   the type, which the importer reads from the type (Lean's [Bool], [Int] and omega's [Constraint]). *)
+   the type, which the importer reads from the type (Lean's [Bool], [Int] and omega's [Constraint]); and the
+   value of Lean's [Nat.beq] and [Nat.ble] on two terms of known binary value, into Lean's [Bool] ([tt] and [ff]
+   its constructors): [beq_toN] and [ble_toN] state each comparison by [N.eqb] or [N.leb] of the [toN] of its
+   operands, from its four defining equations, which the importer closes by [Logic.eq_refl] on the export's own
+   [Nat.beq] or [Nat.ble]; [bool_of_toN] gives the lemma [l = f a b] from the certificates of [a] and [b], the
+   kernel computing the comparison on binary [N]. They rely on no axiom but [bool_of_toN] on the definitional UIP
+   of [eq]. *)
 Section literal_arithmetic.
+  Import NArith Lia.
   Local Set Universe Polymorphism.
 
   Definition sprop_transport_any@{u} (A : Type@{u}) (P : A -> SProp) {x y : A} (e : @eq@{u} A x y) (p : P x)
     : P y.
   Proof. destruct e; exact p. Defined.
+
+  Lemma beq_toN@{u} (B : Type@{u}) (tt ff : B) (beq : Nat -> Nat -> B)
+    (beq_00 : Logic.eq (beq Nat_zero Nat_zero) tt)
+    (beq_0S : forall m, Logic.eq (beq Nat_zero (Nat_succ m)) ff)
+    (beq_S0 : forall n, Logic.eq (beq (Nat_succ n) Nat_zero) ff)
+    (beq_SS : forall n m, Logic.eq (beq (Nat_succ n) (Nat_succ m)) (beq n m))
+    (a b : Nat) : Logic.eq (beq a b) (if N.eqb (toN a) (toN b) then tt else ff).
+  Proof.
+    revert b; induction a as [|a IH]; intros [|b]; cbn [toN].
+    - exact beq_00.
+    - replace (N.eqb 0 (N.succ (toN b))) with false; [exact (beq_0S b)|].
+      symmetry; apply N.eqb_neq; lia.
+    - replace (N.eqb (N.succ (toN a)) 0) with false; [exact (beq_S0 a)|].
+      symmetry; apply N.eqb_neq; lia.
+    - replace (N.eqb (N.succ (toN a)) (N.succ (toN b))) with (N.eqb (toN a) (toN b)).
+      + exact (match IH b in Logic.eq _ v return Logic.eq (beq (Nat_succ a) (Nat_succ b)) v with
+               | Logic.eq_refl => beq_SS a b
+               end).
+      + destruct (N.eqb_spec (toN a) (toN b)); symmetry; [apply N.eqb_eq | apply N.eqb_neq]; lia.
+  Qed.
+
+  Lemma ble_toN@{u} (B : Type@{u}) (tt ff : B) (ble : Nat -> Nat -> B)
+    (ble_00 : Logic.eq (ble Nat_zero Nat_zero) tt)
+    (ble_0S : forall m, Logic.eq (ble Nat_zero (Nat_succ m)) tt)
+    (ble_S0 : forall n, Logic.eq (ble (Nat_succ n) Nat_zero) ff)
+    (ble_SS : forall n m, Logic.eq (ble (Nat_succ n) (Nat_succ m)) (ble n m))
+    (a b : Nat) : Logic.eq (ble a b) (if N.leb (toN a) (toN b) then tt else ff).
+  Proof.
+    revert b; induction a as [|a IH]; intros [|b]; cbn [toN].
+    - exact ble_00.
+    - replace (N.leb 0 (N.succ (toN b))) with true; [exact (ble_0S b)|].
+      symmetry; apply N.leb_le; lia.
+    - replace (N.leb (N.succ (toN a)) 0) with false; [exact (ble_S0 a)|].
+      symmetry; apply N.leb_gt; lia.
+    - replace (N.leb (N.succ (toN a)) (N.succ (toN b))) with (N.leb (toN a) (toN b)).
+      + exact (match IH b in Logic.eq _ v return Logic.eq (ble (Nat_succ a) (Nat_succ b)) v with
+               | Logic.eq_refl => ble_SS a b
+               end).
+      + destruct (N.leb_spec (toN a) (toN b)); symmetry; [apply N.leb_le | apply N.leb_gt]; lia.
+  Qed.
+
+  Lemma bool_of_toN@{u} (B : Type@{u}) (tt ff l : B) (f : Nat -> Nat -> B) (r : N -> N -> bool)
+    (H : forall a b, Logic.eq (f a b) (if r (toN a) (toN b) then tt else ff))
+    (a b : Nat) (wa wb : N) (Ha : Logic.eq (toN a) wa) (Hb : Logic.eq (toN b) wb)
+    (E : Logic.eq (if r wa wb then tt else ff) l) : @eq@{u} B l (f a b).
+  Proof.
+    destruct Ha, Hb.
+    (* Eliminate equalities at [B] with a case, not a monomorphic [eq_ind_r]. *)
+    exact (match E in Logic.eq _ v return @eq@{u} B v (f a b) with
+           | Logic.eq_refl =>
+               match H a b in Logic.eq _ v return @eq@{u} B v (f a b) with
+               | Logic.eq_refl => eq_refl (f a b)
+               end
+           end).
+  Qed.
 End literal_arithmetic.
 
 (* The cast at a relevant position (README, "Transport of proof arguments across Nat literals", the item on
@@ -643,4 +707,7 @@ Register Nat_le_of_toN as lean.Nat_le_of_toN.
 Register toN_of_eq as lean.toN_of_eq.
 Register toN_of_add_eq as lean.toN_of_add_eq.
 Register toN_fun as lean.toN_fun.
+Register beq_toN as lean.beq_toN.
+Register ble_toN as lean.ble_toN.
+Register bool_of_toN as lean.bool_of_toN.
 Register rel_transport as lean.rel_transport.

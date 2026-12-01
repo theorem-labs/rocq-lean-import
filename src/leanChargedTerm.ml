@@ -11,7 +11,116 @@ exception Out_of_pair
 
 let max_depth = 10_000
 
-let check_depth depth = if depth > max_depth then raise Out_of_budget
+(* MEASUREMENT ONLY (BET-1525 L port counters, never for the branch): the deepest nesting checked in the entry,
+   and each outer pair of literal arithmetic: the part and the total left at its start, the charges it used and
+   how it ended ([tr_res], set by the pass, or the exception). They change no step and no result. *)
+let tr_max_depth = ref 0
+let tr_pairs : (int * int * int * string) list ref = ref []
+let tr_pair_t0 = ref 0
+let tr_outer_ad = ref (0, 0)
+let tr_pair_id = ref 0
+let tr_hole = ref (-1)
+let tr_ad_ids : (Constr.t * Constr.t * int) list ref = ref []
+let tr_plog s =
+  match Sys.getenv_opt "LEAN_TRANSPORT_COUNTERS" with
+  | Some f ->
+    let oc = open_out_gen [ Open_append; Open_creat ] 0o644 (f ^ ".pairs") in
+    output_string oc s;
+    close_out oc
+  | None -> ()
+let tr_res = ref ""
+let tr_site = ref "other"
+let tr_prof : (string, int) Hashtbl.t = Hashtbl.create 64
+let tr_eprof : (string, int) Hashtbl.t = Hashtbl.create 64
+let tr_get t k = match Hashtbl.find_opt t k with Some v -> v | None -> 0
+let tr_add t k n = Hashtbl.replace t k (n + tr_get t k)
+let tr_max t k n = Hashtbl.replace t k (max n (tr_get t k))
+let site name f =
+  let s = !tr_site in
+  tr_site := name;
+  match f () with
+  | r ->
+    tr_site := s;
+    r
+  | exception e ->
+    tr_site := s;
+    raise e
+let tr_prof_string t =
+  let l = Hashtbl.fold (fun k v acc -> (k, v) :: acc) t [] in
+  let l = List.sort (fun (_, a) (_, b) -> compare b a) l in
+  String.concat "," (List.map (fun (k, v) -> k ^ ":" ^ string_of_int v) (List.filteri (fun i _ -> i < 24) l))
+
+(* MEASUREMENT ONLY (BET-1525 G-h counters, never for the branch): per outer pair, the finds of each memo (a hit, a
+   miss on an empty slot, a miss on a slot holding another term), the steps each kind of miss computes (the miss's own,
+   less the misses nested in it, the last ones cut by the cap as "abort"), and the finds of each table by calling site
+   with the keys compared in the buckets, its additions and its resizes. They change no step and no result. *)
+let tr_mstat : (string, int) Hashtbl.t = Hashtbl.create 256
+
+type tr_frame = { f_label : string; f_term : Obj.t; f_start : int; f_cold : bool; mutable f_child : int }
+
+let tr_frames : tr_frame list ref = ref []
+
+let tr_mcount k = tr_add tr_mstat k 1
+
+(* MEASUREMENT ONLY (BET-1525 evaluation-stop probe): where the evaluation raised [Eval_stop] in the current outer pair (a count
+   per raise site, by the source line at 7996501a, and the first and last site), and the inductive type of the match
+   whose parameter guard is asked last. They change no step and no result. *)
+let tr_estop : (string, int) Hashtbl.t = Hashtbl.create 16
+let tr_estop_first = ref ""
+let tr_estop_last = ref ""
+let tr_estop_note s =
+  tr_add tr_estop s 1;
+  if !tr_estop_first = "" then tr_estop_first := s;
+  tr_estop_last := s
+
+(* MEASUREMENT ONLY (BET-1525 GnoCombine): the last 16 constants the evaluation unfolded (a ring), and the match whose
+   parameter guard or held-decision test was asked last: its inductive type, the head of its scrutinee as written, of
+   its first parameter and of the scrutinee's value, and the last unfolds before the match was reached. They change
+   no step and no result. *)
+let tr_ring : Constant.t option array = Array.make 16 None
+let tr_ring_i = ref 0
+let tr_unfold k =
+  tr_ring.(!tr_ring_i land 15) <- Some k;
+  incr tr_ring_i
+let tr_trail () =
+  let i = !tr_ring_i in
+  Array.init 16 (fun j -> tr_ring.((i + j) land 15))
+let tr_case : (Constr.case_info * Constr.t array * Constr.t * Constr.t * Constant.t option array) option ref = ref None
+let tr_case_set ci pms s s' trail = tr_case := Some (ci, pms, s, s', trail)
+let tr_head_name c =
+  let h, args = Constr.decompose_app c in
+  let n =
+    match Constr.kind h with
+    | Constr.Const (k, _) -> Label.to_string (Constant.label k)
+    | Constr.Case (ci, _, _, _, _, _, _) -> "case-" ^ Label.to_string (MutInd.label (fst ci.Constr.ci_ind))
+    | Constr.Fix _ -> "fix"
+    | Constr.Proj (p, _, _) -> "proj-" ^ Label.to_string (Constant.label (Projection.constant p))
+    | Constr.Construct ((ind, j), _) -> "ctor-" ^ Label.to_string (MutInd.label (fst ind)) ^ "-" ^ string_of_int j
+    | Constr.Ind (ind, _) -> "ind-" ^ Label.to_string (MutInd.label (fst ind))
+    | Constr.Rel _ -> "rel"
+    | Constr.Lambda _ -> "lam"
+    | _ -> "other"
+  in
+  n ^ "#" ^ string_of_int (Array.length args)
+let tr_guard_string () =
+  match !tr_case with
+  | None -> "-"
+  | Some (ci, pms, s, s', trail) ->
+    let ind = Label.to_string (MutInd.label (fst ci.Constr.ci_ind)) in
+    let p = if Array.length pms > 0 then tr_head_name pms.(0) else "-" in
+    let via =
+      List.filter_map (Option.map (fun k -> Label.to_string (Constant.label k))) (Array.to_list trail)
+    in
+    let n = List.length via in
+    let via = List.filteri (fun i _ -> i >= n - 8) via in
+    Printf.sprintf "%s/s=%s/p=%s/sv=%s/via=%s" ind (tr_head_name s) p (tr_head_name s') (String.concat "+" via)
+let tr_estop_string () =
+  let l = Hashtbl.fold (fun k v acc -> (k ^ ":" ^ string_of_int v) :: acc) tr_estop [] in
+  "estop=" ^ String.concat "," (List.sort compare l) ^ ";first=" ^ !tr_estop_first ^ ";last=" ^ !tr_estop_last
+
+let check_depth depth =
+  if depth > !tr_max_depth then tr_max_depth := depth;
+  if depth > max_depth then raise Out_of_budget
 
 (* Size estimates of terms not yet paid for: [None] is a size larger than [max_int] (an estimate that cannot
    be represented, which is never [max_int] itself). Both operands are nonnegative. *)
@@ -148,49 +257,57 @@ let memo_slot c =
 (* A table of keys with their hash (one of the label hashes above, which read no module path): an array of
    buckets, each a list of keys with their values. It never evicts: a key added stays until the entry ends. *)
 type ('k, 'a) table = {
+  tname : string;
   hash : 'k -> int;
   eq : 'k -> 'k -> bool;
   mutable buckets : ('k * 'a) list array;
   mutable entries : int;
 }
 
-let table hash eq = { hash; eq; buckets = Array.make 16 []; entries = 0 }
+let table tname hash eq = { tname; hash; eq; buckets = Array.make 16 []; entries = 0 }
 
 (* The tables of the pass, each with a hash of [label_hash] (never a module path). *)
-let constant_table () = table user_constant_hash Constant.UserOrd.equal
-let canonical_constant_table () = table canonical_constant_hash Constant.CanOrd.equal
-let ind_table () = table user_ind_hash Ind.UserOrd.equal
-let globref_table () = table user_globref_hash GlobRef.UserOrd.equal
-let id_table () = table Id.hash Id.equal
-let constructor_table () = table (fun (ind, j) -> hash_mix (user_ind_hash ind) j) Construct.UserOrd.equal
+let constant_table () = table "const" user_constant_hash Constant.UserOrd.equal
+let canonical_constant_table () = table "canon" canonical_constant_hash Constant.CanOrd.equal
+let ind_table () = table "ind" user_ind_hash Ind.UserOrd.equal
+let globref_table () = table "globref" user_globref_hash GlobRef.UserOrd.equal
+let id_table () = table "id" Id.hash Id.equal
+let constructor_table () = table "ctor" (fun (ind, j) -> hash_mix (user_ind_hash ind) j) Construct.UserOrd.equal
 
 (* An operation by its function's label and the values of its operands (literal arithmetic's held operations). *)
 let held_table () =
-  table
+  table "held"
     (fun (k, a, b) -> hash_mix (hash_mix (canonical_constant_hash k) (Z.hash a)) (Z.hash b))
     (fun (k, a, b) (k', a', b') -> Constant.CanOrd.equal k k' && Z.equal a a' && Z.equal b b')
 
 (* Keyed by a closed Nat value (the literals the evaluator built, [nat_lit]). *)
-let value_table () = table Z.hash Z.equal
+let value_table () = table "value" Z.hash Z.equal
 
 type t = {
   genv : Environ.env;
   mutable steps : int;
   mutable total : int;
   mutable pair : int;
+  mutable in_pair : bool; (* MEASUREMENT ONLY: the counters' flag of a running pair *)
   sizes : int option memo;
   free : int memo;
   normal : Constr.t memo;
 }
 
 let create genv ~steps ~total =
-  { genv; steps; total; pair = max_int; sizes = memo (); free = memo (); normal = memo () }
+  { genv; steps; total; pair = max_int; in_pair = false; sizes = memo (); free = memo (); normal = memo () }
 
 (* The part, the total and the pair's counter are at most [max_int] and nonnegative before (outside a pair the
    counter is [max_int] less the charges since the last pair, which the total bounds), so no subtraction can
    overflow. They are tested in that order: a charge that takes the part (or the total) and the pair below zero
    stops the pass, never the pair alone. *)
 let tick ch n =
+  tr_add tr_eprof !tr_site n;
+  if n > 500 then tr_max tr_eprof ("max@" ^ !tr_site) n;
+  if ch.in_pair then begin
+    tr_add tr_prof !tr_site n;
+    if n > 500 then tr_max tr_prof ("max@" ^ !tr_site) n
+  end;
   ch.steps <- ch.steps - n;
   ch.total <- ch.total - n;
   ch.pair <- ch.pair - n;
@@ -200,54 +317,151 @@ let tick ch n =
 
 let pay ch = function None -> raise Out_of_budget | Some n -> tick ch n
 
+(* The misses still open when the pair ends (the cap or an exception cut them), each with the steps it has taken. *)
+let tr_flush ch =
+  let rec go = function
+    | [] -> ()
+    | fr :: rest ->
+      let incl = fr.f_start - ch.total in
+      let excl = incl - fr.f_child in
+      (match rest with p :: _ -> p.f_child <- p.f_child + incl | [] -> ());
+      tr_add tr_mstat ("mx:" ^ fr.f_label ^ ":abort") excl;
+      go rest
+  in
+  go !tr_frames;
+  tr_frames := []
+
+let tr_pstat cost =
+  let l = Hashtbl.fold (fun k v acc -> (k, v) :: acc) tr_mstat [] in
+  let sx = List.fold_left (fun a (k, v) -> if String.length k > 3 && String.sub k 0 3 = "mx:" then a + v else a) 0 l in
+  let l = List.map (fun (k, v) -> k ^ "=" ^ string_of_int v) (List.sort compare l) in
+  let p = Hashtbl.fold (fun k v acc -> (k, v) :: acc) tr_prof [] in
+  let p = List.map (fun (k, v) -> "s:" ^ k ^ "=" ^ string_of_int v) (List.sort compare p) in
+  String.concat "," (("base=" ^ string_of_int (cost - sx)) :: (l @ p))
+
 (* The one handler of the pair's cap: it starts a pair of [cap] steps, which [f] runs in (a nested evaluation
    inside [f] counts with it), and ends it, on [f]'s result or on any exception, with the counter back at
    [max_int]; [Out_of_pair] gives [None], any other exception is raised again. *)
 let with_pair ch cap f =
-  ch.pair <- cap;
-  match f () with
-  | r ->
-    ch.pair <- max_int;
-    Some r
-  | exception Out_of_pair ->
-    ch.pair <- max_int;
-    None
-  | exception e ->
-    let e = Exninfo.capture e in
-    ch.pair <- max_int;
-    Exninfo.iraise e
+  begin
+    ch.in_pair <- true; (* MEASUREMENT ONLY: the counters' flag of a running pair *)
+    ch.pair <- cap;
+    let s0 = ch.steps and t0 = ch.total in
+    tr_pair_t0 := t0;
+    let c0 = Sys.time () in
+    tr_res := "";
+    Hashtbl.reset tr_prof;
+    Hashtbl.reset tr_mstat;
+    Hashtbl.reset tr_estop;
+    tr_estop_first := "";
+    tr_estop_last := "";
+    tr_frames := [];
+    let fin r =
+      tr_flush ch;
+      let r = Printf.sprintf "%s|%.3fs|%s|%s" r (Sys.time () -. c0) (tr_prof_string tr_prof) (tr_estop_string ()) in
+      tr_pairs := (s0, t0, cap - ch.pair, r) :: !tr_pairs;
+      match Sys.getenv_opt "LEAN_TRANSPORT_COUNTERS" with
+      | Some f ->
+        let oc = open_out_gen [ Open_append; Open_creat ] 0o644 (f ^ ".pairs") in
+        Printf.fprintf oc "%d %s\n" (cap - ch.pair) r;
+        if cap - ch.pair >= 5000 then Printf.fprintf oc "pstat %s\n" (tr_pstat (cap - ch.pair));
+        close_out oc
+      | None -> ()
+    in
+    match f () with
+    | r ->
+      fin !tr_res;
+      ch.pair <- max_int;
+      ch.in_pair <- false;
+      Some r
+    | exception Out_of_pair ->
+      fin "cap";
+      ch.pair <- max_int;
+      ch.in_pair <- false;
+      None
+    | exception e ->
+      let e = Exninfo.capture e in
+      fin (Printexc.exn_slot_name (fst e));
+      ch.pair <- max_int;
+      ch.in_pair <- false;
+      Exninfo.iraise e
+  end
 
 (* A read of [m] at [c]: [Hit] with the slot's result when the slot holds that very term, else [Miss] with the slot,
    which the write of the result takes, so that a miss hashes [c] once. *)
 type 'a lookup = Hit of 'a | Miss of int
 
+let tr_memo_label ch m =
+  if Obj.repr m == Obj.repr ch.sizes then "sizes"
+  else if Obj.repr m == Obj.repr ch.free then "free"
+  else if Obj.repr m == Obj.repr ch.normal then "normal"
+  else !tr_site
+
 let memo_find ch m c =
   tick ch 1;
   let i = memo_slot c in
-  if Array.length m.slots = 0 then Miss i
-  else match m.slots.(i) with Some (k, v) when k == c -> Hit v | Some _ | None -> Miss i
+  let r =
+    if Array.length m.slots = 0 then Miss i
+    else match m.slots.(i) with Some (k, v) when k == c -> Hit v | Some _ | None -> Miss i
+  in
+  if ch.in_pair then begin
+    let l = tr_memo_label ch m in
+    match r with
+    | Hit _ -> tr_mcount ("mn:" ^ l ^ ":hit")
+    | Miss _ ->
+      let cold = Array.length m.slots = 0 || (match m.slots.(i) with None -> true | Some _ -> false) in
+      tr_mcount ("mn:" ^ l ^ (if cold then ":cold" else ":occ"));
+      tr_frames := { f_label = l; f_term = Obj.repr c; f_start = ch.total; f_cold = cold; f_child = 0 } :: !tr_frames
+  end;
+  r
+
+let tr_close ch m c =
+  let l = tr_memo_label ch m in
+  let rec find = function
+    | [] -> None
+    | fr :: rest -> if fr.f_label = l && fr.f_term == Obj.repr c then Some (fr, rest) else find rest
+  in
+  match find !tr_frames with
+  | None -> tr_mcount ("mn:" ^ l ^ ":set0")
+  | Some (fr, rest) ->
+    let incl = fr.f_start - ch.total in
+    let excl = incl - fr.f_child in
+    (match rest with p :: _ -> p.f_child <- p.f_child + incl | [] -> ());
+    tr_frames := rest;
+    tr_add tr_mstat ("mx:" ^ l ^ (if fr.f_cold then ":cold" else ":occ")) excl
 
 let memo_set ch m i c v =
   tick ch 1;
   if Array.length m.slots = 0 then m.slots <- Array.make memo_slots None;
-  m.slots.(i) <- Some (c, v)
+  m.slots.(i) <- Some (c, v);
+  if ch.in_pair then tr_close ch m c
 
 (* A lookup pays one step and one more for each entry of its bucket it compares; an addition pays one step,
    and, when the table holds twice as many entries as buckets, the copy of every entry into twice as many
    buckets first. *)
 let table_find ch t k =
   tick ch 1;
+  let cmp = ref 0 in
   let rec look = function
     | [] -> None
     | (k', v) :: rest ->
       tick ch 1;
+      incr cmp;
       if t.eq k k' then Some v else look rest
   in
-  look t.buckets.(t.hash k land (Array.length t.buckets - 1))
+  let r = look t.buckets.(t.hash k land (Array.length t.buckets - 1)) in
+  if ch.in_pair then begin
+    let l = "t:" ^ t.tname ^ "@" ^ !tr_site in
+    tr_mcount (l ^ ":find");
+    tr_add tr_mstat (l ^ ":cmp") !cmp
+  end;
+  r
 
 let table_add ch t k v =
   let n = Array.length t.buckets in
+  if ch.in_pair then tr_mcount ("t:" ^ t.tname ^ "@" ^ !tr_site ^ ":add");
   if t.entries >= 2 * n then begin
+    if ch.in_pair then tr_add tr_mstat ("t:" ^ t.tname ^ "@" ^ !tr_site ^ ":rsz") (t.entries + (2 * n));
     tick ch (t.entries + (2 * n));
     let wide = Array.make (2 * n) [] in
     Array.iter
@@ -338,6 +552,35 @@ let rec size ch depth c =
             c
       in
       memo_set ch ch.sizes i c s;
+      s
+  end
+
+(* MEASUREMENT ONLY (BET-1525 G-p, never for the branch): [size]'s count of [c], uncharged, with a lossy memo of
+   2^16 slots by [term_hash] and [==], saturating at [max_int]. It changes no step and no result. *)
+let tr_tree_memo : (Constr.t * int) option array ref = ref [||]
+
+let tr_sat a b = if a > max_int - b then max_int else a + b
+
+let rec tr_tree c =
+  if is_leaf c then 1 + universe_data c
+  else begin
+    if Array.length !tr_tree_memo = 0 then tr_tree_memo := Array.make 65536 None;
+    let h = term_hash c in
+    let i = (h lxor (h lsr 16)) land 65535 in
+    match !tr_tree_memo.(i) with
+    | Some (k, s) when k == c -> s
+    | Some _ | None ->
+      let rec run c j u =
+        match Constr.kind c with
+        | Constr.App (h, [| x |]) when closed_leaf h -> run x (j + 1) (u + universe_data h)
+        | _ -> (c, j, u)
+      in
+      let s =
+        match run c 0 0 with
+        | b, j, u when j > 0 -> tr_sat ((2 * j) + u) (tr_tree b)
+        | _ -> Constr.fold (fun acc x -> tr_sat acc (tr_tree x)) (1 + universe_data c) c
+      in
+      !tr_tree_memo.(i) <- Some (c, s);
       s
   end
 
@@ -739,7 +982,10 @@ let rec type_relevance ch env depth ty =
     | Some s -> Option.map Sorts.relevance_of_sort (expose_sort ch env depth s)
     | None -> None)
 
-let print_bound = 256
+(* MEASUREMENT ONLY (BET-1525 G-no (a)): the print bound from the environment, so that a Job can print the
+   kernel's own error for a refused lemma. *)
+let print_bound =
+  match Sys.getenv_opt "LEAN_TRANSPORT_PRINT_BOUND" with Some s -> int_of_string s | None -> 256
 
 exception Too_large
 

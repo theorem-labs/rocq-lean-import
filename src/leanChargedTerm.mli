@@ -68,6 +68,7 @@ type t = {
   mutable steps : int;  (** the steps left to the current part *)
   mutable total : int;  (** the steps left to all the parts of the entry together *)
   mutable pair : int;  (** the steps left to the current pair of literal arithmetic, [max_int] outside one *)
+  mutable in_pair : bool;  (** MEASUREMENT ONLY: whether a pair runs (the counters' flag) *)
   sizes : int option memo;  (** [size] *)
   free : int memo;  (** [free] *)
   normal : Constr.t memo;  (** [nf_beta] *)
@@ -206,6 +207,10 @@ val type_of : t -> Environ.env -> int -> Constr.t -> Constr.types option
     and of a projection of a record (its record type exposed by [whd]). [None] for every other term, and when a
     type it needs is not exposed: no type is guessed and Rocq's unrestricted reduction is never called. *)
 
+val apply_type : t -> Environ.env -> int -> Constr.types -> Constr.t array -> Constr.types option
+(** Apply a declared telescope to arguments known to fit it. This reads the substituted type; it does not check
+    conversion of the arguments. *)
+
 val type_relevance : t -> Environ.env -> int -> Constr.types -> Sorts.relevance option
 (** The relevance of a type: that of its sort, read by [type_of] and [whd]; a product has that of its codomain.
     [None] when it cannot be read. *)
@@ -216,3 +221,25 @@ val print_bound : int
 val printable : Constr.t list -> bool
 (** Whether the terms have at most [print_bound] nodes in all, counted by a walk that stops after that many
     (each shared subterm counted at each occurrence). *)
+
+(** MEASUREMENT ONLY (BET-1525 L port counters, never for the branch). *)
+
+val tr_max_depth : int ref
+val tr_pairs : (int * int * int * string) list ref
+val tr_res : string ref
+val tr_eprof : (string, int) Hashtbl.t
+val site : string -> (unit -> 'a) -> 'a
+val tr_prof_string : (string, int) Hashtbl.t -> string
+val tr_tree : Constr.t -> int
+val tr_pair_t0 : int ref
+val tr_outer_ad : (int * int) ref
+val tr_pair_id : int ref
+val tr_hole : int ref
+val tr_ad_ids : (Constr.t * Constr.t * int) list ref
+val tr_plog : string -> unit
+val tr_unfold : Names.Constant.t -> unit
+val tr_trail : unit -> Names.Constant.t option array
+val tr_case_set : Constr.case_info -> Constr.t array -> Constr.t -> Constr.t -> Names.Constant.t option array -> unit
+val tr_head_name : Constr.t -> string
+val tr_guard_string : unit -> string
+val tr_estop_note : string -> unit
