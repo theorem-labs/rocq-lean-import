@@ -1347,12 +1347,14 @@ counted for them.
 
 The default is 40 000 000 steps. The budget must exceed `Lean Transport Pair Cap` by the argument's other work,
 so that a pair over the cap is declined and the pass goes on with the entry's other places: a part must hold the
-cap, 36 000 000 steps, and what the argument does beside the pair, measured on the corpus readings as 62 763 steps
-before the pair, 3 014 that the pair's count passes the cap by, and 5 after the pair is declined. The sum is
-36 065 782 steps; the default leaves a margin of 10.9 % over it. The largest part of an argument whose pair casts
-is 29 634 123 steps. Ten times the budget, 400 000 000, is the entry's total; the largest total of an entry that
-imports with its casts is 65 203 399 steps, and the largest of an entry that casts nothing and runs to its end is
-395 203 339 (`tests/lean434_strings.v`). A limit that is reached costs its steps first: a pair that runs to the
+cap, 36 000 000 steps, and what the argument does beside the pair, measured with step counters on the corpus roots
+when the default was set as 62 763 steps before the pair, 3 014 that the pair's count passes the cap by, and 5 after
+the pair is declined. The sum is 36 065 782 steps; the default leaves a margin of 10.9 % over it. The largest part
+of an argument whose pair casts, measured then, is 29 634 123 steps. Ten times the budget, 400 000 000, is the
+entry's total; the largest total of an entry that imports with its casts, measured then, is 65 203 399 steps, and the
+largest of an entry that casts nothing and runs to its end is 395 203 339 (`tests/lean434_strings.v`, pinned). The
+readings of the two corpus parts at the head with no step counters import and cast every entry that the readings
+before these defaults did, and more. A limit that is reached costs its steps first: a pair that runs to the
 cap takes about 1.6 s, an entry that stops for its total 31 to 56 s at 360 000 000.
 
 ## Lean Transport Pair Cap
@@ -1379,9 +1381,9 @@ a nest counts at most N steps, plus the checks of the last place it evaluates an
 pair inside it that needs more than what is left is declined, and no further pair of the nest is evaluated. `Nat`
 and `Fin` places inside it are cast as elsewhere.
 
-The default is 36 000 000 steps: the largest need among the pairs that cast, measured on the test suite, the corpus
-roots and both corpus readings, is 29 633 115 steps (a corpus root's pair, a nest of Nat equalities that a held
-decision proves), a margin of 21.5 %. The pairs that get no lemma at any cap are not in that set: a pair that never
+The default is 36 000 000 steps: the largest need among the pairs that cast, measured with step counters on the test
+suite and the corpus roots when the default was set, is 29 633 115 steps (a corpus root's pair, a nest of Nat
+equalities that a held decision proves), a margin of 21.5 %. The pairs that get no lemma at any cap are not in that set: a pair that never
 ends runs to the cap (about 1.6 s) before the pass declines it. A pair can reach the nesting limit of 10 000 before
 it reaches the cap; the pass then stops as it does for a part, and its line prints the step budget. The rows written
 for the cap's own mechanism set the caps they test (`tests/litarith_budget.v`, `tests/litarith_eval.v`: 200 000;
