@@ -1,6 +1,11 @@
 # Log file, polarity, literal substring (tab-separated).
 litarith_absent_lib.log.out	+	Done!
 litarith_absent_lib.log.out	-	the transport pass fails
+litarith_absent_lib_fb.log.out	+	Done!
+litarith_absent_lib_fb.log.out	-	the transport pass fails
+litarith_absent_lib_fb.log.out	-	Skipping: Error at line
+litarith_absent_lib_2.log.out	+	Done!
+litarith_absent_lib_2.log.out	-	the transport pass fails
 litarith_absent_own.log.out	+	line 23889: RLI434L.own_mul: 1 argument(s) transported (
 litarith_absent_own.log.out	-	(for RLI434L.own_mul)
 litarith_absent_own.log.out	+	Done!

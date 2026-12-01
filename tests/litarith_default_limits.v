@@ -11,9 +11,9 @@ From LeanImport Require Import Lean.
    - The cap's default: lp_cap (line 27936) needs exactly 36,000,000 steps and casts; lp_cap1 (line
      27948) needs 36,000,001, and is declined (its entry has a line and no cast, no stop line and no refusal);
      under Set Lean Transport Pair Cap 36000001 it casts, so that the decline is the cap's.
-   - The budget's default, with the cap out of the way: the argument of lp_part (line 27967) has a part of
-     exactly 40,000,000 steps (its pair and the steps beside it) and casts; that of lp_part1 (line 27981),
-     40,000,001, stops the pass (the line prints 40000000); at the budget 39999999 lp_part stops.
+   - The budget's default, with the cap out of the way: the argument of lp_part (line 27977) has a part of
+     exactly 40,000,000 steps (its pair and the steps beside it) and casts; lp_part1 (line 27991),
+     has a part over 40,000,000 steps and stops. At budgets 39,999,999 and 40,000,001, lp_part stops and casts respectively.
    Each import runs under Succeed, so that each sees the same state (an entry's count depends on the lemmas declared
    before it). The default budget is above the default cap, so that a pair over the cap is declined and the pass
    goes on with the entry's other places (tests/transport_work.v: collision_aba keeps its cast beside a declined
@@ -37,10 +37,12 @@ Redirect "litarith_default_limits_cap1.log" Succeed Lean Import "../dumps/lean43
 Set Lean Transport Pair Cap 36000001.
 Redirect "litarith_default_limits_cap1_set.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27961 27962.
 Set Lean Transport Pair Cap 4611686018427387903.
-Redirect "litarith_default_limits_part.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27967 27968.
-Redirect "litarith_default_limits_part1.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27981 27982.
+Redirect "litarith_default_limits_part.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27977 27978.
+Redirect "litarith_default_limits_part1.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27991 27992.
 Set Lean Transport Step Budget 39999999.
-Redirect "litarith_default_limits_part_lo.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27967 27968.
+Redirect "litarith_default_limits_part_lo.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27977 27978.
+Set Lean Transport Step Budget 40000001.
+Redirect "litarith_default_limits_part_hi.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27977 27978.
 Unset Lean Transport Step Budget.
 Unset Lean Transport Pair Cap.
 

@@ -54,7 +54,13 @@ Redirect "litarith_check_2.log" Lean Import "../dumps/lean434/litarith.ndjson" 2
 Set Lean Entry Timeout 60.
 Redirect "litarith_check_rounds_17.log" Lean Import "../dumps/lean434/litarith.ndjson" 24190 24191.
 Set Lean Entry Timeout 10.
-Redirect "litarith_check_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 24191 26545.
+Redirect "litarith_check_3.log" Lean Import "../dumps/lean434/litarith.ndjson" 24191 25865.
+(* expo_share (25865) runs its pair to the cap: 4.07 s in the plain build, so it is imported alone at 15 s, more than
+   three times that, and the file's 10 s is restored after it. *)
+Set Lean Entry Timeout 15.
+Redirect "litarith_check_expo.log" Lean Import "../dumps/lean434/litarith.ndjson" 25865 25866.
+Set Lean Entry Timeout 10.
+Redirect "litarith_check_3b.log" Lean Import "../dumps/lean434/litarith.ndjson" 25866 26545.
 Set Lean Entry Timeout 60.
 Redirect "litarith_check_chain_rounds_15.log" Lean Import "../dumps/lean434/litarith.ndjson" 26545 26546.
 Set Lean Entry Timeout 10.

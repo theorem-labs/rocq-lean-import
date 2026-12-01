@@ -55,12 +55,15 @@ val large_literal : Names.inductive -> Constr.t -> Z.t -> Constr.t
 
 val transport : context -> Environ.env -> entry:Names.Id.t -> Constr.types -> Constr.t -> transported option
 (** [transport ctx env ~entry ty value]: the value [value], of declared type [ty] in [env], of the entry
-    whose Rocq name is [entry], with each argument of an application (and the value itself) whose type is an
-    SProp type that differs from the expected one only at closed Nat terms of equal value, at closed terms
-    that reduce to the same [Fin] of equal values (the Fin case), or at closed terms of a data type with
-    different heads that its bounded evaluation proves equal (literal arithmetic, when the lemmas of src/Lean.v
-    it needs are registered), under the conditions of README, "Transport of proof arguments across Nat
-    literals", cast along the lemmas [<entry>__nat_eq_<k>]; [None] when it changes nothing. A relevant argument
+    whose Rocq name is [entry], with each argument of an application (and the value itself, and a let's value
+    whose type is a proposition) whose type is an SProp type that differs from the expected one only at closed
+    Nat terms of equal value, at closed terms that reduce to the same [Fin] of equal values (the Fin case), at
+    closed terms of a data type with different heads that its bounded evaluation proves equal (literal
+    arithmetic, when the lemmas of src/Lean.v it needs are registered), or, at an open place, the closed
+    sub-terms of each side (only in the value of an entry whose type is a proposition; the argument is first cast
+    along its own type's side, then along the expected type's), under the conditions of README, "Transport of
+    proof arguments across Nat literals", cast along the lemmas [<entry>__nat_eq_<k>]; [None] when it changes
+    nothing. A relevant argument
     is cast, along a lemma [<entry>__rel_eq_<k>] and [rel_transport], only in the value of an entry whose type is
     a proposition, only where its declared domain is an inductive type or one applied, and only at Fin places of
     closed values (README, "Transport of proof arguments across Nat literals", the item on relevant positions);

@@ -13,14 +13,18 @@ From LeanImport Require Import Lean.
      written, at 31984 and 31985 the second casts (one argument); pair_small_big's second pair needs 33,404 steps, so at
      the cap 33403 no line, at 33404 and 33405 one argument. A list kept across the pairs of an entry would cast them
      below those caps, from the first pair's valuations. The entry's list starts empty too: ent_b's first pair needs
-     34,492 steps after ent_a (each values the same decision), so at the cap 34491 one argument casts at most, at
-     34492 and 34493 two; a list that lived across entries would cast both below that cap.
+     34,459 steps after ent_a (each values the same decision), so at the cap 34458 one argument casts at most, at
+     34459 and 34460 two; a list that lived across entries would cast both below that cap.
    - The key of the list is the scrutinee and the match's own proposition: m3_sum (keys.ndjson 1863) holds the same
      scrutinee Int.decLe 70000 90000 under a ≤ b and under Int.le a b, convertible but not equal, so both are valued:
-     its pair needs 75,108 steps after the lines before it (at the cap 75107 no line, at 75108 and 75109 it casts);
-     m3_nest (1913) the same nested, 141,790 steps (141789 / 141790 / 141791). A key of the scrutinee alone would
+     its pair needs 75,077 steps after the lines before it (at the cap 75076 no line, at 75077 and 75078 it casts);
+     m3_nest (1913) the same nested, 141,759 steps (141758 / 141759 / 141760). A key of the scrutinee alone would
      cast both below those caps. m3_pair (1850) casts among the lines before m3_sum, its lemmas named after the
      decisions' own.
+   - Open places moved three of these caps down (README, "Lean Transport Step Budget"): the test of the entry's type,
+     which the first held decision's pair of an entry paid, is paid before that pair since, at the first place the
+     walk keeps whole. ent_b's first pair needed 34,492 steps before, m3_sum's 75,108 and m3_nest's 141,790; the
+     pairs of pair_same and pair_small_big, which are not their entry's first, do not move.
    Each cap row imports its entry under Succeed after the lines before it, so that each sees the same state (an
    entry's count depends on the lemmas declared before it, memo.ndjson's included); each Pair Cap line carries
    #[warnings="-unknown-option"], as in tests/litarith_budget.v. pair_small_big's rows run at an Entry Timeout of
@@ -51,28 +55,28 @@ Redirect "litarith_memo_small_big_hi.log" Succeed Lean Import "../dumps/lean434/
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Set Lean Entry Timeout 10.
 Redirect "litarith_memo_2.log" Lean Import "../dumps/lean434/memo.ndjson" 2021 2025.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 34491.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 34458.
 Redirect "litarith_memo_ent_b_lo.log" Succeed Lean Import "../dumps/lean434/memo.ndjson" 2025 2026.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 34492.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 34459.
 Redirect "litarith_memo_ent_b_at.log" Succeed Lean Import "../dumps/lean434/memo.ndjson" 2025 2026.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 34493.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 34460.
 Redirect "litarith_memo_ent_b_hi.log" Succeed Lean Import "../dumps/lean434/memo.ndjson" 2025 2026.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_memo_3.log" Lean Import "../dumps/lean434/memo.ndjson" 2025.
 Redirect "litarith_memo_keys_lib.log" Lean Import "../dumps/lean434/keys.ndjson" 1 1863.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 75107.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 75076.
 Redirect "litarith_memo_sum_lo.log" Succeed Lean Import "../dumps/lean434/keys.ndjson" 1863 1864.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 75108.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 75077.
 Redirect "litarith_memo_sum_at.log" Succeed Lean Import "../dumps/lean434/keys.ndjson" 1863 1864.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 75109.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 75078.
 Redirect "litarith_memo_sum_hi.log" Succeed Lean Import "../dumps/lean434/keys.ndjson" 1863 1864.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_memo_keys.log" Lean Import "../dumps/lean434/keys.ndjson" 1863 1913.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 141789.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 141758.
 Redirect "litarith_memo_nest_lo.log" Succeed Lean Import "../dumps/lean434/keys.ndjson" 1913 1914.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 141790.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 141759.
 Redirect "litarith_memo_nest_at.log" Succeed Lean Import "../dumps/lean434/keys.ndjson" 1913 1914.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 141791.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 141760.
 Redirect "litarith_memo_nest_hi.log" Succeed Lean Import "../dumps/lean434/keys.ndjson" 1913 1914.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_memo_keys_2.log" Lean Import "../dumps/lean434/keys.ndjson" 1913.

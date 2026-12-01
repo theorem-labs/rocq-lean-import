@@ -1,0 +1,21 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_let_check.log.out	+	Done!
+litarith_let_check.log.out	-	Lean Transport Check Charges
+litarith_let_check.log.out	+	line 23555: RLI434O.l_pair: 1 argument(s) transported (RLI434O_l_pair__nat_eq_
+litarith_let_check.log.out	+	line 23561: RLI434O.l_openval: 1 argument(s) transported (RLI434O_l_pair__nat_eq_
+litarith_let_check.log.out	+	line 23570: RLI434O.l_open: 1 argument(s) transported (RLI434O_o_right__nat_eq_2)
+litarith_let_check.log.out	+	line 23605: RLI434O.l_refused: 1 argument(s) transported (RLI434O_o_nat__nat_eq_2)
+litarith_let_check.log.out	-	RLI434O.l_var: 
+litarith_let_check.log.out	-	RLI434O.l_rel: 
+litarith_let_check.log.out	-	RLI434O.l_no: 
+litarith_let_check.log.out	-	(for RLI434O.l_pair)
+litarith_let_check.log.out	-	(for RLI434O.l_openval)
+litarith_let_check.log.out	-	(for RLI434O.l_open)
+litarith_let_check.log.out	-	(for RLI434O.l_refused)
+litarith_let_check.log.out	-	(for RLI434O.l_var)
+litarith_let_check.log.out	-	(for RLI434O.l_rel)
+litarith_let_check.log.out	-	(for RLI434O.l_no)
+litarith_let_check.log.out	+	line 23623: RLI434O.l_cap: 1 argument(s) transported (RLI434O_l_cap__nat_eq_
+litarith_let_check.log.out	+	line 23637: RLI434O.l_rel_a: 1 argument(s) transported (RLI434O_l_pair__nat_eq_
+litarith_let_check.log.out	+	1 relevant argument(s) cast (RLI434O_o_rel_a__rel_eq_1)
+litarith_let_check.log.out	-	(for RLI434O.l_rel_a)

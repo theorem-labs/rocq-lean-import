@@ -525,47 +525,51 @@ let never _ = false
    which is reduced to a constructor. A projection's step is taken before its subject is reduced, and the
    subject is one level deeper ([depth]), so that a nest of projections stops at [max_head_steps] steps. [None]
    at a projection of anything but a constructor, or once the term would take more than [max_head_steps]
-   steps: the count is checked before each step's substitution. Unlike [Reductionops.whd_all] it reduces no
-   match or fixpoint, and every step and every substitution and copy is charged. *)
-let rec whd ?(stop = never) ch env depth n c =
+   steps: the count is checked before each step's substitution. [on_limit] is called only in the latter case,
+   including inside a projection's subject. Unlike [Reductionops.whd_all] this reduces no match or fixpoint,
+   and every step and every substitution and copy is charged. *)
+let ignore_head_limit () = ()
+
+let rec whd ?(stop = never) ?(on_limit = ignore_head_limit) ch env depth n c =
   tick ch 1;
   check_depth depth;
-  if n > max_head_steps then None
+  if n > max_head_steps then (on_limit (); None)
   else
     let h, args = Constr.decompose_app c in
     if stop c then Some (n, h, args)
     else
       match Constr.kind h with
       | Constr.Const (k, u) -> (
-        if n + 1 > max_head_steps then None
+        if n + 1 > max_head_steps then (on_limit (); None)
         else
           let body = match const_decl ch k with Some cb -> def_body ch depth u cb | None -> None in
           match body with
           | Some body -> (
             match apply_lambdas ch depth ~fits:(max_head_steps - (n + 1)) body args with
-            | Some (c, j) -> whd ~stop ch env depth (n + 1 + j) c
-            | None -> None)
+            | Some (c, j) -> whd ~stop ~on_limit ch env depth (n + 1 + j) c
+            | None -> on_limit (); None)
           | None -> Some (n, h, args))
       | Constr.Lambda _ when Array.length args > 0 -> (
         match apply_lambdas ch depth ~fits:(max_head_steps - n) h args with
-        | Some (c, j) -> whd ~stop ch env depth (n + j) c
-        | None -> None)
+        | Some (c, j) -> whd ~stop ~on_limit ch env depth (n + j) c
+        | None -> on_limit (); None)
       | Constr.LetIn (_, v, _, b) ->
-        if n + 1 > max_head_steps then None
-        else whd ~stop ch env depth (n + 1) (app_ch ch (subst1_ch ch depth v b) args)
+        if n + 1 > max_head_steps then (on_limit (); None)
+        else whd ~stop ~on_limit ch env depth (n + 1) (app_ch ch (subst1_ch ch depth v b) args)
       | Constr.Cast (c, _, _) ->
-        if n + 1 > max_head_steps then None else whd ~stop ch env depth (n + 1) (app_ch ch c args)
+        if n + 1 > max_head_steps then (on_limit (); None)
+        else whd ~stop ~on_limit ch env depth (n + 1) (app_ch ch c args)
       | Constr.Proj (p, _, s) -> (
-        match whd ch env (depth + 1) (n + 1) s with
+        match whd ~on_limit ch env (depth + 1) (n + 1) s with
         | Some (n, sh, sargs) when Constr.isConstruct sh ->
           let i = Projection.npars p + Projection.arg p in
-          if i < Array.length sargs then whd ~stop ch env depth n (app_ch ch sargs.(i) args) else None
+          if i < Array.length sargs then whd ~stop ~on_limit ch env depth n (app_ch ch sargs.(i) args) else None
         | _ -> None)
       | Constr.Rel k -> (
         match Environ.lookup_rel k env with
         | Context.Rel.Declaration.LocalDef (_, b, _) ->
-          if n + 1 > max_head_steps then None
-          else whd ~stop ch env depth (n + 1) (app_ch ch (lift_ch ch depth k b) args)
+          if n + 1 > max_head_steps then (on_limit (); None)
+          else whd ~stop ~on_limit ch env depth (n + 1) (app_ch ch (lift_ch ch depth k b) args)
         | Context.Rel.Declaration.LocalAssum _ -> Some (n, h, args)
         | exception Not_found -> None)
       | _ -> Some (n, h, args)

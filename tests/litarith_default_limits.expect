@@ -33,14 +33,18 @@ litarith_default_limits_cap1_set.log.out	+	line 27961: RLI434L.lp_cap1: 1 argume
 litarith_default_limits_cap1_set.log.out	-	the transport pass stops
 litarith_default_limits_cap1_set.log.out	-	(for RLI434L.lp_cap1)
 litarith_default_limits_cap1_set.log.out	+	Done!
-# B-at, B-hi, B-lo: the cap out of the way, the budget unset: the part of 40000000 steps casts, that of 40000001 stops.
-litarith_default_limits_part.log.out	+	line 27967: RLI434L.lp_part: 1 argument(s) transported (RLI434L_lp_part__nat_eq_2)
+# B-at, B-hi, B-lo: the cap out of the way, the budget unset: the part of 40000000 steps casts, the part above 40000000 stops.
+litarith_default_limits_part.log.out	+	line 27977: RLI434L.lp_part: 1 argument(s) transported (RLI434L_lp_part__nat_eq_2)
 litarith_default_limits_part.log.out	-	the transport pass stops
 litarith_default_limits_part.log.out	-	(for RLI434L.lp_part)
 litarith_default_limits_part.log.out	+	Done!
-litarith_default_limits_part1.log.out	+	line 27981: RLI434L.lp_part1: the transport pass stops: it needs more than 40000000 steps
+litarith_default_limits_part1.log.out	+	line 27991: RLI434L.lp_part1: the transport pass stops: it needs more than 40000000 steps
 litarith_default_limits_part1.log.out	-	argument(s) transported
 litarith_default_limits_part1.log.out	+	Done!
-litarith_default_limits_part_lo.log.out	+	line 27967: RLI434L.lp_part: the transport pass stops: it needs more than 39999999 steps
+litarith_default_limits_part_lo.log.out	+	line 27977: RLI434L.lp_part: the transport pass stops: it needs more than 39999999 steps
 litarith_default_limits_part_lo.log.out	-	argument(s) transported
 litarith_default_limits_part_lo.log.out	+	Done!
+litarith_default_limits_part_hi.log.out	+	line 27977: RLI434L.lp_part: 1 argument(s) transported (RLI434L_lp_part__nat_eq_2)
+litarith_default_limits_part_hi.log.out	-	the transport pass stops
+litarith_default_limits_part_hi.log.out	-	(for RLI434L.lp_part)
+litarith_default_limits_part_hi.log.out	+	Done!

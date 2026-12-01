@@ -696,12 +696,15 @@ type lstate = {
   mutable valued : valued_dec list;
       (** the held decisions the current outer pair valued, the last first ([find_valued]); empty at each pair's
           start ([ec_hole]) *)
+  op_classes : Constant.t list;
+      (** open places: the class functions of Lean's [+], [*], [^], [-], [/] and [%] ([has_op]) *)
 }
 
 (* The place of a cast the walk placed: the ordinal of the application in the walk's order, applications
    numbered when their arguments are transported (after the subterms they hold), and the argument's index; or
-   the whole value ([transport_result]). Both passes walk Lean's value through the same nodes in the same order,
-   so one place has one key in both. *)
+   the whole value ([transport_result]). A let is numbered with the applications, when its value is transported
+   (after its value and its type are walked), and its value is its argument 0 (a let, [transport_let]). Both passes
+   walk Lean's value through the same nodes in the same order, so one place has one key in both. *)
 type site = Arg of int * int | Result
 
 (* One cast the pass placed: its place, whether it is a relevant cast, and the lemmas it uses. *)
@@ -740,14 +743,17 @@ type state = {
   mutable count : int;  (** arguments transported *)
   mutable lemmas : Id.t list;  (** the lemmas they use, last first *)
   lemma_ids : (Id.t, unit) C.table;  (** the same, as a set *)
-  mutable apps : int;  (** the applications whose arguments the walk has transported ([site]) *)
+  mutable apps : int;  (** the applications and lets whose arguments or value the walk has transported ([site]) *)
   mutable cells : cast_cell list;
       (** the casts placed, last first, while a detector looks or after it found a place (uncharged, the lemmas
           not kept) and in the relevant pass (one step each when written) *)
   mutable rel_mode : rel_mode;
   prop_entry : bool Lazy.t;
       (** whether the entry's declared type is a proposition, [is_proposition] at depth 0 as the relevant path asks it
-          ([start_detection]), read at the first held decision ([is_decision]) on this state's ledger *)
+          ([start_detection]), read at the first held decision ([is_decision]) or at the first place the walk keeps
+          whole (an open place, [nat_diff]), whichever comes first, on this state's ledger *)
+  open_consts : (Constant.t, bool array) C.table;  (** open places: [open_positions], per constant *)
+  open_ctors : (constructor, bool array) C.table;  (** open places: [open_positions], per constructor *)
 }
 
 (* What the walk does at a relevant argument whose declared domain is [ind_headed] ([transport_args]): nothing
@@ -2447,7 +2453,7 @@ let holds_held st ls ev depth p =
    is no held decision: the match is the third class, as [stuck] gives it. The match's inductive type, its
    parameters and the head of [s'] are read from the nodes themselves at no step, as [stuck]'s guard reads a head,
    so that a match on another type, with other parameters or on a scrutinee headed by a constant costs what it cost
-   before; then one step, [waits], the closedness of [s] and [p], that the entry's declared type is a proposition ([st.prop_entry]: the read of G-open and
+   before; then one step, [waits], the closedness of [s] and [p], that the entry's declared type is a proposition ([st.prop_entry]: the read of open places and
    of the relevant path; a decision's cast belongs to a proof argument of a proposition, never to data) and [holds_held],
    each charged. *)
 let is_decision st ls ev depth ci pms s s' =
@@ -3437,6 +3443,21 @@ and nonneg_proof st ls depth ind u x =
         | `Differ | `No -> None))
     | _ -> None)
 
+(* At an open place: the value of the closed term [s] of the closed type [ty] (of level [level]) by literal arithmetic's
+   evaluation, one side of [ec_eq_proof]: [`Value (v, p)], [v] the last round's normal form and [p : s = v] (the
+   kernel converts [s] with the first round's normal form, as in [ec_eq_proof]); [`Nothing_held] when the evaluation
+   held nothing at a position it evaluates (the kernel computes [s] as without the pass); [`No] otherwise (an
+   [Eval_stop], a sub-lemma not generated). It runs in the pair its caller starts ([C.with_pair], [nat_diff]), which
+   starts with no decision valued ([ls.valued]), as [ec_hole]'s; its builders pay what they place ([ec_proof]). *)
+let ec_value_proof st ls depth ty level s =
+  ls.valued <- [];
+  let ev = new_ev () in
+  match ec_eval st ls ev depth s with
+  | exception Eval_stop -> if ev.ev_held then `No else `Nothing_held
+  | _, [] -> `Nothing_held
+  | _ when not ev.ev_held_eval -> `Nothing_held
+  | v, rounds -> ( match ec_proof st ls depth ty level v rounds with None -> `No | Some p -> `Value (v, p))
+
 (* The rule of literal arithmetic (README, "Transport of proof arguments across Nat literals"): [a] (in the
    argument's type) and [d] (in the expected type), closed, with different heads (two constants, two constructors,
    or one of each), of a closed type [ty] whose level [type_level] reads, are a [Val_hole] when [ec_eq_proof]
@@ -3483,7 +3504,9 @@ let ec_hole ?fin ~cap st ls depth a d =
         | Some _ | None -> `No_hole))
 
 (* Where two types differ: [Keep] takes the expected type's subterm (a difference there is the kernel's to
-   convert, as without the pass), [Hole k] the [k]th hole. *)
+   convert, as without the pass), [Hole k] the [k]th hole; [Open_s (sa, sd)] an open place ([nat_diff]): the
+   shapes of the argument type's side [sa], its holes those of the argument's own cast, and of the expected type's
+   side [sd]. *)
 type nat_shape =
   | Keep
   | Hole of int
@@ -3492,8 +3515,237 @@ type nat_shape =
   | Lambda_s of nat_shape * nat_shape
   | LetIn_s of nat_shape * nat_shape * nat_shape
   | Proj_s of nat_shape
+  | Open_s of nat_shape * nat_shape
 
 let is_keep = function Keep -> true | _ -> false
+
+(* Open places: [shape] as the cast of one side reads it: the argument's type's ([on_a]: at each open place the shape of
+   its own side, no other hole) or the expected type's (every other hole, and at each open place the shape of its
+   side); one step per node. *)
+let rec side_shape st on_a shape =
+  C.tick st.ch 1;
+  let sub = side_shape st on_a in
+  match shape with
+  | Keep -> Keep
+  | Hole _ -> if on_a then Keep else shape
+  | Open_s (sa, sd) -> if on_a then sa else sd
+  | App_s (sh, sargs) ->
+    let sh = sub sh in
+    let sargs = Array.map sub sargs in
+    if is_keep sh && Array.for_all is_keep sargs then Keep else App_s (sh, sargs)
+  | Prod_s (s1, s2) ->
+    let s1 = sub s1 in
+    let s2 = sub s2 in
+    if is_keep s1 && is_keep s2 then Keep else Prod_s (s1, s2)
+  | Lambda_s (s1, s2) ->
+    let s1 = sub s1 in
+    let s2 = sub s2 in
+    if is_keep s1 && is_keep s2 then Keep else Lambda_s (s1, s2)
+  | LetIn_s (s1, s2, s3) ->
+    let s1 = sub s1 in
+    let s2 = sub s2 in
+    let s3 = sub s3 in
+    if is_keep s1 && is_keep s2 && is_keep s3 then Keep else LetIn_s (s1, s2, s3)
+  | Proj_s s1 ->
+    let s1 = sub s1 in
+    if is_keep s1 then Keep else Proj_s s1
+
+(* Open places: whether the variable [Rel n] occurs in [c], each node charged. *)
+let rec occurs_rel st depth n c =
+  C.tick st.ch (C.node_steps c);
+  C.check_depth depth;
+  match Constr.kind c with
+  | Constr.Rel i -> i = n
+  | _ -> Constr.fold_constr_with_binders succ (fun n found c -> found || occurs_rel st (depth + 1) n c) n false c
+
+(* The arguments of an application of [h] that the search of an open place goes into ([nat_diff]): one per
+   product of [h]'s declared type, [true] when its binder is relevant and neither a later binder's type nor the
+   result mentions its variable, so that a closed sub-term of that argument replaced by a term of its type leaves
+   the application well typed at the same type; [None] for a head that is neither a constant nor a constructor.
+   Each product and each node of the types it reads charged, the answer kept per constant and per constructor. *)
+let open_positions st depth h =
+  let compute ty =
+    let rec go depth ty acc =
+      C.tick st.ch 1;
+      C.check_depth depth;
+      match Constr.kind ty with
+      | Constr.Prod (na, _, b) ->
+        let relevant =
+          match Context.binder_relevance na with
+          | Sorts.Relevant -> true
+          | Sorts.Irrelevant | Sorts.RelevanceVar _ -> false
+        in
+        go (depth + 1) b ((relevant && not (occurs_rel st (depth + 1) 1 b)) :: acc)
+      | _ -> Array.of_list (List.rev acc)
+    in
+    go depth ty []
+  in
+  match Constr.kind h with
+  | Constr.Const (k, _) -> (
+    match C.table_find st.ch st.open_consts k with
+    | Some ok -> Some ok
+    | None ->
+      Option.map
+        (fun cb ->
+          let ok = compute cb.Declarations.const_type in
+          C.table_add st.ch st.open_consts k ok;
+          ok)
+        (C.const_decl st.ch k))
+  | Constr.Construct (((ind, i) as cstr), _) -> (
+    match C.table_find st.ch st.open_ctors cstr with
+    | Some ok -> Some ok
+    | None ->
+      C.tick st.ch 1;
+      let _, mip = Inductive.lookup_mind_specif st.ch.C.genv ind in
+      let ok = compute mip.Declarations.mind_user_lc.(i - 1) in
+      C.table_add st.ch st.open_ctors cstr ok;
+      Some ok)
+  | _ -> None
+
+(* Open places: whether the closed term [c] holds an operation of literal arithmetic: Lean's [+], [*], [^], [-], [/] or
+   [%] as its class function applied to six arguments (at any type: [Int], [Nat], omega's [LinearCombo]) or as Nat's
+   function applied to two. A literal of the importer's form ([Nat_succ] or [Nat_double] applied to one argument) is
+   one node, not walked; each node charged. *)
+let has_op st ls depth c =
+  let nt = st.refs in
+  let rec scan depth c =
+    C.tick st.ch 1;
+    C.check_depth depth;
+    match Constr.kind c with
+    | Constr.App (h, [| _ |]) when is_nat_succ nt h || is_double_head nt h -> ()
+    | Constr.App (h, args) ->
+      (match Constr.kind h with
+      | Constr.Const (k, _) ->
+        let n = Array.length args in
+        if (n = 6 && mem_const st k ls.op_classes) || (n = 2 && mem_const st k ls.held) then raise_notrace Found
+      | _ -> ());
+      Constr.iter (scan (depth + 1)) c
+    | _ -> Constr.iter (scan (depth + 1)) c
+  in
+  try
+    scan depth c;
+    false
+  with Found -> true
+
+exception Head_unread
+
+(* The rule of the two sides ([nat_diff], an open place [a], [d]): of the closed sub-terms [subs] the search of
+   the argument type's side [a] ([true]) or of the expected type's side [d] ([false]) found, each with its side and
+   its value ([subs.(k)] at the hole [k] of the search's shapes [sa] of [a] and [sd] of [d]), which are replaced. A
+   closed sub-term that occurs on both sides is replaced on both or on neither:
+   - a sub-term both searches found is replaced on both, where they found it;
+   - a sub-term one search found is replaced only when the other side does not hold it: neither in its term, read
+     with that side's shape (an occurrence at or below a replacement of that side is none; one where the search does
+     not go, a dependent or a proof position or an inductive type's argument, is one), nor in a head unfolding of
+     that side with its replacements made ([C.whd]: a constant unfolded, beta, zeta, a constructor's field; no match
+     or fixpoint; at most [C.max_head_steps] steps), each step's term read whole. A head reduction cut short by
+     that bound does not establish absence either. A stuck head that does not reach the bound is unchanged.
+   Otherwise it is replaced on neither, since the kernel would convert its value on one side with the sub-term itself
+   on the other, computing it on the unary [Nat]. A sub-term that is not replaced covers nothing: the sub-terms are
+   decided again until none changes (at most once per sub-term). The side that found a sub-term is not read for its
+   other occurrences: one where the search does not go stays as it is. Each node read or rebuilt, each comparison
+   and each step of the reduction charged. *)
+let both_or_neither st depth (a, sa) (d, sd) subs =
+  let n = Array.length subs in
+  let live = Array.make n true in
+  (* whether the other side's search found the sub-term [k] too *)
+  let both =
+    Array.map
+      (fun (on_a, s, _) ->
+        let rec from j =
+          j < n
+          &&
+          let on_a', s', _ = subs.(j) in
+          (on_a' <> on_a
+          &&
+          (C.tick st.ch 1;
+           C.equal st.ch depth s s'))
+          || from (j + 1)
+        in
+        from 0)
+      subs
+  in
+  (* Whether [s] occurs in [c], a side's term or a part of it, outside the replaced holes of its shape [shape]: the
+     walk stops at such a hole; anywhere else, [s] itself is such an occurrence. *)
+  let rec in_term s depth shape c =
+    C.tick st.ch 1;
+    C.check_depth depth;
+    match shape with
+    | Hole k when live.(k) -> false
+    | Keep | Hole _ | App_s _ | Prod_s _ | Lambda_s _ | LetIn_s _ | Proj_s _ | Open_s _ -> (
+      if C.equal st.ch depth c s then true
+      else
+        let sub = in_term s (depth + 1) in
+        match (shape, Constr.kind c) with
+        | App_s (sh, sargs), Constr.App _ ->
+          let h, args = Constr.decompose_app c in
+          let rec args_from j =
+            j < Array.length args && j < Array.length sargs && (sub sargs.(j) args.(j) || args_from (j + 1))
+          in
+          sub sh h || args_from 0
+        | Lambda_s (s1, s2), Constr.Lambda (_, t, b) | Prod_s (s1, s2), Constr.Prod (_, t, b) -> sub s1 t || sub s2 b
+        | LetIn_s (s1, s2, s3), Constr.LetIn (_, v, t, b) -> sub s1 v || sub s2 t || sub s3 b
+        | _ -> Constr.fold (fun acc x -> acc || sub Keep x) false c)
+  in
+  (* [c], a side's term or a part of it, with each replaced hole of its shape [shape] at its value (the search's
+     shapes hold holes in arguments and in lambda, product and let bodies only) *)
+  let rec filled shape c =
+    C.tick st.ch 1;
+    match (shape, Constr.kind c) with
+    | Hole k, _ ->
+      let _, _, v = subs.(k) in
+      if live.(k) then v else c
+    | App_s (_, sargs), Constr.App _ ->
+      let h, args = Constr.decompose_app c in
+      C.tick st.ch (Array.length args);
+      Constr.mkApp (h, Array.mapi (fun j x -> if j < Array.length sargs then filled sargs.(j) x else x) args)
+    | Lambda_s (_, s2), Constr.Lambda (na, t, b) -> Constr.mkLambda (na, t, filled s2 b)
+    | Prod_s (_, s2), Constr.Prod (na, t, b) -> Constr.mkProd (na, t, filled s2 b)
+    | LetIn_s (_, _, s3), Constr.LetIn (na, v, t, b) -> Constr.mkLetIn (na, v, t, filled s3 b)
+    | _ -> c
+  in
+  (* Whether [s] occurs in [c], a step of a side's head reduction. *)
+  let rec in_step s depth c =
+    C.tick st.ch 1;
+    C.check_depth depth;
+    C.equal st.ch depth c s || Constr.fold (fun acc x -> acc || in_step s (depth + 1) x) false c
+  in
+  (* Whether [s] occurs in a head unfolding of the side [c] of shape [shape], its replacements made (the term itself,
+     the reduction's start, is [in_term]'s). *)
+  let in_unfolding s shape c =
+    let start = ref true and seen = ref false in
+    let stop c' =
+      if !start then begin
+        start := false;
+        false
+      end
+      else begin
+        seen := in_step s depth c';
+        !seen
+      end
+    in
+    let on_limit () = raise_notrace Head_unread in
+    match C.whd ~stop ~on_limit st.ch st.ch.C.genv depth 0 (filled shape c) with
+    | _ -> !seen
+    | exception Head_unread -> true
+  in
+  let dropped k =
+    let on_a, s, _ = subs.(k) in
+    let other, shape = if on_a then (d, sd) else (a, sa) in
+    (not both.(k)) && (in_term s depth shape other || in_unfolding s shape other)
+  in
+  let rec settle () =
+    let changed = ref false in
+    for k = 0 to n - 1 do
+      if live.(k) && dropped k then begin
+        live.(k) <- false;
+        changed := true
+      end
+    done;
+    if !changed then settle ()
+  in
+  settle ();
+  live
 
 (* The parts of [c] and the term it casts (under the binder [hz] of its lambda) when [c] is a cast of the relevant
    path: [rel_transport@{u}] applied to six arguments, the fifth a lambda. A test of [c]'s head and arity, no walk,
@@ -3522,11 +3774,29 @@ let rel_cast_parts st c =
    left is below 0 (a declined pair charged more than its cap). The Nat and Fin holes there are found as before.
    With [~lit:false] (the relevant path, which casts Fin holes only) [ec_hole] is not asked, and a Fin pair whose
    values the Fin reader does not read ([fin_hole]'s [`Unread]) is no hole, as when literal arithmetic is off or
-   nothing is left of the cap. *)
+   nothing is left of the cap.
+
+   An open place: where the walk keeps a pair whose sides differ in shape (two applications of different
+   arities, or terms of different kinds) and one side or both hold a free variable ([C.closed]: none at all), in an
+   entry whose declared type is a proposition ([st.prop_entry]) and with literal arithmetic on, each side is searched
+   for its maximal closed sub-terms that hold an operation ([has_op]) and are of a closed type whose level
+   [type_level] reads, through the arguments [open_positions] allows, lambda and product bodies and let bodies: a
+   sub-term under a binder is closed only when it mentions no variable at all. Each such sub-term [s] is evaluated
+   once per call ([ec_value_proof], in a pair of its own, [C.with_pair]). Of the sub-terms of value, those
+   [both_or_neither] replaces (a sub-term that occurs on both sides is replaced on both or on neither): of value [v],
+   on the argument type's side a hole of the argument's own cast ([s] to [v], along a motive over the argument's
+   type), on the expected type's side a hole of the expected type ([v] to [s], its proof [eq_sym]'s), so that the
+   kernel converts the two sides with every such sub-term at its value. A sub-term whose pair gets no lemma, is
+   declined at what is left of the cap, or is not evaluated once nothing is left, stays as it is. The sub-term pairs
+   of one open place are one nest: they, the search and the rule of the two sides count against one cap (what is
+   left of the nest the place is in, else [pair_cap ()]).
+   Returned with the shape and holes of the expected type: the shape and holes of the argument's own cast, when an
+   open place got a hole. *)
 let nat_diff ?(lit = true) st depth a d =
   let rel = in_relevant_pass st in
   let pairs = ref [] and count = ref 0 in
-  let add depth h =
+  let pairs_a = ref [] and count_a = ref 0 and evals = ref [] and opened = ref false in
+  let add_to pairs count depth h =
     let x, y = hole_terms h in
     let rec find = function
       | [] -> None
@@ -3543,6 +3813,7 @@ let nat_diff ?(lit = true) st depth a d =
       pairs := (k, h) :: !pairs;
       Hole k
   in
+  let add = add_to pairs count in
   let nat_pair depth a d =
     match (value st st.nat depth a, value st st.nat depth d) with
     | None, _ | _, None -> None
@@ -3567,6 +3838,150 @@ let nat_diff ?(lit = true) st depth a d =
         Some (add depth (Rel_hole { ra = a; rd = d; on_a = false; parts }))
       else None
     | None, None | Some _, Some _ -> None
+  in
+  (* An open place at [a], [d] of the walk, in the nest [nest] *)
+  let open_place depth nest a d =
+    match st.l with
+    | Some ls when lit && Lazy.force st.prop_entry && not (C.closed st.ch depth a && C.closed st.ch depth d) ->
+      let r = match nest with Some r -> r | None -> ref (pair_cap ()) in
+      let last = ref st.ch.C.steps in
+      let left () =
+        r := !r - (!last - st.ch.C.steps);
+        last := st.ch.C.steps;
+        !r
+      in
+      (* the evaluation of the closed [s], once per call: [`Not_data] for a term of no closed type of a level
+         [type_level] reads, [`Failed] for a pair with no lemma or declined, else its value and proof (and the
+         expected type's proof, built once) *)
+      let value depth s =
+        let rec find = function
+          | [] -> None
+          | (s', e) :: rest ->
+            C.tick st.ch 1;
+            if C.equal st.ch depth s s' then Some e else find rest
+        in
+        match find !evals with
+        | Some e -> e
+        | None ->
+          let e =
+            match C.type_of st.ch st.ch.C.genv depth s with
+            | None -> `Not_data
+            | Some ty -> (
+              match type_level st depth ty with
+              | Some level when C.closed st.ch depth ty -> (
+                let cap = left () in
+                if cap <= 0 then `Failed
+                else
+                  match C.with_pair st.ch cap (fun () -> ec_value_proof st ls depth ty level s) with
+                  | Some (`Value (v, p)) -> `Value (ty, level, v, p, ref None)
+                  | Some (`No | `Nothing_held) | None -> `Failed)
+              | Some _ | None -> `Not_data)
+          in
+          evals := (s, e) :: !evals;
+          e
+      in
+      (* the sub-terms the searches found, the last first: side, nesting, term and value, numbered from 0 at this
+         place in the order found *)
+      let found = ref [] and nfound = ref 0 in
+      let rec search on_a depth c =
+        C.tick st.ch 1;
+        C.check_depth depth;
+        if left () <= 0 then Keep
+        else if not (C.closed st.ch depth c) then descend on_a depth c
+        else if not (has_op st ls depth c) then Keep
+        else
+          match value depth c with
+          | `Value (ty, level, v, p, sym) ->
+            let k = !nfound in
+            incr nfound;
+            found := (on_a, depth, c, ty, level, v, p, sym) :: !found;
+            Hole k
+          | `Failed -> Keep
+          | `Not_data -> descend on_a depth c
+      and descend on_a depth c =
+        match Constr.kind c with
+        | Constr.App _ -> (
+          let h, args = Constr.decompose_app c in
+          match open_positions st depth h with
+          | None -> Keep
+          | Some ok ->
+            C.tick st.ch (Array.length args);
+            let sargs =
+              Array.mapi (fun j x -> if j < Array.length ok && ok.(j) then search on_a (depth + 1) x else Keep) args
+            in
+            if Array.for_all is_keep sargs then Keep else App_s (Keep, sargs))
+        | Constr.Lambda (_, _, b) ->
+          let s = search on_a (depth + 1) b in
+          if is_keep s then Keep else Lambda_s (Keep, s)
+        | Constr.Prod (_, _, b) ->
+          let s = search on_a (depth + 1) b in
+          if is_keep s then Keep else Prod_s (Keep, s)
+        | Constr.LetIn (_, _, _, b) ->
+          let s = search on_a (depth + 1) b in
+          if is_keep s then Keep else LetIn_s (Keep, Keep, s)
+        | _ -> Keep
+      in
+      let sa = search true depth a in
+      let sd = search false depth d in
+      let found = Array.of_list (List.rev !found) in
+      let replaced =
+        both_or_neither st depth (a, sa) (d, sd) (Array.map (fun (on_a, _, c, _, _, v, _, _) -> (on_a, c, v)) found)
+      in
+      (* a side's shape with each sub-term [both_or_neither] replaces a hole of that side (the argument's own cast's
+         on the argument type's side, of value [v] to [s]; [dom]'s on the other, [v] to [s] by [eq_sym]'s proof, built
+         once per sub-term) and the others kept; one step per node *)
+      let rec place shape =
+        C.tick st.ch 1;
+        match shape with
+        | Keep -> Keep
+        | Hole k ->
+          let on_a, depth, c, ty, level, v, p, sym = found.(k) in
+          if not replaced.(k) then Keep
+          else
+            let vcast = transport_any ls.lr level in
+            if on_a then
+              add_to pairs_a count_a depth (Val_hole { va = c; vd = v; vty = ty; vlevel = level; vproof = p; vcast })
+            else
+              let q =
+                match !sym with
+                | Some q -> q
+                | None ->
+                  let q = eq_sym st ls depth ty level c v p in
+                  sym := Some q;
+                  q
+              in
+              add depth (Val_hole { va = v; vd = c; vty = ty; vlevel = level; vproof = q; vcast })
+        | App_s (sh, sargs) ->
+          let sh = place sh in
+          let sargs = Array.map place sargs in
+          if is_keep sh && Array.for_all is_keep sargs then Keep else App_s (sh, sargs)
+        | Prod_s (s1, s2) ->
+          let s1 = place s1 in
+          let s2 = place s2 in
+          if is_keep s1 && is_keep s2 then Keep else Prod_s (s1, s2)
+        | Lambda_s (s1, s2) ->
+          let s1 = place s1 in
+          let s2 = place s2 in
+          if is_keep s1 && is_keep s2 then Keep else Lambda_s (s1, s2)
+        | LetIn_s (s1, s2, s3) ->
+          let s1 = place s1 in
+          let s2 = place s2 in
+          let s3 = place s3 in
+          if is_keep s1 && is_keep s2 && is_keep s3 then Keep else LetIn_s (s1, s2, s3)
+        | Proj_s s1 ->
+          let s1 = place s1 in
+          if is_keep s1 then Keep else Proj_s s1
+        | Open_s _ -> shape
+      in
+      let sa = place sa in
+      let sd = place sd in
+      ignore (left ());
+      if is_keep sa && is_keep sd then Keep
+      else begin
+        opened := true;
+        Open_s (sa, sd)
+      end
+    | Some _ | None -> Keep
   in
   let rec go depth nest a d =
     C.tick st.ch 1;
@@ -3605,7 +4020,7 @@ let nat_diff ?(lit = true) st depth a d =
         (match (Constr.kind a, Constr.kind d) with
         | Constr.App _, Constr.App _ ->
           let ha, aa = Constr.decompose_app a and hd, ad = Constr.decompose_app d in
-          if Array.length aa <> Array.length ad then Keep
+          if Array.length aa <> Array.length ad then open_place depth nest a d
           else
             let sh = go ha hd in
             C.tick st.ch (Array.length aa);
@@ -3627,12 +4042,17 @@ let nat_diff ?(lit = true) st depth a d =
         | Constr.Proj (pa, _, a1), Constr.Proj (pd, _, d1) when Projection.CanOrd.equal pa pd ->
           let s1 = go a1 d1 in
           if is_keep s1 then Keep else Proj_s s1
-        | _ -> Keep)
+        | _ -> open_place depth nest a d)
   in
   let shape = go depth None a d in
-  let holes = Array.make !count (Nat_hole (a, d)) in
-  List.iter (fun (k, h) -> holes.(k) <- h) !pairs;
-  (shape, holes)
+  let array count pairs =
+    let holes = Array.make count (Nat_hole (a, d)) in
+    List.iter (fun (k, h) -> holes.(k) <- h) pairs;
+    holes
+  in
+  let holes = array !count !pairs in
+  if not !opened then (shape, holes, None)
+  else (side_shape st false shape, holes, Some (side_shape st true shape, array !count_a !pairs_a))
 
 (* [d] with each hole [k] at binder depth [depth] replaced by [hole k depth], each node it rebuilds charged. *)
 let rec nat_fill st shape d depth hole =
@@ -3651,7 +4071,7 @@ let rec nat_fill st shape d depth hole =
   | LetIn_s (s1, s2, s3), Constr.LetIn (na, v, t, b) ->
     Constr.mkLetIn (na, nat_fill st s1 v depth hole, nat_fill st s2 t depth hole, nat_fill st s3 b (depth + 1) hole)
   | Proj_s s1, Constr.Proj (p, r, c) -> Constr.mkProj (p, r, nat_fill st s1 c depth hole)
-  | (Prod_s _ | Lambda_s _ | LetIn_s _ | Proj_s _), _ -> assert false
+  | (Prod_s _ | Lambda_s _ | LetIn_s _ | Proj_s _ | Open_s _), _ -> assert false
 
 (* Whether the constant [k]'s declared type ends in an inductive type [accepts] holds of: its declaration read
    directly, each product it goes through charged, the answer kept per constant in [table]. *)
@@ -4176,17 +4596,39 @@ let decide_eq st depth dom =
   | _ -> false
 
 (* [arg], whose expected type is the SProp type [dom], at the nesting [depth], cast along the lemmas of its
-   holes, with the lemmas it uses; or [None] when its type differs from [dom] at no hole. The SProp pass keeps
+   holes, with the lemmas it uses; or [None] when its type differs from [dom] at no hole. With an open place
+   ([nat_diff]) [arg] is first cast along the holes of its own type's side, by motives over its type, then
+   along those of [dom]; a lemma refused or not generated on either side leaves [arg] as it is. The SProp pass keeps
    its list of lemmas ([add_lemma_id]); the relevant pass names its lemmas from its trace ([lemma_lists]). *)
 let transport_arg_in st env depth arg dom =
   let dom = C.beta st.ch depth dom in
   if not (has_nat_from st transport_min depth dom || has_fin_site st depth dom || decide_eq st depth dom) then None
   else
-    match Option.map (fun ty -> nat_diff st depth (C.beta st.ch depth ty) dom) (C.type_of st.ch env depth arg) with
+    match
+      Option.map
+        (fun ty ->
+          let a = C.beta st.ch depth ty in
+          (a, nat_diff st depth a dom))
+        (C.type_of st.ch env depth arg)
+    with
     | exception (Other_values | Refused) -> None
-    | None | Some (_, [||]) -> None
-    | Some (shape, holes) -> (
-      match cast_holes st depth dom shape holes st.refs.nt_transport arg with
+    | None | Some (_, (_, [||], None)) -> None
+    | Some (a, (shape, holes, opened)) -> (
+      let own =
+        match opened with
+        | Some (shape_a, holes_a) when Array.length holes_a > 0 ->
+          cast_holes st depth a shape_a holes_a st.refs.nt_transport arg
+        | Some _ | None -> Some (arg, [||])
+      in
+      let cast =
+        Option.bind own (fun (arg, lemmas_a) ->
+            if Array.length holes = 0 then Some (arg, lemmas_a)
+            else
+              Option.map
+                (fun (p, lemmas) -> (p, Array.append lemmas_a lemmas))
+                (cast_holes st depth dom shape holes st.refs.nt_transport arg))
+      in
+      match cast with
       | None -> None
       | Some (_, lemmas) as r ->
         st.count <- st.count + 1;
@@ -4216,8 +4658,8 @@ let rel_gate st env depth arg dom =
       | Some ty -> (
         match nat_diff ~lit:false st depth (C.beta st.ch depth ty) dom with
         | exception (Other_values | Refused) -> None
-        | _, [||] -> None
-        | shape, holes -> (
+        | _, [||], _ -> None
+        | shape, holes, _ -> (
           if not (Array.for_all (function Fin_hole _ -> true | Nat_hole _ | Val_hole _ | Rel_hole _ -> false) holes)
           then None
           else
@@ -4321,8 +4763,25 @@ let transport_args st env depth ord f args =
   Option.iter (fun ty -> loop 0 0 ty) (C.type_of st.ch env depth f);
   !out
 
+(* A let's cast: [v], the value of a let of the binder [na] and the declared type [t], at the nesting [depth], the place
+   [ord] of the walk ([site]). When the binder is irrelevant (the let's type is a proposition), [v] is transported to
+   [t] where its type differs from it, as an SProp argument is to its domain ([transport_arg]: the same gate, the
+   holes of [nat_diff] with literal arithmetic's closed pairs and open places, a part of its own, the same caps and
+   the same payments), and the cast is kept in the trace as argument 0 of the place: the kernel converts a let's
+   value's type with its declared type as it converts an argument's type with its domain, and nothing else in the
+   pass reads that pair. A proof is cast whether or not it is closed, as an argument is. The value of a relevant
+   let is left as it is: the let's body reads it, and a cast would change it. *)
+let transport_let st env depth ord na v t =
+  if not (is_irrelevant_binder na) then v
+  else
+    match transport_arg st env depth v t with
+    | Some (v', lemmas) ->
+      record st (Arg (ord, 0)) false lemmas;
+      v'
+    | None -> v
+
 (* [c] at the nesting [depth] under [env], each SProp argument of an application transported where it needs it
-   ([transport_args]), one step per node. An application of [Nat_succ] or [Nat_double] has none: a literal of the
+   ([transport_args]) and each let's value where it needs it ([transport_let]), one step per node. An application of [Nat_succ] or [Nat_double] has none: a literal of the
    importer's form holds no other node, so it is the same term after the walk and is returned as it is, for the
    steps of [walk_literal] (one at a hit of its memo), not those of its chain at each place, whatever the binders
    above it; a run of [Nat_succ] that is no literal is walked in one loop to its base ([map_succ_run]), so that no
@@ -4357,6 +4816,9 @@ let rec transport_walk st env depth c =
   | Constr.LetIn (na, v, t, b) ->
     let v' = walk env v in
     let t' = walk env t in
+    let ord = st.apps in
+    st.apps <- ord + 1;
+    let v' = transport_let st env depth ord na v' t' in
     let b' = walk (push (Context.Rel.Declaration.LocalDef (na, v', t'))) b in
     if v' == v && t' == t && b' == b then c else Constr.mkLetIn (na, v', t', b')
   | Constr.Proj (p, r, c0) ->
@@ -4584,6 +5046,8 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
     pred;
     ctors = C.constructor_table ();
     valued = [];
+    op_classes =
+      List.concat_map (fun row -> row.op_consts.classes) plain_rows @ divs.classes @ mod_op.classes;
   }
 
 (* The pass at the entry [entry]: the entry's view of the export, read once and charged as the rest of its part
@@ -4648,6 +5112,8 @@ let setup ctx refs lrefs ch entry ty =
     cells = [];
     rel_mode = Rel_off;
     prop_entry = lazy (is_proposition ch ch.C.genv 0 ty);
+    open_consts = C.constant_table ();
+    open_ctors = C.constructor_table ();
   }
 
 (* The detector of the SProp pass [st] of an entry of type [ty], when src/Lean.v registers [rel_transport]: on a

@@ -170,15 +170,17 @@ val beta_closed : t -> int -> Constr.t -> Constr.t array -> Constr.t
     [subst_closed], and the rest applied. *)
 
 val whd :
-  ?stop:(Constr.t -> bool) -> t -> Environ.env -> int -> int -> Constr.t -> (int * Constr.t * Constr.t array) option
-(** [whd ?stop ch env depth n c]: [c] reduced at its head, [n] steps taken before, by unfolding a transparent
+  ?stop:(Constr.t -> bool) -> ?on_limit:(unit -> unit) ->
+  t -> Environ.env -> int -> int -> Constr.t -> (int * Constr.t * Constr.t array) option
+(** [whd ?stop ?on_limit ch env depth n c]: [c] reduced at its head, [n] steps taken before, by unfolding a transparent
     constant, beta, zeta, a cast, a local definition of [env] and the projection of a constructor's field (no
     match or fixpoint), each step and each substitution and copy charged, until [stop] holds of the term (default:
     never): the steps after, and the head and arguments where it stops. [stop] is tested at each step, after its
     step, nesting and count are checked and before it reduces anything, and never on a projection's subject. A
     projection's step is counted before its subject is reduced, one nesting level deeper. [None] at a projection
     of anything but a constructor, or once the term would take more than [max_head_steps] steps (the count
-    checked before each step's substitution). *)
+    checked before each step's substitution). [on_limit] is called only when the head-step bound prevents a step,
+    including in the subject of a projection; the default does nothing. *)
 
 val beta : t -> int -> Constr.t -> Constr.t
 (** The beta normal form by its syntax (no constant unfolded), each walk and contraction charged, when a charged scan

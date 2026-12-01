@@ -17,14 +17,24 @@ From LeanImport Require Import Lean.
      no line; beq_small_a (24732): Nat.beq 65535 65535 with no Nat.beq, which unfolds: no line; nonneg_a (24740):
      0 ≤ Int.ofNat 65536 with no Int.le: no proof, no line; le_big_a (24746): 65536 ≤ 65536 + 1 with no
      decide_eq_true: no lemma for the decide, no line. No entry fails the pass.
+   The pairs of mk_fb63._proof_1, mk_fb64._proof_1 and mk_fb65._proof_1 (23282 to 23325, among the definitions) run to
+   the pair's cap: in the plain build their entries take 5.35, 3.29 and 3.28 s, so they are imported at a limit of
+   20 s, more than three times the longest; beq_small_a takes 4.24 s (the kernel unfolds Nat.beq), so its import runs
+   at 15 s. Each other row takes under 1 s; dvd_256's row is the refusal at the 10 s limit.
    tests/litarith_absent.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
-Redirect "litarith_absent_lib.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 1 23879.
+Redirect "litarith_absent_lib.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 1 23282.
+Set Lean Entry Timeout 20.
+Redirect "litarith_absent_lib_fb.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 23282 23326.
+Set Lean Entry Timeout 10.
+Redirect "litarith_absent_lib_2.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 23326 23879.
 Redirect "litarith_absent_own.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 23879 23890.
 Redirect "litarith_absent_dvd.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 24559 24571.
+Set Lean Entry Timeout 15.
 Redirect "litarith_absent.log" Lean Import "../dumps/lean434/litarith_absent.ndjson" 24714 24747.
+Set Lean Entry Timeout 10.
 
 (* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
 Check RLI434L_own_mul__nat_eq_2.

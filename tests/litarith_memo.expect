@@ -57,7 +57,7 @@ litarith_memo_2.log.out	-	the transport pass stops
 litarith_memo_2.log.out	-	is refused
 litarith_memo_2.log.out	-	Error at line
 litarith_memo_2.log.out	+	Done!
-# M8: ent_b's first pair needs 34492 steps after ent_a; the list does not live across entries.
+# M8: ent_b's first pair needs 34459 steps after ent_a (34492 before open places); the list does not live across entries.
 litarith_memo_ent_b_lo.log.out	+	line 2025: RLI434GB.ent_b
 litarith_memo_ent_b_lo.log.out	-	RLI434GB.ent_b: 2 argument(s) transported
 litarith_memo_ent_b_lo.log.out	-	(for RLI434GB.ent_b)
@@ -96,7 +96,7 @@ litarith_memo_3.log.out	+	Done!
 litarith_memo_keys_lib.log.out	+	line 1850: RLI434M3.m3_pair: 1 argument(s) transported (RLI434M3_m3_pair__nat_eq_2, RLI434M3_m3_pair__nat_eq_3)
 litarith_memo_keys_lib.log.out	+	Done!
 litarith_memo_keys_lib.log.out	-	Error at line
-# M4: m3_sum values its two decisions (one scrutinee, two propositions): its pair needs 75108 steps.
+# M4: m3_sum values its two decisions (one scrutinee, two propositions): its pair needs 75077 steps (75108 before open places).
 litarith_memo_sum_lo.log.out	+	line 1863: RLI434M3.m3_sum
 litarith_memo_sum_lo.log.out	-	RLI434M3.m3_sum: 
 litarith_memo_sum_lo.log.out	-	(for RLI434M3.m3_sum)
@@ -124,7 +124,7 @@ litarith_memo_keys.log.out	-	the transport pass stops
 litarith_memo_keys.log.out	-	is refused
 litarith_memo_keys.log.out	-	Error at line
 litarith_memo_keys.log.out	+	Done!
-# M4: m3_nest, the same nested: its pair needs 141790 steps.
+# M4: m3_nest, the same nested: its pair needs 141759 steps (141790 before open places).
 litarith_memo_nest_lo.log.out	+	line 1913: RLI434M3.m3_nest
 litarith_memo_nest_lo.log.out	-	RLI434M3.m3_nest: 
 litarith_memo_nest_lo.log.out	-	(for RLI434M3.m3_nest)

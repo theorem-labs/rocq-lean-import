@@ -1,0 +1,16 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_open_planted.log.out	+	Done!
+litarith_open_planted_rel_a.log.out	+	Done!
+litarith_open_planted_2.log.out	+	Done!
+litarith_open_planted.log.out	+	line 21510: RLI434O.o_refused: the generated lemma RLI434O_o_refused__nat_eq_
+litarith_open_planted.log.out	+	is refused by the kernel
+litarith_open_planted.log.out	-	RLI434O.o_refused: 1 argument(s)
+litarith_open_planted.log.out	-	(for RLI434O.o_refused)
+litarith_open_planted.log.out	+	line 21650: RLI434O.o_refused2: the generated lemma RLI434O_o_refused2__nat_eq_
+litarith_open_planted.log.out	-	RLI434O.o_refused2: 1 argument(s)
+litarith_open_planted.log.out	-	(for RLI434O.o_refused2)
+litarith_open_planted.log.out	+	line 20843: RLI434O.o_big: 1 argument(s) transported (RLI434O_o_big__nat_eq_2)
+litarith_open_planted.log.out	-	Skipping: Error at line 20843 (for RLI434O.o_big)
+litarith_open_planted_2.log.out	+	line 23605: RLI434O.l_refused: the generated lemma RLI434O_l_refused__nat_eq_
+litarith_open_planted_2.log.out	-	RLI434O.l_refused: 1 argument(s)
+litarith_open_planted_2.log.out	-	(for RLI434O.l_refused)

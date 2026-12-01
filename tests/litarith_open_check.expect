@@ -1,0 +1,88 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_open_check.log.out	-	Lean Transport Check Charges
+litarith_open_check_rel_a.log.out	-	Lean Transport Check Charges
+litarith_open_check_2.log.out	-	Lean Transport Check Charges
+litarith_open_check.log.out	+	line 20843: RLI434O.o_big: 1 argument(s) transported (RLI434O_o_big__nat_eq_
+litarith_open_check.log.out	+	line 20868: RLI434O.o_right: 1 argument(s) transported (RLI434O_o_right__nat_eq_
+litarith_open_check.log.out	+	line 20877: RLI434O.o_left: 1 argument(s) transported (RLI434O_o_left__nat_eq_
+litarith_open_check.log.out	+	line 20900: RLI434O.o_both: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 20930: RLI434O.o_nat: 1 argument(s) transported (RLI434O_o_nat__nat_eq_
+litarith_open_check.log.out	+	line 21223: RLI434O.o_lc: 1 argument(s) transported (RLI434O_o_lc__nat_eq_
+litarith_open_check.log.out	+	line 21246: RLI434O.o_coeffs: 1 argument(s) transported (RLI434O_o_coeffs__nat_eq_
+litarith_open_check.log.out	+	line 21269: RLI434O.o_cons: 1 argument(s) transported (RLI434O_o_cons__nat_eq_
+litarith_open_check.log.out	+	line 21289: RLI434O.o_several: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21297: RLI434O.o_shared: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21304: RLI434O.o_sides: 1 argument(s) transported (RLI434O_o_right__nat_eq_2, RLI434O_o_left__nat_eq_1)
+litarith_open_check.log.out	+	line 21334: RLI434O.o_unbound: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21510: RLI434O.o_refused: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21634: RLI434O.o_bigl: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21650: RLI434O.o_refused2: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21665: RLI434O.o_two: 1 argument(s) transported (
+litarith_open_check_2.log.out	+	line 22727: RLI434O.o_bs_both: 1 argument(s) transported (RLI434O_o_right__nat_eq_2, RLI434O_o_left__nat_eq_1)
+litarith_open_check_2.log.out	+	line 23368: RLI434O.o_places: 1 argument(s) transported (RLI434O_o_big__nat_eq_2, RLI434O_o_bigl__nat_eq_1)
+litarith_open_check_2.log.out	+	line 23279: RLI434O.o_dup: 1 argument(s) transported (RLI434O_o_right__nat_eq_2, RLI434O_o_left__nat_eq_1)
+litarith_open_check_2.log.out	+	line 23294: RLI434O.o_own: 1 argument(s) transported (RLI434O_o_right__nat_eq_2)
+litarith_open_check_2.log.out	+	line 23381: RLI434O.o_inner: 1 argument(s) transported (RLI434O_o_inner__nat_eq_
+litarith_open_check_2.log.out	+	line 23413: RLI434O.o_taken: 1 argument(s) transported (RLI434O_o_right__nat_eq_2, RLI434O_o_taken__nat_eq_2)
+litarith_open_check.log.out	-	RLI434O.o_none: 
+litarith_open_check.log.out	-	RLI434O.o_bound: 
+litarith_open_check.log.out	-	RLI434O.o_nothing: 
+litarith_open_check.log.out	-	RLI434O.o_stuck: 
+litarith_open_check.log.out	-	RLI434O.o_no: 
+litarith_open_check.log.out	-	RLI434O.o_dep: 
+litarith_open_check.log.out	-	RLI434O.o_prf: 
+litarith_open_check_2.log.out	-	RLI434O.o_bs_neither: 
+litarith_open_check_2.log.out	-	RLI434O.o_bs_two: 
+litarith_open_check_2.log.out	-	RLI434O.o_u32.match_1: 
+litarith_open_check_2.log.out	-	RLI434O.o_u32: 
+litarith_open_check_2.log.out	-	RLI434O.o_fold: 
+litarith_open_check_2.log.out	-	RLI434O.o_succ: 
+litarith_open_check_2.log.out	-	RLI434O.o_fix: 
+litarith_open_check.log.out	-	(for RLI434O.o_big)
+litarith_open_check.log.out	-	(for RLI434O.o_right)
+litarith_open_check.log.out	-	(for RLI434O.o_left)
+litarith_open_check.log.out	-	(for RLI434O.o_both)
+litarith_open_check.log.out	-	(for RLI434O.o_nat)
+litarith_open_check.log.out	-	(for RLI434O.o_lc)
+litarith_open_check.log.out	-	(for RLI434O.o_coeffs)
+litarith_open_check.log.out	-	(for RLI434O.o_cons)
+litarith_open_check.log.out	-	(for RLI434O.o_several)
+litarith_open_check.log.out	-	(for RLI434O.o_shared)
+litarith_open_check.log.out	-	(for RLI434O.o_sides)
+litarith_open_check.log.out	-	(for RLI434O.o_unbound)
+litarith_open_check.log.out	-	(for RLI434O.o_refused)
+litarith_open_check.log.out	-	(for RLI434O.o_bigl)
+litarith_open_check.log.out	-	(for RLI434O.o_refused2)
+litarith_open_check.log.out	-	(for RLI434O.o_two)
+litarith_open_check_2.log.out	-	(for RLI434O.o_bs_both)
+litarith_open_check_2.log.out	-	(for RLI434O.o_places)
+litarith_open_check_2.log.out	-	(for RLI434O.o_dup)
+litarith_open_check_2.log.out	-	(for RLI434O.o_own)
+litarith_open_check_2.log.out	-	(for RLI434O.o_inner)
+litarith_open_check_2.log.out	-	(for RLI434O.o_taken)
+litarith_open_check.log.out	-	(for RLI434O.o_none)
+litarith_open_check.log.out	-	(for RLI434O.o_bound)
+litarith_open_check.log.out	-	(for RLI434O.o_nothing)
+litarith_open_check.log.out	-	(for RLI434O.o_stuck)
+litarith_open_check.log.out	-	(for RLI434O.o_no)
+litarith_open_check.log.out	-	(for RLI434O.o_dep)
+litarith_open_check.log.out	-	(for RLI434O.o_prf)
+litarith_open_check_2.log.out	-	(for RLI434O.o_bs_neither)
+litarith_open_check_2.log.out	-	(for RLI434O.o_bs_two)
+litarith_open_check_2.log.out	-	(for RLI434O.o_u32.match_1)
+litarith_open_check_2.log.out	-	(for RLI434O.o_u32)
+litarith_open_check_2.log.out	-	(for RLI434O.o_fold)
+litarith_open_check_2.log.out	-	(for RLI434O.o_succ)
+litarith_open_check_2.log.out	-	(for RLI434O.o_fix)
+litarith_open_check.log.out	-	RLI434O.o_data: 
+litarith_open_check.log.out	+	Done!
+litarith_open_check_rel_a.log.out	+	Done!
+litarith_open_check_2.log.out	+	Done!
+litarith_open_check.log.out	-	is refused
+litarith_open_check_rel_a.log.out	-	is refused
+litarith_open_check_2.log.out	-	is refused
+litarith_open_check.log.out	+	line 21529: RLI434O.o_cap_r: 1 argument(s) transported (
+litarith_open_check.log.out	+	line 21531: RLI434O.o_cap_s: 1 argument(s) transported (RLI434O_o_right__nat_eq_2, RLI434O_o_several__nat_eq_
+litarith_open_check_rel_a.log.out	+	line 22666: RLI434O.o_rel_a: 1 argument(s) transported (RLI434O_o_right__nat_eq_2); 1 relevant argument(s) cast (RLI434O_o_rel_a__rel_eq_1)
+litarith_open_check_2.log.out	+	Skipping: Error at line 22705 (for RLI434O.o_rel_b)
+litarith_open_check_2.log.out	+	Timed out after 10 s (Lean Entry Timeout)
