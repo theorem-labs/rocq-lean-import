@@ -1,0 +1,18 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_bits_cap_lib.log.out	+	Done!
+litarith_bits_cap_lib.log.out	-	Error at line
+litarith_bits_cap_defs.log.out	+	Done!
+litarith_bits_cap_defs.log.out	-	Error at line
+litarith_bits_cap_lo.log.out	+	line 33555: RLI434BT.cap_n
+litarith_bits_cap_lo.log.out	-	RLI434BT.cap_n: 
+litarith_bits_cap_lo.log.out	-	(for RLI434BT.cap_n)
+litarith_bits_cap_lo.log.out	+	Done!
+litarith_bits_cap_at.log.out	+	line 33555: RLI434BT.cap_n: 1 argument(s) transported (RLI434BT_cap_n__nat_eq_3)
+litarith_bits_cap_at.log.out	-	(for RLI434BT.cap_n)
+litarith_bits_cap_at.log.out	+	Done!
+litarith_bits_cap_hi.log.out	+	line 33555: RLI434BT.cap_n: 1 argument(s) transported (RLI434BT_cap_n__nat_eq_3)
+litarith_bits_cap_hi.log.out	-	(for RLI434BT.cap_n)
+litarith_bits_cap_hi.log.out	+	Done!
+litarith_bits_cap.log.out	+	line 33555: RLI434BT.cap_n: 1 argument(s) transported (RLI434BT_cap_n__nat_eq_3)
+litarith_bits_cap.log.out	-	Error at line
+litarith_bits_cap.log.out	+	Done!

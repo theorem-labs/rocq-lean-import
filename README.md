@@ -731,7 +731,13 @@ What it changes:
   are the same term, or closed `Nat` terms of the same value of at most
   1024 whose every operand, a divisor included, is at most 1024 (so
   `BitVec (2 + 6)` against `BitVec 8`, of bounds `2 ^ (2 + 6)` and
-  `2 ^ 8`; the kernel converts them in the cast):
+  `2 ^ 8`; the kernel converts them in the cast); the bound of a chain that goes through a
+  record is also the same when, with no such value, the two are applications of one
+  constant at one universe instance to as many arguments, each pair of them the same
+  by this rule (`2 ^ (16 + 16)` against `2 ^ 32`, whose arguments the kernel compares
+  before it unfolds the power; a power is never the same as a literal). The bound of a
+  `Fin` itself, and the parameters of a record, are in the type of the pair, so a
+  difference of their form is a `Nat` place of its own and gives no `Fin` place:
   Lean v4.34.0's `Char.utf8Size_eq_one_iff` passes a proof of
   `v ≤ UInt32.ofNatLT 127 _` where `v ≤ (127 : UInt32)` is expected,
   and `(127 : UInt32)` stores `127 % 2 ^ 32`. The lemma is
@@ -757,8 +763,19 @@ What it changes:
   32)`, reads `k % 32` against `BitVec.ofNat 32 k` (Lean v4.34.0's
   `UInt32.toBitVec_shiftLeft` and `UInt32.toBitVec_shiftRight` give that
   pair). The value and every operand of it, but a divisor read through
-  those forms, are below 65536, and a divisor is positive; otherwise there
-  is no lemma. Two such terms whose `Fin` values differ give no lemma either:
+  those forms, are below 65536, and a divisor is positive; otherwise the
+  Fin case reads no value. Literal arithmetic (below), when it is on,
+  then evaluates the two values, at a proof (`SProp`) position and when
+  they are not the same term: in rounds, under `Lean Transport Pair Cap`,
+  as it evaluates any pair. The proof of `x = y` at `Nat` it builds is
+  the lemma of the same cast, so that a `Fin` value of 65536 or more is
+  proved through the binary `N` (Lean's `BitVec.append` of two `BitVec
+  16`, of value `(x <<< 16) ||| y`, against a `BitVec.ofNat 32 k`, of
+  value `k % 2 ^ 32`). When the two values get no lemma there, the pair
+  gets none, and the two terms themselves are not evaluated: a lemma of
+  the two terms would abstract the `2 ^ 32` of the bound and of its
+  proofs, which the kernel refuses. Two such terms whose `Fin` values
+  differ give no lemma either:
   they are left to the kernel as without the pass, and the other places
   of the same argument are still cast.
 - A cast at a relevant position, only in the value of an entry whose type is a proposition (`SProp`: a theorem, or
@@ -808,7 +825,14 @@ What it changes:
   `Nat.pow`, `Nat.sub`, `Nat.div` and `Nat.mod` with an operand or a
   value of 65536 or more, or a held operand, and each closed `decide p`
   whose `p` holds a `Nat` term of 65536 or more; below that it computes
-  the operation, as the kernel does. An operation an operand of which
+  the operation, as the kernel does. In an entry whose declared type is a proposition it holds the same way
+  `Nat.shiftLeft` (and `<<<` at Lean's `Nat` instance), whose value the lemma `toN_shiftLeft` of `src/Lean.v`
+  gives from the certificate of `Nat.mul` (a shift of more than 1024 bits of a first operand that is not 0 is
+  refused: no lemma for the pair), and `Nat.lor` (`|||`), of a first operand that is 0 or has at least as many
+  trailing zero bits as the second has bits (the shape of `BitVec.append`: `(x <<< m) ||| y` with `y < 2 ^ m`),
+  whose value Lean's `Nat.two_pow_add_eq_or_of_lt` gives (`2 ^ i * q + b = 2 ^ i * q ||| b`, `i` the bits of `b`, by
+  the certificates of `2 ^ i * q`, of `2 ^ i * q + b` and of the first operand); any other `|||` of 65536 or more
+  gives the pair no lemma. A data definition holds neither. An operation an operand of which
   has no value but waits (a `match`, fixpoint or projection that waits on
   a held operation, or another such operation) waits with it: it is left
   as it is for that round. The next round puts each held
@@ -932,7 +956,7 @@ most OCaml's `max_int`, 2^62 - 1 on 64-bit systems). The pass of proof casts, th
 the second pass of relevant casts each have parts and a total of their own, and no step of one is charged to
 another. Two charges come after their work. The importer's list of the export's constants of a Lean name, whose
 length is known only once the list is returned, is charged by that length then; the first and the second pass each
-ask for 47 fixed names, once per entry, and 57 when the lemmas of literal arithmetic are registered, and the
+ask for 47 fixed names, once per entry, and 58 when the lemmas of literal arithmetic are registered, and the
 detector for the 47 only. The first pass's list of its proof
 cast places, one cell per cast it placed, is charged to the second pass, one step per cell, when the second pass
 starts. A reused
@@ -1008,7 +1032,8 @@ function have as written: a `Nat` place is never found by unfolding a
 constant, and a Fin place only by the head reduction of the Fin case
 (at most 64 steps of each side in all). For a `Nat` place the
 operations are the six above; for a `Fin` value also `Nat.mod` and the
-seven of the Fin case; `Nat.sub` and `Nat.div` are covered only in the
+seven of the Fin case, and, where the Fin case reads no value, what
+literal arithmetic holds; `Nat.sub` and `Nat.div` are covered only in the
 values literal arithmetic evaluates, not at a `Nat` place; `Nat.ble` and
 `Nat.beq` only on two literals below 65536; a `%` of 65536 or more not
 at all.
@@ -1327,7 +1352,7 @@ before the pair, 3 014 that the pair's count passes the cap by, and 5 after the 
 36 065 782 steps; the default leaves a margin of 10.9 % over it. The largest part of an argument whose pair casts
 is 29 634 123 steps. Ten times the budget, 400 000 000, is the entry's total; the largest total of an entry that
 imports with its casts is 65 203 399 steps, and the largest of an entry that casts nothing and runs to its end is
-393 912 188 (`tests/lean434_strings.v`). A limit that is reached costs its steps first: a pair that runs to the
+395 203 339 (`tests/lean434_strings.v`). A limit that is reached costs its steps first: a pair that runs to the
 cap takes about 1.6 s, an entry that stops for its total 31 to 56 s at 360 000 000.
 
 ## Lean Transport Pair Cap

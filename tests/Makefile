@@ -17,7 +17,8 @@ EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_
   fin_transport_ceiling fin_transport_charge fin_transport_lemma_refused fin_transport_nest fin_transport_refused \
   fin_transport_shape fin_transport_share \
   fin_transport_values fin_transport_values_differ lean434_bigint_decide lean434_string_length lean434_strings \
-  litarith_absent litarith_budget litarith_chain litarith_check litarith_combine litarith_combine_taken \
+  litarith_absent litarith_bits litarith_bits_cap litarith_bits_check litarith_bits_planted litarith_budget litarith_chain \
+  litarith_check litarith_combine litarith_combine_taken \
   litarith_combine_taken4 litarith_combine_taken5 litarith_data litarith_data_taken litarith_data_taken4 \
   litarith_data_taken5 litarith_decision litarith_default_limits litarith_dvd litarith_eval litarith_hold litarith_memo \
   litarith_nobool litarith_pair_cap litarith_refused litarith_skip \

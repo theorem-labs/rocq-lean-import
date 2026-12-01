@@ -86,6 +86,10 @@ litarith_data_taken4.v
 litarith_data_taken5.v
 litarith_memo.v
 litarith_skip.v
+litarith_bits.v
+litarith_bits_cap.v
+litarith_bits_check.v
+litarith_bits_planted.v
 transport_work.v
 transport_check.v
 transport_walk.v

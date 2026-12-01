@@ -43,7 +43,7 @@ fin_transport_shape.log.out	+	line 9503: RLI434S.two_fields
 fin_transport_shape.log.out	-	RLI434S.two_fields: 
 fin_transport_shape.log.out	-	(for RLI434S.two_fields)
 fin_transport_shape.log.out	+	line 9540: RLI434S.other_width
-fin_transport_shape.log.out	-	RLI434S.other_width: 
+fin_transport_shape.log.out	+	line 9540: RLI434S.other_width: 1 argument(s) transported (RLI434S_other_width__nat_eq_1)
 fin_transport_shape.log.out	-	(for RLI434S.other_width)
 fin_transport_shape.log.out	+	line 9653: RLI434S.stop_axiom
 fin_transport_shape.log.out	-	RLI434S.stop_axiom: 
@@ -102,10 +102,10 @@ fin_transport_shape_parameters_differ_deps.log.out	-	Error at line
 fin_transport_shape_parameters_differ.log.out	+	line 9084: RLI434SW.parameters_differ
 fin_transport_shape_parameters_differ.log.out	+	Done!
 fin_transport_shape_parameters_differ.log.out	-	the transport pass stops
-fin_transport_shape_parameters_differ.log.out	-	argument(s) transported
+fin_transport_shape_parameters_differ.log.out	+	line 9084: RLI434SW.parameters_differ: 1 argument(s) transported (RLI434SW_parameters_equal__nat_eq_1)
 fin_transport_shape_parameters_differ.log.out	-	Error at line
 fin_transport_shape_beta_subst_deps.log.out	-	Error at line
-fin_transport_shape_beta_subst_beta.log.out	+	line 9428: RLI434SW.beta_subst: the transport pass stops: it needs more than 57430 steps
+fin_transport_shape_beta_subst_beta.log.out	+	line 9428: RLI434SW.beta_subst: the transport pass stops: it needs more than 57424 steps
 fin_transport_shape_beta_subst_beta.log.out	-	argument(s) transported
 fin_transport_shape_beta_subst_beta.log.out	+	Done!
 fin_transport_shape_beta_subst_beta.log.out	+	Skipping: Error at line 9428 (for RLI434SW.beta_subst)
@@ -116,7 +116,7 @@ fin_transport_shape_beta_subst.log.out	-	the transport pass stops
 fin_transport_shape_beta_subst.log.out	+	line 9428: RLI434SW.beta_subst: 1 argument(s) transported (RLI434SW_poly_body__nat_eq_1)
 fin_transport_shape_beta_subst.log.out	-	Error at line
 fin_transport_shape_let_subst_deps.log.out	-	Error at line
-fin_transport_shape_let_subst_zeta.log.out	+	line 9441: RLI434SW.let_subst: the transport pass stops: it needs more than 57426 steps
+fin_transport_shape_let_subst_zeta.log.out	+	line 9441: RLI434SW.let_subst: the transport pass stops: it needs more than 57420 steps
 fin_transport_shape_let_subst_zeta.log.out	-	argument(s) transported
 fin_transport_shape_let_subst_zeta.log.out	+	Done!
 fin_transport_shape_let_subst_zeta.log.out	+	Skipping: Error at line 9441 (for RLI434SW.let_subst)
@@ -133,7 +133,7 @@ fin_transport_shape_early_cap.log.out	-	the transport pass stops
 fin_transport_shape_early_cap.log.out	+	line 9824: RLI434SW.early_cap: 1 argument(s) transported (RLI434S_cast_127__nat_eq_1)
 fin_transport_shape_early_cap.log.out	-	Error at line
 fin_transport_shape_flatten_deps.log.out	-	Error at line
-fin_transport_shape_flatten_stop.log.out	+	line 9955: RLI434SW.flatten: the transport pass stops: it needs more than 4010 steps
+fin_transport_shape_flatten_stop.log.out	+	line 9955: RLI434SW.flatten: the transport pass stops: it needs more than 4004 steps
 fin_transport_shape_flatten_stop.log.out	-	argument(s) transported
 fin_transport_shape_flatten_stop.log.out	+	Done!
 fin_transport_shape_flatten_stop.log.out	+	Skipping: Error at line 9955 (for RLI434SW.flatten)

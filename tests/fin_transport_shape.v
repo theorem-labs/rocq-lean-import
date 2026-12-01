@@ -33,6 +33,9 @@ From LeanImport Require Import Lean.
      zeta exposes at the head, then g24: 63 steps;
    - lam_64 (export line 11013): a is lam4 _: four binders, 64 steps;
    - sub_value (export line 9616): a's value is 200 - 73, which the Fin case reads;
+   - other_width (export line 9540): d is built at the width 31 + 1, under id: the bounds 2 ^ (31 + 1) and 2 ^ 32
+     are applications of one power to arguments of the same value (32, at most 1024), which the bound rule of the Fin
+     case takes as the same (README, "Transport of proof arguments across Nat literals"); the Fin values are cast;
    No cast, and the kernel's own conversion takes far longer than the 10 s limit below:
    - side_65 (9420): g28 _: 65 steps, over the 64 a side may take;
    - bind3_65 (10081): tee13 0 0 _, tee13 := te13: 65 steps;
@@ -48,9 +51,6 @@ From LeanImport Require Import Lean.
    No cast, and the kernel converts the two sides at once:
    - open_pair (9443): a and d are open (n and its proof are bound);
    - two_fields (9503): a pair of type Nat x Nat, a record of two fields;
-   - other_width (9540): d is built at the width 31 + 1, under id: the widths 31 + 1 and 32 have the same value,
-     but the bounds 2 ^ (31 + 1) and 2 ^ 32 are different terms with no value of at most 1024, so the two chains
-     have other parameters;
    - stop_axiom (9653): both sides reduce to an axiom, where head reduction stops;
    - stop_opaque (9733): both sides reduce to the same opaque definition, which the importer declares with its value:
      head reduction unfolds it, and the two sides reach the same Fin value term;
@@ -128,42 +128,51 @@ Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_parameters_equal.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9036 9037.
 Check RLI434SW_parameters_equal.
 
-(* W09b: different parameter expressions do not cast, even if convertible: the widths widthA and widthB have
-   the same value (64), but the bounds 2 ^ widthA and 2 ^ widthB are different terms with no value of at most
-   1024. *)
+(* W09b: the widths widthA and widthB have the same value (64), and the bounds 2 ^ widthA and 2 ^ widthB are
+   applications of one power to two constants of that value, at most 1024: the bound rule of the Fin case takes
+   the two bounds as the same, the kernel comparing their arguments before it unfolds the power, and the pair
+   casts. Before that rule the bounds were different terms with no value of at most 1024, and the pair was left to
+   the kernel's conversion; two constants of a value of 1025 or more are still not the same (fw_1025 of
+   tests/litarith_bits.v). *)
 Redirect "fin_transport_shape_parameters_differ_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9037 9084.
 Redirect "fin_transport_shape_parameters_differ.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9084 9085.
 Check RLI434SW_parameters_differ.
 
-(* W10a: beta duplication must pay before copying. *)
+(* W10a: beta duplication must pay before copying. Its part is 57425 steps since the bound rule: the Fin pair of
+   BitVec is a Fin hole by the rule, where the importer evaluated the two whole terms first, 6 steps fewer than
+   before (57431). The budget below is one step short of that part: it stops, 57425 casts. *)
 Redirect "fin_transport_shape_beta_subst_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9085 9428.
-Set Lean Transport Step Budget 57430.
+Set Lean Transport Step Budget 57424.
 Redirect "fin_transport_shape_beta_subst_beta.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9428 9429.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_beta_subst.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9428 9429.
 Check RLI434SW_beta_subst.
 
-(* W10a: let duplication must pay before copying. *)
+(* W10a: let duplication must pay before copying. Its part is 57421 steps since the bound rule (57427 before), for the
+   reason of beta_subst's; the budget below is one step short of it, 57421 casts. *)
 Redirect "fin_transport_shape_let_subst_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9429 9441.
-Set Lean Transport Step Budget 57426.
+Set Lean Transport Step Budget 57420.
 Redirect "fin_transport_shape_let_subst_zeta.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9441 9442.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_let_subst.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9441 9442.
 Check RLI434SW_let_subst.
 
-(* W10b: set N between early and late argument-part costs. Only the unrelated Fin hole casts. N is the largest
-   part of the entry (the other Fin hole's argument), below the wide pair's argument part under the measured
-   mutant that checks the 64-step limit only after all of wideA's binders are substituted. *)
+(* W10b: set N between early and late argument-part costs. Only the unrelated Fin hole casts. N is the largest part
+   of the entry (the other Fin hole's argument), below the wide pair's argument part under the measured
+   mutant that checks the 64-step limit only after all of wideA's binders are substituted. N is 10075 since the
+   bound rule (10046 before): the rule charges the argument of the unrelated Fin hole, 29 steps more, before the
+   cast; at 10074 the pass stops. *)
 Redirect "fin_transport_shape_early_cap_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9442 9824.
-Set Lean Transport Step Budget 10046.
+Set Lean Transport Step Budget 10075.
 Redirect "fin_transport_shape_early_cap.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
 Check RLI434SW_early_cap.
 Unset Lean Transport Step Budget.
 
 (* W10d: charge each wide application copy, including when flattening the new head; one stop case for both
-   copies. *)
+   copies. The part of flatten is 4005 steps since the bound rule (4011 before); the budget below is one step
+   short of it, 4005 casts. *)
 Redirect "fin_transport_shape_flatten_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9825 9955.
-Set Lean Transport Step Budget 4010.
+Set Lean Transport Step Budget 4004.
 Redirect "fin_transport_shape_flatten_stop.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9955 9956.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_shape_flatten.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9955 9956.

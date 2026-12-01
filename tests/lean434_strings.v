@@ -21,10 +21,11 @@ Set Lean Entry Timeout 30.
    _private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1 21.8 and 22.5 s, Char.utf8Size_eq_three_iff 21.2 and
    21.4 s, Char.utf8Size_eq_four_iff 15.0 and 16.6 s. At the 400,000,000 default entry total, export line 252070
    (_private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1, and again at line 267993) runs its
-   pass to its end, 393,912,188 steps, with no cast. With step counters built into the importer, that pass took
-   112.9 s and 207.76 s on two of the machines measured (151.3 s at line 267993), and the slowest machine measured
-   runs about 2.03 times as long as the fastest, so about 229 s; the importer without counters, which this suite
-   builds, runs the pass about three times faster. So this import's limit is 300 s, and 30 s after it. *)
+   pass to its end, 395,203,339 steps (393,912,188 before the held Nat.shiftLeft and Nat.lor, README), with no cast.
+   With step counters built into the importer, that pass took 112.9 s and 207.76 s on two
+   of the machines measured (151.3 s at line 267993), and the slowest machine measured runs about 2.03 times as
+   long as the fastest, so about 229 s; the importer without counters, which this suite builds, runs the pass about
+   three times faster. So this import's limit is 300 s, and 30 s after it. *)
 Set Lean Entry Timeout 300.
 (* r5 assertion: "lean434_strings.log" Skipping: Error at line 343136 (for RLI434.astral) *)
 Redirect "lean434_strings.log" Lean Import "../dumps/lean434/strings.ndjson".

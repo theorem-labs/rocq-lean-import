@@ -450,7 +450,9 @@ Register reflective_Char_legacy_mk_prim as lean.Char.legacy.mk.reflective_prim.
    the value and every operand of it but a divisor are below 65536. Literal arithmetic (two closed terms
    of a data type that the importer evaluates) adds the lemmas of Lean's [-] ([toN_pred], [toN_sub]), of a
    division ([Nat_le_of_toN], [toN_of_eq], with Lean's [Nat.div_eq_of_lt_le]), of a remainder
-   ([toN_of_add_eq], [toN_fun], with Lean's [Nat.mod_add_div]) and the cast at a type of any universe
+   ([toN_of_add_eq], [toN_fun], with Lean's [Nat.mod_add_div]), of a shift left ([toN_shiftLeft], with
+   [N.shiftl]), of a [|||] whose second operand is below a power of two that divides its first ([toN_of_eq],
+   with Lean's [Nat.two_pow_add_eq_or_of_lt]) and the cast at a type of any universe
    ([sprop_transport_any]); [toN_nat], [Nat_le_of_toN], [toN_fun] and the [toN] lemmas rely on no axiom,
    [toN_of_eq], [toN_of_add_eq] and [sprop_transport_any] only on the definitional UIP of [eq]. *)
 Section nat_transport.
@@ -599,10 +601,26 @@ Section nat_transport.
     : Logic.eq (toN (f a b)) (h (toN a) (toN b)).
   Proof. rewrite Hfg; apply Hg. Qed.
 
+  (* Lean's [Nat.shiftLeft], given as its defining equations ([sl n 0 = n], [sl n (m + 1) = sl (2 * n) m], its
+     [2 * n] the export's [Nat.mul] at the literal [2]), each closed by [Logic.eq_refl] on open terms, and the
+     lemma of that [Nat.mul]. *)
+  Lemma toN_shiftLeft (mul sl : Nat -> Nat -> Nat)
+    (Hmul : forall a b, Logic.eq (toN (mul a b)) (N.mul (toN a) (toN b)))
+    (sl_0 : forall n, Logic.eq (sl n Nat_zero) n)
+    (sl_S : forall n m, Logic.eq (sl n (Nat_succ m)) (sl (mul (Nat_succ (Nat_succ Nat_zero)) n) m))
+    (a b : Nat) : Logic.eq (toN (sl a b)) (N.shiftl (toN a) (toN b)).
+  Proof.
+    revert a; induction b as [|b IH]; intros a.
+    - rewrite sl_0; cbn [toN]; symmetry; apply N.shiftl_0_r.
+    - rewrite sl_S, IH, Hmul; cbn [toN].
+      rewrite !N.shiftl_mul_pow2, (N.pow_succ_r _ _ (N.le_0_l _)); nia.
+  Qed.
+
   Register N.add as lean.N.add.
   Register N.mul as lean.N.mul.
   Register N.pow as lean.N.pow.
   Register N.sub as lean.N.sub.
+  Register N.shiftl as lean.N.shiftl.
 End nat_transport.
 
 (* Literal arithmetic: the cast at the type of the two terms, universe-polymorphic in the universe [u] of
@@ -643,4 +661,5 @@ Register Nat_le_of_toN as lean.Nat_le_of_toN.
 Register toN_of_eq as lean.toN_of_eq.
 Register toN_of_add_eq as lean.toN_of_add_eq.
 Register toN_fun as lean.toN_fun.
+Register toN_shiftLeft as lean.toN_shiftLeft.
 Register rel_transport as lean.rel_transport.
