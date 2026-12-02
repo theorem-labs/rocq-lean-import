@@ -330,14 +330,36 @@ let parse_ind_param_shape ~lcnt f =
   with Assert_failure _ ->
     err ~lcnt "inductive parameter count does not match exported type"
 
-(* The recursors of an inductive record: each one's name and number of universe parameters. *)
+(* The sort that the first motive of a recursor of type [ty] ranges over: the sort that ends the type of the binder
+   after the [nparams] parameters of the recursor (its own binders are the motive's indices and major premise).
+   [None] when [ty] has no such binder, or the binder's type does not end in a sort. *)
+let motive_sort ~nparams ty =
+  let rec ends_in_sort = function
+    | Pi (_, _, _, body) -> ends_in_sort body
+    | Sort u -> Some u
+    | _ -> None
+  in
+  let rec at_motive k = function
+    | Pi (_, _, motive, _) when k = 0 -> ends_in_sort motive
+    | Pi (_, _, _, body) -> at_motive (k - 1) body
+    | _ -> None
+  in
+  at_motive nparams ty
+
+(* The recursors of an inductive record: each one's name, number of universe parameters and motive sort. *)
 let parse_recs ~lcnt state payload =
   match member "recs" payload with
   | None -> []
   | Some (`List recs) ->
     List.map
       (fun r ->
-        (get_name ~lcnt state (require_int ~lcnt "name" r), List.length (require_list ~lcnt "levelParams" r)))
+        let nparams = require_int ~lcnt "numParams" r in
+        let ty = get_expr ~lcnt state (require_int ~lcnt "type" r) in
+        {
+          rec_name = get_name ~lcnt state (require_int ~lcnt "name" r);
+          rec_nunivs = List.length (require_list ~lcnt "levelParams" r);
+          rec_motive = motive_sort ~nparams ty;
+        })
       recs
   | Some _ -> err ~lcnt "field recs must be an array"
 

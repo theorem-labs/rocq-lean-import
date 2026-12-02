@@ -57,7 +57,7 @@ let record_fields (ind : ind) =
 type key = ByName of N.t | ByIndex
 
 let decide_keys (ind : ind) fields ~nonproj =
-  let others = List.map fst ind.ctors @ List.map fst ind.recs in
+  let others = List.map fst ind.ctors @ List.map (fun r -> r.rec_name) ind.recs in
   Array.of_list
     (List.mapi
        (fun m f ->

@@ -509,6 +509,41 @@ into any sort. The importer turns off Rocq's elimination check
 (`check_eliminations = false`) only for a type that Lean does not squash
 and that Rocq would.
 
+The export holds Lean's own decision, in the recursor `T.rec` of each type
+`T`. The first motive of the recursor of a type that Lean lets eliminate
+into any sort ranges over `Sort u` for a universe parameter `u` of the
+recursor's own (the recursor has one universe parameter more than its type),
+and the motive of the recursor of a type that eliminates only into `Prop`
+ranges over `Prop`. The importer reads that sort from the recursor's type in
+an NDJSON export (a text export gives no recursor type) and compares it with
+the rule. When they differ, it refuses the type with a message that names it,
+`the export's recursor of T lets it eliminate ... but Lean v4.34.0's rule
+(elim_only_at_universe_zero) lets it eliminate ...`; when the motive ranges
+over neither `Prop` nor a universe parameter of the recursor's own, it refuses
+the type too. An entry that holds no recursor `T.rec` is decided by the rule alone.
+
+The import records each squash decision as one line of its log, which a program can read. The line has seven
+fields separated by one tab each, the first of which is the word `squash`:
+
+~~~
+squash<TAB><name><TAB><instance><TAB><id><TAB><decision><TAB><source><TAB><check>
+~~~
+
+- `<name>` is the Lean name of the type, written as `Lean Print Ids` writes a name: a JSON array of its components.
+- `<instance>` is an instance `i` of the type, in decimal. The import prints a line for each instance it declares or
+  binds: instance 0 for each type it imports, and another instance when an entry that uses the type at it makes the
+  import declare it.
+- `<id>` is the Rocq id of the type at that instance ("Rocq ids", item 5); for a predeclared type, the id of the
+  constant that the import binds it to.
+- `<decision>` is `squashed` when Lean lets the type eliminate only into `Prop`, and `any-sort` when it lets it
+  eliminate into any sort.
+- `<source>` is `export-recursor` when the export holds the recursor `T.rec` of the type, whose first motive gives
+  the decision and agrees with the rule, and `rule` when the export holds no such recursor and the rule alone
+  decided. A type on which the recursor and the rule disagree is refused, so no line says that they disagree.
+- `<check>` is `on` when the import declared the type with Rocq's elimination check on, `off` when it declared it with
+  the check off (Lean does not squash the type and Rocq would), and `predeclared` when the import declared nothing:
+  the type is a constant of `src/Lean.v` or one the user predeclared, or a definition (`ULift`).
+
 ## Primitive quotients
 
 Lean's quotient primitives are

@@ -128,6 +128,7 @@ path_deferred_reload.v
 predeclared.v
 negative_controls.v
 squashify.v
+squashify_decide.v
 squashify_match.v
 string_literal_mk.v
 univ_undeclared.v

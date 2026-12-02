@@ -551,11 +551,14 @@ type squashy = {
   lean_squashes : bool;
       (** Self descriptive. We handle necessity of unsafe flags
           per-instantiation. *)
+  from_export : bool;
+      (** The export holds a recursor of the type, and its first motive agrees with [lean_squashes]
+          ([export_squashes]); false when the rule alone decided. *)
 }
 
-let noprop = { maybe_prop = false; always_prop = false; lean_squashes = false }
+let noprop = { maybe_prop = false; always_prop = false; lean_squashes = false; from_export = false }
 
-let pp_squashy { maybe_prop; always_prop; lean_squashes } =
+let pp_squashy { maybe_prop; always_prop; lean_squashes; _ } =
   let open Pp in
   (if maybe_prop then
      if always_prop then str "is always Prop" else str "may be Prop"
@@ -564,6 +567,21 @@ let pp_squashy { maybe_prop; always_prop; lean_squashes } =
   ++
   if lean_squashes then str "and is squashed by Lean"
   else str "and is not squashed by Lean"
+
+(** How the import declared the type of a record of [record_squash]: with Rocq's elimination check on, with it off
+    (Lean does not squash the type and Rocq would), or not declared by the import: the type is a constant that
+    [src/Lean.v] or the user predeclared, or a definition ([ULift]). *)
+type elim_check = Check_on | Check_off | Check_predeclared
+
+(** The record of a squash decision (README, "Subsingletons"): one line for each instance [i] of an inductive type
+    [n] that the import declares or binds, of the Rocq id [id] of the type at that instance. *)
+let record_squash n i id (s : squashy) check =
+  Feedback.msg_info
+    Pp.(
+      str "squash" ++ str "\t" ++ str (N.to_json n) ++ str "\t" ++ int i ++ str "\t" ++ Id.print id ++ str "\t"
+      ++ str (if s.lean_squashes then "squashed" else "any-sort")
+      ++ str "\t" ++ str (if s.from_export then "export-recursor" else "rule") ++ str "\t"
+      ++ str (match check with Check_on -> "on" | Check_off -> "off" | Check_predeclared -> "predeclared"))
 
 let coq_squashes graph (entry : Entries.mutual_inductive_entry) =
   let env = Global.env () in
@@ -2053,6 +2071,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
         | Some (Bound_ctor _) -> List.iter (fun (cname, _) -> add_declared cname j part) ctors
         | _ -> add_declared m j part)
       parts;
+    record_squash n i def_name (N.Map.get n !squash_info) Check_predeclared;
     inst
   | None ->
   let uint32_is_legacy =
@@ -2077,7 +2096,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
   in
   (* The export's constructors, bound in order to those of the inductive type. *)
   let cnames = List.map fst ctors in
-  let mind, algs, ind_name, univs, squashy =
+  let mind, algs, ind_name, univs, squashy, check =
     match get_predeclared_ind_some ~ctors ~uint32_is_legacy n i with
     | Some (Eq, _, (ind_name, mind)) ->
       (* Hack to let the user predeclare eq and quot before running Lean Import
@@ -2085,7 +2104,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
       Feedback.msg_info Pp.(Id.print ind_name ++ str " is predeclared");
       check_predeclared_mind mind;
       let squashy =
-        { maybe_prop = true; always_prop = true; lean_squashes = false }
+        { maybe_prop = true; always_prop = true; lean_squashes = false; from_export = false }
       in
       let univs =
         match i with
@@ -2097,7 +2116,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
         | 1 -> UContext.empty
         | _ -> assert false
       in
-      (mind, [], ind_name, univs, squashy)
+      (mind, [], ind_name, univs, squashy, Check_predeclared)
     | Some
         ( (Nat | Nat_le | Or | And | Fin | UInt32 | BitVec | Char),
           _,
@@ -2108,7 +2127,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
       Feedback.msg_info Pp.(Id.print ind_name ++ str " is predeclared");
       check_predeclared_mind mind;
       let squashy = N.Map.get n !squash_info in
-      (mind, [], ind_name, UContext.empty, squashy)
+      (mind, [], ind_name, UContext.empty, squashy, Check_predeclared)
     | None ->
       let uconv = start_uconv univs i in
       let ( uconv,
@@ -2237,6 +2256,8 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
       let coq_squashes =
         if squashy.maybe_prop then coq_squashes graph (entry Finite) else false
       in
+      (* Rocq's elimination check stays on unless Rocq would squash a type that Lean does not. *)
+      let checked = squashy.lean_squashes || not coq_squashes in
       let mind =
         (* Rocq declares the eliminators of the type itself (their labels are among the eight of README, "Rocq
            ids", item 8), and no other scheme: [with_scheme_defaults] turns off the options that add some, and no
@@ -2255,8 +2276,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
         let act () =
           try act BiFinite with e when CErrors.noncritical e -> act Finite
         in
-        if squashy.lean_squashes || not coq_squashes then act ()
-        else with_unsafe_univs act ()
+        if checked then act () else with_unsafe_univs act ()
       in
       assert (
         squashy.lean_squashes
@@ -2292,8 +2312,9 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
            | Some _ -> ())
         | None -> ()
       in
-      (mind, algs, ind_name, univs, squashy)
+      (mind, algs, ind_name, univs, squashy, if checked then Check_on else Check_off)
   in
+  let () = record_squash n i ind_name (N.Map.get n !squash_info) check in
 
   (* add ind and ctors to [declared] *)
   let inst = { ref = GlobRef.IndRef (mind, 0); algs } in
@@ -2418,8 +2439,8 @@ let squashify { name = n; params; ty; ctors; univs } =
     let _, sortT = Reduction.dest_arity envT tyT in
     let always_prop = Sorts.is_sprop sortT in
     match ctors with
-    | [] -> { maybe_prop = true; always_prop; lean_squashes = false }
-    | _ :: _ :: _ -> { maybe_prop = true; always_prop; lean_squashes = true }
+    | [] -> { maybe_prop = true; always_prop; lean_squashes = false; from_export = false }
+    | _ :: _ :: _ -> { maybe_prop = true; always_prop; lean_squashes = true; from_export = false }
     | [ (_, ctor) ] ->
       let envT =
         Context.Rel.fold_outside Environ.push_rel_context_val paramsT
@@ -2469,11 +2490,43 @@ let squashify { name = n; params; ty; ctors; univs } =
           args ~init:(false, 0, envT)
       in
       (* TODO translate to use non recursively uniform params (fix extraction)*)
-      { maybe_prop = true; always_prop; lean_squashes }
+      { maybe_prop = true; always_prop; lean_squashes; from_export = false }
 
+(* Whether Lean's own recursor lets the type eliminate only into Prop ([Some true]) or into any sort ([Some false]),
+   as the export's recursor [n.rec] gives it: its first motive ranges over [Prop], or over a universe parameter of
+   the recursor's own, which Lean's kernel adds to the type's. [None] when the export gives no such recursor (a text
+   export, or an entry that holds none). A motive over another sort is refused: Lean's kernel makes no such
+   recursor. *)
+let export_squashes (ind : ind) =
+  match List.find_opt (fun r -> N.equal r.rec_name (N.append ind.name "rec")) ind.recs with
+  | None | Some { rec_motive = None; _ } -> None
+  | Some { rec_motive = Some U.Prop; _ } -> Some true
+  | Some { rec_motive = Some (U.UNamed u); _ } when not (List.exists (N.equal u) ind.univs) -> Some false
+  | Some { rec_name; _ } ->
+    CErrors.user_err
+      Pp.(
+        str "the first motive of the export's recursor " ++ N.pp rec_name
+        ++ str " ranges over neither Prop nor a universe parameter of the recursor's own: " ++ N.pp ind.name
+        ++ str " is refused")
+
+let pp_elim_only_prop only_prop = Pp.str (if only_prop then "only into Prop" else "into any sort")
+
+(* [squashify] computes Lean v4.34.0's rule ([elim_only_at_universe_zero]). Where the export gives Lean's own
+   recursor of the type, the two must agree: a type on which they differ is refused, and the message names it. *)
 let squashify ind =
   let s = squashify ind in
-  squash_info := N.Map.add ind.name s !squash_info
+  let from_export =
+    match export_squashes ind with
+    | Some e when not (Bool.equal e s.lean_squashes) ->
+      CErrors.user_err
+        Pp.(
+          str "the export's recursor of " ++ N.pp ind.name ++ str " lets it eliminate " ++ pp_elim_only_prop e
+          ++ str ", but Lean v4.34.0's rule (elim_only_at_universe_zero) lets it eliminate "
+          ++ pp_elim_only_prop s.lean_squashes ++ str ": " ++ N.pp ind.name ++ str " is refused")
+    | Some _ -> true
+    | None -> false
+  in
+  squash_info := N.Map.add ind.name { s with from_export } !squash_info
 
 (* pairs of (name * number of univs) *)
 let quots = [ ("", 1); ("mk", 1); ("lift", 2); ("ind", 1) ]
@@ -3888,7 +3941,7 @@ let check_ids f =
                     List.iter (fun i -> add (KCtor (c, i)) (N.Obj (c, i)) (fun () -> N.rocq_id c i)) (insts k))
                 ind.ctors;
               List.iter
-                (fun (r, rk) ->
+                (fun { rec_name = r; rec_nunivs = rk; _ } ->
                   if not (N.equal r N.anon) then
                     List.iter (fun j -> add (KScheme (r, j)) (N.Obj (r, j)) (fun () -> N.rocq_id r j)) (insts rk))
                 ind.recs

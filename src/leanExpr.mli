@@ -28,15 +28,27 @@ type expr =
 type def = { name : LeanName.t; ty : expr; body : expr; univs : LeanName.t list; }
 type ax = { name : LeanName.t; ty : expr; univs : LeanName.t list }
 
+(** A recursor of an inductive type's block, as the export gives it. *)
+type recursor = {
+  rec_name : LeanName.t;
+  rec_nunivs : int;  (** its number of universe parameters *)
+  rec_motive : U.t option;
+      (** The sort that its first motive ranges over: the sort that ends the type of the binder after the
+          recursor's parameters, as the NDJSON export's recursor type gives it. [None] when the export does not
+          give the recursor's type (a text export), or the type has no such binder or no sort at its end. Lean
+          v4.34.0's kernel lets a type eliminate into any sort exactly when this is a universe parameter of the
+          recursor's own, and only into [Prop] when it is [Prop]. *)
+}
+
 type ind = {
   name : LeanName.t;
   params : (binder_kind * LeanName.t * expr) list;
   ty : expr;
   ctors : (LeanName.t * expr) list;
   univs : LeanName.t list;
-  recs : (LeanName.t * int) list;
-      (** The recursors of the type's block, with the number of their universe parameters: the NDJSON export's
-          [recs]; in a text export, which lists none, [name.rec] with one more universe parameter than the type. *)
+  recs : recursor list;
+      (** The recursors of the type's block: the NDJSON export's [recs]; in a text export, which lists none,
+          [name.rec] with one more universe parameter than the type and no motive sort. *)
 }
 
 type notation_kind = Prefix | Infix | Postfix

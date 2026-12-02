@@ -236,7 +236,7 @@ let do_line ?(announce = true) ~lcnt state l =
       List.map (fun (nctor, ty) -> (nctor, fix_ctor name nparams ty)) ctors
     in
     let univs = List.map (get_name state) univs in
-    let recs = [ (N.append name "rec", List.length univs + 1) ] in
+    let recs = [ { rec_name = N.append name "rec"; rec_nunivs = List.length univs + 1; rec_motive = None } ] in
     let ind = { name; params; ty; ctors; univs; recs } in
     (state, Some (Entry (Ind ind)))
   | [ "#QUOT" ] ->
