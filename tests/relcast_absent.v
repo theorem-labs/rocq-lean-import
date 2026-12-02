@@ -5,8 +5,9 @@ From LeanImport Require Import Lean.
    path is off; each entry's log is the one the pass gives without it. The registration is document-wide, so this
    test is a document of its own. dumps/lean434/relcast.ndjson is relcast.v's export:
    - theorem_closed (line 15434): no cast, and the kernel's conversion of its pair outlasts the 10 s limit;
-   - h_pair (line 15824): its proof cast, whose motive holds Lean's instance at a place where the instance's type
-     does not fit, is refused, and then Lean's value outlasts the limit;
+   - h_pair (line 15824): its proof cast would hold Lean's instance at a place where the instance's type does not
+     fit, so the rule of dependent places (README) drops that hole: no cast and no refused value, and Lean's value
+     outlasts the limit (before that rule the cast was built, the kernel refused it, and then Lean's value outlasted it);
    - rel_arg (line 15983): its proof cast only.
    tests/relcast_absent.expect checks the logs. *)
 Register eq as lean.rel_transport.

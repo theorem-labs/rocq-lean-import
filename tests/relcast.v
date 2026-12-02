@@ -18,7 +18,13 @@ From LeanImport Require Import Lean.
    One planted check is not in this suite: a candidate replaced by a term of the wrong type needs a patched plugin,
    so it runs only in a Job (the kernel refuses it; the SProp pass's value, else Lean's, goes to the kernel).
    tests/relcast_depth.v checks the nesting limit 10000 of the detector and of the relevant pass.
-   tests/relcast.expect checks the logs. *)
+   tests/relcast.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: rel_arg_at 242,750 from 242,708. The same rule drops h_pair's proof hole in the SProp pass (its instance would
+   not fit, tests/relcast_absent.v), so the SProp pass declares no RLI434RC_h_pair__nat_eq_1; the relevant pass casts
+   that argument with theorem_closed's lemma (the same statement), and relhole_reverse and cap_mul use
+   theorem_closed's and reverse_closed's lemmas where they used that one: the counts of casts are the same. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -101,11 +107,11 @@ Unset Lean Transport Step Budget.
    literal arithmetic, whose setup reads Lean's Decidable and False at 7 more steps of that part, and one more for the
    fixed name of the held Nat.lor, Nat.two_pow_add_eq_or_of_lt, that the setup asks for);
    F-cache-later (rel_total_hi discarded, then cache_after). *)
-Set Lean Transport Step Budget 242709.
+Set Lean Transport Step Budget 242751.
 Redirect "relcast_rel_arg_lo.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
-Set Lean Transport Step Budget 242708.
+Set Lean Transport Step Budget 242750.
 Redirect "relcast_rel_arg_at.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
-Set Lean Transport Step Budget 242707.
+Set Lean Transport Step Budget 242749.
 Redirect "relcast_rel_arg_hi.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.
 Unset Lean Transport Step Budget.
 Redirect "relcast_rel_arg.log" Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.

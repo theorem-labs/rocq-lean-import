@@ -92,6 +92,7 @@ litarith_bits.v
 litarith_bits_cap.v
 litarith_bits_check.v
 litarith_bits_planted.v
+litarith_depcast.v
 litarith_open.v
 litarith_open_check.v
 litarith_open_planted.v

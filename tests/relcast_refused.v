@@ -16,7 +16,10 @@ From LeanImport Require Import Lean.
      printed for a refused value of at most 256 nodes.
    - after_refused (line 16333): the pair of refused_mod's second argument, which declares a lemma of its own:
      the refused entry's lemma left the relevant pass's cache with it.
-   tests/relcast_refused.expect checks the logs. *)
+   tests/relcast_refused.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: cache_head 239,860 from 239,805. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -36,7 +39,7 @@ Redirect "relcast_after_refused.log" Lean Import "../dumps/lean434/relcast_refus
 Set Lean Entry Timeout 10.
 
 (* F-cache-later: theorem_closed, rel_total_hi discarded by its total, then cache_after at the head's part: its
-   largest argument part, 239805 steps (239790 before open places: the part also pays for the test of the entry's
+   largest argument part, 239860 steps (239790 before open places: the part also pays for the test of the entry's
    type and of whether each side is closed at each place where the two types differ in shape, README, "Lean
    Transport Step Budget"). *)
 Redirect "relcast_refused_theorem.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 15434 15435.
@@ -47,7 +50,7 @@ Redirect "relcast_refused_total_hi.log" Succeed Lean Import "../dumps/lean434/re
 Set Lean Transport Step Budget 300000.
 Redirect "relcast_refused_total.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16169 16170.
 Unset Lean Transport Step Budget.
-Set Lean Transport Step Budget 239805.
+Set Lean Transport Step Budget 239860.
 Redirect "relcast_refused_cache_head.log" Succeed Lean Import "../dumps/lean434/relcast_refused.ndjson" 16212 16213.
 Unset Lean Transport Step Budget.
 Redirect "relcast_refused_cache.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 16212 16213.

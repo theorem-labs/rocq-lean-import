@@ -21,20 +21,24 @@ From LeanImport Require Import Lean.
    - The nest (README, "Lean Transport Pair Cap"): nest_capped (litarith.ndjson 26219, tests/litarith_budget.v), whose
      outer pair ends with nothing held at the cap of 400000, set for its row: the first pair below it is declined at what is left of its
      cap and no other is evaluated, so its Nat place casts; at 600000 the outer pair and the first pair below it end
-     with nothing held and the second below is declined, pinned through the argument's part (616616 steps: one less
+     with nothing held and the second below is declined, pinned through the argument's part (616697 steps: one less
      stops the pass).
      nest_two (27818): an outer pair that ends with nothing held above two pairs, p1 (w_match's, 23996) and then p2
      (deep_lo's, smaller), each under the wrapper nw. L1 = 49486 is the least cap at which p1 casts, L0 = 49502 the
      largest at which p2's place is not evaluated (nothing is left after p1; L0 - L1 are the checks at p1's place
-     before its pair, which the nest counts), L = 51192 the least at which p2 casts; P = 51237 is the argument's
-     part from L1 to L0, P' = 51250 at L0 + 1 (a scan of the caps around them, counters of this file: p1 needs
+     before its pair, which the nest counts), L = 51192 the least at which p2 casts; P = 51327 is the argument's
+     part from L1 to L0, P' = 51340 at L0 + 1 (a scan of the caps around them, counters of this file: p1 needs
      49,374 steps, its literals not walked). Each limit runs at limit - 1, limit and limit + 1; where the lemma
      lists are the same, the step budget pins the part. At the default both pairs cast.
    The parts moved with open places (README, "Lean Transport Step Budget": at each place where the two types differ
    in shape the part also pays for the test of the entry's type and of whether each side is closed): P_D1's from
    401636, nest_capped's from 616432, P from 51499 and P' from 51512. The cache check adds two steps to p2.
    An importer without the option fails at its first Set below (unknown-option is an error here; this file's row of
-   tests/lean434_features.txt). tests/litarith_pair_cap.expect checks the logs. *)
+   tests/lean434_features.txt). tests/litarith_pair_cap.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: nest_l0_at 51,327 from 51,237; nest_l0_hi_part 51,340 from 51,250; nest_capped_600k 616,697 from
+   616,616. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -97,18 +101,18 @@ Redirect "litarith_pair_cap_nest_defs_2.log" Lean Import "../dumps/lean434/litar
 Set Lean Transport Pair Cap 400000.
 Redirect "litarith_pair_cap_nest_capped.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26219 26220.
 Set Lean Transport Pair Cap 600000.
-Set Lean Transport Step Budget 616615.
+Set Lean Transport Step Budget 616696.
 Redirect "litarith_pair_cap_nest_capped_600k_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26219 26220.
-Set Lean Transport Step Budget 616616.
+Set Lean Transport Step Budget 616697.
 Redirect "litarith_pair_cap_nest_capped_600k.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 26219 26220.
 Unset Lean Transport Step Budget.
 Set Lean Transport Pair Cap 49486.
 Redirect "litarith_pair_cap_nest_l1_at.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
-Set Lean Transport Step Budget 51236.
+Set Lean Transport Step Budget 51326.
 Redirect "litarith_pair_cap_nest_part_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
-Set Lean Transport Step Budget 51237.
+Set Lean Transport Step Budget 51327.
 Redirect "litarith_pair_cap_nest_part.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
-Set Lean Transport Step Budget 51238.
+Set Lean Transport Step Budget 51328.
 Redirect "litarith_pair_cap_nest_part_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
 Unset Lean Transport Step Budget.
 Set Lean Transport Pair Cap 51191.
@@ -120,16 +124,16 @@ Redirect "litarith_pair_cap_nest_l1_hi.log" Succeed Lean Import "../dumps/lean43
 Set Lean Transport Pair Cap 51193.
 Redirect "litarith_pair_cap_nest_hi.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
 Set Lean Transport Pair Cap 49501.
-Set Lean Transport Step Budget 51237.
+Set Lean Transport Step Budget 51327.
 Redirect "litarith_pair_cap_nest_l0_lo.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
 Set Lean Transport Pair Cap 49503.
 Redirect "litarith_pair_cap_nest_l0_hi.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
-Set Lean Transport Step Budget 51250.
+Set Lean Transport Step Budget 51340.
 Redirect "litarith_pair_cap_nest_l0_hi_part.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
-Set Lean Transport Step Budget 51237.
+Set Lean Transport Step Budget 51327.
 Set Lean Transport Pair Cap 49502.
 Redirect "litarith_pair_cap_nest_l0_at.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
-Set Lean Transport Step Budget 51236.
+Set Lean Transport Step Budget 51326.
 Redirect "litarith_pair_cap_nest_l0_at_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
 Unset Lean Transport Step Budget.
 Set Lean Transport Pair Cap 49485.

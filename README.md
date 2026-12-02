@@ -1051,6 +1051,37 @@ with it. A lemma the
 kernel refuses, a place's or one generated while the places are found
 (a held operation's, a `decide`'s, a held decision's), leaves its whole argument to Lean's
 term; no refusal is remembered, so a later argument generates it again.
+A cast replaces a pair of terms (a hole) at each place where the argument's type holds one and the expected type
+the other, and a place can sit in a term whose type names another term. Before a cast is built, a hole that would
+leave some term at a type that no longer fits is dropped: its places keep the expected type's term, the other holes
+of the argument are still cast, and when no hole stays the argument keeps Lean's term. The rule compares, at each
+application, the holes that an argument's declared type names with the holes that the argument's own type names; a
+hole in one and not in the other is dropped. An argument's declared type names the holes of the earlier arguments it
+depends on (`ite c inst a b`: `inst : Decidable c` names the holes of `c`; `BitVec.ofNat w i : BitVec w` put where
+`BitVec w` is expected names the holes of the width). The pass reads a term's own type from its syntax: an
+application of a constant, a constructor, an inductive type or a variable has the type its head declares. If there
+are too few products, the pass first reads through definitions (`DecidableEq Bool` exposes two products). If still
+short, it retries with unchanged arguments as local definitions, so head reduction can substitute them (`id f x`
+can expose a product after substituting its type argument). It does not substitute an argument with a hole or
+one that refers to a let or a hole-typed binder inside the motive. The retry uses the actual arguments of this
+application, so its answer is not cached.
+
+A variable bound in the type has its binder's type; a lambda has its binder's type and its body's type; a let
+has its body's type, and a term that names the let's variable holds the holes of the let's value. At a let, the
+value's own type is compared with the let's declared type in the same way. For a bound function whose declared
+type exposes more products only by reduction, the pass cannot assign the holes of that unexpanded suffix to
+individual products. It attributes all of them to each newly exposed argument's expected type and to the
+application's result type. This over-approximation can drop a cast the kernel would accept.
+
+For example, a hole in `ite`'s
+condition that the instance does not hold is dropped (the instance would no longer decide the condition), and so is
+a hole in the instance that the condition does not hold; a width in both the type and the value stays, and so does a
+hole that the condition and the instance share. The pass walks the subject of a primitive projection but does not
+read the projection's type. It does not walk raw Rocq match arms or fixpoint and cofixpoint bodies. Lean matches
+in imported types are applications of recursors or matcher constants, whose supplied arguments are walked like
+any other application's. The pass beta-normalizes the compared types before walking their shapes. A type the
+pass cannot read, including an application still short of products after the retry, drops no hole at that
+comparison: the kernel still decides whether to accept the transported value.
 
 The pass is optional work, and all of it is charged before it runs (`tick` and `pay` of its charged term layer,
 `src/leanChargedTerm.ml`): each term it visits, copies or builds, each substitution, comparison and lookup, natural

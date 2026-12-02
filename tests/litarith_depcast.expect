@@ -1,0 +1,180 @@
+# Log file, polarity, literal substring (tab-separated). One block per theorem of dumps/lean434/src/RLI434DepCast.lean:
+# its line, then either the cast (the lemmas it uses) or none (the pass leaves the argument to Lean), and in both
+# no value the kernel refuses and no skipped entry. dc_morex is imported by itself (its own log).
+litarith_depcast.log.out	+	line 17009: RLI434DC.dc_free
+litarith_depcast.log.out	+	line 17009: RLI434DC.dc_free: 1 argument(s) transported (RLI434DC_dc_free__nat_eq_2)
+litarith_depcast.log.out	-	line 17009: RLI434DC.dc_free: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 17009 (for RLI434DC.dc_free)
+litarith_depcast.log.out	+	line 17244: RLI434DC.dc_keep
+litarith_depcast.log.out	-	line 17244: RLI434DC.dc_keep: 1 argument(s) transported
+litarith_depcast.log.out	-	line 17244: RLI434DC.dc_keep: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 17244 (for RLI434DC.dc_keep)
+litarith_depcast.log.out	+	line 17277: RLI434DC.dc_same
+litarith_depcast.log.out	+	line 17277: RLI434DC.dc_same: 1 argument(s) transported (RLI434DC_dc_same__nat_eq_2)
+litarith_depcast.log.out	-	line 17277: RLI434DC.dc_same: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 17277 (for RLI434DC.dc_same)
+litarith_depcast.log.out	+	line 17312: RLI434DC.dc_other
+litarith_depcast.log.out	-	line 17312: RLI434DC.dc_other: 1 argument(s) transported
+litarith_depcast.log.out	-	line 17312: RLI434DC.dc_other: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 17312 (for RLI434DC.dc_other)
+litarith_depcast.log.out	+	line 17357: RLI434DC.dc_two
+litarith_depcast.log.out	-	line 17357: RLI434DC.dc_two: 1 argument(s) transported
+litarith_depcast.log.out	-	line 17357: RLI434DC.dc_two: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 17357 (for RLI434DC.dc_two)
+litarith_depcast.log.out	+	line 18623: RLI434DC.dc_bv
+litarith_depcast.log.out	+	line 18623: RLI434DC.dc_bv: 1 argument(s) transported (RLI434DC_dc_bv__nat_eq_1)
+litarith_depcast.log.out	-	line 18623: RLI434DC.dc_bv: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 18623 (for RLI434DC.dc_bv)
+litarith_depcast.log.out	+	line 18659: RLI434DC.dc_binder
+litarith_depcast.log.out	-	line 18659: RLI434DC.dc_binder: 1 argument(s) transported
+litarith_depcast.log.out	-	line 18659: RLI434DC.dc_binder: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 18659 (for RLI434DC.dc_binder)
+litarith_depcast.log.out	+	line 18713: RLI434DC.dc_nest
+litarith_depcast.log.out	+	line 18713: RLI434DC.dc_nest: 1 argument(s) transported (RLI434DC_dc_nest__nat_eq_3)
+litarith_depcast.log.out	-	line 18713: RLI434DC.dc_nest: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 18713 (for RLI434DC.dc_nest)
+litarith_depcast.log.out	+	line 18755: RLI434DC.dc_dsame
+litarith_depcast.log.out	+	line 18755: RLI434DC.dc_dsame: 1 argument(s) transported (RLI434DC_dc_dsame__nat_eq_2)
+litarith_depcast.log.out	-	line 18755: RLI434DC.dc_dsame: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 18755 (for RLI434DC.dc_dsame)
+litarith_depcast.log.out	+	line 18793: RLI434DC.dc_nat
+litarith_depcast.log.out	-	line 18793: RLI434DC.dc_nat: 1 argument(s) transported
+litarith_depcast.log.out	-	line 18793: RLI434DC.dc_nat: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 18793 (for RLI434DC.dc_nat)
+litarith_depcast.log.out	+	line 19741: RLI434DC.dc_bool
+litarith_depcast.log.out	-	line 19741: RLI434DC.dc_bool: 1 argument(s) transported
+litarith_depcast.log.out	-	line 19741: RLI434DC.dc_bool: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 19741 (for RLI434DC.dc_bool)
+litarith_depcast.log.out	+	line 19762: RLI434DC.dc_none
+litarith_depcast.log.out	-	line 19762: RLI434DC.dc_none: 1 argument(s) transported
+litarith_depcast.log.out	-	line 19762: RLI434DC.dc_none: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 19762 (for RLI434DC.dc_none)
+litarith_depcast.log.out	+	line 19954: RLI434DC.dc_pair
+litarith_depcast.log.out	+	line 19954: RLI434DC.dc_pair: 1 argument(s) transported (RLI434DC_dc_pair__nat_eq_3)
+litarith_depcast.log.out	-	line 19954: RLI434DC.dc_pair: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 19954 (for RLI434DC.dc_pair)
+litarith_depcast.log.out	+	line 19985: RLI434DC.dc_mixed
+litarith_depcast.log.out	+	line 19985: RLI434DC.dc_mixed: 1 argument(s) transported (RLI434DC_dc_pair__nat_eq_3)
+litarith_depcast.log.out	-	line 19985: RLI434DC.dc_mixed: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 19985 (for RLI434DC.dc_mixed)
+litarith_depcast.log.out	+	line 20022: RLI434DC.dc_beq
+litarith_depcast.log.out	+	line 20022: RLI434DC.dc_beq: 1 argument(s) transported (RLI434DC_dc_beq__nat_eq_2)
+litarith_depcast.log.out	-	line 20022: RLI434DC.dc_beq: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20022 (for RLI434DC.dc_beq)
+litarith_depcast.log.out	+	line 20055: RLI434DC.dc_neq
+litarith_depcast.log.out	+	line 20055: RLI434DC.dc_neq: 1 argument(s) transported (RLI434DC_dc_neq__nat_eq_1)
+litarith_depcast.log.out	-	line 20055: RLI434DC.dc_neq: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20055 (for RLI434DC.dc_neq)
+litarith_depcast.log.out	+	line 20104: RLI434DC.dc_beqx
+litarith_depcast.log.out	-	line 20104: RLI434DC.dc_beqx: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20104: RLI434DC.dc_beqx: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20104 (for RLI434DC.dc_beqx)
+litarith_depcast.log.out	+	line 20134: RLI434DC.dc_var
+litarith_depcast.log.out	+	line 20134: RLI434DC.dc_var: 1 argument(s) transported (RLI434DC_dc_var__nat_eq_1)
+litarith_depcast.log.out	-	line 20134: RLI434DC.dc_var: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20134 (for RLI434DC.dc_var)
+litarith_depcast.log.out	+	line 20158: RLI434DC.dc_varx
+litarith_depcast.log.out	-	line 20158: RLI434DC.dc_varx: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20158: RLI434DC.dc_varx: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20158 (for RLI434DC.dc_varx)
+litarith_depcast.log.out	+	line 20185: RLI434DC.dc_head
+litarith_depcast.log.out	-	line 20185: RLI434DC.dc_head: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20185: RLI434DC.dc_head: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20185 (for RLI434DC.dc_head)
+litarith_depcast.log.out	+	line 20212: RLI434DC.dc_heads
+litarith_depcast.log.out	+	line 20212: RLI434DC.dc_heads: 1 argument(s) transported (RLI434DC_dc_heads__nat_eq_1)
+litarith_depcast.log.out	-	line 20212: RLI434DC.dc_heads: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20212 (for RLI434DC.dc_heads)
+litarith_depcast.log.out	+	line 20237: RLI434DC.dc_outer
+litarith_depcast.log.out	-	line 20237: RLI434DC.dc_outer: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20237: RLI434DC.dc_outer: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20237 (for RLI434DC.dc_outer)
+litarith_depcast.log.out	+	line 20258: RLI434DC.dc_fdom
+litarith_depcast.log.out	+	line 20258: RLI434DC.dc_fdom: 1 argument(s) transported (RLI434DC_dc_fdom__nat_eq_1)
+litarith_depcast.log.out	-	line 20258: RLI434DC.dc_fdom: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20258 (for RLI434DC.dc_fdom)
+litarith_depcast.log.out	+	line 20282: RLI434DC.dc_fdomx
+litarith_depcast.log.out	-	line 20282: RLI434DC.dc_fdomx: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20282: RLI434DC.dc_fdomx: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20282 (for RLI434DC.dc_fdomx)
+litarith_depcast.log.out	+	line 20322: RLI434DC.dc_lam
+litarith_depcast.log.out	+	line 20322: RLI434DC.dc_lam: 1 argument(s) transported (RLI434DC_dc_lam__nat_eq_2)
+litarith_depcast.log.out	-	line 20322: RLI434DC.dc_lam: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20322 (for RLI434DC.dc_lam)
+litarith_depcast.log.out	+	line 20368: RLI434DC.dc_lamx
+litarith_depcast.log.out	-	line 20368: RLI434DC.dc_lamx: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20368: RLI434DC.dc_lamx: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20368 (for RLI434DC.dc_lamx)
+litarith_depcast.log.out	+	line 20404: RLI434DC.dc_letb
+litarith_depcast.log.out	+	line 20404: RLI434DC.dc_letb: 1 argument(s) transported (RLI434DC_dc_letb__nat_eq_2)
+litarith_depcast.log.out	-	line 20404: RLI434DC.dc_letb: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20404 (for RLI434DC.dc_letb)
+litarith_depcast.log.out	+	line 20449: RLI434DC.dc_letbx
+litarith_depcast.log.out	-	line 20449: RLI434DC.dc_letbx: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20449: RLI434DC.dc_letbx: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20449 (for RLI434DC.dc_letbx)
+litarith_depcast.log.out	+	line 20481: RLI434DC.dc_letv
+litarith_depcast.log.out	+	line 20481: RLI434DC.dc_letv: 1 argument(s) transported (RLI434DC_dc_letv__nat_eq_2)
+litarith_depcast.log.out	-	line 20481: RLI434DC.dc_letv: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20481 (for RLI434DC.dc_letv)
+litarith_depcast.log.out	+	line 20510: RLI434DC.dc_letd
+litarith_depcast.log.out	-	line 20510: RLI434DC.dc_letd: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20510: RLI434DC.dc_letd: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20510 (for RLI434DC.dc_letd)
+litarith_depcast.log.out	+	line 20543: RLI434DC.dc_part
+litarith_depcast.log.out	+	line 20543: RLI434DC.dc_part: 1 argument(s) transported (RLI434DC_dc_part__nat_eq_1)
+litarith_depcast.log.out	-	line 20543: RLI434DC.dc_part: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20543 (for RLI434DC.dc_part)
+litarith_depcast.log.out	+	line 20587: RLI434DC.dc_union
+litarith_depcast.log.out	+	line 20587: RLI434DC.dc_union: 1 argument(s) transported (RLI434DC_dc_union__nat_eq_3, RLI434DC_dc_union__nat_eq_4)
+litarith_depcast.log.out	-	line 20587: RLI434DC.dc_union: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20587 (for RLI434DC.dc_union)
+litarith_depcast.log.out	+	line 20652: RLI434DC.dc_ctor
+litarith_depcast.log.out	-	line 20652: RLI434DC.dc_ctor: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20652: RLI434DC.dc_ctor: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20652 (for RLI434DC.dc_ctor)
+litarith_depcast.log.out	+	line 20700: RLI434DC.dc_ind
+litarith_depcast.log.out	-	line 20700: RLI434DC.dc_ind: 1 argument(s) transported
+litarith_depcast.log.out	-	line 20700: RLI434DC.dc_ind: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20700 (for RLI434DC.dc_ind)
+litarith_depcast.log.out	+	line 20732: RLI434DC.dc_more
+litarith_depcast.log.out	+	line 20732: RLI434DC.dc_more: 1 argument(s) transported (RLI434DC_dc_more__nat_eq_1)
+litarith_depcast.log.out	-	line 20732: RLI434DC.dc_more: the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line 20732 (for RLI434DC.dc_more)
+litarith_depcast.log.out	-	the transported value is refused
+litarith_depcast.log.out	-	Skipping: Error at line
+litarith_depcast.log.out	-	Timed out
+litarith_depcast.log.out	+	Done!
+# dc_morex: the additional product is exposed by substituting id's unchanged type argument.
+litarith_depcast_morex.log.out	+	line 20756: RLI434DC.dc_morex
+litarith_depcast_morex.log.out	-	the transported value is refused
+litarith_depcast_morex.log.out	-	argument(s) transported
+litarith_depcast_morex.log.out	-	Skipping: Error at line
+litarith_depcast_morex.log.out	+	Done!
+
+litarith_depcast_late.log.out	+	line 20810: RLI434DC.dc_proj: 1 argument(s) transported (RLI434DC_dc_proj__nat_eq_1)
+litarith_depcast_late.log.out	-	line 20810: RLI434DC.dc_proj: the transported value is refused
+litarith_depcast_late.log.out	+	line 20845: RLI434DC.dc_pwalk
+litarith_depcast_late.log.out	-	line 20845: RLI434DC.dc_pwalk: 1 argument(s) transported
+litarith_depcast_late.log.out	-	line 20845: RLI434DC.dc_pwalk: the transported value is refused
+litarith_depcast_late.log.out	+	line 20889: RLI434DC.dc_match: 1 argument(s) transported (RLI434DC_dc_match__nat_eq_1)
+litarith_depcast_late.log.out	+	line 20922: RLI434DC.dc_mbody
+litarith_depcast_late.log.out	-	line 20922: RLI434DC.dc_mbody: 1 argument(s) transported
+litarith_depcast_late.log.out	-	line 20922: RLI434DC.dc_mbody: the transported value is refused
+litarith_depcast_late.log.out	+	line 20951: RLI434DC.dc_redex
+litarith_depcast_late.log.out	-	line 20951: RLI434DC.dc_redex: 1 argument(s) transported
+litarith_depcast_late.log.out	-	line 20951: RLI434DC.dc_redex: the transported value is refused
+litarith_depcast_late.log.out	+	line 20980: RLI434DC.dc_bpart: 1 argument(s) transported (RLI434DC_dc_bpart__nat_eq_1)
+litarith_depcast_late.log.out	+	line 21015: RLI434DC.dc_letparam: 1 argument(s) transported (RLI434DC_dc_letparam__nat_eq_1)
+litarith_depcast_late.log.out	-	the transported value is refused
+litarith_depcast_late.log.out	-	Skipping: Error at line
+litarith_depcast_late.log.out	+	Done!
+# The lemmas of dc_nest, dc_mixed (that of dc_pair) and dc_union are those of the pairs that cast.
+litarith_depcast_nest.log.out	+	RLI434DC_dc_nest__nat_eq_3
+litarith_depcast_nest.log.out	+	: eq RLI434DC_e8 RLI434DC_c8
+litarith_depcast_pair.log.out	+	RLI434DC_dc_pair__nat_eq_3
+litarith_depcast_pair.log.out	+	: eq RLI434DC_big (OfNat_ofNat__i1 Int (Nat_succ (Nat_succ (Nat_succ (Nat_succ (double (double (Nat_succ (double
+litarith_depcast_union3.log.out	+	RLI434DC_dc_union__nat_eq_3
+litarith_depcast_union3.log.out	+	: eq RLI434DC_e32 RLI434DC_c32
+litarith_depcast_union4.log.out	+	RLI434DC_dc_union__nat_eq_4
+litarith_depcast_union4.log.out	+	: eq RLI434DC_g32 RLI434DC_k32

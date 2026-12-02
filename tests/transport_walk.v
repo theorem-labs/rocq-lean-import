@@ -16,9 +16,9 @@ From LeanImport Require Import Lean.
      16,840 it casts. The own part is one step more than it was (16,839): the importer asks for one more fixed name per
      entry, Lean's Nat.two_pow_add_eq_or_of_lt, for the held Nat.lor (README), charged to the entry's own part.
    - walk_open (line 1403): l holds x under 600 Nat.succ, a run of Nat_succ that is no literal (its base is the
-     entry's variable x), walked in one loop. Its argument needs 8,519 steps (walk_lits's lemma is read from the
-     cache, including its carrier and level). At 8,518 the pass stops at the argument; at 8,519, 8,520 and
-     the default it casts. A walk that asked whether each suffix is a literal would stop at 8,519.
+     entry's variable x), walked in one loop. Its argument needs 8,582 steps (walk_lits's lemma is read from the
+     cache, including its carrier and level). At 8,581 the pass stops at the argument; at 8,519, 8,583 and
+     the default it casts. A walk that asked whether each suffix is a literal would stop at 8,582.
      At the src/ of the fix's parent walk_lits stops first, so walk_open's argument
      finds no cached lemma and needs more: its red there is walk_lits's, not its own. The argument needed 8,493 steps
      before open places: the part also pays for the test of the entry's type and of whether each side is closed at
@@ -36,7 +36,10 @@ From LeanImport Require Import Lean.
      fixed name of walk_limit). A walk that kept no new literal once 16 are kept, or put the new one in place of the
      most recent, walks 1016 or 1015 again in each round, and stops at 21,474.
    Each limit row runs under Succeed, which undoes the import, so that the next row imports the same entry again.
-   tests/transport_walk.expect checks the logs. *)
+   tests/transport_walk.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: open_part 8,582 from 8,519. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -47,11 +50,11 @@ Set Lean Transport Step Budget 16839.
 Redirect "transport_walk_limit_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
 Set Lean Transport Step Budget 16840.
 Redirect "transport_walk_limit_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
-Set Lean Transport Step Budget 8518.
+Set Lean Transport Step Budget 8581.
 Redirect "transport_walk_open_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
-Set Lean Transport Step Budget 8519.
+Set Lean Transport Step Budget 8582.
 Redirect "transport_walk_open_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
-Set Lean Transport Step Budget 8520.
+Set Lean Transport Step Budget 8583.
 Redirect "transport_walk_open_over.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
 Unset Lean Transport Step Budget.
 Redirect "transport_walk_open.log" Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.

@@ -18,9 +18,12 @@ From LeanImport Require Import Lean.
      dec_held (5990) and dec_held_if (6006), whose proposition holds a term the round would hold (no held decision).
    - The pair's cap and the part's budget at dec_t4's need, after the lines before it, each import under Succeed so
      that each sees the same state. The pair needs 268,816 steps: at 268815 it is declined, at 268816 and
-     268817 it casts. Its argument part needs 285,726 steps: at 285725 the pass stops, at 285726 and 285727
+     268817 it casts. Its argument part needs 285,789 steps: at 285788 the pass stops, at 285789 and 285790
      it casts. Each Pair Cap line carries #[warnings="-unknown-option"], as in tests/litarith_budget.v.
-   tests/litarith_decision.expect checks the logs. *)
+   tests/litarith_decision.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: t4_part 285,789 from 285,726. *)
 (* r5 log lacks: "litarith_decision.log" line 2159: RLI434L.gate_dec: 1 argument(s) transported (RLI434L_gate_dec__nat_eq_5) *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -33,11 +36,11 @@ Redirect "litarith_decision_t4_cap_at.log" Succeed Lean Import "../dumps/lean434
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 268817.
 Redirect "litarith_decision_t4_cap_hi.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 285725.
+Set Lean Transport Step Budget 285788.
 Redirect "litarith_decision_t4_part_stop.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
-Set Lean Transport Step Budget 285726.
+Set Lean Transport Step Budget 285789.
 Redirect "litarith_decision_t4_part.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
-Set Lean Transport Step Budget 285727.
+Set Lean Transport Step Budget 285790.
 Redirect "litarith_decision_t4_part_over.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
 Unset Lean Transport Step Budget.
 (* dec_inst (line 6021) took 8.709 s in one plain-build run (the kernel converts unary 70000 * 2 against 140000 in

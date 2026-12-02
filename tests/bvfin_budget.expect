@@ -1,7 +1,7 @@
 # Log file, polarity, literal substring (tab-separated). Rows BV-step, BV-hole, BV-total (gbv-table.md).
 bvfin_budget_lib.log.out	-	Error at line
 bvfin_budget_lib.log.out	+	Done!
-bvfin_budget_step_stop.log.out	+	line 20689: RLI434BV.sh_w32_k6: the transport pass stops: it needs more than 21674 steps
+bvfin_budget_step_stop.log.out	+	line 20689: RLI434BV.sh_w32_k6: the transport pass stops: it needs more than 21826 steps
 bvfin_budget_step_stop.log.out	-	argument(s) transported
 bvfin_budget_step_stop.log.out	+	Skipping: Error at line 20689 (for RLI434BV.sh_w32_k6)
 bvfin_budget_step_stop.log.out	+	Done!
@@ -18,7 +18,7 @@ bvfin_budget_hole_lib.log.out	+	line 20704: RLI434BV.sh_w32_k12: 1 argument(s) t
 bvfin_budget_hole_lib.log.out	-	the transport pass stops
 bvfin_budget_hole_lib.log.out	+	Done!
 bvfin_budget_hole_deps.log.out	-	Error at line
-bvfin_budget_hole_stop.log.out	+	line 20941: RLI434BV.shl_w32_k12: the transport pass stops: it needs more than 19384 steps
+bvfin_budget_hole_stop.log.out	+	line 20941: RLI434BV.shl_w32_k12: the transport pass stops: it needs more than 19534 steps
 bvfin_budget_hole_stop.log.out	-	argument(s) transported
 bvfin_budget_hole_stop.log.out	+	Skipping: Error at line 20941 (for RLI434BV.shl_w32_k12)
 bvfin_budget_hole_stop.log.out	+	Done!
@@ -31,7 +31,7 @@ bvfin_budget_hole_over.log.out	+	Done!
 bvfin_budget_hole.log.out	+	line 20941: RLI434BV.shl_w32_k12: 1 argument(s) transported (RLI434BV_sh_w32_k12__nat_eq_1)
 bvfin_budget_hole.log.out	-	the transport pass stops
 bvfin_budget_hole.log.out	+	Done!
-bvfin_budget_total_stop.log.out	+	line 21727: RLI434BV.tot12: the transport pass stops: it needs more than 476040 steps in total
+bvfin_budget_total_stop.log.out	+	line 21727: RLI434BV.tot12: the transport pass stops: it needs more than 477320 steps in total
 bvfin_budget_total_stop.log.out	-	argument(s) transported
 bvfin_budget_total_stop.log.out	+	Skipping: Error at line 21727 (for RLI434BV.tot12)
 bvfin_budget_total_stop.log.out	+	Done!

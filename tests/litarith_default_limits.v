@@ -4,8 +4,9 @@ From LeanImport Require Import Lean.
    the pair cap, 36,000,000 steps, and the part budget, 40,000,000 steps, which is above the cap by more than the
    argument does beside its pair. dumps/lean434/litarith_cap.ndjson is dumps/lean434/litarith.ndjson (lines 1 to
    27818) with the lines of its row in dumps/lean434/README.md after them: the definitions lp, mk_lp' and mk_lp, and
-   four theorems written by a script. Each theorem passes a proof of Q 65536 (mk_lp a b c, with the knobs idl, idl2
-   and idl3 of the E-cap rows of tests/litarith_budget.v) where Q 65536 mk_lp' is expected: the pair evaluates
+   four theorems written by a script. Each theorem passes a proof of Q 65536 (wrapped mk_lp a b c) where
+   Q 65536 mk_lp' is expected. The capture inventory gives the wrapper chain for each row, including the nine idl
+   for lp_part. The pair evaluates
    lp a b, two nested recursions on unary literals that count about 100 steps for each of a times b, and the
    held subtraction 65536 - 31, so that one pair counts tens of millions of steps.
    - The cap's default: lp_cap1 (line 27961) needs exactly 36,000,000 steps and casts, as at cap_hi (36,000,001)
@@ -14,6 +15,10 @@ From LeanImport Require Import Lean.
    - The budget's default, with the cap out of the way: the argument of lp_part (line 27976) has a part of
      exactly 40,000,000 steps (its pair and the steps beside it) and casts; lp_part1 (line 27990),
      has a part over 40,000,000 steps and stops. At budgets 39,999,999 and 40,000,001, lp_part stops and casts respectively.
+     The part of lp_part's argument is a count of the whole pass, so it moved with the rule of dependent places (README,
+     "Transport of proof arguments across Nat literals"), which reads the argument's types before it casts: by 25 steps.
+     The wrappers of lp_part's hypothesis were chosen again (nine idl, dumps/lean434/README.md, row litarith_cap.ndjson)
+     to bring the part back to exactly 40,000,000; the budget, a production default, is not the knob.
    Each import runs under Succeed, so that each sees the same state (an entry's count depends on the lemmas declared
    before it). The default budget is above the default cap, so that a pair over the cap is declined and the pass
    goes on with the entry's other places (tests/transport_work.v: collision_aba keeps its cast beside a declined

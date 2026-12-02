@@ -14,16 +14,16 @@ From LeanImport Require Import Lean.
    - hid_add (18909): g0 3 + 1 (non-% held op with evaluated operand) and hid_mod_l (18924): g0 3 % (Nat.succ^7 0)
      (% with only one evaluated operand): neither behaves as a recorded operand path; both import without a cast;
    - lit_rec_15 (19292), lit_rec_16 (19339), lit_rec_17 (19363): 15, 16 and 17 distinct long unary literals
-     (200..216 succs, sharing one memo slot) cycled 4 times: 15 and 16 fit in the 16-entry recent list (235,173 and
-     255,467 steps); 17 thrashes (416,671 steps). Step pins on lit_rec_15, lit_rec_16, lit_rec_17 at N - 1 / N / N + 1
+     (200..216 succs, sharing one memo slot) cycled 4 times: 15 and 16 fit in the 16-entry recent list (235,213 and
+     255,507 steps); 17 thrashes (416,711 steps). Step pins on lit_rec_15, lit_rec_16, lit_rec_17 at N - 1 / N / N + 1
      separate 15, 16, 17 and kill no_lit_recent, lit_recent_15, lit_recent_17;
    - opnd_1019 (24536), opnd_1020 (24555): left operand path of 1,023 and 1,024 states: the modulus is carried
      operand by operand (_7); opnd_1021 (24574): 1,025 states, the path overflows: the ordinary lemma (_4);
    - replay_cap: at pair cap 1,000,000 and at pair cap 135,000 (the minimum cap for opnd_1020's ordinary pair in
      this file's lemma context), opnd_1020's replay exceeds its allowance, falls
      back to the ordinary lemma, and still casts (no_replay_bound declines the pair and keeps Lean's term);
-   - step pins under Check Charges: gate_3 (57,817), gate_6 (65,759), look_hit (54,355), opnd_0 (88,633),
-     lit_rec_15 (235,173), lit_rec_16 (255,467), lit_rec_17 (416,671), wide_branch (13,253) at N - 1 / N / N + 1.
+   - step pins under Check Charges: gate_3 (57,877), gate_6 (65,819), look_hit (54,415), opnd_0 (88,693),
+     lit_rec_15 (235,213), lit_rec_16 (255,507), lit_rec_17 (416,711), wide_branch (13,278) at N - 1 / N / N + 1.
    - warm_false (24665): two rounds use the same false decision, reusing sizes for its proposition and instance;
      the checked import casts it (_3), so its proof must not outgrow its charge;
    - hid_cmp (24681): evaluating g0 3 inside a comparison's head step prevents a lemma for that side: no cast,
@@ -34,7 +34,12 @@ From LeanImport Require Import Lean.
      in one pair and then in a fresh pair; each carrier gets its own lemmas (_4, then _3);
    - wide_branch (27270): refuting equality of two nullary constructors charges the 100 branch binders of the
      unused third constructor too.
-   tests/litarith_replay.expect checks the logs. *)
+   tests/litarith_replay.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: wide_at 13,278 from 13,253; look_hit_at 54,415 from 54,355; gate_3_at 57,877 from 57,817; gate_6_at
+   65,819 from 65,759; opnd_0_at 88,693 from 88,633; lit15_at 235,213 from 235,173; lit16_at 255,507 from 255,467;
+   lit17_at 416,711 from 416,671. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 60.
@@ -46,26 +51,26 @@ Redirect "litarith_replay_cap.log" Succeed Lean Import "../dumps/lean434/replay.
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 135000.
 Redirect "litarith_replay_cap_fallback.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 57816.
+Set Lean Transport Step Budget 57876.
 Redirect "litarith_replay_gate_3_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 57817.
+Set Lean Transport Step Budget 57877.
 Redirect "litarith_replay_gate_3_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 57818.
+Set Lean Transport Step Budget 57878.
 Redirect "litarith_replay_gate_3_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 65758.
+Set Lean Transport Step Budget 65818.
 Redirect "litarith_replay_gate_6_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 65759.
+Set Lean Transport Step Budget 65819.
 Redirect "litarith_replay_gate_6_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 65760.
+Set Lean Transport Step Budget 65820.
 Redirect "litarith_replay_gate_6_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
 Unset Lean Transport Step Budget.
 (* look_hit step pins in the file's lemma context *)
 Redirect "litarith_replay_look_base.log" Lean Import "../dumps/lean434/replay.ndjson" 1 18671.
-Set Lean Transport Step Budget 54354.
+Set Lean Transport Step Budget 54414.
 Redirect "litarith_replay_look_hit_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18671 18673.
-Set Lean Transport Step Budget 54355.
+Set Lean Transport Step Budget 54415.
 Redirect "litarith_replay_look_hit_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18671 18673.
-Set Lean Transport Step Budget 54356.
+Set Lean Transport Step Budget 54416.
 Redirect "litarith_replay_look_hit_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18671 18673.
 Unset Lean Transport Step Budget.
 (* lb_row: the first pair cap that leaves enough replay allowance for the lower bound, and its neighbours. *)
@@ -77,37 +82,37 @@ Redirect "litarith_replay_lb_at.log" Succeed Lean Import "../dumps/lean434/repla
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 38330.
 Redirect "litarith_replay_lb_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18898 18900.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
-(* is_literal 16-entry recent list pins: 15 (235,173), 16 (255,467), 17 (416,671) *)
+(* is_literal 16-entry recent list pins: 15 (235,213), 16 (255,507), 17 (416,711) *)
 Redirect "litarith_replay_lit_base.log" Lean Import "../dumps/lean434/replay.ndjson" 18898 19291.
-Set Lean Transport Step Budget 235172.
+Set Lean Transport Step Budget 235212.
 Redirect "litarith_replay_lit15_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19291 19293.
-Set Lean Transport Step Budget 235173.
+Set Lean Transport Step Budget 235213.
 Redirect "litarith_replay_lit15_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19291 19293.
-Set Lean Transport Step Budget 235174.
+Set Lean Transport Step Budget 235214.
 Redirect "litarith_replay_lit15_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19291 19293.
 Unset Lean Transport Step Budget.
 Redirect "litarith_replay_lit15_keep.log" Lean Import "../dumps/lean434/replay.ndjson" 19291 19338.
-Set Lean Transport Step Budget 255466.
+Set Lean Transport Step Budget 255506.
 Redirect "litarith_replay_lit16_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19338 19340.
-Set Lean Transport Step Budget 255467.
+Set Lean Transport Step Budget 255507.
 Redirect "litarith_replay_lit16_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19338 19340.
-Set Lean Transport Step Budget 255468.
+Set Lean Transport Step Budget 255508.
 Redirect "litarith_replay_lit16_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19338 19340.
 Unset Lean Transport Step Budget.
 Redirect "litarith_replay_lit16_keep.log" Lean Import "../dumps/lean434/replay.ndjson" 19338 19362.
-Set Lean Transport Step Budget 416670.
+Set Lean Transport Step Budget 416710.
 Redirect "litarith_replay_lit17_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19362 19364.
-Set Lean Transport Step Budget 416671.
+Set Lean Transport Step Budget 416711.
 Redirect "litarith_replay_lit17_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19362 19364.
-Set Lean Transport Step Budget 416672.
+Set Lean Transport Step Budget 416712.
 Redirect "litarith_replay_lit17_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19362 19364.
 Unset Lean Transport Step Budget.
 Redirect "litarith_replay_lit17_keep.log" Lean Import "../dumps/lean434/replay.ndjson" 19362 19384.
-Set Lean Transport Step Budget 88632.
+Set Lean Transport Step Budget 88692.
 Redirect "litarith_replay_opnd_0_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19384 19386.
-Set Lean Transport Step Budget 88633.
+Set Lean Transport Step Budget 88693.
 Redirect "litarith_replay_opnd_0_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19384 19386.
-Set Lean Transport Step Budget 88634.
+Set Lean Transport Step Budget 88694.
 Redirect "litarith_replay_opnd_0_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 19384 19386.
 Unset Lean Transport Step Budget.
 (* Keep the shared suffix in the lemma cache before re-evaluating a different start term. *)
@@ -116,11 +121,11 @@ Redirect "litarith_replay_review_seed.log" Lean Import "../dumps/lean434/replay.
 Redirect "litarith_replay_warm_edges.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 24752 24753.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_replay_review_keep.log" Lean Import "../dumps/lean434/replay.ndjson" 24752 27270.
-Set Lean Transport Step Budget 13252.
+Set Lean Transport Step Budget 13277.
 Redirect "litarith_replay_wide_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 27270 27271.
-Set Lean Transport Step Budget 13253.
+Set Lean Transport Step Budget 13278.
 Redirect "litarith_replay_wide_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 27270 27271.
-Set Lean Transport Step Budget 13254.
+Set Lean Transport Step Budget 13279.
 Redirect "litarith_replay_wide_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 27270 27271.
 Unset Lean Transport Step Budget.
 Unset Lean Transport Check Charges.

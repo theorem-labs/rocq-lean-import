@@ -726,6 +726,10 @@ type site = Arg of int * int | Result
 (* One cast the pass placed: its place, whether it is a relevant cast, and the lemmas it uses. *)
 type cast_cell = { site : site; relevant_cast : bool; cell_lemmas : Id.t list }
 
+(* Dependent places of a global ([head_mentions]): [dh_own], of the products of its declared type; [dh_more], of
+   that type read through to [n] arguments where an application has more arguments than those products, per [n]. *)
+type dep_head = { dh_own : int list array; mutable dh_more : (int * int list array) list }
+
 (* The pass at one entry: the budget of its parts and the memos of the charged term layer ([ch]), the entry's
    view of the export, which [setup] reads once, and the memos and results of the pass. *)
 type state = {
@@ -772,6 +776,7 @@ type state = {
           whole (an open place, [nat_diff]), whichever comes first, on this state's ledger *)
   open_consts : (Constant.t, bool array) C.table;  (** open places: [open_positions], per constant *)
   open_ctors : (constructor, bool array) C.table;  (** open places: [open_positions], per constructor *)
+  dep_heads : (GlobRef.t, dep_head) C.table;  (** dependent places: [head_mentions], per global *)
 }
 
 (* What the walk does at a relevant argument whose declared domain is [ind_headed] ([transport_args]): nothing
@@ -5123,6 +5128,401 @@ let rec rel_slave holes masters k j =
     | Rel_hole { on_a; parts; _ } when masters.(j) = k -> Some (on_a, parts)
     | Nat_hole _ | Fin_hole _ | Val_hole _ | Rel_hole _ -> rel_slave holes masters k (j + 1)
 
+(* Dependent places: of the type [ty] of a head under [env], for each binder [j] (its products in order), the later
+   binders whose types name [j]'s variable, and [max_int] when the type after the last product names it. While the
+   products read are fewer than [want] (the arguments of the application; none by default), a type that is no
+   product is read through its head ([C.expose_prod], as [C.type_of] reads a type that takes more arguments than
+   it has products: [DecidableEq Bool] is [forall a b : Bool, Decidable (a = b)]), each step charged and bounded
+   as there. On an application-specific retry, [actual] supplies only arguments with no holes or references to
+   hole-bearing binders. They stand as local definitions while exposing a product, so [C.expose_prod] can substitute
+   them without renumbering the products whose mentions we track. One charged walk of each domain and conclusion. *)
+let binder_mentions ?(want = 0) ?actual st env depth ty =
+  (* the variables [Rel r] free in [c] under [k] binders of its own, as [r] *)
+  let rec free k acc depth c =
+    C.tick st.ch (C.node_steps c);
+    C.check_depth depth;
+    match Constr.kind c with
+    | Constr.Rel r -> if r > k then (r - k) :: acc else acc
+    | _ -> Constr.fold_constr_with_binders succ (fun k acc c -> free k acc (depth + 1) c) k acc c
+  in
+  (* [env] holds the products above [ty] while one may still be exposed *)
+  let rec prods env depth ty count doms =
+    C.tick st.ch 1;
+    C.check_depth depth;
+    match Constr.kind ty with
+    | Constr.Prod (na, d, b) ->
+      let env =
+        if count >= want then env
+        else
+          let arg = match actual with None -> None | Some f -> f count in
+          let decl =
+            match arg with
+            | None -> Context.Rel.Declaration.LocalAssum (na, d)
+            | Some a ->
+              C.tick st.ch 1;
+              let a = if count = 0 then a else C.lift_ch st.ch depth count a in
+              Context.Rel.Declaration.LocalDef (na, a, d)
+          in
+          Environ.push_rel decl env
+      in
+      prods env (depth + 1) b (count + 1) (d :: doms)
+    | _ -> (
+      match if count < want then C.expose_prod st.ch env depth ty else None with
+      | Some p -> prods env depth p count doms
+      | None -> (Array.of_list (List.rev doms), ty))
+  in
+  let doms, rest = prods env depth ty 0 [] in
+  let n = Array.length doms in
+  let m = Array.make n [] in
+  let mem_int x l =
+    List.exists
+      (fun y ->
+        C.tick st.ch 1;
+        x = y)
+      l
+  in
+  let add j i = if not (mem_int i m.(j)) then m.(j) <- i :: m.(j) in
+  (* the type of binder [i] is under binders [0 .. i - 1]: its [Rel r] is binder [i - r] *)
+  Array.iteri (fun i d -> List.iter (fun r -> if r <= i then add (i - r) i) (free 0 [] (depth + i) d)) doms;
+  List.iter (fun r -> if r <= n then add (n - r) max_int) (free 0 [] (depth + n) rest);
+  m
+
+(* Dependent places: [binder_mentions] of the declared type of the head [h] (a constant, a constructor or an
+   inductive type) applied to [na] arguments, kept per global: of the type's own products and, where the arguments
+   are more than those, of the type read through to [na] arguments, kept per [na]; [None] for any other head. *)
+let head_mentions st depth h na =
+  let find g ty =
+    let dh =
+      match C.table_find st.ch st.dep_heads g with
+      | Some dh -> dh
+      | None ->
+        let dh = { dh_own = binder_mentions st st.ch.C.genv depth (Lazy.force ty); dh_more = [] } in
+        C.table_add st.ch st.dep_heads g dh;
+        dh
+    in
+    if na <= Array.length dh.dh_own then dh.dh_own
+    else
+      match
+        List.find_opt
+          (fun (n, _) ->
+            C.tick st.ch 1;
+            n = na)
+          dh.dh_more
+      with
+      | Some (_, m) -> m
+      | None ->
+        let m = binder_mentions ~want:na st st.ch.C.genv depth (Lazy.force ty) in
+        dh.dh_more <- (na, m) :: dh.dh_more;
+        m
+  in
+  match Constr.kind h with
+  | Constr.Const (k, _) -> (
+    match C.const_decl st.ch k with
+    | Some cb -> Some (find (GlobRef.ConstRef k) (lazy cb.Declarations.const_type))
+    | None -> None)
+  | Constr.Construct (((ind, i) as c), _) ->
+    Some
+      (find (GlobRef.ConstructRef c)
+         (lazy
+           (C.tick st.ch 1;
+            let _, mip = Inductive.lookup_mind_specif st.ch.C.genv ind in
+            mip.Declarations.mind_user_lc.(i - 1))))
+  | Constr.Ind (ind, _) ->
+    Some
+      (find (GlobRef.IndRef ind)
+         (lazy
+           (C.tick st.ch 1;
+            let _, mip = Inductive.lookup_mind_specif st.ch.C.genv ind in
+            mip.Declarations.mind_user_arity)))
+  | _ -> None
+
+(* A variable that the term of [drop_dependent] binds: the shape of its declared type, the holes that type names,
+   and the holes that its value holds (a let's). *)
+type dep_var = { dv_shape : nat_shape; dv_type : int list; dv_value : int list }
+
+(* The binders above a place of that term: the environment there, the variables the term binds (the innermost
+   first), and how many of them have a value that holds a hole ([dc_lets]) and a type that names one ([dc_typed]). *)
+type dep_cx = { dc_env : Environ.env; dc_vars : dep_var list; dc_lets : int; dc_typed : int }
+
+(* The rule of dependent places (README, "Transport of proof arguments across Nat literals"): of the holes [holes] of
+   the shape [shape] of the motives over [term] (the expected type, or the argument's own type at an open place),
+   under [env], those whose motive would put a term where its type no longer fits are dropped: their places keep
+   [term]'s own terms ([Keep]), and the other holes are numbered again in their order.
+   - At each application whose head's type is read ([head_type]) and for each argument [i] that a product of that
+     type takes, the holes that [i]'s declared type names and the holes that [i]'s own type names must be the same:
+     a hole in one and not in the other is dropped, at all its places. [i]'s declared type names the holes of the
+     earlier arguments whose variables it names (of all of them together) and, where the head is a variable that
+     [term] binds, the holes of that product's domain. At a let, the same of the holes that its declared type
+     names and those that its value's own type names.
+   - The type of a term [t] names ([type_holes]): at an application whose head's type is read through to all its
+     arguments, the holes of the arguments whose variables the products after them or the type after the last
+     product name (a partial application's too), and those of the rest of a bound variable's type; at a variable
+     that [term] binds, the holes of its declared type; at a lambda, the holes of its binder's type and those its
+     body's type names; at a let, those its body's type names; at a hole, none, but at a [Rel_hole] of the relevant
+     pass its [Fin_hole] ([masters]: the cast at that place follows it); at a constant, a constructor, an
+     inductive type, a sort, a product and a literal, none. A head whose type is still short of products is
+     retried with unchanged, hole-free arguments as definitions. For a bound head, if exposing a product has
+     no matching shape node, all holes in the rest of its declared type are attributed to that domain and to
+     the result. The type of anything else (e.g. a projection or a raw match), or of an application still
+     short of products after the retry, is not read: that comparison drops no hole.
+   - A term holds the holes of its shape and, where it names the variable of a let that [term] binds, the holes of
+     that let's value ([term_holes]).
+   In [ite c inst a b], whose [inst : Decidable c], a hole in [c] that [inst] does not hold is dropped, and so is
+   one in [inst] that [c] does not hold; a width of [BitVec w] whose every place holds the hole stays. Below a
+   place where no hole is and no variable above has a type or a value with a hole, nothing is read. The walk
+   enters a projection's subject, but not raw match or (co)fixpoint bodies. Each lookup and comparison is
+   charged; with no hole, no step. *)
+let drop_dependent st env depth masters term shape holes =
+  let n = Array.length holes in
+  if n = 0 then (shape, holes)
+  else begin
+    let bad = Array.make n false in
+    let mem_int x l =
+      List.exists
+        (fun y ->
+          C.tick st.ch 1;
+          x = y)
+        l
+    in
+    (* the holes of [shape] (a side's shape: no open place, [side_shape]) *)
+    let rec holes_of shape acc =
+      C.tick st.ch 1;
+      match shape with
+      | Keep | Open_s _ -> acc
+      | Hole k -> k :: acc
+      | App_s (sh, sargs) -> Array.fold_left (fun acc s -> holes_of s acc) (holes_of sh acc) sargs
+      | Prod_s (s1, s2) | Lambda_s (s1, s2) -> holes_of s1 (holes_of s2 acc)
+      | LetIn_s (s1, s2, s3) -> holes_of s1 (holes_of s2 (holes_of s3 acc))
+      | Proj_s s1 -> holes_of s1 acc
+    in
+    (* the variable [Rel r] under [cx], when [term] binds it *)
+    let var cx r =
+      C.tick st.ch r;
+      List.nth_opt cx.dc_vars (r - 1)
+    in
+    (* the holes of the values of the lets of [cx] whose variables [c] names, under [k] binders of [c]'s own *)
+    let rec let_holes cx k acc depth c =
+      C.tick st.ch (C.node_steps c);
+      C.check_depth depth;
+      match Constr.kind c with
+      | Constr.Rel r -> (
+        if r <= k then acc
+        else match var cx (r - k) with Some v -> List.rev_append v.dv_value acc | None -> acc)
+      | _ -> Constr.fold_constr_with_binders succ (fun k acc c -> let_holes cx k acc (depth + 1) c) k acc c
+    in
+    (* the holes that [t], of the shape [s], holds under [k] binders of its own *)
+    let term_holes ?(k = 0) cx s t =
+      let acc = holes_of s [] in
+      if cx.dc_lets = 0 then acc else let_holes cx k acc depth t
+    in
+    (* [cx] under one more binder [decl], whose declared type has the shape [s] and names the holes [ty], and
+       whose value (a let's) holds the holes [value] *)
+    let bind cx decl s ty value =
+      C.tick st.ch 1;
+      {
+        dc_env = Environ.push_rel decl cx.dc_env;
+        dc_vars = { dv_shape = s; dv_type = ty; dv_value = value } :: cx.dc_vars;
+        dc_lets = (if value = [] then cx.dc_lets else cx.dc_lets + 1);
+        dc_typed = (if ty = [] then cx.dc_typed else cx.dc_typed + 1);
+      }
+    in
+    (* under a product's or a lambda's binder, with the holes that its type names *)
+    let assum cx nm s t =
+      let ty = term_holes cx s t in
+      (bind cx (Context.Rel.Declaration.LocalAssum (nm, t)) s ty [], ty)
+    in
+    (* under a let's binder *)
+    let def cx nm sv v s t =
+      bind cx (Context.Rel.Declaration.LocalDef (nm, v, t)) s (term_holes cx s t) (term_holes cx sv v)
+    in
+    (* the shapes below a shape, [Keep] below [Keep] *)
+    let sub2 = function Prod_s (s1, s2) | Lambda_s (s1, s2) -> (s1, s2) | _ -> (Keep, Keep) in
+    let sub3 = function LetIn_s (s1, s2, s3) -> (s1, s2, s3) | _ -> (Keep, Keep, Keep) in
+    let shead = function App_s (sh, _) -> sh | _ -> Keep in
+    let sarg shape j = match shape with App_s (_, sargs) when j < Array.length sargs -> sargs.(j) | _ -> Keep in
+    let rec mentions_unsafe_var cx depth k t =
+      C.tick st.ch (C.node_steps t);
+      C.check_depth depth;
+      match Constr.kind t with
+      | Constr.Rel r when r > k ->
+        let r = r - k in
+        (match var cx r with
+        | Some v when v.dv_type <> [] -> true
+        | Some _ ->
+          C.tick st.ch 1;
+          (match Environ.lookup_rel r cx.dc_env with
+          | Context.Rel.Declaration.LocalDef _ -> true
+          | Context.Rel.Declaration.LocalAssum _ -> false)
+        | None -> false)
+      | _ ->
+        Constr.fold_constr_with_binders succ
+          (fun k found c -> found || mentions_unsafe_var cx (depth + 1) k c) k false t
+    in
+    (* A variable of the entry is outside this motive: its type and value stay unchanged. Within the
+       motive do not substitute an argument that refers to a let or a binder with a hole in its type. *)
+    let retry_mentions cx shape args ty =
+      let actual j =
+        C.tick st.ch 1;
+        let a = args.(j) in
+        if is_keep (sarg shape j)
+           && (cx.dc_vars = [] || not (mentions_unsafe_var cx depth 0 a))
+        then Some a else None
+      in
+      binder_mentions ~want:(Array.length args) ~actual st cx.dc_env depth ty
+    in
+    (* The type of the head [h] of an application of [na] arguments under [cx]: its dependent places
+       ([binder_mentions], read through to [na] arguments), the holes that the domain of each product of its shape
+       names, and the holes that the rest of its type names. The declared type of a constant, a constructor and
+       an inductive type names no hole ([head_mentions]); a variable's declared type is read at each application
+       of the variable, and names a hole only when [term] binds the variable. [None] for any other head. *)
+    let head_type cx shape h args =
+      let na = Array.length args in
+      match Constr.kind h with
+      | Constr.Rel r -> (
+        C.tick st.ch 1;
+        match Environ.lookup_rel r cx.dc_env with
+        | exception Not_found -> None
+        | decl ->
+          let ty = C.lift_ch st.ch depth r (Context.Rel.Declaration.get_type decl) in
+          let m = binder_mentions ~want:na st cx.dc_env depth ty in
+          let rec dom_holes s ty k acc =
+            C.tick st.ch 1;
+            match (s, Constr.kind ty) with
+            | Prod_s (s1, s2), Constr.Prod (_, t1, b) -> dom_holes s2 b (k + 1) (term_holes ~k cx s1 t1 :: acc)
+            | _ -> (Array.of_list (List.rev acc), term_holes ~k cx s ty)
+          in
+          let doms, rest =
+            match var cx r with
+            | Some v when v.dv_type <> [] -> dom_holes v.dv_shape ty 0 []
+            | Some _ | None -> ([||], [])
+          in
+          let m = if Array.length m < na then retry_mentions cx shape args ty else m in
+          Some (m, doms, rest))
+      | _ -> (
+        match head_mentions st depth h na with
+        | None -> None
+        | Some m ->
+          let m =
+            if Array.length m >= na then m
+            else
+              match C.type_of st.ch cx.dc_env depth h with
+              | Some ty -> retry_mentions cx shape args ty
+              | None -> m
+          in
+          Some (m, [||], []))
+    in
+    (* the holes that the type of [t], of the shape [shape], names under [cx]; [None] when that type is not read *)
+    let rec type_holes cx shape t =
+      C.tick st.ch 1;
+      match shape with
+      | Hole k -> (
+        match holes.(k) with
+        | Rel_hole _ when k < Array.length masters && masters.(k) >= 0 -> Some [ masters.(k) ]
+        | Nat_hole _ | Fin_hole _ | Val_hole _ | Rel_hole _ -> Some [])
+      | Open_s _ -> None
+      | Keep when cx.dc_lets = 0 && cx.dc_typed = 0 -> Some []
+      | Keep | App_s _ | Prod_s _ | Lambda_s _ | LetIn_s _ | Proj_s _ -> (
+        match Constr.kind t with
+        | Constr.Rel r -> Some (match var cx r with Some v -> v.dv_type | None -> [])
+        | Constr.App _ -> (
+          let h, args = Constr.decompose_app t in
+          let na = Array.length args in
+          match head_type cx shape h args with
+          | None -> None
+          | Some (m, doms, rest) ->
+            if Array.length m < na then None
+            else begin
+              let acc = ref rest in
+              for i = na to Array.length doms - 1 do
+                acc := List.rev_append doms.(i) !acc
+              done;
+              for j = 0 to na - 1 do
+                C.tick st.ch 1;
+                if
+                  List.exists
+                    (fun i ->
+                      C.tick st.ch 1;
+                      i >= na)
+                    m.(j)
+                then acc := List.rev_append (term_holes cx (sarg shape j) args.(j)) !acc
+              done;
+              Some !acc
+            end)
+        | Constr.Lambda (nm, t1, b) ->
+          let s1, s2 = sub2 shape in
+          let cx, ty = assum cx nm s1 t1 in
+          Option.map (fun own -> List.rev_append ty own) (type_holes cx s2 b)
+        | Constr.LetIn (nm, v, t1, b) ->
+          let s1, s2, s3 = sub3 shape in
+          type_holes (def cx nm s1 v s2 t1) s3 b
+        | Constr.Const _ | Constr.Construct _ | Constr.Ind _ | Constr.Sort _ | Constr.Prod _ | Constr.Int _
+        | Constr.Float _ | Constr.String _ ->
+          Some []
+        | Constr.Var _ | Constr.Meta _ | Constr.Evar _ | Constr.Cast _ | Constr.Proj _ | Constr.Case _ | Constr.Fix _
+        | Constr.CoFix _ | Constr.Array _ ->
+          None)
+    in
+    (* each hole of [xs] that is not in [ys] is dropped *)
+    let differ xs ys = List.iter (fun x -> if not (mem_int x ys) then bad.(x) <- true) xs in
+    (* the holes [named] that a declared type names against those that the type of [t] names, when it is read *)
+    let fits cx named shape t =
+      match type_holes cx shape t with
+      | None -> ()
+      | Some own ->
+        differ named own;
+        differ own named
+    in
+    let rec check cx shape t =
+      C.tick st.ch 1;
+      if not (is_keep shape && cx.dc_lets = 0 && cx.dc_typed = 0) then
+        match Constr.kind t with
+        | Constr.App _ -> (
+          let h, args = Constr.decompose_app t in
+          let na = Array.length args in
+          check cx (shead shape) h;
+          for j = 0 to na - 1 do
+            check cx (sarg shape j) args.(j)
+          done;
+          match head_type cx shape h args with
+          | None -> ()
+          | Some (m, doms, rest) ->
+            for i = 0 to min na (Array.length m) - 1 do
+              let named = ref (if i < Array.length doms then doms.(i) else rest) in
+              for j = 0 to i - 1 do
+                C.tick st.ch 1;
+                if mem_int i m.(j) then named := List.rev_append (term_holes cx (sarg shape j) args.(j)) !named
+              done;
+              fits cx !named (sarg shape i) args.(i)
+            done)
+        | Constr.Prod (nm, t1, b) | Constr.Lambda (nm, t1, b) ->
+          let s1, s2 = sub2 shape in
+          check cx s1 t1;
+          check (fst (assum cx nm s1 t1)) s2 b
+        | Constr.LetIn (nm, v, t1, b) ->
+          let s1, s2, s3 = sub3 shape in
+          check cx s1 v;
+          check cx s2 t1;
+          fits cx (term_holes cx s2 t1) s1 v;
+          check (def cx nm s1 v s2 t1) s3 b
+        | Constr.Proj (_, _, c) -> check cx (match shape with Proj_s s1 -> s1 | _ -> Keep) c
+        | _ -> ()
+    in
+    check { dc_env = env; dc_vars = []; dc_lets = 0; dc_typed = 0 } shape term;
+    if not (Array.exists Fun.id bad) then (shape, holes)
+    else begin
+      let index = Array.make n (-1) and kept = ref [] and next = ref 0 in
+      Array.iteri
+        (fun k b ->
+          if not b then begin
+            index.(k) <- !next;
+            incr next;
+            kept := holes.(k) :: !kept
+          end)
+        bad;
+      (map_leaves st (function Hole k -> if bad.(k) then Keep else Hole index.(k) | s -> s) shape, Array.of_list (List.rev !kept))
+    end
+  end
+
 (* The lemma of a hole: of its two closed Nat terms, of the values of its two Fin terms, of literal arithmetic's
    pair, or the lemma of a relevant cast itself; [None] when it is not generated; [Refused] when the kernel refuses
    it. *)
@@ -5144,23 +5544,34 @@ let hole_lemma st depth = function
 (* The labels of the lemmas of a cast, in the order of its holes. *)
 let lemma_labels lemmas = Array.fold_right (fun c acc -> Constant.label (Option.get c) :: acc) lemmas []
 
-(* [arg], whose type differs from its expected type [dom] at the nesting [depth] at the holes [holes] of the shape
-   [shape] ([nat_diff]), cast at each hole along its lemma, the Fin case's cast by [fin_head] ([sprop_transport] at
-   an SProp argument, [rel_transport@{u}] at a relevant one), with its lemmas in the order of its holes; [None]
-   when a [Rel_hole] has no [Fin_hole] to go with ([rel_masters]: only the relevant pass finds a [Rel_hole]), or
-   when a lemma is refused or not generated. [dom] holds the second term of each hole at its place, so that each cast
-   pays for the first terms of the later holes that its motive places and keeps the places of [dom] they fill as
-   replaced. With [~own:true], [dom] is [arg]'s own type, which holds the first term of each hole at its place (the
-   argument's own cast at an open place, [transport_arg_in]): each cast pays for the second terms (the values) of the
-   earlier holes that its motive places, and keeps the first terms they replace. With no hole, [arg] itself, no step. *)
-let cast_holes ?(own = false) st depth dom shape holes fin_head arg =
-  if Array.length holes = 0 then Some (arg, [||])
+(* [arg], whose type differs from its expected type [dom] under [env] at the nesting [depth] at the holes [holes] of
+   the shape [shape] ([nat_diff]), cast at each hole along its lemma, the Fin case's cast by [fin_head]
+   ([sprop_transport] at an SProp argument, [rel_transport@{u}] at a relevant one), with its lemmas in the order of its
+   holes; [None] when a [Rel_hole] has no [Fin_hole] to go with ([rel_masters]: only the relevant pass finds a
+   [Rel_hole]), or when a lemma is refused or not generated. Any hole whose motive would put a term where its type no
+   longer fits is dropped first ([drop_dependent]), and its [Rel_hole] masters computed again when any hole
+   dropped. [dom] holds the second term of each hole at its place, so that each cast pays for the first terms of the
+   later holes that its motive places and keeps the places of [dom] they fill as replaced. With [~own:true], [dom]
+   is [arg]'s own type, which holds the first term of each hole at its place (the argument's own cast at an open
+   place, [transport_arg_in]): each cast pays for the second terms (the values) of the earlier holes that its motive
+   places, and keeps the first terms they replace. With no hole, [arg] itself, no step. *)
+let cast_holes ?(own = false) st env depth dom shape holes fin_head arg =
+  let n0 = Array.length holes in
+  if n0 = 0 then Some (arg, [||])
   else
   (* Outside the relevant pass [nat_diff] finds no Rel hole, and [masters], read only at a Rel hole, stays
      empty. *)
-  match if in_relevant_pass st then rel_masters st depth holes else Some [||] with
+  let find_masters hs = if in_relevant_pass st then rel_masters st depth hs else Some [||] in
+  match
+    Option.bind (find_masters holes) (fun masters ->
+        let shape, holes = drop_dependent st env depth masters dom shape holes in
+        if Array.length holes = n0 then Some (shape, holes, masters)
+        else if Array.length holes = 0 then Some (shape, holes, [||])
+        else Option.map (fun masters -> (shape, holes, masters)) (find_masters holes))
+  with
   | None -> None
-  | Some masters -> (
+  | Some (_, [||], _) -> Some (arg, [||])
+  | Some (shape, holes, masters) -> (
     match Array.map (hole_lemma st depth) holes with
     | exception Refused -> None
     | lemmas ->
@@ -5480,13 +5891,13 @@ let transport_arg_in st env depth arg dom =
     | Some (a, (shape, holes, opened)) -> (
       let shape_a, holes_a = Option.default (Keep, [||]) opened in
       let cast =
-        Option.bind (cast_holes ~own:true st depth a shape_a holes_a st.refs.nt_transport arg) (fun (arg, lemmas_a) ->
+        Option.bind (cast_holes ~own:true st env depth a shape_a holes_a st.refs.nt_transport arg) (fun (arg, lemmas_a) ->
             Option.map
               (fun (p, lemmas) -> (p, Array.append lemmas_a lemmas))
-              (cast_holes st depth dom shape holes st.refs.nt_transport arg))
+              (cast_holes st env depth dom shape holes st.refs.nt_transport arg))
       in
       match cast with
-      | None -> None
+      | None | Some (_, [||]) -> None
       | Some (_, lemmas) as r ->
         st.count <- st.count + 1;
         if not (in_relevant_pass st) then
@@ -5531,7 +5942,10 @@ let rel_gate st env depth arg dom =
 let transport_rel_in st env depth arg dom =
   match rel_gate st env depth arg dom with
   | None -> None
-  | Some (rel, dom, shape, holes, level) -> cast_holes st depth dom shape holes (Constr.mkConstU (rel, inst1 level)) arg
+  | Some (rel, dom, shape, holes, level) -> (
+    match cast_holes st env depth dom shape holes (Constr.mkConstU (rel, inst1 level)) arg with
+    | Some (_, [||]) -> None
+    | r -> r)
 
 let transport_rel_arg st env depth arg dom = in_part transport_rel_in st env depth arg dom
 
@@ -5974,6 +6388,7 @@ let setup ctx refs lrefs ch entry ty =
     prop_entry = lazy (is_proposition ch ch.C.genv 0 ty);
     open_consts = C.constant_table ();
     open_ctors = C.constructor_table ();
+    dep_heads = C.globref_table ();
   }
 
 (* The detector of the SProp pass [st] of an entry of type [ty], when src/Lean.v registers [rel_transport]: on a

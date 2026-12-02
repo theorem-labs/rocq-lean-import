@@ -67,13 +67,13 @@ From LeanImport Require Import Lean.
      tests/litarith_open_planted.v import the row with the id free: it casts along both lemmas.
    - The limits: o_cap_r's sub-term casts from the cap 20486 on (the search's checks before the pair counted), o_cap_s's
      first from 15719, both from 30092 (the two pairs and the search share one cap: one nest); o_cap_r's argument part is
-     50376 steps, so that at the step budget 50376 - 1 the pass stops. Each import of a limit runs under Succeed, so that
+     50488 steps, so that at the step budget 50488 - 1 the pass stops. Each import of a limit runs under Succeed, so that
      each sees the same state, and each Set follows a cap or budget under which the row reads otherwise.
    - The nests: o_nest's place inside the nest of an Ended closed pair casts from the cap 15629 on; o_nest_two's two
      places in one nest get both lemmas from the cap 35953 on (at 35952 the first place's lemma only: the close of the
      first place deducts its trailing work before the second reads the shared cap).
    - The inputs of this file's limits, each measured at the importer with open places and lets, the rows at N - 1, N
-     and N + 1 checking each: LR = 20486, L1 = 15719, L = 30092 and P = 50376 (ladders of Succeed imports of o_cap_r
+     and N + 1 checking each: LR = 20486, L1 = 15719, L = 30092 and P = 50488 (ladders of Succeed imports of o_cap_r
      and o_cap_s, by 100 or 250 and then by 1), and o_nest's 15629 and o_nest_two's 35953 (ladders by 250 or 500 and
      then by 1, in this file's own context: the cap rows' imports roll back, so their declarations are absent when
      o_nest runs).
@@ -84,7 +84,10 @@ From LeanImport Require Import Lean.
      there with the importer before open places too; the log after o_rel_a must show that timeout.
    The importer without open places casts none of these places (the control, at this suite's stack: o_big, o_both and
    o_bigl time out at 10 s while the kernel computes their products on the unary Nat). tests/litarith_open.expect
-   checks the logs. *)
+   checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: budget_at 50,488 from 50,376. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -127,11 +130,11 @@ Redirect "litarith_open_nest_two_at.log" Succeed Lean Import "../dumps/lean434/l
 Set Lean Transport Pair Cap 35954.
 Redirect "litarith_open_nest_two_hi.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 21578 21579.
 Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 50376.
+Set Lean Transport Step Budget 50488.
 Redirect "litarith_open_budget_at.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 21511 21530.
-Set Lean Transport Step Budget 50375.
+Set Lean Transport Step Budget 50487.
 Redirect "litarith_open_budget_lo.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 21511 21530.
-Set Lean Transport Step Budget 50377.
+Set Lean Transport Step Budget 50489.
 Redirect "litarith_open_budget_hi.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 21511 21530.
 Unset Lean Transport Step Budget.
 Definition RLI434O_o_taken__nat_eq_2 := tt.

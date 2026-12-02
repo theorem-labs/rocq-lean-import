@@ -59,7 +59,10 @@ From LeanImport Require Import Lean.
      the other operands are (999, below 65536: gbv-table.md), so a lemma (before gbv-table.md, no value and no
      lemma); bvfin.ndjson's mod_novalue_big (tests/bvfin_transport.v) keeps a divisor of no value (70000);
    The src/ of the fix's parent has no Fin case and refuses cast_127 at the 10 s limit (ci/build-9.2-cut.sh
-   --revert-fix). tests/fin_transport_shape.expect checks the log. *)
+   --revert-fix). tests/fin_transport_shape.expect checks the log.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: early_cap 10,157 from 10,077. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -166,14 +169,14 @@ Check RLI434SW_let_subst.
 
 (* W10b: set N between early and late argument-part costs. Only the unrelated Fin hole casts. N is the largest part
    of the entry (the other Fin hole's argument), below the wide pair's argument part under the measured
-   mutant that checks the 64-step limit only after all of wideA's binders are substituted. N is 10077.
+   mutant that checks the 64-step limit only after all of wideA's binders are substituted. N is 10157.
    The unrelated Fin hole checks the cached lemma's carrier and universe level before casting. *)
 Redirect "fin_transport_shape_early_cap_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9442 9824.
-Set Lean Transport Step Budget 10076.
+Set Lean Transport Step Budget 10156.
 Redirect "fin_transport_shape_early_cap_lo.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
-Set Lean Transport Step Budget 10078.
+Set Lean Transport Step Budget 10158.
 Redirect "fin_transport_shape_early_cap_hi.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
-Set Lean Transport Step Budget 10077.
+Set Lean Transport Step Budget 10157.
 Redirect "fin_transport_shape_early_cap.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
 Check RLI434SW_early_cap.
 Unset Lean Transport Step Budget.

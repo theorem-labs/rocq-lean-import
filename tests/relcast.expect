@@ -156,12 +156,12 @@ relcast_fin_65537.log.out	+	Timed out after 10 s (Lean Entry Timeout)
 relcast_fin_65537.log.out	-	relevant argument(s) cast
 relcast_fin_65537.log.out	-	the relevant pass
 relcast_fin_65537.log.out	+	Done!
-relcast_h_pair.log.out	+	RLI434RC.h_pair: 1 argument(s) transported (RLI434RC_h_pair__nat_eq_1); 2 relevant argument(s) cast ()
+relcast_h_pair.log.out	+	RLI434RC.h_pair: 1 argument(s) transported (RLI434RC_theorem_closed__rel_eq_1); 2 relevant argument(s) cast ()
 relcast_h_pair.log.out	-	the relevant pass
 relcast_h_pair.log.out	-	is refused
 relcast_h_pair.log.out	-	Error at line
 relcast_h_pair.log.out	+	Done!
-relcast_relhole_reverse.log.out	+	RLI434RC.relhole_reverse: 1 argument(s) transported (RLI434RC_relhole_reverse__nat_eq_1); 1 relevant argument(s) cast (RLI434RC_h_pair__nat_eq_1)
+relcast_relhole_reverse.log.out	+	RLI434RC.relhole_reverse: 1 argument(s) transported (RLI434RC_reverse_closed__rel_eq_1, RLI434RC_theorem_closed__rel_eq_1); 1 relevant argument(s) cast ()
 relcast_relhole_reverse.log.out	-	the relevant pass
 relcast_relhole_reverse.log.out	-	is refused
 relcast_relhole_reverse.log.out	-	Error at line
@@ -204,17 +204,17 @@ relcast_candidate_limit.log.out	+	Timed out after 10 s (Lean Entry Timeout)
 relcast_candidate_limit.log.out	-	relevant argument(s) cast
 relcast_candidate_limit.log.out	-	the relevant pass
 relcast_candidate_limit.log.out	+	Done!
-relcast_cap_mul_lo.log.out	+	RLI434RC.cap_mul: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_h_pair__nat_eq_1)
+relcast_cap_mul_lo.log.out	+	RLI434RC.cap_mul: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_theorem_closed__rel_eq_1)
 relcast_cap_mul_lo.log.out	-	the relevant pass
 relcast_cap_mul_lo.log.out	-	is refused
 relcast_cap_mul_lo.log.out	-	Error at line
 relcast_cap_mul_lo.log.out	+	Done!
-relcast_cap_mul_at.log.out	+	RLI434RC.cap_mul: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_h_pair__nat_eq_1)
+relcast_cap_mul_at.log.out	+	RLI434RC.cap_mul: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_theorem_closed__rel_eq_1)
 relcast_cap_mul_at.log.out	-	the relevant pass
 relcast_cap_mul_at.log.out	-	is refused
 relcast_cap_mul_at.log.out	-	Error at line
 relcast_cap_mul_at.log.out	+	Done!
-relcast_cap_mul_hi.log.out	+	RLI434RC.cap_mul: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_h_pair__nat_eq_1)
+relcast_cap_mul_hi.log.out	+	RLI434RC.cap_mul: 0 argument(s) transported (); 1 relevant argument(s) cast (RLI434RC_theorem_closed__rel_eq_1)
 relcast_cap_mul_hi.log.out	-	the relevant pass
 relcast_cap_mul_hi.log.out	-	is refused
 relcast_cap_mul_hi.log.out	-	Error at line
@@ -227,7 +227,7 @@ relcast_rel_arg_at.log.out	+	RLI434RC.rel_arg: 1 argument(s) transported (RLI434
 relcast_rel_arg_at.log.out	-	the relevant pass
 relcast_rel_arg_at.log.out	-	Error at line
 relcast_rel_arg_at.log.out	+	Done!
-relcast_rel_arg_hi.log.out	+	RLI434RC.rel_arg: the relevant pass stops: it needs more than 242707 steps or a nesting deeper than 10000; no relevant argument is cast
+relcast_rel_arg_hi.log.out	+	RLI434RC.rel_arg: the relevant pass stops: it needs more than 242749 steps or a nesting deeper than 10000; no relevant argument is cast
 relcast_rel_arg_hi.log.out	+	RLI434RC.rel_arg: 1 argument(s) transported (RLI434RC_rel_arg__nat_eq_1)
 relcast_rel_arg_hi.log.out	-	relevant argument(s) cast
 relcast_rel_arg_hi.log.out	-	Error at line

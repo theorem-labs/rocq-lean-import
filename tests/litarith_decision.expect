@@ -29,8 +29,8 @@ litarith_decision_t4_cap_at.log.out	+	Done!
 litarith_decision_t4_cap_hi.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (RLI434L_dec_t4__nat_eq_7)
 litarith_decision_t4_cap_hi.log.out	-	(for RLI434L.dec_t4)
 litarith_decision_t4_cap_hi.log.out	+	Done!
-# dec_t4's argument part is 285726 steps: the pass stops one step below, casts at it and one above.
-litarith_decision_t4_part_stop.log.out	+	line 2386: RLI434L.dec_t4: the transport pass stops: it needs more than 285725 steps or a nesting deeper than 10000
+# dec_t4's argument part is 285789 steps: the pass stops one step below, casts at it and one above.
+litarith_decision_t4_part_stop.log.out	+	line 2386: RLI434L.dec_t4: the transport pass stops: it needs more than 285788 steps or a nesting deeper than 10000
 litarith_decision_t4_part_stop.log.out	-	argument(s) transported
 litarith_decision_t4_part_stop.log.out	-	(for RLI434L.dec_t4)
 litarith_decision_t4_part_stop.log.out	+	Done!

@@ -102,16 +102,16 @@ litarith_pair_cap_nest_hi.log.out	+	Done!
 litarith_pair_cap_nest_two.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (RLI434L_nest_two__nat_eq_3, RLI434L_nest_two__nat_eq_4)
 litarith_pair_cap_nest_two.log.out	-	(for RLI434L.nest_two)
 litarith_pair_cap_nest_two.log.out	+	Done!
-litarith_pair_cap_nest_part_stop.log.out	+	line 27818: RLI434L.nest_two: the transport pass stops: it needs more than 51236 steps
+litarith_pair_cap_nest_part_stop.log.out	+	line 27818: RLI434L.nest_two: the transport pass stops: it needs more than 51326 steps
 litarith_pair_cap_nest_part_stop.log.out	-	argument(s) transported
 litarith_pair_cap_nest_part_stop.log.out	+	Done!
-litarith_pair_cap_nest_l0_at_stop.log.out	+	line 27818: RLI434L.nest_two: the transport pass stops: it needs more than 51236 steps
+litarith_pair_cap_nest_l0_at_stop.log.out	+	line 27818: RLI434L.nest_two: the transport pass stops: it needs more than 51326 steps
 litarith_pair_cap_nest_l0_at_stop.log.out	-	argument(s) transported
 litarith_pair_cap_nest_l0_at_stop.log.out	+	Done!
-litarith_pair_cap_nest_l0_hi.log.out	+	line 27818: RLI434L.nest_two: the transport pass stops: it needs more than 51237 steps
+litarith_pair_cap_nest_l0_hi.log.out	+	line 27818: RLI434L.nest_two: the transport pass stops: it needs more than 51327 steps
 litarith_pair_cap_nest_l0_hi.log.out	-	argument(s) transported
 litarith_pair_cap_nest_l0_hi.log.out	+	Done!
-litarith_pair_cap_nest_capped_600k_stop.log.out	+	line 26219: RLI434L.nest_capped: the transport pass stops: it needs more than 616615 steps
+litarith_pair_cap_nest_capped_600k_stop.log.out	+	line 26219: RLI434L.nest_capped: the transport pass stops: it needs more than 616696 steps
 litarith_pair_cap_nest_capped_600k_stop.log.out	-	argument(s) transported
 litarith_pair_cap_nest_capped.log.out	+	line 26219: RLI434L.nest_capped: 1 argument(s) transported (
 litarith_pair_cap_nest_capped.log.out	-	the transport pass stops

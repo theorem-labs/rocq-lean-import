@@ -17,8 +17,8 @@ From LeanImport Require Import Lean.
     each place where the two types differ in shape: 9,175 steps fewer in the own part, 14,567 more in the arguments.
     The held decisions of literal arithmetic, whose setup reads Lean's Decidable and False, had added 7 steps to the
     own part (25,776, a total of 330,364 and N = 33,037 before them), and 8 to many127_1's.
-  - RLI434Fin.many127_1: its own part needs 756 steps, and its largest argument 13,339 (13,324 before open places,
-    their guard). At N = 13,340 and 13,339 the pass completes; at 13,338 it stops at that argument, and the kernel
+  - RLI434Fin.many127_1: its own part needs 756 steps, and its largest argument 13,419 (13,324 before open places,
+    their guard). At N = 13,420 and 13,419 the pass completes; at 13,418 it stops at that argument, and the kernel
     times out as above.
    - The total for all the parts of an entry is 10 N, or the largest integer when 10 N is larger (max_int, 2 ^ 62 - 1
      on 64 bits): at N = max_int / 10 - 1, max_int / 10 and max_int / 10 + 1 (461168601842738789, ...790, ...791),
@@ -26,7 +26,10 @@ From LeanImport Require Import Lean.
    - N = 1, the smallest budget, is accepted, and the pass stops at its second step.
    Each row but the last of each entry runs under Succeed, which undoes the import, so that the next row imports
    the same entry again. An importer without the option fails at the Set below.
-   tests/nat_transport_parts.expect checks the logs. *)
+   tests/nat_transport_parts.expect checks the logs.
+   With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
+   reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
+   order: arg_13339 13,419 from 13,339. *)
 Set Warnings "+unknown-option".
 Set Lean Transport Step Budget 1000000.
 Set Lean Error Mode "Skip".
@@ -41,10 +44,10 @@ Set Lean Transport Step Budget 34291.
 Redirect "nat_transport_parts_entry_34291.log" Lean Import "../dumps/lean434/fin_parts.ndjson" 11238 11239.
 Fail Check Char_utf8Size_eq_one_iff.
 
-Set Lean Transport Step Budget 13340.
-Redirect "nat_transport_parts_arg_13340.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
-Set Lean Transport Step Budget 13339.
-Redirect "nat_transport_parts_arg_13339.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
+Set Lean Transport Step Budget 13420.
+Redirect "nat_transport_parts_arg_13420.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
+Set Lean Transport Step Budget 13419.
+Redirect "nat_transport_parts_arg_13419.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
 Set Lean Transport Step Budget 461168601842738789.
 Redirect "nat_transport_parts_max_m1.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
 Set Lean Transport Step Budget 461168601842738790.
@@ -55,6 +58,6 @@ Set Lean Transport Step Budget 4611686018427387903.
 Redirect "nat_transport_parts_max_int.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
 Set Lean Transport Step Budget 1.
 Redirect "nat_transport_parts_one.log" Succeed Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
-Set Lean Transport Step Budget 13338.
-Redirect "nat_transport_parts_arg_13338.log" Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
+Set Lean Transport Step Budget 13418.
+Redirect "nat_transport_parts_arg_13418.log" Lean Import "../dumps/lean434/fin_parts.ndjson" 11239.
 Fail Check RLI434Fin_many127_1.

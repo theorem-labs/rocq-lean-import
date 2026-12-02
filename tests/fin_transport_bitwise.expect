@@ -147,7 +147,7 @@ fin_transport_bitwise_bud_and_part.log.out	+	Done!
 fin_transport_bitwise_bud_and_over.log.out	+	line 17928: RLI434B.bud_and: 1 argument(s) transported (RLI434B_bud_and__nat_eq_1)
 fin_transport_bitwise_bud_and_over.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_and_over.log.out	+	Done!
-fin_transport_bitwise_bud_and_stop.log.out	+	line 17928: RLI434B.bud_and: the transport pass stops: it needs more than 31468 steps
+fin_transport_bitwise_bud_and_stop.log.out	+	line 17928: RLI434B.bud_and: the transport pass stops: it needs more than 31583 steps
 fin_transport_bitwise_bud_and_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_and_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_and_stop.log.out	+	Done!
@@ -160,7 +160,7 @@ fin_transport_bitwise_bud_w_part.log.out	+	Done!
 fin_transport_bitwise_bud_w_over.log.out	+	line 17966: RLI434B.bud_w: 1 argument(s) transported (RLI434B_bud_w__nat_eq_1)
 fin_transport_bitwise_bud_w_over.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_w_over.log.out	+	Done!
-fin_transport_bitwise_bud_w_stop.log.out	+	line 17966: RLI434B.bud_w: the transport pass stops: it needs more than 103076 steps
+fin_transport_bitwise_bud_w_stop.log.out	+	line 17966: RLI434B.bud_w: the transport pass stops: it needs more than 103124 steps
 fin_transport_bitwise_bud_w_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_w_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_w_stop.log.out	+	Done!
@@ -173,7 +173,7 @@ fin_transport_bitwise_bud_fb_part.log.out	+	Done!
 fin_transport_bitwise_bud_fb_over.log.out	+	line 18158: RLI434B.bud_fb: 1 argument(s) transported (RLI434B_bud_fb__nat_eq_1)
 fin_transport_bitwise_bud_fb_over.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_fb_over.log.out	+	Done!
-fin_transport_bitwise_bud_fb_stop.log.out	+	line 18158: RLI434B.bud_fb: the transport pass stops: it needs more than 22250 steps
+fin_transport_bitwise_bud_fb_stop.log.out	+	line 18158: RLI434B.bud_fb: the transport pass stops: it needs more than 22305 steps
 fin_transport_bitwise_bud_fb_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_fb_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_fb_stop.log.out	+	Done!
