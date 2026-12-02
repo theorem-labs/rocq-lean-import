@@ -504,12 +504,14 @@ Lean classifies inductives in the following way:
       no real world examples? eg [Inductive foo : nat -> Prop := bar : forall x, foo x.]
       2019 "type theory of lean" implies that there should be special reduction
       but testing says otherwise
-    * some arguments don't appear in the output type, but are Prop or recursive
+    * some arguments don't appear in the output type, but are Prop
       -> not squashed, basic reduction
       typically [Acc], [and]
-    * some non-Prop non-recursive arguments (for some instantiation) don't appear in the output type
+    * some non-Prop arguments (for some instantiation) don't appear in the output type
       -> squashed
       typically [exists]
+    (Lean exempts no argument whose type mentions the type itself: [Acc]'s is in Prop, and [K T] for a
+    [K : Prop -> Type] is not, so a type with such a field is squashed.)
 
 Additionally, the recursor is always dependent (since Lean 4)
 (this implem detail isn't in the TTofLean paper)
@@ -2446,7 +2448,6 @@ let squashify { name = n; params; ty; ctors; univs } =
           Int.Set.empty outargs
       in
       let sigma = Evd.from_env envT in
-      let npars = List.length params in
       let nargs = List.length args in
       let lean_squashes, _, _ =
         Context.Rel.fold_outside
@@ -2455,14 +2456,13 @@ let squashify { name = n; params; ty; ctors; univs } =
               if squashed then true
               else if Int.Set.mem (nargs - i) forced then false
               else
+                (* Lean's [elim_only_at_universe_zero] (src/kernel/inductive.cpp) squashes the type for any field
+                   after the parameters whose type is not in Prop and is no argument of the result type. It exempts
+                   no field whose type mentions the type: [K T] with [K : Prop -> Type] is such a field. *)
                 let t = RelDecl.get_type d in
-                if not (Vars.noccurn (npars + i + 1) t) then
-                  (* recursive argument *)
-                  false
-                else
-                  not
-                    (EConstr.ESorts.is_sprop sigma
-                       (Retyping.get_sort_of envT sigma (EConstr.of_constr t)))
+                not
+                  (EConstr.ESorts.is_sprop sigma
+                     (Retyping.get_sort_of envT sigma (EConstr.of_constr t)))
             in
 
             (squashed, i + 1, Environ.push_rel d envT))

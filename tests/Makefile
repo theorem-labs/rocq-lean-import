@@ -28,7 +28,7 @@ EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_
   parse_unclear_id parse_untagged parse_untagged_prefix parse_wrong_payload parse_wrong_payload_prefix path_choice \
   path_deferred_legacy path_deferred_reload path_deferred_string predeclared relcast relcast_absent relcast_depth \
   relcast_lemma relcast_refused rocqchk_literal_below \
-  rocqchk_literal_text string_literal_mk uint32_legacy_only \
+  rocqchk_literal_text squashify squashify_match string_literal_mk uint32_legacy_only \
   transport_check transport_walk transport_work uint32_transport_ofnatlt uint32_transport_shiftleft univ_undeclared \
   utf8size_transport_one utf8size_transport_two \
   core ndjson_quot ids_injective ids_vectors ids_vectors_bound ids_red ids_red_value ids_red_type ids_red_form \

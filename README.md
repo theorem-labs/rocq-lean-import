@@ -496,6 +496,19 @@ We may note that Lean is sometimes stricter than Coq. Specifically, if
 an inductive has a `Prop` and a non-`Prop` instantiation, it may
 happen that Coq only squashes the `Prop` instantiation.
 
+The importer squashes a type exactly where Lean v4.34.0's kernel does
+(`elim_only_at_universe_zero` in `src/kernel/inductive.cpp`): a type in
+`Prop` eliminates only into `Prop` when it is mutual, has two or more
+constructors, or has one constructor with a field after the parameters
+whose type is not in `Prop` and that is not an argument of the
+constructor's result type. Lean exempts no field whose type mentions the
+type itself. A field of type `K T`, for a `K : Prop -> Type`, squashes
+`T`, so Rocq refuses a `match` of `T` into `K T`; the field of `Acc`
+(`forall y, r y x -> Acc r y`) is in `Prop`, so `Acc` keeps its schemes
+into any sort. The importer turns off Rocq's elimination check
+(`check_eliminations = false`) only for a type that Lean does not squash
+and that Rocq would.
+
 ## Primitive quotients
 
 Lean's quotient primitives are

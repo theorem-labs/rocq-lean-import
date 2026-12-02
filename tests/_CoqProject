@@ -127,6 +127,8 @@ path_deferred_saved.v
 path_deferred_reload.v
 predeclared.v
 negative_controls.v
+squashify.v
+squashify_match.v
 string_literal_mk.v
 univ_undeclared.v
 ids_vectors.v

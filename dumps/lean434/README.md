@@ -119,6 +119,8 @@ select the legacy path.
 | `src/RLI434Bits.lean` | Lean source for `bits.ndjson`. | `d671f40291cd92304b982502250603d34946fae9577eda6a28785141fa17fbd4` |
 | `src/RLI434BitsPl.lean` | Lean source for `bits_planted.ndjson`. | `71be79f25a61c281310539a5d175828d84499b4deda150edd7a0341182a487eb` |
 | `src/RLI434Open.lean` | Lean source for `litarith_open.ndjson` (and through it `litarith_open_planted.ndjson`). | `a7b52b505da1ba1010b03b5a8ec470ee5d4e2d0f47c9f2340c91a3c7b9511e83` |
+| `squash.ndjson` | `lean4export RLI434Squash -- RLI434Sq.T RLI434Sq.Binder RLI434Sq.BinderProp RLI434Sq.Forced RLI434Sq.BoxProp RLI434Sq.TwoProp RLI434Sq.useEq RLI434Sq.accSize RLI434Sq.andSize RLI434Sq.trueSize RLI434Sq.falseSize Acc Eq And True False` (611 lines). Types that Lean's kernel squashes and does not (`tests/squashify.v`, `tests/squashify_match.v`), Lean's own `Acc`, `Eq`, `And`, `True` and `False`, and a proof of each that eliminates into `Type`. | `4151a8b7fe1df36c0d9094ea753b1e2ceb7ef260d88cc58d22e1ee9d34a1ec66` |
+| `src/RLI434Squash.lean` | Lean source for `squash.ndjson`. | `8c803d89391e4e9755b24cca38c8e8adc1c621c0afcb84efb51439828dd22a8a` |
 
 ## Derived fixtures
 
