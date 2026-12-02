@@ -1,12 +1,12 @@
 # Log file, polarity, literal substring (tab-separated).
 litarith_data_taken4_lib.log.out	+	Done!
 litarith_data_taken4_lib.log.out	-	Error at line
-# At the cap 28199 every pair is declined: no line.
+# At 27521 every pair is declined.
 litarith_data_taken4_lo.log.out	+	line 2063: RLI434D.two_args
 litarith_data_taken4_lo.log.out	-	RLI434D.two_args: 
 litarith_data_taken4_lo.log.out	-	(for RLI434D.two_args)
 litarith_data_taken4_lo.log.out	+	Done!
-# At 28200 and 28201 the third pair's decision lemma is refused, the other pairs declined.
+# At 27522 and 27523 the third pair's decision lemma is refused, the other pairs declined.
 litarith_data_taken4_at.log.out	+	line 2063: RLI434D.two_args: the generated lemma RLI434D_two_args__nat_eq_4 is refused: its Rocq id is already declared in this module
 litarith_data_taken4_at.log.out	-	argument(s) transported
 litarith_data_taken4_at.log.out	-	(for RLI434D.two_args)

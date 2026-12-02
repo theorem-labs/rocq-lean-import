@@ -9,6 +9,8 @@ exception Out_of_total
 
 exception Out_of_pair
 
+exception Replay_limit
+
 let max_depth = 10_000
 
 let check_depth depth = if depth > max_depth then raise Out_of_budget
@@ -178,19 +180,23 @@ type t = {
   mutable steps : int;
   mutable total : int;
   mutable pair : int;
+  mutable replay_left : int;
   sizes : int option memo;
   free : int memo;
   normal : Constr.t memo;
 }
 
 let create genv ~steps ~total =
-  { genv; steps; total; pair = max_int; sizes = memo (); free = memo (); normal = memo () }
+  { genv; steps; total; pair = max_int; replay_left = -1; sizes = memo (); free = memo (); normal = memo () }
 
-(* The part, the total and the pair's counter are at most [max_int] and nonnegative before (outside a pair the
-   counter is [max_int] less the charges since the last pair, which the total bounds), so no subtraction can
-   overflow. They are tested in that order: a charge that takes the part (or the total) and the pair below zero
-   stops the pass, never the pair alone. *)
+(* A debit above the optional replay allowance performs no work and leaves all counters unchanged.
+   Otherwise the part, total and pair counters are debited and tested in that order: a debit that takes
+   the part (or the total) and the pair below zero stops the pass, never the pair alone. *)
 let tick ch n =
+  if ch.replay_left >= 0 then begin
+    if n > ch.replay_left then raise Replay_limit;
+    ch.replay_left <- ch.replay_left - n
+  end;
   ch.steps <- ch.steps - n;
   ch.total <- ch.total - n;
   ch.pair <- ch.pair - n;
@@ -199,6 +205,29 @@ let tick ch n =
   if ch.pair < 0 then raise Out_of_pair
 
 let pay ch = function None -> raise Out_of_budget | Some n -> tick ch n
+
+let remaining ch = min ch.steps (min ch.total ch.pair)
+
+(* Optional replay leaves at least half of each ledger for the ordinary path. The failed debit performs no
+   work; all earlier work is still charged. In particular this never resets or extends the enclosing pair. *)
+let with_replay ch f =
+  let left = remaining ch in
+  if ch.replay_left >= 0 || left < 2 then None
+  else begin
+    ch.replay_left <- left / 2;
+    match f () with
+    | r ->
+      ch.replay_left <- -1;
+      r
+    | exception (Replay_limit | Out_of_budget) ->
+      (* A replay can also hit a depth or size bound; the ordinary proof need not hit it. *)
+      ch.replay_left <- -1;
+      None
+    | exception e ->
+      let e = Exninfo.capture e in
+      ch.replay_left <- -1;
+      Exninfo.iraise e
+  end
 
 (* The one handler of the pair's cap: it starts a pair of [cap] steps, which [f] runs in (a nested evaluation
    inside [f] counts with it), and ends it, on [f]'s result or on any exception, with the counter back at

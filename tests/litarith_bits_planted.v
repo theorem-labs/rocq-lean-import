@@ -5,8 +5,8 @@ From LeanImport Require Import Lean.
    from dumps/lean434/src/RLI434BitsPl.lean (see dumps/lean434/README.md).
    - Planted library operations: Nat.shiftLeft (31156), Nat.lor (31162), Nat.beq (31166) and Nat.ble (31170) hold
      wrong values (cfirst, cfirst, cfalse, ctrue). planted_shl (31190) has its generated lemma refused by the kernel
-     and is skipped; planted_or (31207) gets no lemma and is skipped; planted_beq (31222) and planted_ble (31231)
-     are unheld and hold the true results (false and true), so both import with no cast.
+     and is skipped; planted_or (31207) gets no lemma and is skipped. The kernel refuses the generated
+     comparisons for planted_beq (31222) and planted_ble (31231), but both original entries import without a cast.
    - Fin value path: fv_ok (31253), two BitVec 32 of the same value 65537, casts (RLI434BP_fv_ok__nat_eq_3); fv_diff
      (31272), two BitVec 32 of different values (65537 against 65538, fv_diff_d replaced by fv_diff_w), gets no lemma
      and is skipped by the kernel's type error (10.5 s in the plain build, so this file runs at an Entry Timeout of

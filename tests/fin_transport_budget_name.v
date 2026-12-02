@@ -7,16 +7,14 @@ From LeanImport Require Import Lean.
    slots by a hash that read the module path of each constant, which is the library of the importing file
    (Test.fin_transport_bitwise there, Test.fin_transport_budget_name here), and the universe levels the
    importer creates; with it, a run at the part could stop in one of the two files and cast in the other.
-   bud_and's part is 31,218 steps (31,195 before open places: the part also pays for the test of the entry's type
-   and of whether each side is closed at each place where the two types differ in shape, README, "Lean Transport
-   Step Budget"). tests/fin_transport_budget_name.expect checks the logs. *)
+   bud_and's part is 31,469 steps. tests/fin_transport_budget_name.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "fin_transport_budget_name_base.log" Lean Import "../dumps/lean434/bitwise.ndjson" 1 17917.
 Redirect "fin_transport_budget_name_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17917 17928.
-Set Lean Transport Step Budget 31217.
+Set Lean Transport Step Budget 31468.
 Redirect "fin_transport_budget_name_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
-Set Lean Transport Step Budget 31218.
+Set Lean Transport Step Budget 31469.
 Redirect "fin_transport_budget_name_part.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.
 Unset Lean Transport Step Budget.

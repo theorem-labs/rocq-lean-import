@@ -694,7 +694,7 @@ What it changes:
   the proof goes through the unary literal `l` of the value:
   `sprop_transport (fun n => x = n) l y (eq_refl l) (eq_refl x)`, so
   that the kernel converts each of the two values with `l` on its own.
-  A later argument with the same two terms reuses the lemma, within the
+  A later argument with the same equality statement reuses the lemma within the
   Rocq file that runs the imports: the cache is not kept in a compiled
   file, so a file that Requires one with an earlier import generates
   the lemmas it needs again, under new names. The values the importer
@@ -855,19 +855,46 @@ What it changes:
   with none. When `p` reduces to Lean's
   `Int.NonNeg w`, `h` comes from a nested evaluation of `w`
   (`Int.ofNat k`: `p` holds; `Int.negSucc m`: it does not); when `p`
-  reduces to `=`, `p` is proved as for a `decide`. The nested proof of
-  `w`'s value, and a proof of `=` at a data type other than `Nat`, is
-  placed as a lemma `<entry>__nat_eq_<k>` of its own (at `Nat` the
-  certificate's lemma is one already), reused for the same two terms
-  later in the file, so that a proof nested in another is not copied
-  into each place of it. A held decision is the one `match` with
-  parameters that a chain may wait through, and only so, and only in an entry whose declared type is a
-  proposition (a proof argument of data is not cast): one whose
-  proof is not such a lemma (none generated, or a `p` that reduces to
-  neither `Int.NonNeg` nor `=`), or that no rule proves, gives the pair
-  no lemma, as the `match` does without it. A `match` whose `p` itself
-  holds an operation the pass would hold (`if ((70000 * 2 : Nat) : Int)
-  ≤ b`) is no held decision: the pair gets no lemma, as without it. When the two
+  reduces to `=`, the pass tries a proof and then a refutation. For
+  closed equations at `Nat` or a closed parameterless inductive type, it
+  can prove or refute the equation from the two evaluated sides. A
+  refutation separates different constructors, or different Nat
+  arguments when each constructor takes a single Nat argument. The pass
+  saves the equality of a side and its value as a lemma, so the proof
+  need not be copied into every use.
+  A match with parameters may wait if its scrutinee leads to a held
+  decision or a held `decide` within 15 links. The pass charges each
+  match, fixpoint or projection link it reads. The pair gets no lemma if
+  the decision cannot be certified. A match whose proposition itself
+  contains a held operation is not a held decision. These additional
+  rules apply only in entries whose declared type is a proposition.
+  A side of such an equation is valued once per pair: the same term at
+  the same carrier and universe level gets that value and lemma at the
+  cost of a lookup (a step per side looked at, plus the comparisons).
+  The lemma `side = value`
+  is proved from the evaluation's own rounds, and the kernel converts the
+  side as written with the first round's normal form, except where that
+  conversion is long: when the first round's head path of the side (at
+  most 64 states) passes through a `match` on Lean's `Decidable` and
+  has 16 states or more, or includes a recorded `%` step anywhere on
+  the path, the pass
+  proves each adjacent step as a lemma of its own (by `eq_refl` of the
+  later state, which the kernel checks by one head step), joins them by
+  casts along each step. A recorded `%` step reduces both operands
+  (each operand's path has at most 1024 states) and carries their proofs
+  one operand at a time, first in `fun z => z % b`, then in
+  `fun z => a % z`. It spends on replay at most half of the steps left to the
+  part, the entry and the pair, and it first bounds from below the sizes
+  that the joins must pay even if the file already holds adjacent
+  lemmas. If the allowance is below that bound, the replay exceeds the
+  allowance, or the kernel refuses a step, it uses the ordinary lemma;
+  steps already spent stay charged. A lemma `side = normal form` that the file already holds is
+  used as it is when its carrier and universe level match, at the cost
+  of its lookup. An operation or comparison can evaluate an operand
+  inside a single head step without recording the operand's path. If
+  that operand did more than unfold to a literal, the side gets no lemma.
+  The decision then gets no value, as without the pass.
+  When the two
   normal forms are the same value, the lemma `<entry>__nat_eq_<k> : a =
   d` at their type is proved through `sprop_transport_any` and the
   argument cast along it (omega's `tidyConstraint` on `Int` literals near
@@ -878,15 +905,15 @@ What it changes:
   stuck on one of those), when one still waits on a held operation,
   directly or through other matches, fixpoints or projections that wait on
   it, after the last of 16 rounds of
-  replacement, at such a chain under a `match` whose type has parameters
-  (an `Option`, or an `if` or a `decide` that is no held decision),
+  replacement, or at a match with parameters when the chain does not
+  lead to a held decision or a held `decide`,
   when an operation has an operand of no value
   that does not wait or a value of more than 1024 bits, at a closed
   `Nat.mod` with a value that the evaluation did not hold where it
   evaluates (in a parameter, a type or a proof of a normal form), however
   small, alone or as an operand of another held function there (no lemma
-  proves its value there, and the pass holds no operation over it), at `Nat.beq` and `Nat.ble` on anything
-  but two literals below 65536 (which it computes), when the two values
+  proves its value there, and the pass holds no operation over it), at a
+  comparison whose value cannot be certified, when the two values
   differ (the other places of the argument are still cast), and when the
   pair would need more steps than `Lean Transport Pair Cap` allows (36 000 000
   by default), every nested evaluation and the
@@ -1008,7 +1035,12 @@ a result replaced by another term of the same slot is computed again at
 its full charge. The memos' hash and the tables' read no module path and
 no universe level (a constant counts by the label of its name, a sort
 by its kind), so the same export costs the same steps in whatever file
-imports it (`tests/fin_transport_budget_name.v`). The pass also caps its
+imports it (`tests/fin_transport_budget_name.v`). Whether a term is a
+literal is kept in such a memo, at the root of the term asked about; as
+every unary literal of 10 or more has the same slot, at a miss the pass
+first compares the at most 16 literals of 16 levels or more it met last
+(a step each), as the walk below does with its own, and keeps such a
+literal first at the cost of its walk. The pass also caps its
 depth at 10 000, counted from the entry's value or type down through
 the terms its scans and walks visit
 and the `Nat` terms the finder computes, together, a result found in a
@@ -1065,9 +1097,14 @@ constant, and a Fin place only by the head reduction of the Fin case
 operations are the six above; for a `Fin` value also `Nat.mod` and the
 seven of the Fin case, and, where the Fin case reads no value, what
 literal arithmetic holds; `Nat.sub` and `Nat.div` are covered only in the
-values literal arithmetic evaluates, not at a `Nat` place; `Nat.ble` and
-`Nat.beq` only on two literals below 65536; a `%` of 65536 or more not
-at all.
+values literal arithmetic evaluates, not at a `Nat` place. In a proposition,
+the pass certifies held `Nat.beq` and `Nat.ble` comparisons through binary `N`.
+It still computes comparisons of two literals below 65536 directly.
+For a waiting fixpoint with one final proof that depends on a closed Nat
+fuel argument, the pass transports the proof and certifies the whole
+application. It declines this rule when another argument type or the
+result type depends on the fuel.
+A held remainder is certified only where the evaluator encounters it.
 Values are computed up to 1024 bits. `USize.size` (`2 ^
 System.Platform.numBits`) has no closed value.
 

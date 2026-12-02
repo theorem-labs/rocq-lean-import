@@ -1,0 +1,124 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_beq_check.log.out	+	Done!
+litarith_beq_check.log.out	-	Check Charges:
+litarith_beq_check.log.out	-	Skipping
+litarith_beq_planted.log.out	+	line 19774: RLI434B.planted_beq: the generated lemma RLI434B_planted_beq__nat_eq_1 :
+litarith_beq_planted.log.out	+	is refused by the kernel
+litarith_beq_planted.log.out	-	(for RLI434B.planted_beq)
+litarith_beq_pa_beq_toN.log.out	+	Closed under the global context
+litarith_beq_pa_ble_toN.log.out	+	Closed under the global context
+litarith_beq_pa_bool_of_toN.log.out	+	eq relies on definitional UIP.
+litarith_beq_check.log.out	+	line 18288: RLI434B.beq_l_65536_f: 1 argument(s) transported (RLI434B_beq_l_65536_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18299: RLI434B.beq_l_65537_f: 1 argument(s) transported (RLI434B_beq_l_65537_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18313: RLI434B.ble_l_65536_f: 1 argument(s) transported (RLI434B_ble_l_65536_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18320: RLI434B.ble_l_65537_f: 1 argument(s) transported (RLI434B_ble_l_65537_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18333: RLI434B.beq_r_65536_f: 1 argument(s) transported (RLI434B_beq_r_65536_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18339: RLI434B.beq_r_65537_f: 1 argument(s) transported (RLI434B_beq_r_65537_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18353: RLI434B.ble_r_65536_t: 1 argument(s) transported (RLI434B_ble_r_65536_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18359: RLI434B.ble_r_65537_t: 1 argument(s) transported (RLI434B_ble_r_65537_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18371: RLI434B.beq_b_65536_t: 1 argument(s) transported (RLI434B_beq_b_65536_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18377: RLI434B.beq_b_65537_t: 1 argument(s) transported (RLI434B_beq_b_65537_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18389: RLI434B.ble_b_65536_t: 1 argument(s) transported (RLI434B_ble_b_65536_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18395: RLI434B.ble_b_65537_t: 1 argument(s) transported (RLI434B_ble_b_65537_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18405: RLI434B.ble_l_65535_t: 1 argument(s) transported (RLI434B_ble_l_65535_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18411: RLI434B.ble_l_65536_t: 1 argument(s) transported (RLI434B_ble_l_65536_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18417: RLI434B.ble_l_65537_t: 1 argument(s) transported (RLI434B_ble_l_65537_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18424: RLI434B.ble_r_65535_f: 1 argument(s) transported (RLI434B_ble_r_65535_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18430: RLI434B.ble_r_65536_f: 1 argument(s) transported (RLI434B_ble_r_65536_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18436: RLI434B.ble_r_65537_f: 1 argument(s) transported (RLI434B_ble_r_65537_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18445: RLI434B.beq_h_left_t: 1 argument(s) transported (RLI434B_beq_h_left_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18451: RLI434B.beq_h_right_t: 1 argument(s) transported (RLI434B_beq_h_right_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18458: RLI434B.ble_h_left_f: 1 argument(s) transported (RLI434B_ble_h_left_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18464: RLI434B.ble_h_right_t: 1 argument(s) transported (RLI434B_ble_h_right_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18524: RLI434B.cond_beq_big: 1 argument(s) transported (RLI434B_cond_beq_big__nat_eq_1)
+litarith_beq_check.log.out	+	line 18536: RLI434B.cond_ble_big: 1 argument(s) transported (RLI434B_cond_ble_big__nat_eq_1)
+litarith_beq_check.log.out	+	line 18556: RLI434B.cmp_wait_op: 1 argument(s) transported (RLI434B_cmp_wait_op__nat_eq_1)
+litarith_beq_check.log.out	+	line 18611: RLI434B.cmp_rep: 1 argument(s) transported (RLI434B_cmp_rep__nat_eq_1)
+litarith_beq_check.log.out	+	line 18872: RLI434B.beq_huge_t: 1 argument(s) transported (RLI434B_beq_huge_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18881: RLI434B.ble_huge_f: 1 argument(s) transported (RLI434B_ble_huge_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 18940: RLI434B.gcd_65535: 1 argument(s) transported (RLI434B_gcd_65535__nat_eq_4)
+litarith_beq_check.log.out	+	line 18950: RLI434B.gcd_65536: 1 argument(s) transported (RLI434B_gcd_65536__nat_eq_26)
+litarith_beq_check.log.out	+	line 18973: RLI434B.beq_rhs_t: 1 argument(s) transported (RLI434B_beq_rhs_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 18986: RLI434B.cmp_mod_op: 1 argument(s) transported (RLI434B_cmp_mod_op__nat_eq_1)
+litarith_beq_check.log.out	+	line 18999: RLI434B.cmp_div_op: 1 argument(s) transported (RLI434B_cmp_div_op__nat_eq_1)
+litarith_beq_check.log.out	+	line 19029: RLI434B.prop_arg: 1 argument(s) transported (RLI434B_beq_l_65536_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 19062: RLI434B.dnat_l_65535_f: 1 argument(s) transported (RLI434B_dnat_l_65535_f__nat_eq_2)
+litarith_beq_check.log.out	+	line 19069: RLI434B.dnat_l_65536_f: 1 argument(s) transported (RLI434B_dnat_l_65536_f__nat_eq_6)
+litarith_beq_check.log.out	+	line 19076: RLI434B.dnat_l_65537_f: 1 argument(s) transported (RLI434B_dnat_l_65537_f__nat_eq_3)
+litarith_beq_check.log.out	+	line 19083: RLI434B.dnat_r_65535_f: 1 argument(s) transported (RLI434B_dnat_r_65535_f__nat_eq_1)
+litarith_beq_check.log.out	+	line 19089: RLI434B.dnat_r_65536_f: 1 argument(s) transported (RLI434B_dnat_r_65536_f__nat_eq_2)
+litarith_beq_check.log.out	+	line 19095: RLI434B.dnat_r_65537_f: 1 argument(s) transported (RLI434B_dnat_r_65537_f__nat_eq_2)
+litarith_beq_check.log.out	+	line 19106: RLI434B.dnat_b_65535_t: 1 argument(s) transported (RLI434B_dnat_b_65535_t__nat_eq_2)
+litarith_beq_check.log.out	+	line 19112: RLI434B.dnat_b_65536_t: 1 argument(s) transported (RLI434B_dnat_b_65536_t__nat_eq_3)
+litarith_beq_check.log.out	+	line 19118: RLI434B.dnat_b_65537_t: 1 argument(s) transported (RLI434B_dnat_b_65537_t__nat_eq_3)
+litarith_beq_check.log.out	+	line 19124: RLI434B.dnat_near_lo_f: 1 argument(s) transported (RLI434B_dnat_near_lo_f__nat_eq_3)
+litarith_beq_check.log.out	+	line 19130: RLI434B.dnat_near_hi_f: 1 argument(s) transported (RLI434B_dnat_near_hi_f__nat_eq_2)
+litarith_beq_check.log.out	+	line 19159: RLI434B.dgcd_zero_t: 1 argument(s) transported (RLI434B_dgcd_zero_t__nat_eq_1)
+litarith_beq_check.log.out	+	line 19178: RLI434B.dbool_f: 1 argument(s) transported (RLI434B_dbool_f__nat_eq_3)
+litarith_beq_check.log.out	+	line 19184: RLI434B.dbool_t: 1 argument(s) transported (RLI434B_dbool_t__nat_eq_2)
+litarith_beq_check.log.out	+	line 19548: RLI434B.dint_f: 1 argument(s) transported (RLI434B_dint_f__nat_eq_4)
+litarith_beq_check.log.out	+	line 19554: RLI434B.dint_t: 1 argument(s) transported (RLI434B_dint_t__nat_eq_3)
+litarith_beq_check.log.out	+	line 19703: RLI434B.open_chain: 1 argument(s) transported (RLI434B_open_chain__nat_eq_3)
+litarith_beq_check.log.out	+	line 19716: RLI434B.open_chain_f: 1 argument(s) transported (RLI434B_open_chain_f__nat_eq_4)
+litarith_beq_check.log.out	+	line 19741: RLI434B.open_big_128: 1 argument(s) transported (RLI434B_open_big_128__nat_eq_3)
+litarith_beq_check.log.out	+	line 19766: RLI434B.open_big_256: 1 argument(s) transported (RLI434B_open_big_256__nat_eq_3)
+litarith_beq_check.log.out	+	line 19774: RLI434B.planted_beq: 1 argument(s) transported (RLI434B_planted_beq__nat_eq_1)
+litarith_beq_check.log.out	+	line 19785: RLI434B.beq_bits_1023: 1 argument(s) transported (RLI434B_beq_bits_1023__nat_eq_1)
+litarith_beq_check.log.out	+	line 19792: RLI434B.ble_bits_1023: 1 argument(s) transported (RLI434B_ble_bits_1023__nat_eq_1)
+litarith_beq_check.log.out	+	line 19803: RLI434B.beq_bits_1024: 1 argument(s) transported (RLI434B_beq_bits_1024__nat_eq_1)
+litarith_beq_check.log.out	+	line 19810: RLI434B.ble_bits_1024: 1 argument(s) transported (RLI434B_ble_bits_1024__nat_eq_1)
+litarith_beq_check.log.out	+	line 19917: RLI434B.chain_links_15: 1 argument(s) transported (RLI434B_chain_links_15__nat_eq_2)
+litarith_beq_check.log.out	+	line 19955: RLI434B.chain_links_t: 1 argument(s) transported (RLI434B_chain_links_t__nat_eq_1)
+litarith_beq_check.log.out	-	RLI434B.beq_l_65535_f: 
+litarith_beq_check.log.out	-	RLI434B.ble_l_65535_f: 
+litarith_beq_check.log.out	-	RLI434B.beq_r_65535_f: 
+litarith_beq_check.log.out	-	RLI434B.ble_r_65535_t: 
+litarith_beq_check.log.out	-	RLI434B.beq_b_65535_t: 
+litarith_beq_check.log.out	-	RLI434B.ble_b_65535_t: 
+litarith_beq_check.log.out	-	RLI434B.cmp_unval: 
+litarith_beq_check.log.out	-	RLI434B.cmp_1025: 
+litarith_beq_check.log.out	-	RLI434B.gcd_65534: 
+litarith_beq_check.log.out	-	RLI434B.data_arg: 
+litarith_beq_check.log.out	-	RLI434B.beq_bits_1025: 
+litarith_beq_check.log.out	-	RLI434B.ble_bits_1025: 
+litarith_beq_check.log.out	-	RLI434B.chain_links_16: 
+litarith_beq_check.log.out	-	RLI434B.chain_links_17: 
+litarith_beq_b65536_lo.log.out	+	line 18288: RLI434B.beq_l_65536_f: the transport pass stops: it needs more than 3662 steps
+litarith_beq_b65536_lo.log.out	-	Check Charges:
+litarith_beq_b65536_at.log.out	+	line 18288: RLI434B.beq_l_65536_f: 1 argument(s) transported (RLI434B_beq_l_65536_f__nat_eq_1)
+litarith_beq_b65536_at.log.out	-	Check Charges:
+litarith_beq_b65536_hi.log.out	+	line 18288: RLI434B.beq_l_65536_f: 1 argument(s) transported (RLI434B_beq_l_65536_f__nat_eq_1)
+litarith_beq_b65536_hi.log.out	-	Check Charges:
+litarith_beq_dnat_lo.log.out	+	line 19069: RLI434B.dnat_l_65536_f: the transport pass stops: it needs more than 103498 steps
+litarith_beq_dnat_lo.log.out	-	Check Charges:
+litarith_beq_dnat_at.log.out	+	line 19069: RLI434B.dnat_l_65536_f: 1 argument(s) transported (RLI434B_dnat_l_65536_f__nat_eq_6)
+litarith_beq_dnat_at.log.out	-	Check Charges:
+litarith_beq_dnat_hi.log.out	+	line 19069: RLI434B.dnat_l_65536_f: 1 argument(s) transported (RLI434B_dnat_l_65536_f__nat_eq_6)
+litarith_beq_dnat_hi.log.out	-	Check Charges:
+litarith_beq_dbool_lo.log.out	+	line 19178: RLI434B.dbool_f: the transport pass stops: it needs more than 34265 steps
+litarith_beq_dbool_lo.log.out	-	Skipping:
+litarith_beq_dbool_lo.log.out	-	Check Charges:
+litarith_beq_dbool_at.log.out	+	line 19178: RLI434B.dbool_f: 1 argument(s) transported (RLI434B_dbool_f__nat_eq_3)
+litarith_beq_dbool_at.log.out	-	Skipping:
+litarith_beq_dbool_at.log.out	-	Check Charges:
+litarith_beq_dbool_hi.log.out	+	line 19178: RLI434B.dbool_f: 1 argument(s) transported (RLI434B_dbool_f__nat_eq_3)
+litarith_beq_dbool_hi.log.out	-	Skipping:
+litarith_beq_dbool_hi.log.out	-	Check Charges:
+litarith_beq_dint_lo.log.out	+	line 19548: RLI434B.dint_f: the transport pass stops: it needs more than 81484 steps
+litarith_beq_dint_lo.log.out	-	Check Charges:
+litarith_beq_dint_at.log.out	+	line 19548: RLI434B.dint_f: 1 argument(s) transported (RLI434B_dint_f__nat_eq_4)
+litarith_beq_dint_at.log.out	-	Check Charges:
+litarith_beq_dint_hi.log.out	+	line 19548: RLI434B.dint_f: 1 argument(s) transported (RLI434B_dint_f__nat_eq_4)
+litarith_beq_dint_hi.log.out	-	Check Charges:
+litarith_beq_open_lo.log.out	+	line 19703: RLI434B.open_chain: the transport pass stops: it needs more than 23517 steps
+litarith_beq_open_lo.log.out	-	Check Charges:
+litarith_beq_open_at.log.out	+	line 19703: RLI434B.open_chain: 1 argument(s) transported (RLI434B_open_chain__nat_eq_3)
+litarith_beq_open_at.log.out	-	Check Charges:
+litarith_beq_open_hi.log.out	+	line 19703: RLI434B.open_chain: 1 argument(s) transported (RLI434B_open_chain__nat_eq_3)
+litarith_beq_open_hi.log.out	-	Check Charges:
+litarith_beq_chain_lo.log.out	+	line 19917: RLI434B.chain_links_15: the transport pass stops: it needs more than 15547 steps
+litarith_beq_chain_lo.log.out	-	Check Charges:
+litarith_beq_chain_at.log.out	+	line 19917: RLI434B.chain_links_15: 1 argument(s) transported (RLI434B_chain_links_15__nat_eq_2)
+litarith_beq_chain_at.log.out	-	Check Charges:
+litarith_beq_chain_hi.log.out	+	line 19917: RLI434B.chain_links_15: 1 argument(s) transported (RLI434B_chain_links_15__nat_eq_2)
+litarith_beq_chain_hi.log.out	-	Check Charges:

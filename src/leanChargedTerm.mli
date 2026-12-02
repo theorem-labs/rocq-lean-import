@@ -68,6 +68,7 @@ type t = {
   mutable steps : int;  (** the steps left to the current part *)
   mutable total : int;  (** the steps left to all the parts of the entry together *)
   mutable pair : int;  (** the steps left to the current pair of literal arithmetic, [max_int] outside one *)
+  mutable replay_left : int;  (** the optional replay's remaining allowance, [-1] outside it *)
   sizes : int option memo;  (** [size] *)
   free : int memo;  (** [free] *)
   normal : Constr.t memo;  (** [nf_beta] *)
@@ -77,13 +78,21 @@ val create : Environ.env -> steps:int -> total:int -> t
 (** With no pair running. *)
 
 val tick : t -> int -> unit
-(** [tick ch n] charges [n] (nonnegative) steps to the current part, to the total and to the pair's counter,
-    before the work they pay for, and tests them in that order: [Out_of_budget], [Out_of_total] or
-    [Out_of_pair] when one goes below zero. *)
+(** [tick ch n] charges [n] (nonnegative) steps before the work they pay for. A debit above an active
+    replay allowance stops that replay before changing any counter. Otherwise the part, total and pair
+    counters are debited and tested in that order: [Out_of_budget], [Out_of_total] or [Out_of_pair]
+    when one goes below zero. *)
 
 val pay : t -> int option -> unit
 (** Charge a size estimate: one larger than [max_int] raises [Out_of_budget] before the work; one equal to what
     is left is accepted. *)
+
+val remaining : t -> int
+(** The least of the part, total and pair counters, excluding the optional replay allowance. *)
+
+val with_replay : t -> (unit -> 'a option) -> 'a option
+(** Run an optional replay in at most half the steps remaining in the part, entry and pair.
+    A debit past that allowance performs no work. Charges already made are retained on fallback. *)
 
 val with_pair : t -> int -> (unit -> 'a) -> 'a option
 (** [with_pair ch cap f] starts a pair of literal arithmetic and runs [f ()] in it: its charges, nested
@@ -207,6 +216,10 @@ val type_of : t -> Environ.env -> int -> Constr.t -> Constr.types option
     substituted (a product exposed by [expose_prod] when the type is not one), of a lambda, of a let, of a cast
     and of a projection of a record (its record type exposed by [whd]). [None] for every other term, and when a
     type it needs is not exposed: no type is guessed and Rocq's unrestricted reduction is never called. *)
+
+val apply_type : t -> Environ.env -> int -> Constr.types -> Constr.t array -> Constr.types option
+(** Apply a declared telescope to arguments known to fit it. This reads the substituted type; it does not check
+    conversion of the arguments. *)
 
 val type_relevance : t -> Environ.env -> int -> Constr.types -> Sorts.relevance option
 (** The relevance of a type: that of its sort, read by [type_of] and [whd]; a product has that of its codomain.

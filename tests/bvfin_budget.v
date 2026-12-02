@@ -6,15 +6,13 @@ From LeanImport Require Import Lean.
    - BV-step: sh_w32_k6 (20689), one proof argument, its part P = 21675 steps: the stop line at P - 1, the cast at P,
      P + 1 and the default (Lean Transport Step Budget is the budget of each part).
    - BV-hole: shl_w32_k12 (20941), whose pair is sh_w32_k12's (20704, imported first at the default budget), so that
-     its part, P' = 19383 steps, is the walk, fin_hole's reading of the two Fin values (the divisor through
+     its part, P' = 19385 steps, is the walk, fin_hole's reading of the two Fin values (the divisor through
      BitVec.toNat), the cached lemma and the cast, with no lemma built: the stop line at P' - 1, the cast at P',
      P' + 1 and the default. A stop line does not say where in the part the pass stopped, so no row isolates
      fin_hole's charge from the cast's; both rows move when either does (mutants gbv-read-free and the f7 ones).
    - BV-total: tot12 (21727), twelve proof arguments, one Fin cast each (k = 1 to 12, twelve lemmas), the entry's
-     total T = 476,040 steps, its largest part 29,205: at N = 47604 (10 N >= T > 10 (N - 1)) the twelve cast, at N - 1 the
-     pass stops for the total, at N + 1 and the default the twelve cast (T was 476,007 and N 47601 before the held
-     decisions of literal arithmetic, whose setup reads Lean's Decidable and False at 10 more steps of the entry's
-     own part).
+     total T = 476,044 steps, its largest part 29,205: at N = 47605 the twelve cast, at N - 1 the pass stops
+     for the total, and at N + 1 and at the default the twelve cast.
    P, P' and N moved with open places (README, "Lean Transport Step Budget": at each place where the two types differ
    in shape the part also pays for the test of the entry's type and of whether each side is closed): P from 21,652,
    P' from 19,360 (23 steps more each), N from 47,602 (T from 476,018, its first argument's part 22 steps more), each
@@ -35,19 +33,19 @@ Unset Lean Transport Step Budget.
 Redirect "bvfin_budget_step.log" Lean Import "../dumps/lean434/bvfin.ndjson" 20689 20690.
 Redirect "bvfin_budget_hole_lib.log" Lean Import "../dumps/lean434/bvfin.ndjson" 20704 20705.
 Redirect "bvfin_budget_hole_deps.log" Lean Import "../dumps/lean434/bvfin.ndjson" 20724 20941.
-Set Lean Transport Step Budget 19382.
-Redirect "bvfin_budget_hole_stop.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
-Set Lean Transport Step Budget 19383.
-Redirect "bvfin_budget_hole_part.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
 Set Lean Transport Step Budget 19384.
+Redirect "bvfin_budget_hole_stop.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
+Set Lean Transport Step Budget 19385.
+Redirect "bvfin_budget_hole_part.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
+Set Lean Transport Step Budget 19386.
 Redirect "bvfin_budget_hole_over.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
 Unset Lean Transport Step Budget.
 Redirect "bvfin_budget_hole.log" Lean Import "../dumps/lean434/bvfin.ndjson" 20941 20942.
-Set Lean Transport Step Budget 47603.
-Redirect "bvfin_budget_total_stop.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
 Set Lean Transport Step Budget 47604.
-Redirect "bvfin_budget_total_part.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
+Redirect "bvfin_budget_total_stop.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
 Set Lean Transport Step Budget 47605.
+Redirect "bvfin_budget_total_part.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
+Set Lean Transport Step Budget 47606.
 Redirect "bvfin_budget_total_over.log" Succeed Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.
 Unset Lean Transport Step Budget.
 Redirect "bvfin_budget_total.log" Lean Import "../dumps/lean434/bvfin.ndjson" 21727 21728.

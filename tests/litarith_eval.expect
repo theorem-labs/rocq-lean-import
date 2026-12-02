@@ -2,7 +2,7 @@
 litarith_eval_lib.log.out	+	Done!
 litarith_eval_lib.log.out	-	the transport pass fails
 litarith_eval.log.out	+	line 23923: RLI434L.tidy_big
-litarith_eval.log.out	+	line 23923: RLI434L.tidy_big: 1 argument(s) transported (RLI434L_tidy_big__nat_eq_2)
+litarith_eval.log.out	+	line 23923: RLI434L.tidy_big: 1 argument(s) transported (RLI434L_tidy_big__nat_eq_6
 litarith_eval.log.out	-	Skipping: Error at line 23923
 litarith_eval.log.out	+	line 23933: RLI434L.c_match: 1 argument(s) transported (
 litarith_eval.log.out	-	(for RLI434L.c_match)

@@ -3,9 +3,8 @@ From LeanImport Require Import Lean.
 (* Literal arithmetic's held Nat.shiftLeft and Nat.lor, the value path of the Fin case and its rule for the bound of a
    chain through a record (README, "Transport of proof arguments across Nat literals"): dumps/lean434/bits.ndjson,
    the theorems and definitions of dumps/lean434/src/RLI434Bits.lean, imported under the head's limits. Each row
-   passes a proof of Q 65536 a where Q 65536 d is expected, Q an axiom. A row that casts has its transported line; a
-   row with no cast has no line and its entry is declared; a skipped row is stopped by the Entry Timeout in the
-   kernel's own check of the entry, which no lemma shortens.
+   passes a proof of Q 65536 a where Q 65536 d is expected, Q an axiom. A cast has a transported line. An
+   entry can also import without a cast or be skipped by the entry timer.
    - Held Nat.shiftLeft, as <<< and as the function: a cast from an operand or a value of 65536 on (shl_a65536 31166,
      shl_a65538, shl_p16 31204, shl_p17, shl_o65536 31238, shl_o65537, shl_v65535 31261, shl_fun_65536 31288,
      shl_cls_65536 31290), at 2 ^ 32 - 1, 2 ^ 32 and 2 ^ 32 + 1 and around them (shl_t32_*, 31302 to 31407), of a first
@@ -30,13 +29,12 @@ From LeanImport Require Import Lean.
      entry; data_def_k, data_def_s and data_def_o (32022 to 32026) are definitions with no proof argument.
    - No free variable (open_shl 31940, open_or 31957, open_cmp 31972, open_half 31987) and no operand without a
      value (cmp_unval 32061, shl_unval 32075, or_unval 32089, an axiom): no cast.
-   - No certificate for Nat.beq or Nat.ble on a large operand: cmp_held_left (31917), prop_cmp (32019), data_cmp
-     (32015), cond_beq_big (32143), cmp_rep (32195), planted_beq (32324), planted_ble (32332), or_in_beq (33174),
-     cmp_bits_op (33310) and cond_or_big (33332) import with no cast; shl_in_ble (31832) and cmp_pow (31925) are
-     skipped. shl_rep (32214) and or_rep (32227), the same held operation twice in a pair, and planted_shl (32308)
-     and planted_or (32316), through a wrapper of the function, cast. gcd_65534, gcd_65535 and gcd_65536 (32239 to
-     32259) and w_1024, w_1025 and w_4 (32383 to 32438, a held shift under a record whose parameters differ in
-     form) import with no cast, as before this rule.
+   - Held comparisons in propositions cast: cmp_held_left (31917), prop_cmp (32019), cond_beq_big (32143),
+     cmp_rep (32195), planted_beq (32324), planted_ble (32332), or_in_beq (33174), cmp_bits_op (33310), and
+     cond_or_big (33332). shl_in_ble (31832) and cmp_pow (31925) now import within the entry limit.
+     data_cmp (32015) imports without a cast. shl_rep (32214), or_rep (32227), planted_shl (32308) and
+     planted_or (32316) cast. gcd_65535 (32249) and gcd_65536 (32259) cast through dependent fuel;
+     gcd_65534 (32239) and w_1024, w_1025 and w_4 (32383 to 32438) import without a cast.
    - The Fin value path, a pair of two BitVec 32 whose values the Fin case does not read: a cast, its lemma the
      equality of the two values at Nat, at 65536 and 65537 on the argument's side, the expected side and both
      (fv_a_65536 32454, fv_d_65536 32466, fv_b_65536 32481, fv_a_65537 32497, fv_d_65537 32509, fv_b_65537 32523),
@@ -58,10 +56,8 @@ From LeanImport Require Import Lean.
      literal against a power (fb2_lit 33092: 4096 against 2 ^ 12). The bound of a Fin itself and a parameter of a
      record are no Fin place: fb_raw_form (32797) and fb_raw_deep (32823) are skipped, and fb_param (33433) imports
      with no cast, the kernel refusing its generated lemma as before this rule.
-   The limits: 14 rows are skipped in the 5 s section, and the log has the Entry Timeout's line. Every other row of
-   that section takes at most 0.8 s (Time, the importer this suite builds). The slow section runs at an Entry Timeout
-   of 60 s: its rows take 1.6 to 12.1 s (cmp_bits_op 12.1 s, fv_b_65535 8.5 s, bv_asm4_b 6.7 s; or_b_65536_65536
-   5.3 s and or_b_65535_65535 4.4 s, with no cast, which a limit of 5 s stops in one run and not in the next).
+   The limits: 12 rows are skipped in the 5 s section, and the log has the Entry Timeout's line.
+   The slow section runs at an Entry Timeout of 60 s.
    tests/litarith_bits.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".

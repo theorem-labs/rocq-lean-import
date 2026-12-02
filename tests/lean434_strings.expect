@@ -8,9 +8,9 @@ lean434_strings.log.out	+	Done!
 lean434_strings.log.out	-	Skipping: Error at line 343136 (for RLI434.astral)
 # RLI434.astral is declared (Locate names the constant).
 lean434_strings_locate.log.out	+	Constant Test.lean434_strings.RLI434_astral
-# The proof at line 174464 has two closed-pair casts, plus two casts from closed sub-terms at open places.
+# The proof at line 174464 has five casts with scoped replay and open places.
 lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5
-lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5: 4 argument(s) transported
+lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5: 5 argument(s) transported
 # Both instances stop at the default total, use the original value, and leave no cast or missing declaration.
 lean434_strings.log.out	+	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1
 lean434_strings.log.out	+	line 267993: ByteArray.extract_append_extract

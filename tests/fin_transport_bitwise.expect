@@ -10,13 +10,15 @@ fin_transport_bitwise_before.log.out	+	line 16160: RLI434B.and_224_again: 1 argu
 fin_transport_bitwise_before.log.out	+	line 16201: RLI434B.width_8: 1 argument(s) transported (RLI434B_width_8__nat_eq_1)
 fin_transport_bitwise_before.log.out	+	line 16216: RLI434B.width_8b: 1 argument(s) transported (RLI434B_width_8b__nat_eq_1)
 fin_transport_bitwise_before.log.out	+	line 16229: RLI434B.land_myinst: 1 argument(s) transported (RLI434B_land_myinst__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16271: RLI434B.sub_127: 1 argument(s) transported (RLI434B_sub_127__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16299: RLI434B.sub_trunc: 1 argument(s) transported (RLI434B_sub_trunc__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16311: RLI434B.div_127: 1 argument(s) transported (RLI434B_div_127__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16319: RLI434B.div_zero: 1 argument(s) transported (RLI434B_div_zero__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16511: RLI434B.shl_6: 1 argument(s) transported (RLI434B_shl_6__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16519: RLI434B.shl_15: 1 argument(s) transported (RLI434B_shl_15__nat_eq_1)
+fin_transport_bitwise_before2.log.out	+	line 16271: RLI434B.sub_127: 1 argument(s) transported (RLI434B_sub_127__nat_eq_1)
+fin_transport_bitwise_before2.log.out	+	line 16299: RLI434B.sub_trunc: 1 argument(s) transported (RLI434B_sub_trunc__nat_eq_1)
+fin_transport_bitwise_before2.log.out	+	line 16311: RLI434B.div_127: 1 argument(s) transported (RLI434B_div_127__nat_eq_1)
+fin_transport_bitwise_before2.log.out	+	line 16319: RLI434B.div_zero: 1 argument(s) transported (RLI434B_div_zero__nat_eq_1)
+fin_transport_bitwise_before2.log.out	+	line 16511: RLI434B.shl_6: 1 argument(s) transported (RLI434B_shl_6__nat_eq_1)
+fin_transport_bitwise_before2.log.out	+	line 16519: RLI434B.shl_15: 1 argument(s) transported (RLI434B_shl_15__nat_eq_1)
 fin_transport_bitwise_before.log.out	+	Done!
+fin_transport_bitwise_matchinst.log.out	+	Done!
+fin_transport_bitwise_before2.log.out	+	Done!
 fin_transport_bitwise.log.out	+	line 16538: RLI434B.shl_zero: 1 argument(s) transported (RLI434B_shl_zero__nat_eq_1)
 fin_transport_bitwise.log.out	+	line 16598: RLI434B.natrow_add: 1 argument(s) transported (RLI434B_natrow_add__nat_eq_1)
 fin_transport_bitwise.log.out	+	line 16611: RLI434B.natrow_succ: 1 argument(s) transported (RLI434B_natrow_succ__nat_eq_1)
@@ -27,9 +29,9 @@ fin_transport_bitwise.log.out	+	line 17438: RLI434B.w_1023: 1 argument(s) transp
 fin_transport_bitwise.log.out	+	line 17464: RLI434B.w_1024: 1 argument(s) transported (RLI434B_w_1023__nat_eq_1)
 fin_transport_bitwise.log.out	+	line 17540: RLI434B.w_mod_1023: 1 argument(s) transported (RLI434B_w_1023__nat_eq_1)
 fin_transport_bitwise.log.out	+	line 17552: RLI434B.w_mod_1024: 1 argument(s) transported (RLI434B_w_1023__nat_eq_1)
-fin_transport_bitwise_before.log.out	+	line 16255: RLI434B.land_matchinst
-fin_transport_bitwise_before.log.out	-	RLI434B.land_matchinst: 
-fin_transport_bitwise_before.log.out	-	(for RLI434B.land_matchinst)
+fin_transport_bitwise_matchinst.log.out	+	line 16255: RLI434B.land_matchinst
+fin_transport_bitwise_matchinst.log.out	-	RLI434B.land_matchinst: 
+fin_transport_bitwise_matchinst.log.out	-	(for RLI434B.land_matchinst)
 fin_transport_bitwise_shl17.log.out	+	line 16530: RLI434B.shl_17
 fin_transport_bitwise_shl17.log.out	-	RLI434B.shl_17: 
 fin_transport_bitwise_shl17.log.out	-	(for RLI434B.shl_17)
@@ -145,7 +147,7 @@ fin_transport_bitwise_bud_and_part.log.out	+	Done!
 fin_transport_bitwise_bud_and_over.log.out	+	line 17928: RLI434B.bud_and: 1 argument(s) transported (RLI434B_bud_and__nat_eq_1)
 fin_transport_bitwise_bud_and_over.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_and_over.log.out	+	Done!
-fin_transport_bitwise_bud_and_stop.log.out	+	line 17928: RLI434B.bud_and: the transport pass stops: it needs more than 31217 steps
+fin_transport_bitwise_bud_and_stop.log.out	+	line 17928: RLI434B.bud_and: the transport pass stops: it needs more than 31468 steps
 fin_transport_bitwise_bud_and_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_and_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_and_stop.log.out	+	Done!
@@ -158,7 +160,7 @@ fin_transport_bitwise_bud_w_part.log.out	+	Done!
 fin_transport_bitwise_bud_w_over.log.out	+	line 17966: RLI434B.bud_w: 1 argument(s) transported (RLI434B_bud_w__nat_eq_1)
 fin_transport_bitwise_bud_w_over.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_w_over.log.out	+	Done!
-fin_transport_bitwise_bud_w_stop.log.out	+	line 17966: RLI434B.bud_w: the transport pass stops: it needs more than 102406 steps
+fin_transport_bitwise_bud_w_stop.log.out	+	line 17966: RLI434B.bud_w: the transport pass stops: it needs more than 103076 steps
 fin_transport_bitwise_bud_w_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_w_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_w_stop.log.out	+	Done!
@@ -171,7 +173,7 @@ fin_transport_bitwise_bud_fb_part.log.out	+	Done!
 fin_transport_bitwise_bud_fb_over.log.out	+	line 18158: RLI434B.bud_fb: 1 argument(s) transported (RLI434B_bud_fb__nat_eq_1)
 fin_transport_bitwise_bud_fb_over.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_fb_over.log.out	+	Done!
-fin_transport_bitwise_bud_fb_stop.log.out	+	line 18158: RLI434B.bud_fb: the transport pass stops: it needs more than 21584 steps
+fin_transport_bitwise_bud_fb_stop.log.out	+	line 18158: RLI434B.bud_fb: the transport pass stops: it needs more than 22250 steps
 fin_transport_bitwise_bud_fb_stop.log.out	-	argument(s) transported
 fin_transport_bitwise_bud_fb_stop.log.out	-	the transport pass fails
 fin_transport_bitwise_bud_fb_stop.log.out	+	Done!

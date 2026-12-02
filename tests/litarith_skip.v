@@ -9,10 +9,10 @@ From LeanImport Require Import Lean.
      (1098) and sk_succ2 (1117), one and two Nat.succ over the held 70000 * 2: a run of Nat_succ that is no literal,
      walked in one loop, its base replaced by the operation's value.
    - No line, the entry declared: sk_lit_only (1130), Nat.succ 140000, a literal with no operation held.
-   - The cap at the pairs' needs: sk_odd's first pair needs 4,232 steps (counters of this file), so at the cap 4231
-     it is declined and only the second argument casts, at 4232 and 4233 both cast; sk_succ's first pair needs 1,634
-     steps, the run walked in one loop, so at the cap 1633 it is declined and only the second argument casts, at 1634
-     and 1635 both cast (a walk that compares each Nat_succ of the run with the held operation needs more).
+   - The cap at the pairs' needs: sk_odd's first pair needs 4,222 steps (counters of this file), so at the cap 4221
+     it is declined and only the second argument casts, at 4222 and 4223 both cast; sk_succ's first pair needs 1,649
+     steps, the run walked in one loop, so at the cap 1648 it is declined and only the second argument casts, at 1649
+     and 1650 both cast (a walk that compares each Nat_succ of the run with the held operation needs more).
    Each cap row imports its entry under Succeed after the lines before it, so that each sees the same state; each
    Pair Cap line carries #[warnings="-unknown-option"], as in tests/litarith_budget.v. tests/litarith_skip.expect
    checks the logs. *)
@@ -21,24 +21,24 @@ Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "litarith_skip_lib.log" Lean Import "../dumps/lean434/skip.ndjson" 1 1070.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 4231.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 4221.
 Redirect "litarith_skip_odd_lo.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1070 1071.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 4232.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 4222.
 Redirect "litarith_skip_odd_at.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1070 1071.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 4233.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 4223.
 Redirect "litarith_skip_odd_hi.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1070 1071.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_skip.log" Lean Import "../dumps/lean434/skip.ndjson" 1070 1098.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1633.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1648.
 Redirect "litarith_skip_succ_lo.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1098 1099.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1634.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1649.
 Redirect "litarith_skip_succ_at.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1098 1099.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1635.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1650.
 Redirect "litarith_skip_succ_hi.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1098 1099.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_skip_2.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1098.
 Redirect "litarith_skip_kept_0.log" Lean Import "../dumps/lean434/skip.ndjson" 1098 1117.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1610.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 1658.
 Redirect "litarith_skip_kept.log" Lean Import "../dumps/lean434/skip.ndjson" 1117 1118.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 

@@ -1,9 +1,9 @@
 # Log file, polarity, literal substring (tab-separated).
 nat_transport_parts_base.log.out	-	Error at line
 nat_transport_parts_base.log.out	+	Done!
-nat_transport_parts_entry_34293.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 4 argument(s) transported (Char_utf8Size_eq_one_iff__nat_eq_1, Char_utf8Size_eq_one_iff__nat_eq_2)
+nat_transport_parts_entry_34293.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 6 argument(s) transported (Char_utf8Size_eq_one_iff__nat_eq_1
 nat_transport_parts_entry_34293.log.out	-	Error at line
-nat_transport_parts_entry_34292.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 4 argument(s) transported (Char_utf8Size_eq_one_iff__nat_eq_1, Char_utf8Size_eq_one_iff__nat_eq_2)
+nat_transport_parts_entry_34292.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 6 argument(s) transported (Char_utf8Size_eq_one_iff__nat_eq_1
 nat_transport_parts_entry_34292.log.out	-	Error at line
 nat_transport_parts_entry_34291.log.out	+	line 11238: Char.utf8Size_eq_one_iff: the transport pass stops: it needs more than 34291 steps or a nesting deeper than 10000; the value is left as Lean's
 nat_transport_parts_entry_34291.log.out	-	argument(s) transported

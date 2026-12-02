@@ -127,6 +127,10 @@ fin_transport_shape_let_subst.log.out	-	the transport pass stops
 fin_transport_shape_let_subst.log.out	+	line 9441: RLI434SW.let_subst: 1 argument(s) transported (RLI434SW_poly_body__nat_eq_1)
 fin_transport_shape_let_subst.log.out	-	Error at line
 fin_transport_shape_early_cap_deps.log.out	-	Error at line
+fin_transport_shape_early_cap_lo.log.out	+	line 9824: RLI434SW.early_cap: the transport pass stops: it needs more than 10076 steps
+fin_transport_shape_early_cap_lo.log.out	-	argument(s) transported
+fin_transport_shape_early_cap_hi.log.out	+	line 9824: RLI434SW.early_cap: 1 argument(s) transported (RLI434S_cast_127__nat_eq_1)
+fin_transport_shape_early_cap_hi.log.out	-	Skipping:
 fin_transport_shape_early_cap.log.out	+	line 9824: RLI434SW.early_cap
 fin_transport_shape_early_cap.log.out	+	Done!
 fin_transport_shape_early_cap.log.out	-	the transport pass stops

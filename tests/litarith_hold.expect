@@ -56,16 +56,16 @@ litarith_hold.log.out	-	(for RLI434L.beq_small_f)
 litarith_hold.log.out	+	line 24412: RLI434L.ble_small: 1 argument(s) transported (
 litarith_hold.log.out	-	(for RLI434L.ble_small)
 litarith_hold.log.out	+	line 24418: RLI434L.beq_big
-litarith_hold.log.out	-	RLI434L.beq_big: 
+litarith_hold.log.out	+	line 24418: RLI434L.beq_big: 1 argument(s) transported (
 litarith_hold.log.out	-	(for RLI434L.beq_big)
 litarith_hold.log.out	+	line 24424: RLI434L.beq_big1
-litarith_hold.log.out	-	RLI434L.beq_big1: 
+litarith_hold.log.out	+	line 24424: RLI434L.beq_big1: 1 argument(s) transported (
 litarith_hold.log.out	-	(for RLI434L.beq_big1)
 litarith_hold.log.out	+	line 24430: RLI434L.ble_big
-litarith_hold.log.out	-	RLI434L.ble_big: 
+litarith_hold.log.out	+	line 24430: RLI434L.ble_big: 1 argument(s) transported (
 litarith_hold.log.out	-	(for RLI434L.ble_big)
 litarith_hold.log.out	+	line 24436: RLI434L.beq_held
-litarith_hold.log.out	-	RLI434L.beq_held: 
+litarith_hold.log.out	+	line 24436: RLI434L.beq_held: 1 argument(s) transported (
 litarith_hold.log.out	-	(for RLI434L.beq_held)
 litarith_hold.log.out	+	line 24441: RLI434L.sub_held: 1 argument(s) transported (
 litarith_hold.log.out	-	(for RLI434L.sub_held)

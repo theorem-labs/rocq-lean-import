@@ -90,15 +90,15 @@ litarith_bits_check.log.out	+	line 31761: RLI434BT.or_n_hi_lo: 1 argument(s) tra
 litarith_bits_check.log.out	+	line 31777: RLI434BT.or_n_hi_lo2: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 31801: RLI434BT.or_n_small: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 31813: RLI434BT.or_in_add: 1 argument(s) transported (
-litarith_bits_check.log.out	+	Skipping: Error at line 31832 (for RLI434BT.shl_in_ble)
+litarith_bits_check.log.out	-	Skipping: Error at line 31832 (for RLI434BT.shl_in_ble)
 litarith_bits_check.log.out	+	line 31860: RLI434BT.bv_asm2_s: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 31882: RLI434BT.bv_asm4_s: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 31889: RLI434BT.bv_asm4_s_tonat: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 31908: RLI434BT.bv_app_s_16_16: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 31917: RLI434BT.cmp_held_left
-litarith_bits_check.log.out	-	RLI434BT.cmp_held_left: 
+litarith_bits_check.log.out	+	line 31917: RLI434BT.cmp_held_left: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.cmp_held_left)
-litarith_bits_check.log.out	+	Skipping: Error at line 31925 (for RLI434BT.cmp_pow)
+litarith_bits_check.log.out	-	Skipping: Error at line 31925 (for RLI434BT.cmp_pow)
 litarith_bits_check.log.out	+	line 31940: RLI434BT.open_shl
 litarith_bits_check.log.out	-	RLI434BT.open_shl: 
 litarith_bits_check.log.out	-	(for RLI434BT.open_shl)
@@ -117,7 +117,7 @@ litarith_bits_check.log.out	+	line 32015: RLI434BT.data_cmp
 litarith_bits_check.log.out	-	RLI434BT.data_cmp: 
 litarith_bits_check.log.out	-	(for RLI434BT.data_cmp)
 litarith_bits_check.log.out	+	line 32019: RLI434BT.prop_cmp
-litarith_bits_check.log.out	-	RLI434BT.prop_cmp: 
+litarith_bits_check.log.out	+	line 32019: RLI434BT.prop_cmp: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.prop_cmp)
 litarith_bits_check.log.out	+	line 32022: RLI434BT.data_def_k
 litarith_bits_check.log.out	-	RLI434BT.data_def_k: 
@@ -140,10 +140,10 @@ litarith_bits_check.log.out	+	line 32089: RLI434BT.or_unval
 litarith_bits_check.log.out	-	RLI434BT.or_unval: 
 litarith_bits_check.log.out	-	(for RLI434BT.or_unval)
 litarith_bits_check.log.out	+	line 32143: RLI434BT.cond_beq_big
-litarith_bits_check.log.out	-	RLI434BT.cond_beq_big: 
+litarith_bits_check.log.out	+	line 32143: RLI434BT.cond_beq_big: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.cond_beq_big)
 litarith_bits_check.log.out	+	line 32195: RLI434BT.cmp_rep
-litarith_bits_check.log.out	-	RLI434BT.cmp_rep: 
+litarith_bits_check.log.out	+	line 32195: RLI434BT.cmp_rep: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.cmp_rep)
 litarith_bits_check.log.out	+	line 32214: RLI434BT.shl_rep: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 32227: RLI434BT.or_rep: 1 argument(s) transported (
@@ -151,18 +151,18 @@ litarith_bits_check.log.out	+	line 32239: RLI434BT.gcd_65534
 litarith_bits_check.log.out	-	RLI434BT.gcd_65534: 
 litarith_bits_check.log.out	-	(for RLI434BT.gcd_65534)
 litarith_bits_check.log.out	+	line 32249: RLI434BT.gcd_65535
-litarith_bits_check.log.out	-	RLI434BT.gcd_65535: 
+litarith_bits_check.log.out	+	line 32249: RLI434BT.gcd_65535: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.gcd_65535)
 litarith_bits_check.log.out	+	line 32259: RLI434BT.gcd_65536
-litarith_bits_check.log.out	-	RLI434BT.gcd_65536: 
+litarith_bits_check.log.out	+	line 32259: RLI434BT.gcd_65536: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.gcd_65536)
 litarith_bits_check.log.out	+	line 32308: RLI434BT.planted_shl: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 32316: RLI434BT.planted_or: 1 argument(s) transported (
 litarith_bits_check.log.out	+	line 32324: RLI434BT.planted_beq
-litarith_bits_check.log.out	-	RLI434BT.planted_beq: 
+litarith_bits_check.log.out	+	line 32324: RLI434BT.planted_beq: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.planted_beq)
 litarith_bits_check.log.out	+	line 32332: RLI434BT.planted_ble
-litarith_bits_check.log.out	-	RLI434BT.planted_ble: 
+litarith_bits_check.log.out	+	line 32332: RLI434BT.planted_ble: 1 argument(s) transported (
 litarith_bits_check.log.out	-	(for RLI434BT.planted_ble)
 litarith_bits_check.log.out	+	line 32383: RLI434BT.w_1024
 litarith_bits_check.log.out	-	RLI434BT.w_1024: 
@@ -204,7 +204,7 @@ litarith_bits_check.log.out	+	line 33092: RLI434BT.fb2_lit
 litarith_bits_check.log.out	-	RLI434BT.fb2_lit: 
 litarith_bits_check.log.out	-	(for RLI434BT.fb2_lit)
 litarith_bits_check.log.out	+	Timed out after 5 s (Lean Entry Timeout)
-litarith_bits_check.log.out	+	Skipped 14
+litarith_bits_check.log.out	+	Skipped 12
 litarith_bits_check.log.out	+	Done!
 litarith_bits_check_slow.log.out	+	line 33100: RLI434BT.or_b_65536_65536
 litarith_bits_check_slow.log.out	-	RLI434BT.or_b_65536_65536: 
@@ -221,7 +221,7 @@ litarith_bits_check_slow.log.out	-	(for RLI434BT.or_b_32768_32768)
 litarith_bits_check_slow.log.out	+	line 33145: RLI434BT.or_n_bytes: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33167: RLI434BT.or_n_bytes2: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33174: RLI434BT.or_in_beq
-litarith_bits_check_slow.log.out	-	RLI434BT.or_in_beq: 
+litarith_bits_check_slow.log.out	+	line 33174: RLI434BT.or_in_beq: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	-	(for RLI434BT.or_in_beq)
 litarith_bits_check_slow.log.out	+	line 33184: RLI434BT.bv_asm2_ff: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33195: RLI434BT.bv_asm2_lo: 1 argument(s) transported (
@@ -235,14 +235,14 @@ litarith_bits_check_slow.log.out	+	line 33277: RLI434BT.bv_app_0_32: 1 argument(
 litarith_bits_check_slow.log.out	+	line 33286: RLI434BT.bv_app_1_32: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33294: RLI434BT.bv_app_p1: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33310: RLI434BT.cmp_bits_op
-litarith_bits_check_slow.log.out	-	RLI434BT.cmp_bits_op: 
+litarith_bits_check_slow.log.out	+	line 33310: RLI434BT.cmp_bits_op: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	-	(for RLI434BT.cmp_bits_op)
 litarith_bits_check_slow.log.out	+	line 33319: RLI434BT.data_or
 litarith_bits_check_slow.log.out	-	RLI434BT.data_or: 
 litarith_bits_check_slow.log.out	-	(for RLI434BT.data_or)
 litarith_bits_check_slow.log.out	+	line 33321: RLI434BT.prop_or: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33332: RLI434BT.cond_or_big
-litarith_bits_check_slow.log.out	-	RLI434BT.cond_or_big: 
+litarith_bits_check_slow.log.out	+	line 33332: RLI434BT.cond_or_big: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	-	(for RLI434BT.cond_or_big)
 litarith_bits_check_slow.log.out	+	line 33347: RLI434BT.fv_a_65535: 1 argument(s) transported (
 litarith_bits_check_slow.log.out	+	line 33359: RLI434BT.fv_d_65535: 1 argument(s) transported (

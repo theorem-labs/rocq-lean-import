@@ -16,10 +16,10 @@ From LeanImport Require Import Lean.
      16,840 it casts. The own part is one step more than it was (16,839): the importer asks for one more fixed name per
      entry, Lean's Nat.two_pow_add_eq_or_of_lt, for the held Nat.lor (README), charged to the entry's own part.
    - walk_open (line 1403): l holds x under 600 Nat.succ, a run of Nat_succ that is no literal (its base is the
-     entry's variable x), walked in one loop: the entry's own part needs 2,818 steps, its argument 8,516 (the lemma of
-     walk_lits read from the cache, as for walk_limit). At 8,515 the pass stops at the argument, at 8,516 and at the
-     default it casts; a walk that asked each suffix of the run whether it is a literal would pay a step per level of
-     each suffix, and stop at 8,516. At the src/ of the fix's parent walk_lits stops first, so walk_open's argument
+     entry's variable x), walked in one loop. Its argument needs 8,519 steps (walk_lits's lemma is read from the
+     cache, including its carrier and level). At 8,518 the pass stops at the argument; at 8,519, 8,520 and
+     the default it casts. A walk that asked whether each suffix is a literal would stop at 8,519.
+     At the src/ of the fix's parent walk_lits stops first, so walk_open's argument
      finds no cached lemma and needs more: its red there is walk_lits's, not its own. The argument needed 8,493 steps
      before open places: the part also pays for the test of the entry's type and of whether each side is closed at
      each place where the two types differ in shape (README, "Lean Transport Step Budget"), 23 steps here; the
@@ -47,10 +47,12 @@ Set Lean Transport Step Budget 16839.
 Redirect "transport_walk_limit_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
 Set Lean Transport Step Budget 16840.
 Redirect "transport_walk_limit_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 796 797.
-Set Lean Transport Step Budget 8515.
+Set Lean Transport Step Budget 8518.
 Redirect "transport_walk_open_stop.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
-Set Lean Transport Step Budget 8516.
+Set Lean Transport Step Budget 8519.
 Redirect "transport_walk_open_part.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
+Set Lean Transport Step Budget 8520.
+Redirect "transport_walk_open_over.log" Succeed Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
 Unset Lean Transport Step Budget.
 Redirect "transport_walk_open.log" Lean Import "../dumps/lean434/walk.ndjson" 1403 1404.
 

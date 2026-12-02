@@ -70,6 +70,7 @@ litarith_dvd.v
 litarith_refused.v
 litarith_budget.v
 litarith_absent.v
+litarith_beq.v
 litarith_nobool.v
 litarith_chain.v
 litarith_check.v
@@ -85,6 +86,7 @@ litarith_combine_taken5.v
 litarith_data_taken4.v
 litarith_data_taken5.v
 litarith_memo.v
+litarith_replay.v
 litarith_skip.v
 litarith_bits.v
 litarith_bits_cap.v

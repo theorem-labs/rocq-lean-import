@@ -19,6 +19,7 @@ From LeanImport Require Import Lean.
      Nat.beq and Nat.ble on two literals below 65536, computed to their Bool constructor;
    - sub_held (24441), sub_held_l (24452): 65536 - 31 and 4294967296 - 16 at Nat; sub_trunc (24460): a held
      subtraction Lean truncates at 0; div_held (24467): 65536 / 64;
+   - beq_big, beq_big1, ble_big and beq_held (24418 to 24436): held Nat.beq or Nat.ble with a large or held operand;
    - two_pairs_subfail (24480): 65536 / 0 beside a second place: no certificate for a division by 0, that pair no
      lemma, the second place cast; z_ord (24491): 5000 + 65536 / 0 against 5000 beside 2 ^ 32 against 4294967296:
      the ordinary reader reads no division, the evaluator's pair gets no sub-lemma, the second place is cast;
@@ -51,8 +52,7 @@ From LeanImport Require Import Lean.
      mod_div0 (26779) 65536 % 0, no certificate for a divisor 0.
    No line, the entry declared:
    - unvalued_head (24315): axF 3 + 3, an operand no reader reads; mod_in_form
-     (24378): Lean's Nat.mod 65536 7 in a constructor's parameter, a held %; beq_big, beq_big1, ble_big, beq_held
-     (24418 to 24436): Nat.beq and Nat.ble on an operand of 65536 or more, or held; pow_1025b (24514): 2 ^ 1024 on
+     (24378): Lean's Nat.mod 65536 7 in a constructor's parameter, a held %; pow_1025b (24514): 2 ^ 1024 on
      both sides, 1025 bits, which no reader values: the kernel converts the two constants without computing it.
    No line, the kernel refuses the entry at the 10 s limit:
    - bits_1025 (24506): a product of 1025 bits, which no reader values.

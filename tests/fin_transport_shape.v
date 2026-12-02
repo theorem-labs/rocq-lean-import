@@ -166,11 +166,14 @@ Check RLI434SW_let_subst.
 
 (* W10b: set N between early and late argument-part costs. Only the unrelated Fin hole casts. N is the largest part
    of the entry (the other Fin hole's argument), below the wide pair's argument part under the measured
-   mutant that checks the 64-step limit only after all of wideA's binders are substituted. N is 10075 since the
-   bound rule (10046 before): the rule charges the argument of the unrelated Fin hole, 29 steps more, before the
-   cast; at 10074 the pass stops. *)
+   mutant that checks the 64-step limit only after all of wideA's binders are substituted. N is 10077.
+   The unrelated Fin hole checks the cached lemma's carrier and universe level before casting. *)
 Redirect "fin_transport_shape_early_cap_deps.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9442 9824.
-Set Lean Transport Step Budget 10075.
+Set Lean Transport Step Budget 10076.
+Redirect "fin_transport_shape_early_cap_lo.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
+Set Lean Transport Step Budget 10078.
+Redirect "fin_transport_shape_early_cap_hi.log" Succeed Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
+Set Lean Transport Step Budget 10077.
 Redirect "fin_transport_shape_early_cap.log" Lean Import "../dumps/lean434/fin_shape_work.ndjson" 9824 9825.
 Check RLI434SW_early_cap.
 Unset Lean Transport Step Budget.

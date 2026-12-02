@@ -1,5 +1,5 @@
 # Log file, polarity, literal substring (tab-separated).
-utf8size_transport_one.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 4 argument(s) transported (Char_utf8Size_eq_one_iff__nat_eq_1, Char_utf8Size_eq_one_iff__nat_eq_2)
+utf8size_transport_one.log.out	+	line 11238: Char.utf8Size_eq_one_iff: 6 argument(s) transported (Char_utf8Size_eq_one_iff__nat_eq_1
 utf8size_transport_one.log.out	-	Error at line
 utf8size_transport_one.log.out	+	Done!
 # The generated lemma relies on the definitional UIP of Lean's eq and of what it is built from, and on nothing else:

@@ -13,37 +13,31 @@ From LeanImport Require Import Lean.
      = its scrutinee) takes an id of its entry, so a transported line names the id after them; a decision met again
      in its pair (in a later round, or in the nested evaluation of another decision) is not valued again.
    - No line, the entry declared: gate_res (1764), gate_res_sym (1768), gate_open (2187) and gate_noctor (2194), which
-     the gate does not look at; dec_eq_true (3658), Int.decEq, which ends in Nat.beq on large operands (no decision
-     is formed);
-     dec_eq_false (3673); dec_nat (5778), a Nat comparison; dec_hold_65535 (5795), nothing held below the bound;
+     the gate does not look at; dec_eq_true (3658) and dec_eq_false (3673), Int.decEq; dec_nat (5778),
+     a Nat comparison; dec_hold_65535 (5795), nothing held below the bound;
      dec_held (5990) and dec_held_if (6006), whose proposition holds a term the round would hold (no held decision).
    - The pair's cap and the part's budget at dec_t4's need, after the lines before it, each import under Succeed so
-     that each sees the same state: its pair needs 290,123 steps (counters of this file; a decision it meets again
-     in the pair is not valued again, and the literals of its normal forms are not walked), so
-     at the cap 290122 the pair is declined and no line is written, at 290123 and 290124 it casts; its argument's
-     part is 307,033 steps, so at the budget 307032 the pass stops, at 307033 and 307034 it casts. Each Pair Cap line
-     carries #[warnings="-unknown-option"], as in tests/litarith_budget.v. Before open places the pair needed 290,154
-     steps and the part 307,043: the test of the entry's type, which the held decision's pair paid (31 steps), is paid
-     before the pair since, at the first place the walk keeps whole (README, "Lean Transport Step Budget"), 10 of its
-     steps in the entry's own part; the entry's total is the same.
+     that each sees the same state. The pair needs 268,816 steps: at 268815 it is declined, at 268816 and
+     268817 it casts. Its argument part needs 285,726 steps: at 285725 the pass stops, at 285726 and 285727
+     it casts. Each Pair Cap line carries #[warnings="-unknown-option"], as in tests/litarith_budget.v.
    tests/litarith_decision.expect checks the logs. *)
 (* r5 log lacks: "litarith_decision.log" line 2159: RLI434L.gate_dec: 1 argument(s) transported (RLI434L_gate_dec__nat_eq_5) *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "litarith_decision.log" Lean Import "../dumps/lean434/decision.ndjson" 1 2386.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 290122.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 268815.
 Redirect "litarith_decision_t4_cap_lo.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 290123.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 268816.
 Redirect "litarith_decision_t4_cap_at.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 290124.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 268817.
 Redirect "litarith_decision_t4_cap_hi.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 307032.
+Set Lean Transport Step Budget 285725.
 Redirect "litarith_decision_t4_part_stop.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
-Set Lean Transport Step Budget 307033.
+Set Lean Transport Step Budget 285726.
 Redirect "litarith_decision_t4_part.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
-Set Lean Transport Step Budget 307034.
+Set Lean Transport Step Budget 285727.
 Redirect "litarith_decision_t4_part_over.log" Succeed Lean Import "../dumps/lean434/decision.ndjson" 2386 2387.
 Unset Lean Transport Step Budget.
 (* dec_inst (line 6021) took 8.709 s in one plain-build run (the kernel converts unary 70000 * 2 against 140000 in
