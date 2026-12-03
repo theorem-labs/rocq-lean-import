@@ -1,10 +1,16 @@
 MAKE_OPTS:= --no-builtin-rules
 
-# Extract the NDJSON archives once, before building the tests that import them.
-# init and stdlib are Git LFS objects. The smaller strings archive is in Git.
+# Extract the NDJSON archives before building the tests that import them.
+# init and stdlib are Git LFS objects, extracted once when absent.
+# lean434/strings.ndjson.zip is in Git: lean434/strings.ndjson is extracted (via a temporary file in the same
+# directory, checking the strings.ndjson member and replacing atomically) whenever it is absent or older than the
+# archive, left alone when at least as new, and fails the make if the archive is missing, unreadable, corrupt or
+# lacks that member.
 # ids_vectors.tsv is extracted again whenever ids_vectors.tsv.zip is newer than it (Python's zipfile gives the file
 # the time it writes it), so a new archive replaces the file an earlier run extracted.
 DUMPS := ../dumps
+STRINGS_NDJSON := $(DUMPS)/lean434/strings.ndjson
+STRINGS_ZIP := $(STRINGS_NDJSON).zip
 
 # The tests whose Redirect logs <test>.expect checks (check_expect.py): after each make of such a test, its
 # .expect is checked, and a missing or empty one fails. Every .expect file must belong to a test named here.
@@ -91,18 +97,71 @@ $(error tests/Makefile: a Redirect of a Require in tests/*.v that SAVED_REQUIRES
 endif
 SAVED_DEPS = $(foreach p,$(SAVED_REQUIRES),--eval='$(firstword $(subst :, ,$(p))).vo: $(lastword $(subst :, ,$(p))).vo')
 
+# The tests that read $(STRINGS_NDJSON): coqdep does not track Lean Import or Lean Check Ids paths, so each reader's
+# .vo gets a prerequisite on $(STRINGS_NDJSON) in Rocq's makefile (STRINGS_DEPS, its --eval options). Finding none,
+# or a matching filename outside [A-Za-z0-9_]+.v, stops the make.
+STRINGS_MATCHES := $(strip $(shell grep -F -l -- '"$(STRINGS_NDJSON)"' *.v | wc -l))
+STRINGS_READERS := $(shell grep -F -l -- '"$(STRINGS_NDJSON)"' *.v | sed -n -E 's/^([A-Za-z0-9_]+)\.v$$/\1/p')
+ifneq ($(words $(STRINGS_READERS)),$(STRINGS_MATCHES))
+$(error tests/Makefile: a tests/*.v file reading $(STRINGS_NDJSON) has a name STRINGS_READERS does not read)
+endif
+ifeq ($(words $(STRINGS_READERS)),0)
+$(error tests/Makefile: no tests/*.v reads $(STRINGS_NDJSON))
+endif
+STRINGS_DEPS = $(foreach t,$(STRINGS_READERS),--eval='$(t).vo: $(STRINGS_NDJSON)')
+
+define STRINGS_EXTRACT
+import os, shutil, sys, tempfile, zipfile
+
+zpath, opath, member = sys.argv[1], sys.argv[2], "strings.ndjson"
+if not os.path.isfile(zpath):
+    sys.exit(f"tests/Makefile: missing archive {zpath}")
+if not os.access(zpath, os.R_OK):
+    sys.exit(f"tests/Makefile: unreadable archive {zpath}")
+zst = os.stat(zpath)
+if os.path.isfile(opath) and os.stat(opath).st_mtime_ns >= zst.st_mtime_ns:
+    sys.exit(0)
+outdir = os.path.dirname(opath) or "."
+tmp = None
+try:
+    with zipfile.ZipFile(zpath) as zf:
+        info = zf.getinfo(member)
+        if info.is_dir():
+            raise KeyError(f"{member} is a directory")
+        with zf.open(info) as src:
+            with tempfile.NamedTemporaryFile(dir=outdir, prefix=".strings.ndjson.", suffix=".tmp", delete=False) as dst:
+                tmp = dst.name
+                shutil.copyfileobj(src, dst)
+    umask = os.umask(0o022)
+    os.umask(umask)
+    os.chmod(tmp, 0o666 & ~umask)
+    if os.stat(tmp).st_mtime_ns < zst.st_mtime_ns:
+        os.utime(tmp, ns=(zst.st_mtime_ns, zst.st_mtime_ns))
+    os.replace(tmp, opath)
+    tmp = None
+except BaseException as exc:
+    if tmp is not None:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+    sys.exit(f"tests/Makefile: failed to extract {member} from {zpath}: {exc}")
+endef
+export STRINGS_EXTRACT
+
 # Rocq's makefile compiles each test (its .vo, .vos and .vok rules) with $(ROCQ) compile. check_expect.py --rocq
 # runs that command after it deletes the logs of the test it compiles, so a log only an earlier compile wrote
 # cannot satisfy an assertion; a make that compiles nothing keeps the logs.
 .PHONY: submake
 submake: Makefile.rocq
-	@for f in init stdlib lean434/strings; do \
+	@for f in init stdlib; do \
 	  test -f $(DUMPS)/$$f.ndjson || \
 	    ( cd $(DUMPS) && python3 -m zipfile -e $$f.ndjson.zip $$(dirname $$f) ) || exit; \
 	done
+	@python3 -c "$$STRINGS_EXTRACT" '$(STRINGS_ZIP)' '$(STRINGS_NDJSON)'
 	@test ids_vectors.tsv -nt ids_vectors.tsv.zip || python3 -m zipfile -e ids_vectors.tsv.zip . || exit
 	@status=0; failed=0; \
-	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq $(SAVED_DEPS) ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \
+	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq $(SAVED_DEPS) $(STRINGS_DEPS) ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \
 	expects=''; for spec in $(EXPECTS); do \
 	  if [ $$status -eq 0 ] || [ -f "$${spec%.expect}.vo" ]; then expects="$$expects $$spec"; fi; \
 	done; \
