@@ -141,7 +141,8 @@ Redirect "litarith_pair_cap_nest_l0_at_stop.log" Succeed Lean Import "../dumps/l
 Unset Lean Transport Step Budget.
 Set Lean Transport Pair Cap 49485.
 Redirect "litarith_pair_cap_nest_l1_lo.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
+(* L - 3 = 51189 writes a log of its own; litarith_pair_cap_nest_lo.log is L - 1's (51191) above. *)
 Set Lean Transport Pair Cap 51189.
-Redirect "litarith_pair_cap_nest_lo.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
+Redirect "litarith_pair_cap_nest_lo3.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.
 Unset Lean Transport Pair Cap.
 Redirect "litarith_pair_cap_nest_two.log" Lean Import "../dumps/lean434/litarith.ndjson" 27818 27819.

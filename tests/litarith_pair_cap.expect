@@ -76,9 +76,9 @@ litarith_pair_cap_nest_l1_at.log.out	+	Done!
 litarith_pair_cap_nest_l1_hi.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (RLI434L_nest_two__nat_eq_3)
 litarith_pair_cap_nest_l1_hi.log.out	-	(for RLI434L.nest_two)
 litarith_pair_cap_nest_l1_hi.log.out	+	Done!
-litarith_pair_cap_nest_lo.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (RLI434L_nest_two__nat_eq_3)
-litarith_pair_cap_nest_lo.log.out	-	(for RLI434L.nest_two)
-litarith_pair_cap_nest_lo.log.out	+	Done!
+litarith_pair_cap_nest_lo3.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (RLI434L_nest_two__nat_eq_3)
+litarith_pair_cap_nest_lo3.log.out	-	(for RLI434L.nest_two)
+litarith_pair_cap_nest_lo3.log.out	+	Done!
 litarith_pair_cap_nest_part.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (RLI434L_nest_two__nat_eq_3)
 litarith_pair_cap_nest_part.log.out	-	(for RLI434L.nest_two)
 litarith_pair_cap_nest_part.log.out	+	Done!
