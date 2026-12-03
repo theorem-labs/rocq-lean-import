@@ -67,6 +67,7 @@ tests/litarith_open_planted.v	litarith-open-place-planted	option:Lean Entry Time
 tests/litarith_let.v	litarith-let-value	option:Lean Entry Timeout	RLI434O_l_pair__nat_eq_2	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
 tests/litarith_let_check.v	litarith-let-value-check	option:Lean Entry Timeout	RLI434O_l_pair__nat_eq_2	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
 tests/litarith_beq.v	litarith-held-beq	option:Lean Entry Timeout	RLI434B_beq_b_65536_t__nat_eq_1	fixed	7c23e2abb8a495bf7c7c9bf839ab18bb614d67d0	-
+tests/litarith_gcd.v	litarith-held-gcd	option:Lean Entry Timeout	RLI434G_z_left__nat_eq_2	fixed	1984667755ec43ff273ff124d9b730658e4856d2	-
 tests/litarith_replay.v	litarith-head-replay	option:Lean Entry Timeout	RLI434R_gate_6__nat_eq_18	fixed	7c23e2abb8a495bf7c7c9bf839ab18bb614d67d0	-
 tests/transport_walk.v	transport-walk-literal	option:Lean Entry Timeout	RLI434Wk.walk_lits	fixed	5b8b335940d35af8b89dfc6f353e923805a8f57c	-
 tests/relcast.v	relcast-relevant-position	option:Lean Entry Timeout	RLI434RC.theorem_closed	fixed	4e2aac38f2e69bf8f491a4dc43afb60cc9fdd60a	-
