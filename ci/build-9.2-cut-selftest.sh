@@ -179,17 +179,27 @@ case $ST_OUTCOME in
     exit "${ST_OUTCOME#source:}" ;;
   play:*)
     # The case filled ST_FX: run.log is the run's output, the file unreadable names (one per line) the copied logs
-    # whose mode is then set to 000, and every other file goes to tests/ of the tree as a Redirect log of the test.
+    # whose mode is then set to 000, the file dirs names (one per line) the logs made as empty directories instead,
+    # and every other file goes to tests/ of the tree as a Redirect log of the test. Right after each chmod 000, the
+    # line "<name> TAB <effective uid> TAB readable|unreadable" goes to ST_FX/unreadable.checked: readable when this
+    # process can still read the copied file.
     for f in "$ST_FX"/*; do
       [[ -f $f ]] || continue
       case ${f##*/} in
         run.log) cat -- "$f" ;;
-        unreadable) ;;
+        unreadable | unreadable.checked | dirs) ;;
         *) cp -- "$f" "$2/tests/" ;;
       esac
     done
+    if [[ -f $ST_FX/dirs ]]; then
+      while IFS= read -r f; do mkdir -- "$2/tests/$f"; done <"$ST_FX/dirs"
+    fi
     if [[ -f $ST_FX/unreadable ]]; then
-      while IFS= read -r f; do chmod 000 -- "$2/tests/$f"; done <"$ST_FX/unreadable"
+      while IFS= read -r f; do
+        chmod 000 -- "$2/tests/$f"
+        if [[ -r $2/tests/$f ]] || { : <"$2/tests/$f"; } 2>/dev/null; then r=readable; else r=unreadable; fi
+        printf '%s\t%s\t%s\n' "$f" "$EUID" "$r" >>"$ST_FX/unreadable.checked"
+      done <"$ST_FX/unreadable"
     fi
     exit "${ST_OUTCOME#play:}" ;;
   expect)
@@ -332,6 +342,20 @@ st_norocq_path() { # prints a PATH with the commands the script and st_run call 
 
 st_fx() { # <file> <text, printf %b>: a file of the case's play:<status> outcome (the stub's run-test)
   printf '%b' "$2" >"$ST_CASE/fx/$1" || st_bad "cannot write fx/$1"
+}
+
+st_unreadable_checked() { # <name>: the play:<status> outcome, right after its chmod 000 of the copied tests/<name>,
+  # found that file unreadable (fx/unreadable.checked); an identity that reads it anyway fails the case, never skips it
+  local f uid r seen=0
+  if [[ -f $ST_CASE/fx/unreadable.checked ]]; then
+    while IFS=$'\t' read -r f uid r; do
+      [[ $f == "$1" ]] || continue
+      seen=1
+      [[ $r == unreadable ]] ||
+        st_bad "tests/$1 is readable right after chmod 000 (effective uid $uid): this identity bypasses the file mode, so the case tests no unreadable log"
+    done <"$ST_CASE/fx/unreadable.checked"
+  fi
+  ((seen)) || st_bad "the play: outcome recorded no check of tests/$1 after its chmod 000"
 }
 
 st_fixed_test() { # <name> <features> <base_entry> <own_entry>: tests/<name>.v from stdin, listed in tests/_CoqProject,
@@ -1070,6 +1094,7 @@ EOF
 
   st_r5_header_rows
   st_names_rows
+  st_log_rows
 
   # S8: --revert-fix of a test with no row fails; each mode with no argument or one short prints the usage and
   # exits 2; no test runs.
@@ -1831,10 +1856,12 @@ st_r5_header_rows() {
   st_lacks 'case_h.log.out does not exist'
   st_row S7l-A8b
 
-  # A8e: the log, which would meet the rule, cannot be read (mode 000): that alone is reported.
+  # A8e: the log, which would meet the rule, cannot be read (mode 000): that alone is reported. The stub found the
+  # file unreadable right after its chmod 000 (st_unreadable_checked).
   st_h_case S7l-A8e "$test_h" "$run" "line 7: H.planted\n$h\n$t\n$r\nDone!\n"
   st_fx unreadable 'case_h.log.out\n'
   st_revert play:1 tests/case_h.v
+  st_unreadable_checked case_h.log.out
   st_h_unmet 'case_h.log.out cannot be read'
   st_lacks 'has no line starting'
   st_lacks 'does not name H.planted'
@@ -2001,6 +2028,76 @@ st_names_rows() {
     done
   fi
   st_row S7r
+}
+
+# S7s and S7t: the Redirect log that one "r5 log" line (S7s) or one "r5 log lacks" line (S7t) reads, in six states. A
+# path that is missing, or is no regular file (a directory), "does not exist"; a regular file that cannot be read (mode
+# 000) "cannot be read". Either is reported alone, and no line of it is tested. A readable log is decided by its exact
+# line: "r5 log" is met by a log with the line and refused, naming the line, by an empty log or one without it; "r5
+# log lacks" the reverse. Every case runs the real --revert-fix (st_l_case). In the unreadable case the log holds what
+# would meet its r5 line, and the stub must have found it unreadable right after its chmod 000
+# (st_unreadable_checked): an identity that reads it anyway fails the case, never skips it.
+st_l_case() { # <row: S7s|S7t> <state: missing|directory|unreadable|empty|other-line|exact-line>: the control of
+  # tests/case_l.v, fixed for the entry L by fix a (st_r5_test). Its r5 lines are an "r5 error" line above `Check X.`,
+  # which the parent side's Rocq error at line 2 meets, and one "r5 log" (S7s) or "r5 log lacks" (S7t) line on its
+  # Redirect "case_l.log", whose case_l.log.out the state gives; no other r5 line names that Redirect. The parent side
+  # fails with the stub's play:1 outcome.
+  local row=$1 state=$2 kind marker test_l reason=''
+  local line='line 7: L.part'
+  local with='line 6: K.other\nline 7: L.part\nDone!\n' without='line 7: L.part.x\nnote: line 7: L.part\nDone!\n'
+  if [[ $row == S7s ]]; then kind=log marker='r5 log'; else kind=lacks marker='r5 log lacks'; fi
+  st_new "$row/$state"
+  test_l='(* r5 error: The reference L was not found *)'$'\n''Check X.'$'\n'
+  test_l+='Redirect "case_l.log" Lean Import "../dumps/small.ndjson".'$'\n'"(* $marker: \"case_l.log\" $line *)"
+  st_r5_test case_l L <<<"$test_l"
+  st_fx run.log 'File "./case_l.v", line 2, characters 0-7:\nError: The reference L was not found.\n\n'
+  case $state in
+    directory) st_fx dirs 'case_l.log.out\n' ;;
+    unreadable)
+      if [[ $kind == log ]]; then st_fx case_l.log.out "$with"; else st_fx case_l.log.out "$without"; fi
+      st_fx unreadable 'case_l.log.out\n'
+      ;;
+    empty) st_fx case_l.log.out '' ;;
+    other-line) st_fx case_l.log.out "$without" ;;
+    exact-line) st_fx case_l.log.out "$with" ;;
+  esac
+  st_revert play:1 tests/case_l.v
+  case $state/$kind in
+    missing/* | directory/*) reason='case_l.log.out does not exist' ;;
+    unreadable/*) reason='case_l.log.out cannot be read' ;;
+    empty/log | other-line/log) reason="case_l.log.out has no line '$line'" ;;
+    exact-line/lacks) reason="case_l.log.out has the line '$line'" ;;
+  esac
+  if [[ $state == unreadable ]]; then
+    st_unreadable_checked case_l.log.out
+    st_lacks 'R5 NEGATIVE MET'
+    st_lacks 'has no line'
+    st_lacks 'has the line'
+  fi
+  if [[ -z $reason ]]; then
+    st_rc zero
+    st_line "R5 CASE MET: tests/case_l.v, r5 $kind case_l.log: $line"
+    st_line "R5 NEGATIVE MET: tests/case_l.v at L (src/ of $ST_BASE)"
+  else
+    st_rc 1
+    st_has "R5 negative not met: the test fails, but not as the r5 lines of tests/case_l.v say: $reason; its row names L (src/ of $ST_BASE, "
+    st_lacks 'R5 NEGATIVE MET'
+    st_lacks 'R5 CASE MET'
+  fi
+}
+
+st_log_rows() {
+  local v
+
+  # S7s: "r5 log": a missing log and a directory do not exist, a mode-000 log cannot be read, an empty log and one
+  # without the line have no line, each that one reason; a log with the line meets the control.
+  for v in missing directory unreadable empty other-line exact-line; do st_l_case S7s "$v"; done
+  st_row S7s
+
+  # S7t: "r5 log lacks": a missing log and a directory do not exist, a mode-000 log cannot be read, a log with the line
+  # has the line, each that one reason; an empty log and one without the line meet the control.
+  for v in missing directory unreadable empty other-line exact-line; do st_l_case S7t "$v"; done
+  st_row S7t
 }
 
 st_revert_rows() {

@@ -1094,8 +1094,9 @@ expect_failure_seen() {
 # not name ("R5 negative", --revert-fix) says what that failure is in comment lines of these kinds:
 #   (* r5 error: <text> *)                   the run's Rocq error at the command right after it (only blank lines
 #                                            and other r5 lines between) holds <text> and the row's entry
-#   (* r5 log: "<redirect>" <text> *)        the .out log of that Redirect of the test has the line <text>
-#   (* r5 log lacks: "<redirect>" <text> *)  that log exists and has no line <text>
+#   (* r5 log: "<redirect>" <text> *)        the .out log of that Redirect of the test is a readable file with the
+#                                            line <text>
+#   (* r5 log lacks: "<redirect>" <text> *)  that log is a readable file and has no line <text>
 #   (* r5 assertion: "<redirect>" <text> *)  the run's log has the failure "unexpected '<text>'" of the test's .expect
 #                                            on that Redirect's log, that log has a line starting with <text>, and
 #                                            <text> names the row's entry, or some line of that log starting with
@@ -1167,6 +1168,8 @@ r5_unmet() {
       log | lacks)
         if [[ ! -f $out ]]; then
           printf '%s.out does not exist\n' "$a"
+        elif [[ ! -r $out ]]; then
+          printf '%s.out cannot be read\n' "$a"
         elif [[ $kind == log ]] && ! log_has_line "$out" "$text"; then
           printf "%s.out has no line '%s'\n" "$a" "$text"
         elif [[ $kind == lacks ]] && log_has_line "$out" "$text"; then
