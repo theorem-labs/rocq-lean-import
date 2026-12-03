@@ -178,6 +178,21 @@ litarith_depcast_lets.log.out	-	Skipping: Error at line 21101 (for RLI434DC.dc_l
 litarith_depcast_lets.log.out	-	the transport pass stops
 litarith_depcast_lets.log.out	-	Timed out
 litarith_depcast_lets.log.out	+	Done!
+# dc_letchain's argument part, 403,519 steps (tests/litarith_depcast.v): one step below it (lets_lo) the pass stops
+# at that entry and the entry keeps Lean's value, with no transport; at it (lets_at) the pair casts with its lemma.
+litarith_depcast_lets_lo.log.out	+	line 21101: RLI434DC.dc_letchain: the transport pass stops: it needs more than 403518 steps
+litarith_depcast_lets_lo.log.out	+	the value is left as Lean's
+litarith_depcast_lets_lo.log.out	-	argument(s) transported
+litarith_depcast_lets_lo.log.out	-	the transported value is refused
+litarith_depcast_lets_lo.log.out	-	Skipping: Error at line
+litarith_depcast_lets_lo.log.out	-	Timed out
+litarith_depcast_lets_lo.log.out	+	Done!
+litarith_depcast_lets_at.log.out	+	line 21101: RLI434DC.dc_letchain: 1 argument(s) transported (RLI434DC_dc_letchain__nat_eq_1)
+litarith_depcast_lets_at.log.out	-	the transport pass stops
+litarith_depcast_lets_at.log.out	-	the transported value is refused
+litarith_depcast_lets_at.log.out	-	Skipping: Error at line
+litarith_depcast_lets_at.log.out	-	Timed out
+litarith_depcast_lets_at.log.out	+	Done!
 # dc_deep_at and dc_deep_hi (depcast_deep.ndjson): the walk of dependent places reads g's type at the nesting 10000
 # (the pair casts) and 10001 (the pass stops, Lean's value goes to the kernel).
 litarith_depcast_deep_at.log.out	+	line 31041: RLI434DC.dc_deep_at: 1 argument(s) transported (RLI434DC_dc_deep_at__nat_eq_1)

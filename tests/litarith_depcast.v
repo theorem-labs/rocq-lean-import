@@ -44,9 +44,9 @@ Set Printing Width 10000.
 Redirect "litarith_depcast.log" Lean Import "../dumps/lean434/depcast.ndjson" 1 20756.
 Redirect "litarith_depcast_morex.log" Lean Import "../dumps/lean434/depcast.ndjson" 20756 20757.
 Redirect "litarith_depcast_late.log" Lean Import "../dumps/lean434/depcast.ndjson" 20757.
-(* The three imports of the last lines stand after the Check of RLI434DC_dc_pair, the entry the row of
+(* The five imports of the last lines stand after the Check of RLI434DC_dc_pair, the entry the row of
    tests/lean434_features.txt names: the reverted build of --revert-fix stops at that Check, so those
-   three imports run on the head's source alone. *)
+   five imports run on the head's source alone. *)
 (* r5 log: "litarith_depcast.log" line 18659: RLI434DC.dc_binder: the transported value is refused by the kernel (it has more than 256 nodes: the kernel's error is not printed); Lean's value goes to the kernel instead *)
 (* r5 log: "litarith_depcast_morex.log" line 20756: RLI434DC.dc_morex: the transported value is refused by the kernel (it has more than 256 nodes: the kernel's error is not printed); Lean's value goes to the kernel instead *)
 (* r5 error: The reference RLI434DC_dc_pair was not found *)
@@ -56,6 +56,19 @@ Redirect "litarith_depcast_nest.log" Check RLI434DC_dc_nest__nat_eq_3.
 Redirect "litarith_depcast_pair.log" Check RLI434DC_dc_pair__nat_eq_3.
 Redirect "litarith_depcast_union3.log" Check RLI434DC_dc_union__nat_eq_3.
 Redirect "litarith_depcast_union4.log" Check RLI434DC_dc_union__nat_eq_4.
+(* dc_letchain at the boundary of its largest part, its argument's (README, "Lean Transport Step Budget"): step
+   counters of this file, at the default budget and in this file's order, measured that part at 403,519 steps,
+   and at 403,391 (128 fewer) on the same importer without the step it pays for each element of a hole list that
+   a walk copies (src/leanNatTransport.ml, append). lets_lo is set one step below the part: its rows expect the
+   pass to stop and the entry to import with Lean's value, with no transport; a part of 403,391 steps fits that
+   budget, so the rows of lets_lo are those an importer without that charge fails. lets_at is set at the part:
+   its rows expect the pair to cast with its lemma. Both replay the import below under Succeed, so that it sees
+   the same state; it runs at the default budget, above the part, where the pair casts. *)
+Set Lean Transport Step Budget 403518.
+Redirect "litarith_depcast_lets_lo.log" Succeed Lean Import "../dumps/lean434/depcast_lets.ndjson" 21016.
+Set Lean Transport Step Budget 403519.
+Redirect "litarith_depcast_lets_at.log" Succeed Lean Import "../dumps/lean434/depcast_lets.ndjson" 21016.
+Unset Lean Transport Step Budget.
 Redirect "litarith_depcast_lets.log" Lean Import "../dumps/lean434/depcast_lets.ndjson" 21016.
 Redirect "litarith_depcast_deep_at.log" Lean Import "../dumps/lean434/depcast_deep.ndjson" 21016 31042.
 Redirect "litarith_depcast_deep_hi.log" Lean Import "../dumps/lean434/depcast_deep.ndjson" 31042.
