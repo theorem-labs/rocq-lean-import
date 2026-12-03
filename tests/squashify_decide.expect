@@ -16,12 +16,13 @@ squashify_decide_lines.log.out	+	squash	["Nat"]	0	Nat	any-sort	export-recursor	p
 squashify_decide_lines.log.out	+	squash	["True"]	0	True	any-sort	export-recursor	on
 squashify_decide_lines.log.out	+	squash	["False"]	0	False	any-sort	export-recursor	on
 squashify_decide_lines.log.out	-	squash	["RLI434Sq","K"]
-# Types in Sort u, and a type whose export holds no recursor (decided by the rule alone).
+# Types in Sort u, and two types whose exports hold no recursor (decided by the rule alone).
 squashify_decide_import.log.out	+	squash	["RLI434Sq","SortU"]	0	RLI434Sq_SortU	squashed	export-recursor	on
 squashify_decide_import.log.out	+	squash	["RLI434Sq","SortU0"]	0	RLI434Sq_SortU0	any-sort	export-recursor	on
 squashify_decide_import.log.out	+	squash	["RLI434Sq","SortUProp"]	0	RLI434Sq_SortUProp	any-sort	export-recursor	on
 squashify_decide_import.log.out	+	squash	["RLI434Sq","SortUNonProp"]	0	RLI434Sq_SortUNonProp	squashed	export-recursor	on
 squashify_decide_norec.log.out	+	squash	["RLI434Sq","NoRec"]	0	RLI434Sq_NoRec	squashed	rule	on
+squashify_decide_norec_any.log.out	+	squash	["RLI434Sq","NoRecAny"]	0	RLI434Sq_NoRecAny	any-sort	rule	off
 # A refused type has no line: none says that the recursor and the rule disagree.
 squashify_decide_planted_any.log.out	-	squash	["RLI434Sq","PlantedAny"]
 squashify_decide_planted_succ.log.out	-	squash	["RLI434Sq","PlantedSucc"]
@@ -63,3 +64,11 @@ squashify_decide_norec.log.out	-	Skipped
 squashify_decide_schemes_NoRec.log.out	+	RLI434Sq_NoRec_rec__s8s5s3:
 squashify_decide_schemes_NoRec.log.out	+	forall P : RLI434Sq_NoRec -> SProp,
 squashify_decide_schemes_NoRec.log.out	-	RLI434Sq_NoRec_rec__s8s5s3i1:
+# No recursor in the export, and the rule lets the type eliminate into any sort while Rocq would squash it: the type
+# imports with Rocq's elimination check off, and both its schemes exist, the one into Type too.
+squashify_decide_norec_any.log.out	+	Done!
+squashify_decide_norec_any.log.out	-	Skipping
+squashify_decide_norec_any.log.out	-	Skipped
+squashify_decide_schemes_NoRecAny.log.out	+	RLI434Sq_NoRecAny_rec__s8s8s3:
+squashify_decide_schemes_NoRecAny.log.out	+	RLI434Sq_NoRecAny_rec__s8s8s3i1:
+squashify_decide_schemes_NoRecAny.log.out	+	forall P : RLI434Sq_NoRecAny -> Type,
