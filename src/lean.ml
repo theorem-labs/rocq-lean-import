@@ -886,7 +886,7 @@ let get_predeclared_ind_any ?(ctors = []) ?(uint32_is_legacy = false) n i =
       else None)
     predeclared_inds
 
-let get_predeclared_ind_some ?(ctors = []) ?(uint32_is_legacy = false) n i =
+let get_predeclared_ind_some ~ctors ~uint32_is_legacy n i =
   match
     List.filter_map
       (fun (indk, indh, lookup) -> lookup () |> Option.map (fun x -> (indk, indh, x)))
@@ -1163,15 +1163,36 @@ let lean_type_of n =
     Some (List.fold_right (fun (bk, x, t) b -> Pi (bk, x, t, b)) ind.params ind.ty, ind.univs)
   | Some { entry = Quot _; _ } | None -> None
 
+(* The predeclared inductive type the import binds the inductive type [ind] to at instance [i]
+   ([get_predeclared_ind_some]), read with [ind]'s constructors, by which the [UInt32] row picks its registration
+   ([get_predeclared_uint32]), and with whether UInt32 is bound at instance 0 to its [legacy_suffix] registration, by
+   which the [Char] row picks its own ([get_predeclared_char]): [declare_ind]'s lookup, and [predeclared_at_0]'s on
+   S's saved entry. *)
+let predeclared_ind_of (ind : ind) i =
+  let uint32_is_legacy =
+    let uname = N.append_list N.anon [ "UInt32" ] in
+    match N.Map.find_opt uname !declared with
+    | None -> false
+    | Some m -> (
+      match (Int.Map.find_opt 0 m, Rocqlib.lib_ref_opt (N.registration_key uname 0 ^ legacy_suffix)) with
+      | Some { ref = uint32_ref; _ }, Some legacy_ref -> Names.GlobRef.CanOrd.equal uint32_ref legacy_ref
+      | _ -> false)
+  in
+  get_predeclared_ind_some ~ctors:ind.ctors ~uint32_is_legacy ind.name i
+
 (* Whether the import binds S at instance 0, on the path of S's saved entry, to a type of LeanImport ([And] and
    [Fin]; [BitVec], [Char] and [UInt32] on the legacy path; [ULift] with its cumulative registration): then no key of
-   S reaches [proj_keys], the projections keep their library names, and an entry S.f is declared under its own id. *)
+   S reaches [proj_keys], the projections keep their library names, and an entry S.f is declared under its own id.
+   The binding is read as [declare_ind] reads it, on S's saved inductive entry ([predeclared_ind_of]): a UInt32 whose
+   first field is a Fin is bound to its [legacy_suffix] registration, and a Char to its own while UInt32 is bound to
+   that registration, each before the registration without the suffix, so a session that registers only the
+   [legacy_suffix] one binds the type all the same. A name whose saved entry is no inductive type is bound to none. *)
 let predeclared_at_0 s =
   match N.Map.find_opt s !entries with
-  | Some { path; _ } ->
+  | Some { path; entry = Ind ind; _ } ->
     on_path path (fun () ->
-        Option.has_some (get_predeclared_ind_some s 0) || Option.has_some (get_predeclared_ind_as_def_some s 0))
-  | None -> false
+        Option.has_some (predeclared_ind_of ind 0) || Option.has_some (get_predeclared_ind_as_def_some s 0))
+  | Some { entry = Def _ | Ax _ | Quot _; _ } | None -> false
 
 (* Check (B)'s test (README, "Rocq ids", item 9), the one test of [check_saved_field] and [check_b]: the entry [e]
    named [sf], for field [m] of S ([ind]) keyed by name, conflicts with those keys when it is not in projection form,
@@ -2074,16 +2095,6 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
     record_squash n i def_name (N.Map.get n !squash_info) Check_predeclared;
     inst
   | None ->
-  let uint32_is_legacy =
-    let uname = N.append_list N.anon [ "UInt32" ] in
-    match N.Map.find_opt uname !declared with
-    | None -> false
-    | Some m ->
-      (match (Int.Map.find_opt 0 m, Rocqlib.lib_ref_opt (N.registration_key uname 0 ^ legacy_suffix)) with
-       | Some { ref = uint32_ref; _ }, Some legacy_ref ->
-         Names.GlobRef.CanOrd.equal uint32_ref legacy_ref
-       | _ -> false)
-  in
   (* Check the entry against the predeclared [mind] the importer binds it to. *)
   let check_predeclared_mind mind =
     let mib = Global.lookup_mind mind in
@@ -2097,7 +2108,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
   (* The export's constructors, bound in order to those of the inductive type. *)
   let cnames = List.map fst ctors in
   let mind, algs, ind_name, univs, squashy, check =
-    match get_predeclared_ind_some ~ctors ~uint32_is_legacy n i with
+    match predeclared_ind_of ind i with
     | Some (Eq, _, (ind_name, mind)) ->
       (* Hack to let the user predeclare eq and quot before running Lean Import
          TODO make a more general Register-like API? *)
