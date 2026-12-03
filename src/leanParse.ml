@@ -129,15 +129,19 @@ let numbered_payload state l next = function
     { state with names = RRange.append state.names cons }
   | [ "#NI"; base; cons ] ->
     (* NI: a number component (Lean's private names). Its value is a non-empty string of decimal digits and
-       nothing else ([LeanParseShared.decimal]). *)
+       nothing else whose number fits in an [int] ([LeanParseShared.decimal]); the two refusals differ in what
+       they say. *)
     let base = get_name state base in
     let n =
       match LeanParseShared.decimal cons with
       | Some v -> N.append_num base v
       | None ->
+        let digits = cons <> "" && String.for_all (fun c -> '0' <= c && c <= '9') cons in
         CErrors.user_err
           Pp.(str "the number component " ++ str cons ++ str " of the name " ++ int next
-              ++ str " is not a string of decimal digits")
+              ++ (if digits then
+                    str " is above the largest number component the importer reads (" ++ int max_int ++ str ")"
+                  else str " is not a string of decimal digits"))
     in
     { state with names = RRange.append state.names n }
   | [ "#US"; base ] ->

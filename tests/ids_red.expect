@@ -40,6 +40,14 @@ ids_red_text.log.out	+	the name 11 is not well-formed UTF-8
 ids_red_text.log.out	+	the name 12 is not well-formed UTF-8
 ids_red_text.log.out	+	Skipping: Error at line 18 (for line-18)
 ids_red_text.log.out	-	Error at line 20
+# P3: a number component above the largest int is refused with its own message, which names that int; the largest
+# int itself is read, and its axiom (line 23) is declared
+ids_red_text.log.out	+	the number component 4611686018427387904 of the name 14 is above the largest number component the importer reads (4611686018427387903)
+ids_red_text.log.out	-	the number component 4611686018427387904 of the name 14 is not a string of decimal digits
+ids_red_text.log.out	+	Skipping: Error at line 21 (for line-21)
+ids_red_text.log.out	-	Error at line 22
+ids_red_text.log.out	-	Error at line 23
+ids_red_text.log.out	+	line 23: RLINTextOk4611686018427387903
 # S-flags
 ids_red_case.log.out	+	is on
 # J-order: a bound projection function and its projection are one constant; no id names two (the command fails then)
