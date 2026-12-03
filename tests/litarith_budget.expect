@@ -212,7 +212,7 @@ litarith_budget_chain_12.log.out	+	Done!
 litarith_budget_chain_12.log.out	-	Error at line
 litarith_budget_chain_13.log.out	+	Done!
 litarith_budget_chain_13.log.out	-	Error at line
-# chain_refused's pair needs 168022 steps: declined one step below, cast at it and above.
+# chain_refused's pair needs 168041 steps: declined one step below, cast at it and above.
 litarith_budget_chain_14_lo.log.out	+	line 26609: RLI434L.chain_refused
 litarith_budget_chain_14_lo.log.out	-	RLI434L.chain_refused: 
 litarith_budget_chain_14_lo.log.out	+	Done!
