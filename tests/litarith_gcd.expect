@@ -196,10 +196,20 @@ litarith_gcd_comm.log.out	+	Done!
 # The gate reads what each lemma states, so this export has the row off and no certificate is built
 # from the lemma it names; the entries import with Nat.gcd unfolded, as they did before the row.
 litarith_gcd_nomod.log.out	+	line 19160: RLI434G.z_left: the Gcd row is off: the export declares no Nat.mod_add_div; Nat.gcd is unfolded
-litarith_gcd_nomod.log.out	-	Skipping: Error
+# With Nat.gcd unfolded, the two 2^64 rows spend the entry on the unfolding and are skipped,
+# as they are in any export without the row; every other row of the export imports.
+litarith_gcd_nomod.log.out	+	Skipping: Error at line
+litarith_gcd_nomod.log.out	+	(for RLI434G.big_zero_r)
+litarith_gcd_nomod.log.out	+	(for RLI434G.big_round)
+litarith_gcd_nomod.log.out	-	(for RLI434G.z_left)
 litarith_gcd_nomod.log.out	+	Done!
 # The gate reads what each lemma states, so this export has the row off and no certificate is built
 # from the lemma it names; the entries import with Nat.gcd unfolded, as they did before the row.
 litarith_gcd_nodiv.log.out	+	line 16145: RLI434G.z_left: the Gcd row is off: the export declares no Nat.div_eq_of_lt_le; Nat.gcd is unfolded
-litarith_gcd_nodiv.log.out	-	Skipping: Error
+# With Nat.gcd unfolded, the two 2^64 rows spend the entry on the unfolding and are skipped,
+# as they are in any export without the row; every other row of the export imports.
+litarith_gcd_nodiv.log.out	+	Skipping: Error at line
+litarith_gcd_nodiv.log.out	+	(for RLI434G.big_zero_r)
+litarith_gcd_nodiv.log.out	+	(for RLI434G.big_round)
+litarith_gcd_nodiv.log.out	-	(for RLI434G.z_left)
 litarith_gcd_nodiv.log.out	+	Done!
