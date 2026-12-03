@@ -4004,10 +4004,29 @@ let ctor_arities st ind =
   C.tick st.ch n;
   Array.init n (fun k -> mib.Declarations.mind_nparams + mip.Declarations.mind_consnrealdecls.(k))
 
+(* Whether [ind] is a parameterless inductive type with no indices whose constructors each take a single
+   relevant argument of Lean's [Nat]. Charge one step for the inductive header, one per constructor read,
+   and one per argument-type node read. *)
+let all_ctors_one_nat st ind =
+  C.tick st.ch 1;
+  let mib, mip = Inductive.lookup_mind_specif st.ch.C.genv ind in
+  mib.Declarations.mind_params_ctxt = []
+  && mip.Declarations.mind_nrealdecls = 0
+  && Array.for_all
+       (fun (ctx, _) ->
+         C.tick st.ch 1;
+         match ctx with
+         | [ Context.Rel.Declaration.LocalAssum (na, ty) ] ->
+           C.tick st.ch 1;
+           Sorts.relevance_equal (Context.binder_relevance na) Sorts.Relevant && is_nat_ind st.refs ty
+         | _ -> false)
+       mip.Declarations.mind_nf_lc
+
 (* [fun z : ty => match z with c a => a], the one argument of every constructor of [ind] at [u], a parameterless
-   inductive type each of whose constructors takes one argument of type [Nat] (Lean's [Int]). Its five nodes and
-   [u]'s universe data (the lambda, the match, its variable, [Nat] in the return type, each branch's variable)
-   charged with one more per branch, and [ty] paid at its place. *)
+   inductive type with no indices each of whose constructors takes a single relevant argument of type [Nat]
+   (checked by [all_ctors_one_nat], e.g. Lean's [Int]). Its five nodes and [u]'s universe data (the lambda, the
+   match, its variable, [Nat] in the return type, each branch's variable) charged with one more per branch, and
+   [ty] paid at its place. *)
 let one_arg_proj st depth ind u ty nctors =
   let nt = st.refs and env = st.ch.C.genv in
   paid_build st depth "one_arg_proj" ~nodes:(5 + C.instance_size u + nctors) [ ty ] (fun () ->
@@ -4177,7 +4196,9 @@ and held_value st ls ev depth c =
    At Nat [refute_eq_nat] compares two literals through Lean's [Nat.beq], or the two
    evaluated values, each placed as a lemma constant ([val_lemma]) and chained to the sides; at another closed
    data type the two values, which head different constructors, are separated by [ctor_absurd], and two values of
-   one constructor of Lean's [Int] by their [Nat] argument through the same [refute_eq_nat]. *)
+   one constructor of a parameterless inductive type with no indices whose constructors each take a single
+   relevant [Nat] argument ([all_ctors_one_nat], e.g. Lean's [Int]) are separated by their [Nat] argument through
+   [one_arg_proj] and [refute_eq_nat]; any other same-constructor equation gives [None]. *)
 and refute_prop st ls lfalse depth p =
   if not (bits_on st) then None
   else
@@ -4205,8 +4226,8 @@ and refute_prop st ls lfalse depth p =
                        ctor_absurd st ls (depth + 1) lfalse ind u level ty nx ny i arities
                          (chain_to_values ty level x y cx nx cy ny) )))
           | Some ((_, i), _, [| a |]), Some ((_, j), _, [| b |])
-            when i = j && Array.for_all (fun n -> n = 1) arities -> (
-            (* one constructor of Lean's [Int], its [Nat] argument different: the same [refute_eq_nat] *)
+            when i = j && Array.for_all (fun n -> n = 1) arities && all_ctors_one_nat st ind -> (
+            (* one constructor of a type whose every constructor takes one [Nat] argument: [refute_eq_nat] *)
             match refute_eq_nat st ls depth lfalse a b with
             | None -> None
             | Some rn ->
