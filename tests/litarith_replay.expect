@@ -103,13 +103,13 @@ litarith_replay_gate_6_at.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) tr
 litarith_replay_gate_6_at.log.out	-	Check Charges:
 litarith_replay_gate_6_hi.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) transported (RLI434R_gate_6__nat_eq_18)
 litarith_replay_gate_6_hi.log.out	-	Check Charges:
-litarith_replay_opnd_0_lo.log.out	+	line 19385: RLI434R.opnd_0: the transport pass stops: it needs more than 88692 steps
+litarith_replay_opnd_0_lo.log.out	+	line 19385: RLI434R.opnd_0: the transport pass stops: it needs more than 88695 steps
 litarith_replay_opnd_0_lo.log.out	-	Check Charges:
 litarith_replay_opnd_0_at.log.out	+	line 19385: RLI434R.opnd_0: 1 argument(s) transported (RLI434R_opnd_0__nat_eq_13)
 litarith_replay_opnd_0_at.log.out	-	Check Charges:
 litarith_replay_opnd_0_hi.log.out	+	line 19385: RLI434R.opnd_0: 1 argument(s) transported (RLI434R_opnd_0__nat_eq_13)
 litarith_replay_opnd_0_hi.log.out	-	Check Charges:
-litarith_replay_look_hit_lo.log.out	+	line 18672: RLI434R.look_hit: the transport pass stops: it needs more than 54414 steps
+litarith_replay_look_hit_lo.log.out	+	line 18672: RLI434R.look_hit: the transport pass stops: it needs more than 54421 steps
 litarith_replay_look_hit_lo.log.out	-	Check Charges:
 litarith_replay_look_hit_at.log.out	+	line 18672: RLI434R.look_hit: 1 argument(s) transported (RLI434R_look_hit__nat_eq_3)
 litarith_replay_look_hit_at.log.out	-	Check Charges:
