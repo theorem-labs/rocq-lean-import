@@ -68,7 +68,7 @@ From LeanImport Require Import Lean.
    - A chain of waits (the lines 26220 to 26671 of litarith.ndjson, after every other range of this file, chain_fix
      last): chain_8 (26524), -(4096 * 117349959766017) + 1 + ... + 1 with 8 additions against its literal at Int,
      9 replacement rounds, and chain_9 (26537), 9 additions and 10 rounds: at 200000 their pairs are declined (every
-     term their proofs place is paid, gcurl-table-g-p.md), and the kernel's check of Lean's term then overflows the
+     term their proofs place is paid), and the kernel's check of Lean's term then overflows the
      stack or the limit, so the entries are skipped; at the default cap their pairs (290,283 and 332,755 steps in
      this file's order, chain_8 undone before chain_9) cast, so both run at the default cap, one after the other, each
      undone (litarith_budget_chain_8_d.log, litarith_budget_chain_9_d.log), the lines around them at 200000; chain_refused (26609), (if (0 : Int) ≤ 256 * 256 - 1 then 1 else 0, 65536 - 31) with the 256s
@@ -232,7 +232,7 @@ Redirect "litarith_budget_chain_fix_over.log" Succeed Lean Import "../dumps/lean
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_chain_fix.log" Lean Import "../dumps/lean434/litarith.ndjson" 26462 26463.
 
-(* G-a1's step rows (gcurl-table-a1.md §2e): mod_65537 (the remainder certificate) and wait_op_op (an
+(* Step rows: mod_65537 (the remainder certificate) and wait_op_op (an
    operation over a waiting operation), each at its argument part P - 1, P, P + 1 in this file's order,
    after the definitions of lines 26672 to 26993. *)
 Redirect "litarith_budget_ga1_d0.log" Lean Import "../dumps/lean434/litarith.ndjson" 26672 26747.
@@ -270,7 +270,7 @@ Redirect "litarith_budget_wait_op_op_over.log" Succeed Lean Import "../dumps/lea
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_wait_op_op.log" Lean Import "../dumps/lean434/litarith.ndjson" 26861 26862.
 
-(* G-p's rows (gcurl-table-g-p.md §2a), after their definitions (lines 26994 to 27230): the planted pairs, a
+(* Rows after their definitions (lines 26994 to 27230): the planted pairs, a
    chain 65536 + 1 + ... + 1 of K additions held as one operation, whose certificate places the rest of the
    chain at each step, every place paid: pl_add_25 at its argument part P - 1, P, P + 1 in this file's order,
    and pl_add_100, declined at the pair's cap (no lemma; the kernel converts the two terms). *)
@@ -286,7 +286,7 @@ Redirect "litarith_budget_pl_add_25.log" Lean Import "../dumps/lean434/litarith.
 Redirect "litarith_budget_gp_d1.log" Lean Import "../dumps/lean434/litarith.ndjson" 27062 27231.
 Redirect "litarith_budget_pl_add_100.log" Lean Import "../dumps/lean434/litarith.ndjson" 27231 27232.
 
-(* G-p's rows of its review (gcurl-table-g-p.md §2a, §2d), after their definitions (lines 27239 to 27289): ND,
+(* Rows after their definitions (lines 27239 to 27289): ND,
    nd_3, a nested division 524288 / 2 / 2 / 2 (each dividend the division before: certify_div places the
    certificate of its dividend twice, each place paid), and NP, nest_pair, a nested pair (a held decide of an
    equality at Nat x Nat and one of an Int comparison, each proved by a pair nested in the outer one, whose own
@@ -311,7 +311,7 @@ Redirect "litarith_budget_nest_pair_over.log" Succeed Lean Import "../dumps/lean
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_nest_pair.log" Lean Import "../dumps/lean434/litarith.ndjson" 27290 27291.
 
-(* G-q's step rows (gcurl-table-g-q.md §2), after the definitions of lines 27291 to 27402: lit_q8191 (65536 + 8191
+(* Step rows after the definitions of lines 27291 to 27402: lit_q8191 (65536 + 8191
    beside the replacement field, the literal 8191 below small_literal, certified by refl_cert) and lit_q8192 (65536 +
    8192, two literals certified by lit_cert, one of them twice), each at its argument part P - 1, P, P + 1 in this
    file's order, lit_q8191's runs each undone after it (Succeed), so that its lemmas leave lit_q8192's count as it
@@ -335,7 +335,7 @@ Redirect "litarith_budget_lit_q8192_over.log" Succeed Lean Import "../dumps/lean
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_lit_q8192.log" Lean Import "../dumps/lean434/litarith.ndjson" 27403 27404.
 
-(* G-q's B-total row (gcurl-table-g-q.md §2): bud_total_s (27685), 24 held decides 2 ^ k ∣ M (k = 14 to 21, M = 2 ^ 33,
+(* A B-total row: bud_total_s (27685), 24 held decides 2 ^ k ∣ M (k = 14 to 21, M = 2 ^ 33,
    2 ^ 34, 2 ^ 35), every part under a tenth of the total (the largest 84,114, the entry's own 74,211):
    at N = 114315 (10 N above the total) it casts the 24, at N - 1 the pass stops for the entry's total, at N + 1 and at
    the default it casts. *)

@@ -1,6 +1,6 @@
 From LeanImport Require Import Lean.
 
-(* The kernel refusing the Fin lemma of a BitVec pair, and the cast (gbv-table.md, rows BV-plant-lemma and
+(* The kernel refusing the Fin lemma of a BitVec pair, and the cast (rows BV-plant-lemma and
    BV-plant-cong): dumps/lean434/bvfin_planted.ndjson is bvfin.ndjson with the library's `Nat.mod` renamed
    `Nat.modLib` and the fixtures' `RLI434BV.pmod` named `Nat.mod`, whose value is `Nat.add` (the README's rule). The
    pass reads the planted `Nat.mod` by its name, as Lean's `%`; the kernel computes `Nat.add`.

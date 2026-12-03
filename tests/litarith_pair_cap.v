@@ -2,7 +2,7 @@ From LeanImport Require Import Lean.
 
 (* Lean Transport Pair Cap (README): the cap of the steps of one outer pair of literal arithmetic, an option; its
    default, 36000000 steps (the rows of the default are tests/litarith_default_limits.v); and the nest, an outer
-   pair that was evaluated and got no lemma, whose cap the pairs below it share (gc-table.md §2).
+   pair that was evaluated and got no lemma, whose cap the pairs below it share.
    - The option's values: 1, 2, 1_000, 16 (0x10 and 0X10), max_int (4611686018427387903, and 0x3FFFFFFFFFFFFFFF) and
      max_int - 1 are read as the numbers they write; 0, -1, min_int (-4611686018427387904) and 0x0 are refused by the
      option, and so is 0x4000000000000000, which Rocq reads as min_int; "5" and no value are refused by Rocq; a

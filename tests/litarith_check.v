@@ -3,20 +3,20 @@ From LeanImport Require Import Lean.
 (* Lean Transport Check Charges (README): every proof builder of literal arithmetic and of the Nat certificates
    checks that the tree it built is no larger than the steps it charged (the drop of the step counter across
    it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27818: every fixture of the
-   literal-arithmetic tests, the nested division nd_3 (27250) and the nested pair nest_pair (27290) of
-   gcurl-table-g-p.md among them), imported with the option on: no entry is refused for a charge, and nd_3,
+   literal-arithmetic tests, the nested division nd_3 (27250) and the nested pair nest_pair (27290) among
+   them), imported with the option on: no entry is refused for a charge, and nd_3,
    nest_pair and div_assume cast as without it. With an under-charge planted (the mutant gp-div-sa:
    certify_div pays its dividend's certificate once though it places it twice) nd_3 is refused with
    certify_div named. The checks of one entry share one memo of tree sizes: pow_1024b (24558) imports within
-   the 10 s Entry Timeout (without the memo its checks take about 29 s). Seven entries take 9 to 13 s with the option
+   the 10 s Entry Timeout (without the memo its checks take about 29 s). Seven entries took 9 to 13 s with the option
    on or off (one pod, on / off): rounds_15 (24160) 10.9 / 11.5 s, rounds_16 (24173) 12.4 / 12.5 s, rounds_17
    (24190) 12.8 / 12.7 s, chain_rounds_15 (26545) 10.2 / 10.4 s, chain_rounds_16 (26553) 9.6 / 9.2 s, chain_rounds_17
-   (26561) 11.6 / 11.0 s and wait_rounds_17 (26955) 9.9 / 10.3 s (gcurl-table-g-p.md §1.5): each is imported on its
+   (26561) 11.6 / 11.0 s and wait_rounds_17 (26955) 9.9 / 10.3 s: each is imported on its
    own at an Entry Timeout of 60 s, as tests/litarith_eval.v imports them, and the file's 10 s is restored
    right after it, so that their builders are checked in every run.
-   With G-q rounds_16 and chain_rounds_15 take 0.45 / 0.36 s and 0.38 / 0.43 s on / off (their first place
-   casts again); their imports stay at 60 s, as at G-p.
-   G-q's block (27291 to 27685, gcurl-table-g-q.md), lit_qbig's eight literals of 1,024 bits and
+   rounds_16 and chain_rounds_15 now take 0.45 / 0.36 s and 0.38 / 0.43 s on / off (their first place
+   casts); their imports stay at 60 s.
+   The block 27291 to 27685, lit_qbig's eight literals of 1,024 bits and
    bud_total_s's 24 held decides among it, at an Entry Timeout of 60 s: every lit_cert certificate checked,
    lit_qbig's eight and bud_total_s's 24 cast.
    The diff reviews' block (27686 to 27787, tests/litarith_hold.v and tests/litarith_budget.v): mod_param_cls,

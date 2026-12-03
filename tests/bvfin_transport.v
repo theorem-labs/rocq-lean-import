@@ -1,7 +1,7 @@
 From LeanImport Require Import Lean.
 
-(* The Fin case at a BitVec place (README, "Transport of proof arguments across Nat literals", the Fin case; the
-   table gbv-table.md): dumps/lean434/bvfin.ndjson, the export of dumps/lean434/src/RLI434BvFin.lean. Each theorem
+(* The Fin case at a BitVec place (README, "Transport of proof arguments across Nat literals", the Fin
+   case): dumps/lean434/bvfin.ndjson, the export of dumps/lean434/src/RLI434BvFin.lean. Each theorem
    passes a proof `h` whose type holds `BitVec.ofNat w k % BitVec.ofNat w 32` where the expected type holds
    `BitVec.ofNat w k` (the pair of Lean v4.34.0's nine Init.Data.String.Decode theorems at w = 32, k = 6, 12, 18).
    The `%` side's Fin value is `BitVec.toNat w (BitVec.ofNat w k) % BitVec.toNat w (BitVec.ofNat w 32)`, whose divisor
@@ -15,10 +15,10 @@ From LeanImport Require Import Lean.
    The rows at the Fin case's ceiling, dd16_65536 and dd16_65537 (a dividend of 65536 or more at width 16), lit65535
    and lit65536 (a divisor or a dividend of 65536 or more at width 32), are imported at 20 s, their skip asserted:
    the kernel outlasts that limit on Lean's term, and a read past the ceiling would cast them within it (mutants
-   gbv-noceil, gbv-ceil-le: gbv-table.md); at a stack of 64 MiB or less the kernel's check of lit65535's and
+   gbv-noceil, gbv-ceil-le); at a stack of 64 MiB or less the kernel's check of lit65535's and
    lit65536's term overflows it in 24 to 41 s. dz32 (the divisor 0 at width 32) is imported at 5 s, its skip
-   asserted; ovf_dz_w24 (the divisor 0 at width 24, imported without a cast in 31 to 52 s, tests/bvfin_overflow.v)
-   is not imported. tests/bvfin_transport.expect checks the logs. *)
+   asserted; ovf_dz_w24 (the divisor 0 at width 24, which imports without a cast in 31 to 52 s) is not imported by
+   any test. tests/bvfin_transport.expect checks the logs. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 20.

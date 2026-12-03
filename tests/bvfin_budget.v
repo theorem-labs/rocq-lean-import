@@ -1,6 +1,6 @@
 From LeanImport Require Import Lean.
 
-(* The step budget at an entry whose last payment is a BitVec pair's Fin cast (gbv-table.md, rows BV-step and
+(* The step budget at an entry whose last payment is a BitVec pair's Fin cast (rows BV-step and
    BV-total), in this file's order (the lemma cache of the file changes the count: each cached lemma looked at is a
    step), dumps/lean434/bvfin.ndjson's library lines first:
    - BV-step: sh_w32_k6 (20689), one proof argument, its part P = 21827 steps: the stop line at P - 1, the cast at P,

@@ -36,6 +36,9 @@ From LeanImport Require Import Lean.
    - other_width (export line 9540): d is built at the width 31 + 1, under id: the bounds 2 ^ (31 + 1) and 2 ^ 32
      are applications of one power to arguments of the same value (32, at most 1024), which the bound rule of the Fin
      case takes as the same (README, "Transport of proof arguments across Nat literals"); the Fin values are cast;
+   - mod_novalue (export line 9916): d's value is 127 % (1000 - 1): a divisor the Fin case reads as it reads the
+     other operands (999, below 65536), so a lemma; bvfin.ndjson's mod_novalue_big (tests/bvfin_transport.v) keeps a
+     divisor of no value (70000);
    No cast, and the kernel's own conversion takes far longer than the 10 s limit below:
    - side_65 (9420): g28 _: 65 steps, over the 64 a side may take;
    - bind3_65 (10081): tee13 0 0 _, tee13 := te13: 65 steps;
@@ -55,9 +58,6 @@ From LeanImport Require Import Lean.
    - stop_opaque (9733): both sides reduce to the same opaque definition, which the importer declares with its value:
      head reduction unfolds it, and the two sides reach the same Fin value term;
    - mod_zero (9884): d's value is 127 % 0: a divisor of zero;
-   - mod_novalue (9916): d's value is 127 % (1000 - 1): a divisor of no form of value, which the Fin case reads as
-     the other operands are (999, below 65536: gbv-table.md), so a lemma (before gbv-table.md, no value and no
-     lemma); bvfin.ndjson's mod_novalue_big (tests/bvfin_transport.v) keeps a divisor of no value (70000);
    The src/ of the fix's parent has no Fin case and refuses cast_127 at the 10 s limit (ci/build-9.2-cut.sh
    --revert-fix). tests/fin_transport_shape.expect checks the log.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first

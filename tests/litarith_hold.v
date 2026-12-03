@@ -23,14 +23,14 @@ From LeanImport Require Import Lean.
    - two_pairs_subfail (24480): 65536 / 0 beside a second place: no certificate for a division by 0, that pair no
      lemma, the second place cast; z_ord (24491): 5000 + 65536 / 0 against 5000 beside 2 ^ 32 against 4294967296:
      the ordinary reader reads no division, the evaluator's pair gets no sub-lemma, the second place is cast;
-   - bits_1023, bits_1024 (24526, 24538): products of 1023 and 1024 bits beside the replacement field, revision
-     8's Nat case; lbits_1023, lbits_1024 (24544, 24550): the same products held by the evaluation; pow_1024b
+   - bits_1023, bits_1024 (24526, 24538): products of 1023 and 1024 bits beside the replacement field, the
+     Nat case; lbits_1023, lbits_1024 (24544, 24550): the same products held by the evaluation; pow_1024b
      (24558): 2 ^ 1023 on both sides, held. These five are imported on their own at an Entry Timeout of 60 s
      (the kernel's check of bits_1024 took 13.1 s on the narrowed prototype). bits_1023, bits_1024 and pow_1024b
-     cast, each literal's certificate linear in its nodes (lit_cert, gcurl-table-g-q.md); lbits_1023 and
+     cast, each literal's certificate linear in its nodes (lit_cert); lbits_1023 and
      lbits_1024 cast at the default cap: their pairs need 238,888 and 267,745 steps in this file's order, more
-     than 200000, the cap at which they had no lemma once every term a proof places was paid (gcurl-table-g-p.md,
-     its loss list);
+     than 200000, the cap at which they had no lemma once every term a proof places
+     was paid;
    - div_held_d (26050, after the lines of every other test): Nat.div 4294967296 64 against 67108864, the held
      division in the direct form Nat.div: its sub-lemma is Lean's Nat.div_eq_of_lt_le, stated by HDiv.hDiv, cast
      along the bridge the kernel checks on two variables (at the literals it would compute Nat.div on the unary
@@ -47,7 +47,7 @@ From LeanImport Require Import Lean.
      mod_fn (26755) Lean's Nat.mod 65536 7 at an evaluated position, held, and collected by held_ops as the
      round's representative; mod_rem0 (26763) 65536 % 4096, a remainder 0, cast at the default cap (its pair
      needs 277,248 steps in this file's order, more than 200000, the cap at which it had no lemma once every term
-     a proof places was paid: gcurl-table-g-p.md); mod_bigdiv (26771) 65536 % 70000;
+     a proof places was paid); mod_bigdiv (26771) 65536 % 70000;
      mod_held_operand (26787) (65536 * 3) % 7; mod_under_op (26795) 65536 % 7 + 65536. And no line:
      mod_div0 (26779) 65536 % 0, no certificate for a divisor 0.
    No line, the entry declared:
@@ -56,7 +56,7 @@ From LeanImport Require Import Lean.
      both sides, 1025 bits, which no reader values: the kernel converts the two constants without computing it.
    No line, the kernel refuses the entry at the 10 s limit:
    - bits_1025 (24506): a product of 1025 bits, which no reader values.
-   Cast with (G-q), each literal of 8192 or more certified by lit_cert (gcurl-table-g-q.md §2):
+   Cast, each literal of 8192 or more certified by lit_cert:
    - lit_q8191, lit_q8192, lit_q8193 (27395, 27403, 27411): 65536 + k beside
      the replacement field, the literal k below, at and above small_literal (8192); lit_qres (27419): the sum
      of 65537 to 65544, whose literals take the eight forms Nat_succ^r (binary form of i - r), r = 1 to 8;

@@ -19,9 +19,10 @@ val fix_ctor : LeanName.t -> int -> expr -> expr
 val quot_name : LeanName.t
 
 val nat_lit : Z.t -> expr
-(** [nat_lit z], [z] non-negative: the literal [Nat] of the decimal string [Z.to_string z], so that equal values
-    give equal expressions ("007", "7" and 7 alike). Every writer of a [Nat] builds it here; why it is a string is
-    stated at [lean_obj] in lean.ml. *)
+(** [nat_lit z]: the literal [Nat] of the decimal string [Z.to_string z], so that equal values give equal
+    expressions ("007", "7" and 7 alike). Every writer of a [Nat] builds it here; why it is a string is stated at
+    [lean_obj] in lean.ml. The text parser's [#ELN] passes any integer, a negative one ("-1") included; such a literal
+    is refused later, when the term is built (tests/rocqchk_literal_text.v). *)
 
 val decimal : string -> int option
 (** [decimal s]: the number [s] writes when it is a non-empty string of the digits [0]-[9] and nothing else (no sign,

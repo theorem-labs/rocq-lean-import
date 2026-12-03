@@ -1,4 +1,4 @@
-# Log file, polarity, literal substring (tab-separated). Rows: gbv-table.md §2.
+# Log file, polarity, literal substring (tab-separated).
 bvfin_transport.log.out	+	line 20465: RLI434BV.sh_w8_k6: 1 argument(s) transported (RLI434BV_sh_w8_k6__nat_eq_1)
 bvfin_transport.log.out	+	line 20503: RLI434BV.sh_w12_k6: 1 argument(s) transported (RLI434BV_sh_w12_k6__nat_eq_1)
 bvfin_transport.log.out	+	line 20541: RLI434BV.sh_w15_k6: 1 argument(s) transported (RLI434BV_sh_w15_k6__nat_eq_1)

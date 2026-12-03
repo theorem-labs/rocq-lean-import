@@ -191,7 +191,8 @@ wrong one.
    sequence, a truncated sequence, a sequence that is not the shortest form of its code point, a surrogate
    U+D800-U+DFFF, a code point above U+10FFFF) is no Lean name: the line that makes it is refused (`the name <id> is
    not well-formed UTF-8`). A number component is a natural number (in a text export, a non-empty string of decimal
-   digits and nothing else).
+   digits and nothing else, no larger than OCaml's `max_int`, 2^62 - 1 on 64-bit systems: a larger one is refused with
+   a message that says so).
 1. *Segments.* The segment of a string component is the string with each code point replaced, left to right: a code
    point of 128 or more by `_UU`, the code point in lowercase hexadecimal of at least four digits, and `_` (role
    `u`); the three characters `_UU`, read at the current position, by `_UUU` (role `w`); `_` by `_` (role `l`);
@@ -244,7 +245,10 @@ wrong one.
    instance i is `lean.`, then L(n), then `_inst` and i when i > 0. L(n) is the importer's text of n before ids
    followed this rule: each string component through Rocq's `Unicode.ascii_of_ident`, then the ten replacements of
    item 1 (`@` by `__at__`, …), a number component appended to the part before it, the parts joined by `_`. For
-   every registered name (letters and digits only) L(n) = T(n).
+   every registered name (letters and digits only) L(n) = T(n). Two kinds of key differ: the quotient's constants
+   are keyed by `lean.`, then n's Lean text with its dots, then `_inst` and i when i > 0 (`lean.Quot.mk`,
+   `lean.Quot.lift_inst2`), and the legacy `UInt32` and `Char` registrations add `.legacy` to the key
+   (`lean.UInt32.legacy`).
 8. *Rocq's own labels, and a taken id.* When the import declares an inductive type of id X, Rocq declares its
    eliminators `X_rect`, `X_ind`, `X_rec` and `X_sind` (those its sort and elimination allow), or `X_rect_nodep`,
    `X_ind_nodep`, `X_rec_nodep` and `X_sind_nodep` for a type without dependent elimination; the import declares its
@@ -293,7 +297,8 @@ wrong one.
    Instantiation`, which non-lazy mode refuses there: a later export line of its name is skipped as a duplicate, and a
    module can declare it at an instance whose declaration does not fail there, or once it holds what the entry lacked.
 
-10. *The vector file.* `tests/ids_vectors.tsv` lists ids of this function, and the constants the import binds names to
+10. *The vector file.* `tests/ids_vectors.tsv` (kept as `tests/ids_vectors.tsv.zip`, which `tests/Makefile` extracts)
+    lists ids of this function, and the constants the import binds names to
     instead, for an export on the new path imported into a module that loads `LeanImport.Lean` alone, one per line:
     UTF-8, lines ended by a line feed and sorted by code point, each line `<name>`, `<instance>`, `<tag>` and
     `<target>` separated by tabs. `<name>` is n as a JSON array of its components in order, a string component as a
@@ -1007,8 +1012,9 @@ What it changes:
   terms of different kinds, where one side or both hold a variable. Examples are omega's
   `LinearCombo.eval lc atoms` against `(8 * 1024) * 1024`, or `0 ≤ eval (lc₁ - lc₂) atoms` against
   `c + Coeffs.dot l atoms ≥ 0`. At such a place the pass looks in each side for its largest closed sub-terms that
-  hold a Lean `+`, `*`, `^`, `-`, `/` or `%` (the class function at any type, or Nat's own function) and whose type
-  is a data type whose sort it reads. A sub-term is closed when no variable occurs in it at all. The pass goes only
+  hold a Lean `+`, `*`, `^`, `-`, `/` or `%` (the class function at any type, or Nat's own function), or Lean's
+  `Nat.gcd` where the export holds it (above), and whose type is a data type whose sort it reads. A sub-term is
+  closed when no variable occurs in it at all. The pass goes only
   into arguments whose binder is relevant and that no later argument's type and not the result depends on, and into
   lambda, product and let bodies. Each such sub-term `s` is evaluated once per argument, as one side of a
   literal-arithmetic pair, and when the evaluation holds an operation and gives the value `v`, `s` may be replaced
@@ -1531,7 +1537,8 @@ counters on the corpus roots when open places and lets were added (an entry with
 332 697 692 steps of headroom (494.3 % over that need). A pass that casts nothing
 may stop at the total. It then sends Lean's original value to the kernel, as it would without a cast
 (`tests/lean434_strings.v` checks two such imports). A limit that is reached first costs its steps: a pair that
-runs to the cap takes about 1.6 s, and an entry that stops at 360 000 000 total steps took 31 to 56 s.
+runs to the cap takes about 1.6 s, and an entry that stopped at a total of 360 000 000 steps (the total of a 36 000 000
+budget) took 31 to 56 s.
 
 ## Lean Transport Pair Cap
 

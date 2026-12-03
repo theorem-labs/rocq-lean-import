@@ -91,8 +91,10 @@ val remaining : t -> int
 (** The least of the part, total and pair counters, excluding the optional replay allowance. *)
 
 val with_replay : t -> (unit -> 'a option) -> 'a option
-(** Run an optional replay in at most half the steps remaining in the part, entry and pair.
-    A debit past that allowance performs no work. Charges already made are retained on fallback. *)
+(** Run an optional replay in at most half the steps remaining in the part, entry and pair: [None], with [f] not
+    run, when a replay is already running or fewer than 2 steps remain; [None] too when the replay exceeds that
+    allowance ([Out_of_budget] in it included). A debit past that allowance performs no work. Charges already made
+    are retained on fallback. *)
 
 val with_pair : t -> int -> (unit -> 'a) -> 'a option
 (** [with_pair ch cap f] starts a pair of literal arithmetic and runs [f ()] in it: its charges, nested
@@ -111,8 +113,8 @@ val table_find : t -> ('k, 'a) table -> 'k -> 'a option
 (** One step, and one for each key of the bucket it compares. *)
 
 val table_add : t -> ('k, 'a) table -> 'k -> 'a -> unit
-(** One step, and, when the table holds twice as many keys as buckets, one for each key it copies into twice
-    as many buckets first. *)
+(** One step, and, when the table holds twice as many keys as buckets, first one for each key it copies and one for
+    each of the twice as many new buckets. *)
 
 val node_steps : Constr.t -> int
 (** The steps of one visit of a node: the node and its immediate subterms. *)
@@ -188,8 +190,9 @@ val whd :
     step, nesting and count are checked and before it reduces anything, and never on a projection's subject. A
     projection's step is counted before its subject is reduced, one nesting level deeper. [None] at a projection
     of anything but a constructor, or once the term would take more than [max_head_steps] steps (the count
-    checked before each step's substitution). [on_limit] is called only when the head-step bound prevents a step,
-    including in the subject of a projection; the default does nothing. *)
+    checked before each step's substitution). [on_limit] is called when the head-step bound prevents a step,
+    including in the subject of a projection; a constant head at the bound counts as such a step whether or not it
+    could be unfolded. The default does nothing. *)
 
 val beta : t -> int -> Constr.t -> Constr.t
 (** The beta normal form by its syntax (no constant unfolded), each walk and contraction charged, when a charged scan

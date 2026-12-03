@@ -262,8 +262,8 @@ let memo_set ch m i c v =
   m.slots.(i) <- Some (c, v)
 
 (* A lookup pays one step and one more for each entry of its bucket it compares; an addition pays one step,
-   and, when the table holds twice as many entries as buckets, the copy of every entry into twice as many
-   buckets first. *)
+   and, when the table holds twice as many entries as buckets, first one step for each entry it copies and one for
+   each of the twice as many new buckets. *)
 let table_find ch t k =
   tick ch 1;
   let rec look = function
@@ -560,7 +560,8 @@ let head_limit on_limit =
    subject is one level deeper ([depth]), so that a nest of projections stops at [max_head_steps] steps. [None]
    at a projection of anything but a constructor, or once the term would take more than [max_head_steps]
    steps: the count is checked before each step's substitution. [on_limit] is called only in the latter case,
-   including inside a projection's subject. Unlike [Reductionops.whd_all] this reduces no match or fixpoint,
+   including inside a projection's subject; a constant head at the bound is that case whether or not it could be
+   unfolded. Unlike [Reductionops.whd_all] this reduces no match or fixpoint,
    and every step and every substitution and copy is charged. *)
 let rec whd ?(stop = never) ?(on_limit = ignore) ch env depth n c =
   tick ch 1;

@@ -8,7 +8,7 @@ From LeanImport Require Import Lean.
    of Q 65536 a where Q 65536 d is expected; most pairs are mk_x against mk_x' at a type _ × Nat whose second
    fields are 65536 - 31 against 65505, a held subtraction whose sub-lemma gives the pair a proof to make.
    Cast at the default cap, though not at the cap of 200000 that the charges of every placed term were first
-   measured at (gcurl-table-g-p.md, its loss list):
+   measured at:
    - tidy_big (23923): omega's tidyConstraint on Int literals near 2 ^ 32 and a coefficient of 4096, the assemble
      roots' own form (the roots' lemma _5; the importer writes 4096 unary, below 5000): the pair needs 207,276 steps
      in this file's order, more than 200000 and less than the default cap, so it casts; with the src/ of the fix's
@@ -29,7 +29,7 @@ From LeanImport Require Import Lean.
      inside; open_pair_l (24132): x + (65536 - 31) against x + 65505 under a forall: the closed place inside;
    - rounds_15 (24160) and rounds_16 (24173): 15 and 16 replacement rounds, both places cast (rounds_15's first
      place's pair needs 217,652 steps in this file's order, more than 200000, under which it had the replacement
-     field's lemma alone: gcurl-table-g-p.md, its loss list); rounds_17 (24190): 17 replacement rounds, the
+     field's lemma alone); rounds_17 (24190): 17 replacement rounds, the
      replacement field's lemma alone. The three are imported on their own at an Entry
      Timeout of 60 s: with no lemma for the first place, the kernel computes 17 x - 65536 steps on the unary
      Nat (12.4 s on the narrowed prototype).
@@ -148,8 +148,8 @@ Redirect "litarith_eval_same_heads.log" Check RLI434L_same_heads__nat_eq_1.
 (* The lemmas of src/Lean.v that literal arithmetic adds: those on toN rely on nothing, the cast at any type,
    toN_of_eq and toN_of_add_eq only on the definitional UIP of eq (as every entry that names eq does): the whole
    output is that one line, so that an axiom any of the three picked up would show. The generated lemma of
-   div_assume (27238: 4294967296 / 4096 against 1048576, the division tidy_big holds, in a smaller pair of its own:
-   gcurl-table-g-p.md) holds that division, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on
+   div_assume (27238: 4294967296 / 4096 against 1048576, the division tidy_big holds, in a smaller pair of its own)
+   holds that division, so it also relies on what Lean's Nat.div_eq_of_lt_le relies on
    (the sub-lemma of a held division, M7): the definitional UIP, and propext with the sort eliminations of Iff. *)
 Definition litarith_toN_lemmas : unit := let _ := @toN_pred in let _ := @toN_sub in let _ := @toN_nat in
   let _ := @Nat_le_of_toN in let _ := @toN_fun in tt.

@@ -6,7 +6,7 @@ From LeanImport Require Import Lean.
    added after it, RLI434Fin.many127_1 : forall v : UInt32, v <= UInt32.ofNatLT 127 _ -> v <= (127 : UInt32)
    := fun v h => h (export line 11275).
   - Char.utf8Size_eq_one_iff (export line 11238): its own part needs 16,609 steps, its largest of 60 arguments
-    34,292, and all its parts together 335,764 (with each cast's places paid, gbv-table.md). At N = 34,293 and
+    34,292, and all its parts together 335,764 (with each cast's places paid). At N = 34,293 and
     34,292 the pass completes; at 34,291 it stops at that argument, and the kernel's own conversion then takes far
     longer than the 10 s limit below (about 1,100 s on the Rocq 9.2 cut). The largest argument needs more than a
     tenth of the total, so no N lets the total stop this entry first; tests/bvfin_budget.v and

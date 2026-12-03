@@ -119,7 +119,7 @@ Usage:
       ci/build-9.2-cut-selftest.sh) with stubs, and the repository's Redirect logs, build settings and
       workflow (needs git, bash and python3).
 Environment: CUT_ROOT (default /scratch/cs/cut) holds the opam root, the sources and the rocq-commit file
-(not read by --source-at); CUT_JOBS (default: nproc) is the build parallelism.
+(not read by --source-at); CUT_JOBS (default: nproc) is opam's job count (OPAMJOBS), and no make here runs with -j.
 EOF
 }
 

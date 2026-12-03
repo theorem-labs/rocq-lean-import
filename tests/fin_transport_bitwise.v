@@ -100,16 +100,13 @@ Check RLI434B_land_axiom.
 Check RLI434B_gate_box.
 
 (* B-part: three runs of each budget entry, at its largest part (counters of this file at every part's default
-   budget) - 1, at it and + 1, then the default. bud_and: its argument part
-   31,218 (its own part 1,043); bud_w: its argument part 102,407 (23,911); bud_fb: its argument part 21,585
-   (753); const_only: its own part 48,996 (its argument part 10,698; 48,969 before the held decisions of
-   literal arithmetic, whose setup reads Lean's Decidable and False at 7 more steps of the entry's own part, one
-   more for the fixed name of the held Nat.lor, Nat.two_pow_add_eq_or_of_lt, that the setup asks for, and 19 more
-   for the held Nat.gcd, which this export declares: the setup's reads for the Gcd row); the
-   argument parts with each cast's places paid (gbv-table.md, F7 and F8). bud_and's and bud_w's parts were 31,195
-   and 102,384 before open places: at each place where the two types differ in shape the part also pays for the
-   test of the entry's type and of whether each side is closed (README, "Lean Transport Step Budget"), 23 steps
-   here, and const_only's argument part was 10,674 (its own part, which binds, does not move; nor does bud_fb's). *)
+   budget) - 1, at it and + 1, then the default: bud_and's argument part 31,584, bud_w's argument part 103,125,
+   bud_fb's argument part 22,306, and const_only's own part 48,996. Each argument part pays each cast's places, and
+   at each place where the two types differ in shape it also pays for the test of the entry's type and of whether
+   each side is closed (README, "Lean Transport Step Budget"). const_only's own part holds the setup of literal
+   arithmetic, which asks for Lean's Decidable and False, the fixed name of the held Nat.lor
+   (Nat.two_pow_add_eq_or_of_lt) and, since this export declares Lean's Nat.gcd, the reads of the Gcd row.
+   Each value is measured: it moves when the work it counts moves, and the .expect file checks the three runs. *)
 Redirect "fin_transport_bitwise_bud_and_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 17917 17928.
 Set Lean Transport Step Budget 31583.
 Redirect "fin_transport_bitwise_bud_and_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 17928 17929.

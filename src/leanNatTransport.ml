@@ -670,9 +670,9 @@ let op_fun h args = if Array.length args = 6 then Constr.mkApp (h, Array.sub arg
 
 (* A reader of Nat values and certificates ([value], [certify]): the rows it reads, Lean's [/] when it reads a
    division, and its memos per term and per constant. The ordinary reader ([st.nat]: the Nat holes, the Fin case,
-   the entry's gates) reads the rows of [op_specs]; the evaluator's reader of literal arithmetic ([ev_reader]) those
-   and the [Sub] row of [ev_op_specs], in that order, and Lean's [/]. A value is kept with whether it was read
-   through a [%] ([value_rem]). *)
+   the entry's gates) reads the rows of [op_specs]; the evaluator's reader of literal arithmetic ([ev_reader]) those,
+   then the rows of [ev_op_specs] ([Sub], [Shl], [Lor]), then the [Gcd] row where it is on, in that order, and Lean's
+   [/]. A value is kept with whether it was read through a [%] ([value_rem]). *)
 type nat_reader = {
   form_rows : op_row list;
   div : div_reader option;
@@ -769,7 +769,8 @@ type lstate = {
           where the gate passes each lemma the row relies on ([gcd_gate]), and [funs] are its [Nat.gcd] functions
           (they are among [held]), the one function whose guard is waived whether the round holds it, computes it,
           or leaves it waiting, so that the evaluation may evaluate its operands inside a head step of a written
-          side's path and still give the side a lemma (rule E's exception, [hold_op]); [Gcd_off] where it declares
+          side's path and still give the side a lemma (the one exception of the hidden-operand guard, [hold_op],
+          [note_hidden]); [Gcd_off] where it declares
           [Nat.gcd] and the gate refuses one of those lemmas, so that the entry has no [Gcd] row and the evaluation
           unfolds it ([gcd_off_note] writes its line once per state) *)
 }
@@ -830,8 +831,9 @@ type state = {
   mutable rel_mode : rel_mode;
   prop_entry : bool Lazy.t;
       (** whether the entry's declared type is a proposition, [is_proposition] at depth 0 as the relevant path asks it
-          ([start_detection]), read at the first held decision ([is_decision]) or at the first place the walk keeps
-          whole (an open place, [nat_diff]), whichever comes first, on this state's ledger *)
+          ([start_detection]), read on this state's ledger at the first place one of its rules applies: a held
+          decision, bit operation, comparison, closed-equation proof or refutation, or a place the walk keeps whole
+          (an open place, [nat_diff]) ([bits_on]) *)
   open_consts : (Constant.t, bool array) C.table;  (** open places: [open_positions], per constant *)
   open_ctors : (constructor, bool array) C.table;  (** open places: [open_positions], per constructor *)
   dep_heads : (GlobRef.t, dep_head) C.table;  (** dependent places: [head_mentions], per global *)
@@ -2449,7 +2451,7 @@ type head_replay = {
   mutable hr_overflow : bool;
   mutable hr_hidden : bool;
       (** an operation or comparison evaluated an operand inside one head step of this path without
-          recording that operand's path ([hold_op], [compare_arm]; rule E's guard, [note_hidden]) *)
+          recording that operand's path ([hold_op], [compare_arm]; the hidden-operand guard, [note_hidden]) *)
   mutable hr_mod : mod_replay option;
 }
 
@@ -2522,8 +2524,8 @@ let hidden_operand st depth before after =
      | Some lit -> not (C.equal st.ch depth lit after)
      | None -> true
 
-(* Rule E's guard. An operation or comparison at the nesting of the written side's own path [p] evaluated its
-   operands [fa] and [fb] to [a] and [b] inside one head step, and one did more than unfold to a literal
+(* The hidden-operand guard. An operation or comparison at the nesting of the written side's own path [p]
+   evaluated its operands [fa] and [fb] to [a] and [b] inside one head step, and one did more than unfold to a literal
    ([hidden_operand]): the side gets no lemma ([equation_eval]), since the kernel would convert [fa] with [a] (or
    [fb] with [b]) by its own reduction, without the evaluator's shortcuts, which may not end. [exempt] is asked
    only then: [hold_op]'s one exception, any [Nat.gcd], whether held, waiting, or computed below [hold_min]. *)
@@ -2714,11 +2716,8 @@ let bool_ctor ls b =
   | Some (ind, _) -> Some (Constr.mkConstructU ((ind, if b then 2 else 1), UVars.Instance.empty))
   | None -> None
 
-(* Whether [c] is a held [decide p inst]: closed, and either its proposition holds a Nat term of [hold_min] or
-   more, or its proposition is a closed equation at a closed data type, however small its two
-   sides are: the round then evaluates it and gives it its kernel-checked lemma or refutation ([held_value],
-   [ec_proof]), so that a decision over it is held and [chain_decision] applies to it. The head reduct is read
-   under [C.whd], as [prove_prop] reads it, and charged. *)
+(* Whether [p] reduces under [C.whd] (charged, as [prove_prop] reads it) to a closed equation at a bare inductive
+   type, in a proposition entry ([bits_on]). *)
 let decidable_eq_prop st depth p =
   bits_on st
   &&
@@ -2727,6 +2726,10 @@ let decidable_eq_prop st depth p =
     is_eq_ind st.refs rh && Constr.isInd ty && C.closed st.ch depth x && C.closed st.ch depth y
   | Some _ | None -> false
 
+(* Whether [c] is a held [decide p inst]: closed, and either its proposition holds a Nat term of [hold_min] or
+   more, or its proposition is a closed equation at a bare inductive type ([decidable_eq_prop]), however small its
+   two sides are: the round then evaluates it and gives it its kernel-checked lemma or refutation ([held_value],
+   [ec_proof]), so that a decision over it is held and [chain_decision] applies to it. *)
 let is_held_decide st ls depth c =
   match Constr.kind c with
   | Constr.App (h, [| p; _ |]) -> (
@@ -3066,8 +3069,8 @@ and class_arm st ls ev depth c h k u args =
    value is [stuck]: one that waits makes the operation wait with it ([f a b] is left as it is for this round, the
    round's wait set, and kept among the round's waiting operations, which a match, fixpoint, projection or
    operation over it waits on in turn); one that does not wait raises [Eval_stop], as a value of more than
-   [max_bits] bits does. Rule E's one exception ([note_hidden]): an operation of the [Gcd] row ([gcd_held]) sets
-   no guard when its operands were evaluated inside the head step, whether this round holds it as its
+   [max_bits] bits does. The hidden-operand guard's one exception ([note_hidden]): an operation of the [Gcd] row
+   ([gcd_held]) sets no guard when its operands were evaluated inside the head step, whether this round holds it as its
    representative, computes its value here below [hold_min], or leaves it waiting. The guard is a kernel-time
    heuristic, not a soundness guard: it exists so the kernel is not asked to redo, without the evaluator's
    shortcuts, operand evaluation that no recorded step shows; the kernel and [rocqchk] check every generated
@@ -4298,9 +4301,10 @@ and equation_value st ls depth ty level w =
 
 (* [w] evaluated in rounds ([ec_eval], a fresh evaluation), its first round's head path recorded (one step for the
    recorder, [replay_note] for each state), and the lemma [w = v]: [None] when the evaluation stops or when
-   an operation or comparison evaluated an operand without recording its path ([hold_op], [compare_arm]; rule E's
-   guard, [note_hidden], but for any [Nat.gcd], held, waiting, or computed below [hold_min]): the kernel would
-   redo, without the evaluator's shortcuts, work no recorded step shows, so the pair stays as without the pass.
+   an operation or comparison evaluated an operand without recording its path ([hold_op], [compare_arm]; the
+   hidden-operand guard, [note_hidden], but for any [Nat.gcd], held, waiting, or computed below [hold_min]): the
+   kernel would redo, without the evaluator's shortcuts, work no recorded step shows, so the pair stays as without
+   the pass.
    Otherwise [ec_proof]'s [N_0 = v], joined to [w = N_0] by [replay_value] when the path qualifies, else the
    ordinary lemma, which leaves [w = N_0] to the kernel. *)
 and equation_eval st ls depth ty level w =
@@ -5301,8 +5305,8 @@ let add_lemma_id st id =
 (* [sd]'s constructors down to its [Fin_mk] around the value [v] and the proof [prf] (two variables of the motive):
    the term a Fin cast's motive puts at its hole. Before it is built, each node of its own is charged (each
    constructor's application and constructor, with the constructor's universe data; [Fin_mk]'s two variables) and
-   each parameter of a record and the bound paid at its place (closed, as [fin_hole] reads closed sides only): the
-   rule of gcurl-table-g-p.md, which revision 8's count of one step per parameter did not keep (gbv-table.md, F7).
+   each parameter of a record and the bound paid at its place (closed, as [fin_hole] reads closed sides only): a
+   placed tree is paid by its size, never by one step per parameter.
    The trees it pays are measured before its mark, in the order it builds their places (the bound, then each
    record's parameters from the innermost record out), and their sizes paid after it, so that with the option on
    its check sees its own nodes and payments alone. *)
@@ -5903,8 +5907,8 @@ let cast_holes ?(own = false) st env depth dom shape holes fin_head arg =
         let cast p k hole =
           C.tick st.ch 1;
           let lemma = Constr.mkConstU (Option.get lemmas.(k), UVars.Instance.empty) in
-          (* Each cast is built term by term, each term by a sub-builder that, with the option on, is checked by itself
-             (gbv-table.md, F7 and F8): its tree, less the terms it places that another sub-builder built and
+          (* Each cast is built term by term, each term by a sub-builder that, with the option on, is checked by itself:
+             its tree, less the terms it places that another sub-builder built and
              checked ([given]) and less the places of [dom] it pays and does not keep ([replaced]), at most the steps
              charged from its own mark. A tree the cast places is measured ([size]: its walk, charged) once, where
              the cast first meets it and before any sub-builder's mark, and its size is paid ([pay]) in the window
@@ -5937,8 +5941,8 @@ let cast_holes ?(own = false) st env depth dom shape holes fin_head arg =
             | (Nat_hole _ | Fin_hole _ | Val_hole _) as h ->
               if (if own then j < k else j > k) then place t (dom_term h) else t
           in
-          (* The cast [head pre motive x y lemma p], the motive over [bty] (gcurl-table-g-p.md's rule, which missed
-             this builder too: gbv-table.md, F8): four nodes of its own charged (the application and the lemma, the
+          (* The cast [head pre motive x y lemma p], the motive over [bty], placed trees paid by their size: four
+             nodes of its own charged (the application and the lemma, the
              lambda, the variable at the hole), and each term it places paid at its place: [head], each of [pre],
              [x], [y] ([kind ^ ", head"]), [bty] ([kind ^ ", motive"]), [dom] (the motive's body, the expected type
              with its places abstracted, a copy at each cast: [kind ^ ", body"]), and each term the motive puts at
@@ -5993,8 +5997,8 @@ let cast_holes ?(own = false) st env depth dom shape holes fin_head arg =
           | Val_hole { va; vd; vty; vcast; _ } -> along "Val_hole" vcast [| vty |] vty va vd
           | Rel_hole _ -> p (* cast with its Fin_hole *)
           | Fin_hole { sa; sd; _ } -> (
-            (* The cast's places paid before it is built (gcurl-table-g-p.md's rule, which missed this builder:
-               gbv-table.md, F7), term by term: the application with [fin_head] (and its universe data), the lemma,
+            (* The cast's places paid before it is built, each placed tree by its size, term by term: the application
+               with [fin_head] (and its universe data), the lemma,
                [va], [vd] and [proof] ("Fin_hole, head"); the motive and the lambda, their own nodes and binder
                types (the field type of [d]'s [Fin_mk] at the bound and a value, [va] in the lambda's); the motive's
                body ("Fin_hole, body"): [D], the expected type with its places abstracted, a copy at each cast, with

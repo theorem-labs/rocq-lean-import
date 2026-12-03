@@ -454,8 +454,8 @@ let unsupported ~prefix ~lcnt state =
   if prefix then (state, None) else err ~lcnt "unsupported NDJSON record"
 
 let bad_id ~prefix ~lcnt state json key kind expected =
-  (* As before, an untagged name or level record with no clear next id is
-     unsupported. A tagged record must report what is wrong with its id. *)
+  (* An untagged name or level record with no clear next id is unsupported. A tagged record must report what is
+     wrong with its id. *)
   if has_payload json then
     let actual = require_int ~lcnt key json in
     bad_next ~lcnt kind expected actual
@@ -503,8 +503,8 @@ let parse_line ~announce ~prefix ~lcnt state l =
       err ~lcnt ("more than one id field: " ^ String.concat ", " (List.map fst ids))
     | _ -> unsupported ~prefix ~lcnt state
 
-(* A line is refused with the state it was read with, except for a name, level
-   or expression line, which leaves a placeholder for its id (see [next_id]). *)
+(* A line is refused with the state it was read with, except for a name, level or expression line whose id is the
+   next one and whose payload is refused: it leaves a placeholder for that id (see [next_id]). *)
 let do_prefix_line ~lcnt state l =
   fst
     (refusing ~state:(fun () -> state) ~entry:None (fun () ->

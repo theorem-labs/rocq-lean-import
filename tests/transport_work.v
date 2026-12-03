@@ -47,7 +47,7 @@ Check RLI434W_names.
 Redirect "transport_work_endpoints_deps.log" Lean Import "../dumps/lean434/transport_work.ndjson" 901 907.
 Set Lean Transport Step Budget 1987481.
 Redirect "transport_work_endpoints_endpoints.log" Succeed Lean Import "../dumps/lean434/transport_work.ndjson" 907 908.
-(* The new lemma's proof places both endpoints again (every term a proof places is paid, gcurl-table-g-p.md):
+(* The new lemma's proof places both endpoints again (every term a proof places is paid):
    the cast is pinned at the argument part, 1,987,482 (the row above stops at one less). *)
 Set Lean Transport Step Budget 1987482.
 Redirect "transport_work_endpoints.log" Lean Import "../dumps/lean434/transport_work.ndjson" 907 908.

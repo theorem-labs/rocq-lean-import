@@ -1,4 +1,4 @@
-# Log file, polarity, literal substring (tab-separated). Rows BV-step, BV-hole, BV-total (gbv-table.md).
+# Log file, polarity, literal substring (tab-separated). Rows BV-step, BV-hole, BV-total.
 bvfin_budget_lib.log.out	-	Error at line
 bvfin_budget_lib.log.out	+	Done!
 bvfin_budget_step_stop.log.out	+	line 20689: RLI434BV.sh_w32_k6: the transport pass stops: it needs more than 21826 steps

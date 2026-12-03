@@ -1,4 +1,4 @@
-# Log file, polarity, literal substring (tab-separated). Rows BV-plant-lemma and BV-plant-cong (gbv-table.md).
+# Log file, polarity, literal substring (tab-separated). Rows BV-plant-lemma and BV-plant-cong.
 bvfin_planted.log.out	-	Error at line
 bvfin_planted.log.out	+	Done!
 bvfin_planted_rows.log.out	+	line 21752: RLI434BV.plant_div: the generated lemma RLI434BV_plant_div__nat_eq_1

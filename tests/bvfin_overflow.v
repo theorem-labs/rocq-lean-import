@@ -1,6 +1,6 @@
 From LeanImport Require Import Lean.
 
-(* A generated lemma whose check by the kernel overflows the stack (gbv-table.md, row BV-overflow; condition (e)):
+(* A generated lemma whose check by the kernel overflows the stack (row BV-overflow; condition (e)):
    dumps/lean434/u8.ndjson's le16_65535 (export line 9243, tests/fin_transport_ceiling.v), whose Fin lemma
    RLI434U8_le16_65535__nat_eq_1 goes through the unary literal 65535. At the suite's stack (131072 KiB) the kernel
    checks it in about 2 s and the entry casts; at 8192 and 16384 KiB its check overflows the stack within the entry's

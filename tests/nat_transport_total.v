@@ -7,7 +7,7 @@ From LeanImport Require Import Lean.
    each y_j a sum of two literals that no other place of the file has) and an entry
      RLI434D1.R : Nat := RLI434D1.take_R t (Eq.refl c11) ... (Eq.refl c11)
   (export lines 1145, 1266 and 1389). The pass gives each argument a lemma c11 = y_j, at 489,000 to 492,000 steps an
-  argument (every term a proof places is paid, gcurl-table-g-p.md, and every term a cast places, gbv-table.md), and
+  argument (every term a proof places is paid, and every term a cast places), and
   each entry's own part takes about 58,400 steps. N below (691,462) is the least N at which at fits. Each part
   stays below N, so these boundaries test the total: at N - 1 the pass stops for at, at N and N + 1 it casts.
   The pass transports the arguments of under and stops at over, whose own value the kernel then accepts.

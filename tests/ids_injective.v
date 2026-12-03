@@ -1,8 +1,9 @@
 From LeanImport Require Import Lean.
 
-(* Row C1 of the Rocq ids (README.md, "Rocq ids"): Lean Check Ids on every export the suite imports, on the Lean 3
-   export dumps/init (row J-lean3: its projection functions are defined through the recursor, so their fields are
-   keyed by index), and on the red export dumps/lean434/ids.ndjson. Each command fails when two objects of the
+(* Row C1 of the Rocq ids (README.md, "Rocq ids"): Lean Check Ids on each export listed below (not every export the
+   suite imports), among them the Lean 3 export dumps/init (row J-lean3: its projection functions are defined
+   through the recursor, so their fields are keyed by index) and the red export dumps/lean434/ids.ndjson. Each
+   command fails when two objects of the
    export get one id, when a label Rocq declares itself for an imported inductive type is an id, or when an id does
    not decode to its object; tests/ids_injective.expect checks the counts. *)
 Redirect "ids_inj_anomaly_print_projections.log" Lean Check Ids "../dumps/anomaly_print_projections".
