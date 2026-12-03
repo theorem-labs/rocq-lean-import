@@ -13,8 +13,9 @@
    for (the charged term layer, LeanChargedTerm), but for one: the export's constants of a Lean name, which the
    importer lists ([consts]), are charged by the length of the list once it is returned, since that length is
    not known before; for each entry [setup] runs once for the SProp pass, and once each for the detector and the
-   relevant pass when they run, and asks for 47 fixed names, 58 when literal arithmetic's lemmas are registered
-   ([l_refs]), but always 47 for the detector, which runs without literal arithmetic. The pass asks Rocq for no
+   relevant pass when they run, and asks for 47 fixed names, 59 when literal arithmetic's lemmas are registered
+   ([l_refs]; 62 once the export declares Lean's [Nat.gcd], [setup_l]), but always 47 for the detector, which runs
+   without literal arithmetic. The pass asks Rocq for no
    unbounded reduction or retyping. It reads types and exposes products and sorts by its own charged head
    reduction (unfolding of a transparent constant, beta, zeta, cast, projection of a constructor:
    LeanChargedTerm's [whd]); a type it cannot read that way is no type, and the argument gets no cast. When it
@@ -186,8 +187,8 @@ let eq_inst = inst1 Univ.Level.set
 
 (* What literal arithmetic ([ec_hole]) uses from src/Lean.v and Corelib, read apart from [refs ()]: [None] when
    one of them is not registered (a src/Lean.v without its lemmas), and then only literal arithmetic is off: the
-   Nat and Fin cases run as without it. The [N] function and the [toN] lemma of its [Sub], [Shl] and [Lor] rows
-   ([lean.N.sub], [lean.toN_sub], ...) are checked here and read by name where a certificate uses them, as the
+   Nat and Fin cases run as without it. The [N] function and the [toN] lemma of its [Sub], [Shl], [Lor] and [Gcd]
+   rows ([lean.N.sub], [lean.toN_sub], ...) are checked here and read by name where a certificate uses them, as the
    other rows' are. *)
 type l_refs = {
   lr_transport_any : Constant.t;  (** [sprop_transport_any@{u}]: the cast at a type of any universe *)
@@ -358,7 +359,7 @@ let z_lor a b =
    constants applied to arguments of those shapes. *)
 type 'k pat = Nat_type | Any | Inst of 'k * 'k pat list
 
-type nat_op = Add | Mul | Pow | Sub | Shl | Lor
+type nat_op = Add | Mul | Pow | Sub | Shl | Lor | Gcd
 
 (* The export's names of one operation: its function, its class function, and Nat's instance of the class
    function as Lean's library builds it; Lean names in a spec, the export's constants of each in a row
@@ -370,7 +371,8 @@ type 'k op_names = { funs : 'k; classes : 'k; inst_pat : 'k pat }
    the export's [Nat.pred] with its lemma [toN_pred] ([pred], literal arithmetic's [lstate]), and its defining
    equations, each closed by [Logic.eq_refl] on open terms (as Lean's [Nat.pow_succ := rfl]). [Lor] has no such
    lemma (Lean's [Nat.lor] recurses on well-founded recursion, whose equations are no [Logic.eq_refl]): its
-   certificate is [certify_or], and its [n_fun] and [to_n_lemma] name what that uses of src/Lean.v. *)
+   certificate is [certify_or], and its [n_fun] and [to_n_lemma] name what that uses of src/Lean.v. [Gcd] has none
+   either (Lean's [Nat.gcd] recurses on well-founded recursion too): its certificate is [certify_gcd]. *)
 type op_spec = {
   op : nat_op;
   names : string list op_names;
@@ -524,11 +526,32 @@ let lor_spec =
     lemma_args = (fun _ ~prev:_ ~pred:_ _ -> None);
   }
 
+(* Lean's [Nat.gcd]: a function with no class function, read as an application to two operands only. No lemma of
+   its own ([certify_gcd]): its certificate ends in [toN_of_eq], from Lean's [Nat.gcd_rec], [Nat.gcd_zero_left] and
+   [Nat.gcd_zero_right], and the [%] of a Euclid round computes [N.sub] ([certify_mod]). Its constants and those
+   theorems are the export's, read by name ([setup_l]), not through a row of the Fin case, which reads no
+   [Nat.gcd]; the row is off in an entry whose export declares [Nat.gcd] and not the three theorems. It is no
+   member of [ev_op_specs]: its [n_fun] and [to_n_lemma] name what the certificate uses of src/Lean.v and are
+   read by no [lemma_of]. *)
+let gcd_names = { funs = [ "Nat"; "gcd" ]; classes = []; inst_pat = Any }
+
+let gcd_spec =
+  {
+    op = Gcd;
+    names = gcd_names;
+    z = (fun a b -> Some (Z.gcd a b));
+    n_fun = "lean.N.sub";
+    to_n_lemma = "lean.toN_of_eq";
+    prev = None;
+    lemma_args = (fun _ ~prev:_ ~pred:_ _ -> None);
+  }
+
 (* The rows that only the evaluator of literal arithmetic reads, in this order: [Sub], and the bitwise [Shl] and
-   [Lor], which it holds only in an entry whose declared type is a proposition ([bits_on]). *)
+   [Lor], which it holds only in an entry whose declared type is a proposition ([bits_on]). The [Gcd] row comes
+   after them in an entry whose export declares its theorems ([setup_l]). *)
 let ev_op_specs = [ sub_spec; shl_spec; lor_spec ]
 
-let is_bit_op = function Shl | Lor -> true | Add | Mul | Pow | Sub -> false
+let is_bit_op = function Shl | Lor -> true | Add | Mul | Pow | Sub | Gcd -> false
 
 (* Whether src/Lean.v registers the [N] function and the [toN] lemma of each row. *)
 let registered specs = List.for_all (fun spec -> Rocqlib.has_ref spec.n_fun && Rocqlib.has_ref spec.to_n_lemma) specs
@@ -598,17 +621,22 @@ let fin_op_specs =
 (* A row of [fin_op_specs] at one entry: its constants in the export. *)
 type fin_op_row = { fin_spec : fin_op_spec; fin_op_consts : Constant.t list op_names }
 
+(* Lean's [Nat.gcd_rec], [Nat.gcd_zero_left] and [Nat.gcd_zero_right] in the export, which the certificate of the
+   [Gcd] row instantiates ([certify_gcd]). *)
+type gcd_thms = { gcd_rec : Constant.t; gcd_zero_left : Constant.t; gcd_zero_right : Constant.t }
+
 (* Lean's [/] and [%] at one entry, which a reader of literal arithmetic reads as the forms [Div] and [Rem]: the
    constants of [/] (the Fin case's [div] row's; those of [%] are [st.mod_op]), Lean's [Nat.div_eq_of_lt_le] and
    [Nat.mod_add_div] and literal arithmetic's references, which their certificates use ([certify_div],
-   [certify_mod]); and Lean's [Nat.two_pow_add_eq_or_of_lt], which the certificate of the [Lor] row uses
-   ([certify_or]). *)
+   [certify_mod]); Lean's [Nat.two_pow_add_eq_or_of_lt], which the certificate of the [Lor] row uses
+   ([certify_or]); and the theorems of the [Gcd] row ([gcd_thms]), [None] when the entry has no such row. *)
 type div_reader = {
   div_op : Constant.t list op_names;
   div_thms : Constant.t list;
   div_lr : l_refs;
   mod_thms : Constant.t list;
   or_thms : Constant.t list;
+  gcd_thms : gcd_thms option;
 }
 
 (* The forms of a closed Nat term: a literal of the importer's form ([Zero], [Succ], [Double], see
@@ -690,7 +718,9 @@ type lstate = {
   lr : l_refs;
   ev_reader : nat_reader;  (** the evaluator's reader *)
   divs : Constant.t list op_names;  (** Lean's [/] (the Fin case's [div] row's constants) *)
-  held : Constant.t list;  (** the functions it holds: Lean's [Nat.add], [mul], [pow], [sub], [div], [mod] *)
+  held : Constant.t list;
+      (** the functions it holds: Lean's [Nat.add], [mul], [pow], [sub], [div], [mod], and [gcd] when the entry has
+          the [Gcd] row *)
   bits : Constant.t list;
       (** the functions it holds only in an entry whose declared type is a proposition ([bits_on]): Lean's
           [Nat.shiftLeft] and [Nat.lor] *)
@@ -714,6 +744,16 @@ type lstate = {
           last first ([equation_value]); empty at each pair's start, with [valued] *)
   op_classes : Constant.t list;
       (** open places: the class functions of Lean's [+], [*], [^], [-], [/] and [%] ([has_op]) *)
+  gcd_off : Constant.t list;
+      (** Lean's [Nat.gcd] when the export declares it and not each theorem of its certificate, so that the entry has
+          no [Gcd] row and the evaluation unfolds it; empty otherwise *)
+  gcd_missing : string list;  (** the theorems of the [Gcd] row the export has not declared, when [gcd_off] is not empty *)
+  mutable gcd_off_logged : bool;  (** whether the entry's line about [gcd_off] is written ([gcd_off_note]) *)
+  gcds : Constant.t list;
+      (** Lean's [Nat.gcd] when the entry has the [Gcd] row (they are among [held]): the one function whose guard
+          is waived whether the round holds it, computes it, or leaves it waiting, so that the evaluation may
+          evaluate its operands inside a head step of a written side's path and still give the side a lemma
+          (rule E's exception, [hold_op]); empty otherwise *)
 }
 
 (* The place of a cast the walk placed: the ordinal of the application in the walk's order, applications
@@ -1249,6 +1289,22 @@ let or_statement st depth thm i b q =
     | _ -> None)
   | Some _ | None -> None
 
+(* The two arguments of [c] when it is the function [h] ([Nat.gcd], the head of the term a certificate is for)
+   applied to two arguments. The head is compared charged ([C.equal]). *)
+let gcd_app st depth h c =
+  let ch, cargs = Constr.decompose_app c in
+  if Array.length cargs = 2 && C.equal st.ch depth ch h then Some (cargs.(0), cargs.(1)) else None
+
+(* The two sides of Lean's [Nat.gcd x y = z] ([thm] instantiated at [args], no hypothesis, [theorem_parts]): the two
+   arguments of the [Nat.gcd] [h] on its left and the right side [z]. *)
+let gcd_statement st depth thm args h =
+  match theorem_parts st depth thm args 0 with
+  | Some ([], concl) -> (
+    match snd (Constr.decompose_app concl) with
+    | [| _; lhs; rhs |] -> Option.map (fun (x, y) -> (x, y, rhs)) (gcd_app st depth h lhs)
+    | _ -> None)
+  | Some _ | None -> None
+
 (* A table keyed by a value: [lit_cert]'s bindings of positive literals. *)
 module Z_table = Hashtbl.Make (struct
   type t = Z.t
@@ -1454,6 +1510,12 @@ and certify_steps st r depth t v w =
       let a, b = operands args in
       certify_or st r dv depth t v a b
     | None -> None)
+  | Some (Op (row, h, args)) when row.spec.op = Gcd -> (
+    match r.div with
+    | Some ({ gcd_thms = Some gt; _ } as dv) ->
+      let a, b = operands args in
+      certify_gcd st r dv gt depth t v h a b
+    | Some _ | None -> None)
   | Some (Op (row, h, args)) -> (
     let f = op_fun h args and a, b = operands args in
     match (lemma_of st row, sub a, sub b) with
@@ -1641,6 +1703,118 @@ and certify_or st r dv depth t v a b =
               size ))
       | _ -> None))
   | _ -> None
+
+(* [t] = [Nat.gcd a b] of value [v], [h] the export's function, by the theorems of the [Gcd] row ([gt]): an operand
+   of value 0 ends the chain ([certify_gcd_zero]), and two positive operands take one Euclid round
+   ([certify_gcd_round]); each ends in [toN_of_eq]. [None] when an operand has no value or a certificate it needs
+   is none. *)
+and certify_gcd st r dv gt depth t v h a b =
+  match (value st r (depth + 1) a, value st r (depth + 1) b) with
+  | Some va, Some vb ->
+    if Z.sign va = 0 || Z.sign vb = 0 then
+      certify_gcd_zero st r dv gt depth t v h ~left:(Z.sign va = 0) a b
+    else certify_gcd_round st r dv gt depth t v h a b
+  | _ -> None
+
+(* [t] = [Nat.gcd a b], the zero side [a] ([left]: Lean's [Nat.gcd_zero_left b : gcd 0 b = b]) or [b]
+   ([Nat.gcd_zero_right a : gcd a 0 = a]), the other side [o] of value [v]: [toN_of_eq t o w E (certificate of o)],
+   [E] the theorem's instance at [o], [None] when that instance is not [gcd z0 o = o] (or [gcd o z0 = o]), its
+   operand and its right side compared charged ([C.equal]). When the zero side is [Nat_zero] itself, the kernel
+   converts the theorem's [OfNat.ofNat Nat 0 _] to it when it checks [E]'s type; else [E] is cast along [z0 = zero]
+   ([Nat_eq_of_toN], [z0] the theorem's own zero, both certified of value 0), the motive [fun z => gcd z o = o] (or
+   [gcd o z = o]), so that the kernel never converts an operation of the zero side. Every place paid before it is
+   built; the nodes of its own: 4 for the direct form (the applications of [toN_of_eq] and of the theorem, with
+   their constants), 16 for the cast (those, the applications of [sprop_transport] and [Nat_eq_of_toN] with their
+   constants, and the motive's 8: its lambda, binder type, [eq]'s application, [eq] and its level, [Nat], the
+   application of [gcd] and the variable). *)
+and certify_gcd_zero st r dv gt depth t v h ~left a b =
+  let nt = st.refs and lr = dv.div_lr in
+  let sub = certify st r (depth + 1) in
+  let zero, other, thm = if left then (a, b, gt.gcd_zero_left) else (b, a, gt.gcd_zero_right) in
+  match (sub other, gcd_statement st depth thm [ other ] h) with
+  | Some (vo, po, so), Some (l0, l1, rhs)
+    when Z.equal vo v && C.equal st.ch depth (if left then l1 else l0) other && C.equal st.ch depth rhs other -> (
+    let z0 = if left then l0 else l1 in
+    let thm_at () = app (Constr.mkConstU (thm, UVars.Instance.empty)) [| other |] in
+    match nat_form st r depth zero with
+    | Some Zero ->
+      let mark = Check.mark st.ch in
+      let fixed = paid_n st.ch 4 in
+      let s = so + fixed + paid_places st.ch depth [ Tree t; Tree other; Lit v; Tree other ] in
+      let e = thm_at () in
+      Some
+        ( v,
+          Check.check_cert st.ch "certify_gcd" ~given:[ po ] mark s
+            (app lr.lr_of_eq [| t; other; n_literal nt v; e; po |]),
+          s )
+    | Some _ | None -> (
+      match (sub zero, sub z0) with
+      | Some (vz, pz, sz), Some (vz0, pz0, sz0) when Z.sign vz = 0 && Z.sign vz0 = 0 ->
+        let mark = Check.mark st.ch in
+        let fixed = paid_n st.ch 16 in
+        let s =
+          so + sz + sz0 + fixed
+          + paid_places st.ch depth
+              [ Tree t; Tree other; Lit v; Tree z0; Tree zero; Tree h; Tree other; Tree other; Tree z0; Tree zero;
+                Lit Z.zero; Tree other ]
+        in
+        let e = thm_at () in
+        let epa = app nt.nt_nat_eq [| z0; zero; n_literal nt Z.zero; pz0; pz |] in
+        let gcd_at z = app h (if left then [| z; other |] else [| other; z |]) in
+        let motive = Constr.mkLambda (Context.nameR (Id.of_string "z"), nat_type nt, eq_nat nt (gcd_at r1) other) in
+        let cast = app nt.nt_transport [| motive; z0; zero; epa; e |] in
+        Some
+          ( v,
+            Check.check_cert st.ch "certify_gcd" ~given:[ po; pz; pz0 ] mark s
+              (app lr.lr_of_eq [| t; other; n_literal nt v; cast; po |]),
+            s )
+      | _ -> None))
+  | _ -> None
+
+(* [t] = [Nat.gcd a b], both operands positive, [m] the [b % a] of Lean's [Nat.gcd_rec a b : gcd a b = gcd (b % a) a]
+   ([gcd_statement]): [m] certified ([certify_mod]) of value [vm], then [m = rlit] ([Nat_eq_of_toN], [rlit] the
+   importer's literal of [vm]), the theorem cast along it ([sprop_transport], the motive [fun z => t = gcd z a]) to
+   [t = gcd rlit a], so that the terms of the next round do not grow, and [toN_of_eq] with the certificate of
+   [gcd rlit a] (the same function, one round on). 16 nodes of its own: the applications of [toN_of_eq],
+   [sprop_transport], [Nat_eq_of_toN] and the theorem with their constants (8), and the motive's 8. *)
+and certify_gcd_round st r dv gt depth t v h a b =
+  let nt = st.refs and lr = dv.div_lr in
+  match gcd_statement st depth gt.gcd_rec [ a; b ] h with
+  | Some (l0, l1, rhs) when C.equal st.ch depth l0 a && C.equal st.ch depth l1 b -> (
+    match gcd_app st depth h rhs with
+    | Some (m, a') when C.equal st.ch depth a' a -> (
+      match certify st r (depth + 1) m with
+      | Some (vm, pm, sm) -> (
+        let rlit = nat_lit st vm in
+        match certify ~known:vm st r (depth + 1) rlit with
+        | Some (_, prl, srl) -> (
+          let t' = C.app_ch st.ch h [| rlit; a |] in
+          match certify st r (depth + 1) t' with
+          | Some (vn, pn, sn) when Z.equal vn v ->
+            let mark = Check.mark st.ch in
+            let fixed = paid_n st.ch 16 in
+            let s =
+              sm + srl + sn + fixed
+              + paid_places st.ch depth
+                  [ Tree a; Tree b; Tree m; Tree rlit; Lit vm; Tree t; Tree h; Tree a; Tree m; Tree rlit; Tree t;
+                    Tree t'; Lit v ]
+            in
+            let e1 = app (Constr.mkConstU (gt.gcd_rec, UVars.Instance.empty)) [| a; b |] in
+            let eq_m = app nt.nt_nat_eq [| m; rlit; n_literal nt vm; pm; prl |] in
+            let motive =
+              Constr.mkLambda (Context.nameR (Id.of_string "z"), nat_type nt, eq_nat nt t (app h [| r1; a |]))
+            in
+            let cast = app nt.nt_transport [| motive; m; rlit; eq_m; e1 |] in
+            Some
+              ( v,
+                Check.check_cert st.ch "certify_gcd" ~given:[ pm; prl; pn ] mark s
+                  (app lr.lr_of_eq [| t; t'; n_literal nt v; cast; pn |]),
+                s )
+          | Some _ | None -> None)
+        | None -> None)
+      | None -> None)
+    | Some _ | None -> None)
+  | Some _ | None -> None
 
 (* The generated lemmas keyed by their exact equality statements. The cache lasts as long as the Rocq file
    (document) that runs the imports. *)
@@ -2242,7 +2416,7 @@ type head_replay = {
   mutable hr_overflow : bool;
   mutable hr_hidden : bool;
       (** an operation or comparison evaluated an operand inside one head step of this path without
-          recording that operand's path ([hold_op], [compare_arm]) *)
+          recording that operand's path ([hold_op], [compare_arm]; rule E's guard, [note_hidden]) *)
   mutable hr_mod : mod_replay option;
 }
 
@@ -2315,10 +2489,16 @@ let hidden_operand st depth before after =
      | Some lit -> not (C.equal st.ch depth lit after)
      | None -> true
 
-let note_hidden st depth p fa fb a b =
+(* Rule E's guard. An operation or comparison at the nesting of the written side's own path [p] evaluated its
+   operands [fa] and [fb] to [a] and [b] inside one head step, and one did more than unfold to a literal
+   ([hidden_operand]): the side gets no lemma ([equation_eval]), since the kernel would convert [fa] with [a] (or
+   [fb] with [b]) by its own reduction, without the evaluator's shortcuts, which may not end. [exempt] is asked
+   only then: [hold_op]'s one exception, any [Nat.gcd], whether held, waiting, or computed below [hold_min]. *)
+let note_hidden ?(exempt = fun () -> false) st depth p fa fb a b =
   match p with
   | Some p when p.hr_watch_mod && not p.hr_hidden
-               && (hidden_operand st (depth + 1) fa a || hidden_operand st (depth + 1) fb b) ->
+               && (hidden_operand st (depth + 1) fa a || hidden_operand st (depth + 1) fb b)
+               && not (exempt ()) ->
     p.hr_hidden <- true
   | _ -> ()
 
@@ -2475,6 +2655,18 @@ let op_value st ls k a b =
   if mem_const st k ls.divs.funs then Some (nat_div a b)
   else if is_mod st k then Some (nat_mod a b)
   else match fun_row st k ls.ev_reader.form_rows with Some row -> row.spec.z a b | None -> None
+
+(* The entry's line about the [Gcd] row being off ([setup_l]): written once per state, when the evaluation meets
+   Lean's [Nat.gcd] applied to two arguments and unfolds it, as it did before the row, because the export declares
+   [Nat.gcd] and not every theorem of the row's certificate. *)
+let gcd_off_note st ls =
+  if not ls.gcd_off_logged then begin
+    ls.gcd_off_logged <- true;
+    st.ctx.log
+      Pp.(
+        str "the Gcd row is off: the export declares no " ++ str (String.concat ", " ls.gcd_missing)
+        ++ str "; Nat.gcd is unfolded")
+  end
 
 let bool_ctor ls b =
   match ls.bool with
@@ -2739,7 +2931,10 @@ and ev_head st ls ev depth c =
       held_arm st ls ev depth h k args
     else if nargs = 2 && (mem_const st k ls.beqs || mem_const st k ls.bles) then compare_arm st ls ev depth h k u args
     else if nargs = 6 then class_arm st ls ev depth c h k u args
-    else unfold st ls ev depth c k u args
+    else begin
+      if nargs = 2 && mem_const st k ls.gcd_off then gcd_off_note st ls;
+      unfold st ls ev depth c k u args
+    end
   | Constr.Lambda _ when nargs > 0 -> ev_head st ls ev depth (beta_app st depth h args)
   | Constr.LetIn (_, v, _, b) -> ev_head st ls ev depth (C.app_ch st.ch (C.subst_closed st.ch depth [| v |] 0 1 b) args)
   | Constr.Cast (t, _, _) -> ev_head st ls ev depth (C.app_ch st.ch t args)
@@ -2830,7 +3025,18 @@ and class_arm st ls ev depth c h k u args =
    value is [stuck]: one that waits makes the operation wait with it ([f a b] is left as it is for this round, the
    round's wait set, and kept among the round's waiting operations, which a match, fixpoint, projection or
    operation over it waits on in turn); one that does not wait raises [Eval_stop], as a value of more than
-   [max_bits] bits does. *)
+   [max_bits] bits does. Rule E's one exception ([note_hidden]): an operation of the [Gcd] row ([ls.gcds]) sets
+   no guard when its operands were evaluated inside the head step, whether this round holds it as its
+   representative, computes its value here below [hold_min], or leaves it waiting. The guard is a kernel-time
+   heuristic, not a soundness guard: it exists so the kernel is not asked to redo, without the evaluator's
+   shortcuts, operand evaluation that no recorded step shows; the kernel and [rocqchk] check every generated
+   lemma. [Nat.gcd] is exempt because a held [Nat.gcd] is certified in that round from Lean's own [Nat.gcd]
+   lemmas ([Nat.gcd_rec], [Nat.gcd_zero_left], [Nat.gcd_zero_right]), which the kernel checks, so the kernel
+   meets [Nat.gcd] at the head of both sides of the conversion (operands as written on one and as evaluated on
+   the other) and never unfolds its well-founded recursion; a waiting [Nat.gcd] keeps [Nat.gcd] at the head of
+   both sides in round 0 and is certified in a later round once its operands value; and a [Nat.gcd] whose
+   operands and value are below [hold_min] is replaced by [nat_lit] and reduced directly by the kernel. Every
+   other operation and comparison sets the guard. *)
 and hold_op ?source st ls ev depth k f z fa fb =
   let replay = active_replay ev depth in
   match source, replay with
@@ -2855,7 +3061,7 @@ and hold_op ?source st ls ev depth k f z fa fb =
   | _ ->
     let a = ev_nat st ls ev (depth + 1) fa in
     let b = ev_nat st ls ev (depth + 1) fb in
-    note_hidden st depth replay fa fb a b;
+    note_hidden ~exempt:(fun () -> mem_const st k ls.gcds) st depth replay fa fb a b;
     hold_values st ls ev depth k f z a b
 
 and hold_values st ls ev depth k f z a b =
@@ -4051,10 +4257,11 @@ and equation_value st ls depth ty level w =
 
 (* [w] evaluated in rounds ([ec_eval], a fresh evaluation), its first round's head path recorded (one step for the
    recorder, [replay_note] for each state), and the lemma [w = v]: [None] when the evaluation stops or when
-   an operation or comparison evaluated an operand without recording its path ([hold_op], [compare_arm]):
-   the kernel would redo, without the evaluator's shortcuts, work no recorded step shows, so the
-   pair stays as without the pass. Otherwise [ec_proof]'s [N_0 = v], joined to [w = N_0] by [replay_value] when the
-   path qualifies, else the ordinary lemma, which leaves [w = N_0] to the kernel. *)
+   an operation or comparison evaluated an operand without recording its path ([hold_op], [compare_arm]; rule E's
+   guard, [note_hidden], but for any [Nat.gcd], held, waiting, or computed below [hold_min]): the kernel would
+   redo, without the evaluator's shortcuts, work no recorded step shows, so the pair stays as without the pass.
+   Otherwise [ec_proof]'s [N_0 = v], joined to [w = N_0] by [replay_value] when the path qualifies, else the
+   ordinary lemma, which leaves [w = N_0] to the kernel. *)
 and equation_eval st ls depth ty level w =
   let ev = new_ev () in
   C.tick st.ch 1;
@@ -6233,10 +6440,11 @@ let one_relevant_nat nt ty =
   | _ -> false
 
 (* Literal arithmetic's view of the export at one entry, when [l_refs ()] is [Some] (in [setup], inside the stop
-   handler of [transport], each read charged): 11 fixed names more; the constants of the Fin case's rows of
-   [sub_names], [shl_names], [lor_names] and [div_names] (found by those very names) for the [Sub], [Shl] and [Lor]
-   rows and the [Div] form, and those of [%] ([mod_op], which [nat_form] reads from the state for the [Rem] form)
-   among the held functions ([Shl] and [Lor] kept apart in [bits], gated by [bits_on]); Lean's [Bool]
+   handler of [transport], each read charged): 12 fixed names more (15 once the export declares Lean's [Nat.gcd]);
+   the constants of the Fin case's rows of [sub_names], [shl_names], [lor_names] and [div_names] (found by those
+   very names) for the [Sub], [Shl] and [Lor] rows and the [Div] form, those of [%] ([mod_op], which [nat_form]
+   reads from the state for the [Rem] form), and Lean's [Nat.gcd] with its three certificate theorems for the
+   [Gcd] row among the held functions ([Shl] and [Lor] kept apart in [bits], gated by [bits_on]); Lean's [Bool]
    (the inductive type that ends [Decidable.decide]'s declared type, each product peeled one step, its level read
    from its arity); Lean's [Int.NonNeg] (the inductive type that heads [Int.le]'s body, each lambda peeled one
    step); Lean's [Decidable] (the inductive type that heads [Decidable.decide]'s second binder) and Lean's [False]
@@ -6257,6 +6465,28 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
   let div_thms = consts ctx ch [ "Nat"; "div_eq_of_lt_le" ] in
   let mod_thms = consts ctx ch [ "Nat"; "mod_add_div" ] in
   let or_thms = consts ctx ch [ "Nat"; "two_pow_add_eq_or_of_lt" ] in
+  (* Lean's [Nat.gcd] with its [Nat.gcd_rec], [Nat.gcd_zero_left] and [Nat.gcd_zero_right], read by name from the
+     import's own map as the other theorems are (one [consts] call, three more when the export declares
+     [Nat.gcd]): the [Gcd] row when it declares all three; else no row, and [gcd_off] holds [Nat.gcd] with
+     [gcd_missing] the names the export lacks ([gcd_off_note]); never a hand copy of a theorem. *)
+  let gcd_funs = consts ctx ch gcd_names.funs in
+  let gcd_rows, gcd_thms, gcd_off, gcd_missing =
+    match gcd_funs with
+    | [] -> ([], None, [], [])
+    | _ -> (
+      let recs = consts ctx ch [ "Nat"; "gcd_rec" ] in
+      let lefts = consts ctx ch [ "Nat"; "gcd_zero_left" ] in
+      let rights = consts ctx ch [ "Nat"; "gcd_zero_right" ] in
+      match (recs, lefts, rights) with
+      | gcd_rec :: _, gcd_zero_left :: _, gcd_zero_right :: _ ->
+        ( [ { spec = gcd_spec; op_consts = { funs = gcd_funs; classes = []; inst_pat = Any } } ],
+          Some { gcd_rec; gcd_zero_left; gcd_zero_right },
+          [],
+          [] )
+      | _ ->
+        let lacks name = function [] -> [ "Nat." ^ name ] | _ :: _ -> [] in
+        ([], None, gcd_funs, lacks "gcd_rec" recs @ lacks "gcd_zero_left" lefts @ lacks "gcd_zero_right" rights))
+  in
   let beqs = consts ctx ch [ "Nat"; "beq" ] in
   let bles = consts ctx ch [ "Nat"; "ble" ] in
   let decides = consts ctx ch [ "Decidable"; "decide" ] in
@@ -6325,11 +6555,11 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
           | _ -> None)
         | Some _ | None -> None)
   in
-  let all_rows = rows @ ev_rows in
+  let all_rows = rows @ ev_rows @ gcd_rows in
   let bit_rows, plain_rows = List.partition (fun row -> is_bit_op row.spec.op) all_rows in
   {
     lr;
-    ev_reader = nat_reader all_rows (Some { div_op = divs; div_thms; div_lr = lr; mod_thms; or_thms });
+    ev_reader = nat_reader all_rows (Some { div_op = divs; div_thms; div_lr = lr; mod_thms; or_thms; gcd_thms });
     divs;
     held = List.concat_map (fun row -> row.op_consts.funs) plain_rows @ divs.funs @ mod_op.funs;
     bits = List.concat_map (fun row -> row.op_consts.funs) bit_rows;
@@ -6349,6 +6579,10 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
     eq_values = [];
     op_classes =
       List.concat_map (fun row -> row.op_consts.classes) plain_rows @ divs.classes @ mod_op.classes;
+    gcd_off;
+    gcd_missing;
+    gcd_off_logged = false;
+    gcds = List.concat_map (fun row -> row.op_consts.funs) gcd_rows;
   }
 
 (* The pass at the entry [entry]: the entry's view of the export, read once and charged as the rest of its part

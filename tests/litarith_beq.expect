@@ -77,7 +77,8 @@ litarith_beq_check.log.out	-	RLI434B.beq_b_65535_t:
 litarith_beq_check.log.out	-	RLI434B.ble_b_65535_t: 
 litarith_beq_check.log.out	-	RLI434B.cmp_unval: 
 litarith_beq_check.log.out	-	RLI434B.cmp_1025: 
-litarith_beq_check.log.out	-	RLI434B.gcd_65534: 
+litarith_beq_check.log.out	+	line 18930: RLI434B.gcd_65534: the Gcd row is off: the export declares no Nat.gcd_rec, Nat.gcd_zero_left, Nat.gcd_zero_right; Nat.gcd is unfolded
+litarith_beq_check.log.out	-	RLI434B.gcd_65534: 1 argument(s)
 litarith_beq_check.log.out	-	RLI434B.data_arg: 
 litarith_beq_check.log.out	-	RLI434B.beq_bits_1025: 
 litarith_beq_check.log.out	-	RLI434B.ble_bits_1025: 

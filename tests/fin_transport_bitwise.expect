@@ -43,7 +43,8 @@ fin_transport_bitwise.log.out	+	line 16637: RLI434B.stop_ite
 fin_transport_bitwise.log.out	-	RLI434B.stop_ite: 
 fin_transport_bitwise.log.out	-	(for RLI434B.stop_ite)
 fin_transport_bitwise.log.out	+	line 16707: RLI434B.stop_gcd
-fin_transport_bitwise.log.out	-	RLI434B.stop_gcd: 
+fin_transport_bitwise.log.out	+	line 16707: RLI434B.stop_gcd: the Gcd row is off: the export declares no Nat.gcd_rec, Nat.gcd_zero_left, Nat.gcd_zero_right; Nat.gcd is unfolded
+fin_transport_bitwise.log.out	-	RLI434B.stop_gcd: 1 argument(s)
 fin_transport_bitwise.log.out	-	(for RLI434B.stop_gcd)
 fin_transport_bitwise.log.out	+	line 16825: RLI434B.stop_projv
 fin_transport_bitwise.log.out	-	RLI434B.stop_projv: 
@@ -88,7 +89,8 @@ fin_transport_bitwise.log.out	+	line 17894: RLI434B.gate_glob
 fin_transport_bitwise.log.out	-	RLI434B.gate_glob: 
 fin_transport_bitwise.log.out	-	(for RLI434B.gate_glob)
 fin_transport_bitwise.log.out	+	Skipping: Error at line 16745 (for RLI434B.gcd_value)
-fin_transport_bitwise.log.out	-	RLI434B.gcd_value: 
+fin_transport_bitwise.log.out	+	line 16745: RLI434B.gcd_value: the Gcd row is off: the export declares no Nat.gcd_rec, Nat.gcd_zero_left, Nat.gcd_zero_right; Nat.gcd is unfolded
+fin_transport_bitwise.log.out	-	RLI434B.gcd_value: 1 argument(s)
 fin_transport_bitwise.log.out	-	the transport pass fails
 fin_transport_bitwise.log.out	+	Done!
 fin_transport_bitwise_ceiling.log.out	+	line 19229: RLI434B.land_65535: 1 argument(s) transported (RLI434B_land_65535__nat_eq_1)

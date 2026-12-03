@@ -870,10 +870,13 @@ What it changes:
   and casts, takes the branch of a `match`, unfolds a fixpoint once its
   recursive argument is a constructor, and takes the field of a
   constructor's projection. It holds each Lean `Nat.add`, `Nat.mul`,
-  `Nat.pow`, `Nat.sub`, `Nat.div` and `Nat.mod` with an operand or a
+  `Nat.pow`, `Nat.sub`, `Nat.div`, `Nat.mod` and `Nat.gcd` with an operand or a
   value of 65536 or more, or a held operand, and each closed `decide p`
   whose `p` holds a `Nat` term of 65536 or more; below that it computes
-  the operation, as the kernel does. In an entry whose declared type is a proposition it holds the same way
+  the operation, as the kernel does. `Nat.gcd` is held only when the export declares Lean's `Nat.gcd_rec`,
+  `Nat.gcd_zero_left` and `Nat.gcd_zero_right` (read by name from the import's own map, as the other lemmas): an
+  export without one of them keeps `Nat.gcd` unfolded, as without this rule, and the import prints the line "the
+  Gcd row is off: the export declares no ..." once in each entry whose evaluation unfolds a `Nat.gcd`. In an entry whose declared type is a proposition it holds the same way
   `Nat.shiftLeft` (and `<<<` at Lean's `Nat` instance), whose value the lemma `toN_shiftLeft` of `src/Lean.v`
   gives from the certificate of `Nat.mul` (a shift of more than 1024 bits of a first operand that is not 0 is
   refused: no lemma for the pair), and `Nat.lor` (`|||`), of a first operand that is 0 or has at least as many
@@ -887,7 +890,8 @@ What it changes:
   operation's value in its place, by a lemma of its own: `toN_sub` for
   `-`, Lean's `Nat.div_eq_of_lt_le` with `Nat_le_of_toN` and `toN_of_eq`
   for `/`, Lean's `Nat.mod_add_div` with `toN_of_add_eq` and `toN_fun`
-  for `%`, the certificates above for `+`, `*` and `^`, and Lean's
+  for `%`, Lean's `Nat.gcd_rec` (one Euclid round, its `%` by that certificate) until an operand is 0 and then
+  `Nat.gcd_zero_left` or `Nat.gcd_zero_right`, each with `toN_of_eq`, for `Nat.gcd`, the certificates above for `+`, `*` and `^`, and Lean's
   `decide_eq_true` for a `decide`, from a proof of `p`: `a ∣ b` by its
   witness, `≤` and `=` at `Nat` by the certificates, `=` at another data
   type by the same evaluation, and Lean's `Int.NonNeg`. A `match` on
@@ -940,8 +944,20 @@ What it changes:
   used as it is when its carrier and universe level match, at the cost
   of its lookup. An operation or comparison can evaluate an operand
   inside a single head step without recording the operand's path. If
-  that operand did more than unfold to a literal, the side gets no lemma.
-  The decision then gets no value, as without the pass.
+  that operand did more than unfold to a literal, the side gets no lemma,
+  since the kernel would redo that operand's evaluation by its own reduction.
+  The decision then gets no value, as without the pass. This guard is a
+  kernel-time heuristic, not a soundness guard: the kernel and `rocqchk`
+  check every generated lemma. The one exception is `Nat.gcd`, whether the
+  round holds it, computes it below 65536, or leaves it waiting: a held
+  `Nat.gcd` is certified in that round from Lean's own `Nat.gcd` lemmas
+  (`Nat.gcd_rec`, `Nat.gcd_zero_left`, `Nat.gcd_zero_right`), so the kernel
+  meets `Nat.gcd` at the head of both sides and converts the operands, not
+  the gcd; a waiting `Nat.gcd` keeps `Nat.gcd` at the head of both sides in
+  round 0 and is certified in a later round once its operands value; and a
+  `Nat.gcd` whose operands and value are below 65536 is replaced by a literal
+  and reduced directly by the kernel. Any other operation or comparison still
+  leaves the side without a lemma.
   When the two
   normal forms are the same value, the lemma `<entry>__nat_eq_<k> : a =
   d` at their type is proved through `sprop_transport_any` and the

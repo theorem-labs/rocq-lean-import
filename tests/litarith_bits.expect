@@ -148,7 +148,8 @@ litarith_bits.log.out	-	(for RLI434BT.cmp_rep)
 litarith_bits.log.out	+	line 32214: RLI434BT.shl_rep: 1 argument(s) transported (
 litarith_bits.log.out	+	line 32227: RLI434BT.or_rep: 1 argument(s) transported (
 litarith_bits.log.out	+	line 32239: RLI434BT.gcd_65534
-litarith_bits.log.out	-	RLI434BT.gcd_65534: 
+litarith_bits.log.out	+	line 32239: RLI434BT.gcd_65534: the Gcd row is off: the export declares no Nat.gcd_rec, Nat.gcd_zero_left, Nat.gcd_zero_right; Nat.gcd is unfolded
+litarith_bits.log.out	-	RLI434BT.gcd_65534: 1 argument(s)
 litarith_bits.log.out	-	(for RLI434BT.gcd_65534)
 litarith_bits.log.out	+	line 32249: RLI434BT.gcd_65535
 litarith_bits.log.out	+	line 32249: RLI434BT.gcd_65535: 1 argument(s) transported (
