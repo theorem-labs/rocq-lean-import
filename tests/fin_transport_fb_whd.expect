@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+fin_transport_fb_whd_deps.log.out	-	Error at line
+fin_transport_fb_whd.log.out	+	line 9593: RLI434FW.whd_nv: the transport pass stops: it needs more than 26107 steps
+fin_transport_fb_whd.log.out	-	argument(s) transported
+fin_transport_fb_whd.log.out	+	Done!
+fin_transport_fb_whd.log.out	-	Error at line

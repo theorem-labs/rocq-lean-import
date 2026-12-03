@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_l12_require.log.out	+	the field keys of RLIN.Wk decided in Test.ids_order_saved_l1 and in Test.ids_order_saved_l2 differ (RLIN.Wk.v), met loading Test.ids_order_saved_l2; Test.ids_order_saved_l2's hold; the two libraries never loaded each other
+ids_order_reload_l12.log.out	+	Skipping: Error at line 183 (for RLIN.useWk)
+ids_order_reload_l12.log.out	+	the field keys of RLIN.Wk were decided differently in Test.ids_order_saved_l1 and in Test.ids_order_saved_l2 (whose keys hold)
+ids_order_reload_l12.log.out	-	RLIN_Wk__
+ids_order_reload_l12_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_l1	Test.ids_order_saved_l2	["RLIN","Wk","v"]

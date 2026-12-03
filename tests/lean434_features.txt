@@ -1,0 +1,84 @@
+# file	features	base_entry	own_entry	status	commits	stack
+# base_entry and own_entry: the Lean entry the test fails at, or the Rocq id that the test's failing check names (tests/ids_red.v: Check RLIN_A__b__s4s1s2l), option:<option name> (its Set line fails), or check:rocqchk (tests/Makefile's rocqchk step refuses the test's .vo; the test is in ROCQCHK_TESTS)
+tests/lean434_bitvec_uint32.v	F1 F7	BitVec.ofNatLT	-	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c	-
+tests/lean434_pow.v	F2 F3 F4 F8 F9 F10 F11 F12 F13	Nat.pow_succ	-	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c	-
+tests/lean434_char.v	char-ofnataux	BitVec.ofNatLT	Char.ofNatAux	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
+tests/lean434_isvalidchar.v	F6	_private.Init.Prelude0.isValidChar_UInt32.match_1_1	-	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c	8192
+tests/lean434_strings.v	string-literals	Nat.pow_pos._f	RLI434.astral	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c 17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
+tests/lean434_string_length.v	string-length nat-linear-reflection	Nat.pow_pos._f	RLI434.ab_length	listed	-	-
+tests/lean434_nested.v	char-ofnataux-autoparam-closure	Nat.pow_pos._f	Char.ofNatAux	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
+tests/lean434_linear.v	F5	Nat.«Internal».Linear.ExprCnstr.denote_toNormPoly	-	fixed	c7fcdb6c8046ce10f9b8f87c782b149d72847eba	-
+tests/lean434_bigint.v	int-literals record-rfl	RLI434.big_fields	-	fixed	c7fcdb6c8046ce10f9b8f87c782b149d72847eba	-
+tests/lean434_bigint_decide.v	decide omega proof-auxiliaries	RLI434.big_fields	RLI434.boundedVal._proof_1	listed	-	-
+tests/entry_timeout.v	entry-timeout	option:Lean Entry Timeout	-	fixed	4d81edbc7ca0baf3f88ea258a0e0c90da237837a	-
+tests/entry_memory.v	entry-memory-limit	option:Lean Entry Memory Limit	-	fixed	86bba9c52f69d1d0f207b895b4bbcb3efa441929	-
+tests/path_deferred_legacy.v	deferred-legacy-path	RLIV.mix_eq	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/path_deferred_string.v	deferred-string-version	RLI426.pair_eq	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/path_deferred_reload.v	deferred-path-reload	RLI426.pair_eq	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/parse_untagged.v	numbered-record-recovery	RLIUntaggedName	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/parse_untagged_prefix.v	prefix-numbered-record-recovery	RLIUntaggedName	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/parse_unclear_id.v	ambiguous-numbered-record	RLIUnclear	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/parse_text_recovery.v	text-numbered-record-recovery	RLITextAfter	-	fixed	c0275f0258f914244e06a5310be7c89f22ebaa84	-
+tests/parse_text_recovery_prefix.v	text-saved-numbered-record-recovery	RLITextAfter	-	fixed	c0275f0258f914244e06a5310be7c89f22ebaa84	-
+tests/parse_text_numbering.v	text-numbered-sequence-check	RLITextAfterGaps	-	fixed	c0275f0258f914244e06a5310be7c89f22ebaa84	-
+tests/parse_wrong_payload.v	ndjson-wrong-payload-recovery	RLIAfter	-	fixed	c0275f0258f914244e06a5310be7c89f22ebaa84	-
+tests/parse_wrong_payload_prefix.v	ndjson-prefix-wrong-payload-recovery	RLIAfter	-	fixed	c0275f0258f914244e06a5310be7c89f22ebaa84	-
+tests/entry_timeout_parse.v	ndjson-negative-id	option:Lean Entry Timeout	line-132	fixed	c17da2641ba58527c8c0b3536a0af12df1fa8c5b	-
+tests/uint32_legacy_only.v	legacy-only-duplicate-dispatch	UInt32	-	fixed	353be90ae861f3c73927ad8c79882a48b13d7881	-
+tests/uint32_transport_ofnatlt.v	uint32-ofnatlt-transport	BitVec.ofNatLT	UInt32.ofNatLT	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
+tests/uint32_transport_shiftleft.v	uint32-shiftleft-transport	Nat.pow_pos._f	UInt32.toNat_shiftLeft	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
+tests/lean434_stack.v	stack-limit	instInhabitedTrue	_private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1	fixed	83737abbc89ca4dae79200bdc4d7d655f131b127	-
+tests/univ_undeclared.v	univ-param-undeclared	RLIU.refl_u	RLIU.refl_u	fixed	4dcb44e98dbb4cde4e79035bbb711977daeb45ed	-
+tests/utf8size_transport_one.v	char-utf8size-fin-transport	option:Lean Entry Timeout	Char.utf8Size_eq_one_iff	fixed	1adfe1d1dc70520632cef5e33417f6d8d1e25ffd	-
+tests/utf8size_transport_two.v	char-utf8size-fin-transport fin-transport-budget	option:Lean Entry Timeout	Char.utf8Size_eq_two_iff	fixed	1adfe1d1dc70520632cef5e33417f6d8d1e25ffd	-
+tests/fin_transport_values_differ.v	fin-transport-values-differ	option:Lean Entry Timeout	RLI434V.values_differ	fixed	bc0d4888eadebdac4a9b8198aeb85d13c58d6649	-
+tests/fin_transport_bitwise.v	fin-transport-bitwise	option:Lean Entry Timeout	RLI434B.u32_and	fixed	73f4af944d611f2231c9538f216fac1f3a2b437d	-
+tests/fin_transport_bitwise_absent.v	fin-transport-bitwise-absent	option:Lean Entry Timeout	RLI434B.u32_lor	fixed	73f4af944d611f2231c9538f216fac1f3a2b437d	-
+tests/litarith_eval.v	litarith-eval	option:Lean Entry Timeout	RLI434L.tidy_big	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/litarith_hold.v	litarith-hold	option:Lean Entry Timeout	RLI434L.div_held_l	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/litarith_dvd.v	litarith-dvd	option:Lean Entry Timeout	RLI434L.dvd_256	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/litarith_refused.v	litarith-refused	option:Lean Entry Timeout	RLI434L.refused_hole	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/litarith_budget.v	litarith-budget	option:Lean Entry Timeout	RLI434L.bud_tidy	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/litarith_absent.v	litarith-absent	option:Lean Entry Timeout	RLI434L.own_mul	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/litarith_nobool.v	litarith-nobool	option:Lean Entry Timeout	RLI434L.own_mul	fixed	b2d930c189f08f58f49c8fdbefdb2c0f41daf3a2	-
+tests/transport_check.v	transport-check	option:Lean Entry Timeout	option:Lean Transport Check Charges	fixed	a61738bdcceaeed146dc300ef455606f439f200a	-
+tests/litarith_check.v	litarith-check	option:Lean Entry Timeout	option:Lean Transport Check Charges	fixed	a61738bdcceaeed146dc300ef455606f439f200a	-
+tests/litarith_pair_cap.v	transport-pair-cap	option:Lean Entry Timeout	option:Lean Transport Pair Cap	fixed	272ab762022da337745b1f61018fe1dfb74d9633	-
+tests/litarith_chain.v	litarith-chain	option:Lean Entry Timeout	RLI434L.chain_1	fixed	749063125b2a8f71220d7495611e0444c53c00c7	-
+tests/litarith_decision.v	litarith-held-decision	option:Lean Entry Timeout	RLI434L_gate_dec__nat_eq_5	fixed	772f5a93ec2eb1d51204d3fa6debfd6e2584c6b1	-
+tests/litarith_combine.v	litarith-held-decision-combine	option:Lean Entry Timeout	RLI434CB_comb_min_false__nat_eq_5	fixed	772f5a93ec2eb1d51204d3fa6debfd6e2584c6b1	-
+tests/litarith_combine_taken.v	litarith-held-decision-combine-taken-id	option:Lean Entry Timeout	RLI434CB_comb_min_false__nat_eq_2	fixed	772f5a93ec2eb1d51204d3fa6debfd6e2584c6b1	-
+tests/litarith_data.v	litarith-held-decision-data	option:Lean Entry Timeout	RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5	fixed	772f5a93ec2eb1d51204d3fa6debfd6e2584c6b1	-
+tests/litarith_data_taken.v	litarith-held-decision-data-taken-id	option:Lean Entry Timeout	RLI434D_two_args__nat_eq_6	fixed	772f5a93ec2eb1d51204d3fa6debfd6e2584c6b1	-
+tests/litarith_default_limits.v	litarith-default-limits	option:Lean Entry Timeout	RLI434L_lp_cap__nat_eq_2	fixed	460c156c91e6f762f3f97a0721f984928bbb4841	-
+tests/litarith_combine_taken4.v	litarith-held-decision-combine-taken-id-decision-lemma	option:Lean Entry Timeout	RLI434CB_comb_min_true__nat_eq_3	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_combine_taken5.v	litarith-held-decision-combine-taken-id-outer-lemma	option:Lean Entry Timeout	RLI434CB_comb_min_true__nat_eq_3	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_data_taken4.v	litarith-held-decision-data-taken-id-decision-lemma	option:Lean Entry Timeout	RLI434D_two_args__nat_eq_6	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_data_taken5.v	litarith-held-decision-data-taken-id-outer-lemma	option:Lean Entry Timeout	RLI434D_two_args__nat_eq_6	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_memo.v	litarith-held-decision-memo	option:Lean Entry Timeout	RLI434GB_pair_same__nat_eq_7	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_skip.v	litarith-literal-skip	option:Lean Entry Timeout	RLI434SK.sk_succ	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_bits.v	litarith-held-bitwise-fin-value	option:Lean Entry Timeout	RLI434BT_shl_o65536__nat_eq_2	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
+tests/litarith_bits_check.v	litarith-held-bitwise-check	option:Lean Entry Timeout	RLI434BT_or_b_65536_0__nat_eq_2	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
+tests/litarith_bits_cap.v	litarith-fin-value-pair-cap	option:Lean Entry Timeout	RLI434BT_cap_n__nat_eq_3	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
+tests/litarith_bits_planted.v	litarith-held-bitwise-planted	option:Lean Entry Timeout	RLI434BP_fv_ok__nat_eq_3	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
+tests/litarith_open.v	litarith-open-place	option:Lean Entry Timeout	RLI434O_o_big__nat_eq_2	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
+tests/litarith_open_check.v	litarith-open-place-check	option:Lean Entry Timeout	RLI434O_o_big__nat_eq_2	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
+tests/litarith_open_planted.v	litarith-open-place-planted	option:Lean Entry Timeout	RLI434O.o_big	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
+tests/litarith_let.v	litarith-let-value	option:Lean Entry Timeout	RLI434O_l_pair__nat_eq_2	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
+tests/litarith_let_check.v	litarith-let-value-check	option:Lean Entry Timeout	RLI434O_l_pair__nat_eq_2	fixed	f230a8b62886f38fdecbb9dc1a94d18f91f2fb19	-
+tests/litarith_beq.v	litarith-held-beq	option:Lean Entry Timeout	RLI434B_beq_b_65536_t__nat_eq_1	fixed	7c23e2abb8a495bf7c7c9bf839ab18bb614d67d0	-
+tests/litarith_gcd.v	litarith-held-gcd	option:Lean Entry Timeout	RLI434G_z_left__nat_eq_2	fixed	1984667755ec43ff273ff124d9b730658e4856d2	-
+tests/litarith_replay.v	litarith-head-replay	option:Lean Entry Timeout	RLI434R_gate_6__nat_eq_18	fixed	7c23e2abb8a495bf7c7c9bf839ab18bb614d67d0	-
+tests/transport_walk.v	transport-walk-literal	option:Lean Entry Timeout	RLI434Wk.walk_lits	fixed	5b8b335940d35af8b89dfc6f353e923805a8f57c	-
+tests/relcast.v	relcast-relevant-position	option:Lean Entry Timeout	RLI434RC.theorem_closed	fixed	4e2aac38f2e69bf8f491a4dc43afb60cc9fdd60a	-
+tests/bvfin_overflow.v	bvfin-lemma-overflow	option:Lean Entry Timeout	RLI434U8.le16_65535	fixed	88c85c273a0f2a1c208a988f445d81e7044e118f	8192
+tests/rocqchk_literal.v	rocqchk-nat-literal-2pow62	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
+tests/rocqchk_literal_over.v	rocqchk-nat-literal-2pow62-plus1	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
+tests/rocqchk_literal_text.v	rocqchk-text-literal-unused	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
+tests/ids_red.v	lean-ids-injective	RLIN_A__b__s4s1s2l	-	fixed	c49f56bfa3c0700d22f7180d5544dc30b628b693 04b39da9a2de2c39b7c3bd6ee6aac8598d3656f2	-
+tests/squashify.v	squash-field-mentions-type	RLI434Sq_T	-	fixed	c3fddc9d2b8f7bd6d5e473da7330ada09ab42fa0	-
+tests/squashify_decide.v	squash-decide-from-recursor	RLI434Sq_PlantedAny	-	fixed	6f4c52a9a175c6179a3fed2079fb0aa4893e54a6	-
+tests/litarith_depcast.v	litarith-dependent-cast-motive	RLI434DC_dc_pair	-	fixed	40a38396169474a064b4a4b3c18f919696fd3f94	-
+tests/uint32_legacy_field.v	legacy-only-predeclared-field	UInt32.val	-	fixed	fcc291971b026a765c710cd700cd455974520997	-
+tests/litarith_mixed.v	litarith-refute-nat-fields	option:Lean Entry Timeout	RLI434Mixed.mixed_control	fixed	26d889cfc3923dc0a172165223a174f38f023387	-
+tests/uint32_legacy_field_lazy.v	legacy-only-predeclared-field-lazy	Char.val	-	fixed	bcc8ad12caf108cb4e71f325424193fb797c6785	-

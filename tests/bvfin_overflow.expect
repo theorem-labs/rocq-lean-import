@@ -1,0 +1,8 @@
+# Log file, polarity, literal substring (tab-separated). Row BV-overflow: true at 131072 KiB (the
+# lemma accepted, the entry cast) and at 8192 KiB (the lemma refused for the overflow, the entry imported by Lean's
+# term); before the fix, at 8192 KiB, the entry ends with "Stack overflow.".
+bvfin_overflow.log.out	+	line 9243: RLI434U8.le16_65535
+bvfin_overflow.log.out	-	Skipping: Error at line 9243
+bvfin_overflow.log.out	-	Stack overflow.
+bvfin_overflow.log.out	-	Error at line
+bvfin_overflow.log.out	+	Done!

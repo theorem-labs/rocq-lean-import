@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_wkon_require_2.log.out	+	the field keys of RLIN.Wm from Test.ids_order_saved_m1 and from Test.ids_order_saved_m2 differ (RLIN.Wm.f, RLIN.Wm.g)
+ids_order_saved_wkon.log.out	+	Skipping: Error at line 55 (for RLIN.Wm.f)
+ids_order_saved_wkon.log.out	+	the field keys of RLIN.Wm were fixed differently in Test.ids_order_saved_m1 and in Test.ids_order_saved_m2 (whose keys hold)

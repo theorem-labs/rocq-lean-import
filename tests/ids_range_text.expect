@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_range_text_pass.log.out	+	ids pass: 21 lines, 1 entries S.f not in projection form
+ids_range_text_2.log.out	+	line 19: RLINT_S.(field).RLINT_S__m0
+ids_range_text_2.log.out	-	Error at line

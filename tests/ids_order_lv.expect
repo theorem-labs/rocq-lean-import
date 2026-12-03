@@ -1,0 +1,9 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_lv_a.log.out	-	Error at line
+ids_order_lv.log.out	-	Error at line 55
+ids_order_lv.log.out	-	Error at line 58
+ids_order_lv.log.out	+	Skipping: Error at line 61 (for RLIN.Ps.h)
+ids_order_lv.log.out	+	the entry RLIN.Ps.h of Test.ids_order_lv is not in projection form, and the keys of RLIN.Ps from Test.ids_order_lv key its field 0 by name
+ids_order_lv_again.log.out	+	Skipping duplicate declaration for RLIN.Pmx.n (already declared earlier in the export).
+ids_order_lv_again.log.out	+	Skipping duplicate declaration for RLIN.Pim.n (already declared earlier in the export).
+ids_order_lv_again.log.out	+	Skipping: Error at line 61 (for RLIN.Ps.h)

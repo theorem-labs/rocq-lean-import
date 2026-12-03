@@ -18,3 +18,13 @@ let init () = ()
 VERNAC COMMAND EXTEND LeanImport CLASSIFIED AS SIDEFF
 | [ "Lean" "Import" string(f) int_opt(from) int_opt(until) ] -> { Lean.import f ~from ~until }
 END
+
+(* README, "Rocq ids": the checks of the id function and the importer's Lean->Rocq map. *)
+VERNAC COMMAND EXTEND LeanIds CLASSIFIED AS QUERY
+| [ "Lean" "Check" "Ids" "Vectors" string(f) ] -> { Lean.check_vectors f }
+| [ "Lean" "Check" "Ids" string(f) ] -> { Lean.check_ids f }
+| [ "Lean" "Print" "Ids" string_opt(f) ] -> { Lean.print_ids f }
+| [ "Lean" "Print" "Bindings" string_opt(f) ] -> { Lean.print_bindings f }
+| [ "Lean" "Check" "Bindings" string(f) ne_string_list(vs) ] -> { Lean.check_bindings f vs }
+| [ "Lean" "Ids" "Pass" string(f) ] -> { Lean.print_ids_pass f }
+END

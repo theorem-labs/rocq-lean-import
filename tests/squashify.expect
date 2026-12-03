@@ -1,0 +1,65 @@
+# Log file, polarity, literal substring (tab-separated).
+# squash.ndjson imports whole in Lean Error Mode Fail, the known-good proofs included (R9: no squash wider than Lean's).
+squashify_import.log.out	+	Done!
+squashify_import.log.out	+	- 22 entries
+squashify_import.log.out	-	Error at line
+squashify_import.log.out	-	Skipping
+squashify_import.log.out	+	line 306: RLI434Sq.useEq
+squashify_import.log.out	+	line 504: RLI434Sq.accSize
+squashify_import.log.out	+	line 566: RLI434Sq.andSize
+squashify_import.log.out	+	line 592: RLI434Sq.trueSize
+squashify_import.log.out	+	line 611: RLI434Sq.falseSize
+# A squashed type (T, Binder) relies on no unchecked elimination; BinderProp, which Lean does not squash, does.
+squashify_assumptions_T.log.out	-	RLI434Sq_T relies on unchecked sort eliminations.
+squashify_assumptions_T.log.out	+	Closed under the global context
+squashify_assumptions_T_mk.log.out	-	relies on unchecked sort eliminations
+squashify_assumptions_T_mk.log.out	+	Closed under the global context
+squashify_assumptions_Binder.log.out	-	RLI434Sq_Binder relies on unchecked sort eliminations.
+squashify_assumptions_Binder.log.out	+	Closed under the global context
+squashify_assumptions_BinderProp.log.out	+	RLI434Sq_BinderProp relies on unchecked sort eliminations.
+squashify_assumptions_Forced.log.out	+	RLI434Sq_Forced relies on definitional UIP.
+squashify_assumptions_Forced.log.out	-	unchecked
+squashify_assumptions_BoxProp.log.out	+	Closed under the global context
+squashify_assumptions_TwoProp.log.out	+	Closed under the global context
+# The schemes: the SProp scheme alone for T, Binder, BoxProp and TwoProp, both for BinderProp and Forced.
+squashify_schemes_T.log.out	+	RLI434Sq_T_rec__s8s1s3:
+squashify_schemes_T.log.out	+	forall P : RLI434Sq_T -> SProp,
+squashify_schemes_T.log.out	-	RLI434Sq_T_rec__s8s1s3i1:
+squashify_schemes_T.log.out	-	forall P : RLI434Sq_T -> Type,
+squashify_schemes_T.log.out	-	RLI434Sq_T_rect:
+squashify_schemes_T.log.out	-	RLI434Sq_T_ind:
+squashify_schemes_T.log.out	-	RLI434Sq_T_rec:
+squashify_schemes_Binder.log.out	+	RLI434Sq_Binder_rec__s8s6s3:
+squashify_schemes_Binder.log.out	-	RLI434Sq_Binder_rec__s8s6s3i1:
+squashify_schemes_Binder.log.out	-	forall P : RLI434Sq_Binder -> Type,
+squashify_schemes_Binder.log.out	-	RLI434Sq_Binder_rect:
+squashify_schemes_BinderProp.log.out	+	RLI434Sq_BinderProp_rec__s8s10s3:
+squashify_schemes_BinderProp.log.out	+	RLI434Sq_BinderProp_rec__s8s10s3i1:
+squashify_schemes_BinderProp.log.out	+	forall P : RLI434Sq_BinderProp -> Type,
+squashify_schemes_BinderProp.log.out	+	RLI434Sq_BinderProp_rect:
+squashify_schemes_Forced.log.out	+	RLI434Sq_Forced_rec__s8s6s3:
+squashify_schemes_Forced.log.out	+	RLI434Sq_Forced_rec__s8s6s3i1:
+squashify_schemes_BoxProp.log.out	+	RLI434Sq_BoxProp_rec__s8s7s3:
+squashify_schemes_BoxProp.log.out	-	RLI434Sq_BoxProp_rec__s8s7s3i1:
+squashify_schemes_TwoProp.log.out	+	RLI434Sq_TwoProp_rec__s8s7s3:
+squashify_schemes_TwoProp.log.out	-	RLI434Sq_TwoProp_rec__s8s7s3i1:
+# Lean's own types keep both schemes, the Type one included, and the proofs that use it check.
+squashify_known_Acc.log.out	+	Acc_rec__s3s3:
+squashify_known_Acc.log.out	+	Acc_rec__s3s3i1:
+squashify_known_Acc.log.out	+	Acc _UU03b1_ r a____at____internal__hyg0 -> Type),
+squashify_known_Acc.log.out	+	Acc _UU03b1_ r a____at____internal__hyg0 -> SProp),
+squashify_known_Eq.log.out	+	Eq_rec__s2s3:
+squashify_known_Eq.log.out	+	Eq_rec__s2s3i1:
+squashify_known_And.log.out	+	And_rec__s3s3:
+squashify_known_And.log.out	+	And_rec__s3s3i1:
+squashify_known_And.log.out	+	(P : And a a0 -> Type),
+squashify_known_And.log.out	+	(P : And a a0 -> SProp),
+squashify_known_True.log.out	+	True_rec__s4s3: forall P : True -> Type, P True_intro -> forall t : True, P t
+squashify_known_True.log.out	+	True_rec__s4s3i1:
+squashify_known_False.log.out	+	False_rec__s5s3: forall (P : False -> Type) (f : False), P f
+squashify_known_False.log.out	+	False_rec__s5s3i1: forall (P : False -> SProp) (f : False), P f
+squashify_assumptions_accSize.log.out	+	Acc relies on unchecked sort eliminations.
+squashify_assumptions_useEq.log.out	+	eq relies on definitional UIP.
+squashify_assumptions_andSize.log.out	+	Closed under the global context
+squashify_assumptions_trueSize.log.out	+	True relies on definitional UIP.
+squashify_assumptions_falseSize.log.out	+	Closed under the global context

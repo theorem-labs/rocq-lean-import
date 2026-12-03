@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_f_require.log.out	+	Lean name RLINP at instance 0: Test.ids_order_saved_f.RLINP (Test.ids_order_saved_f) is replaced by Test.ids_order_saved_a.RLINP (Test.ids_order_saved_a); the two libraries never loaded each other
+ids_order_saved_f_require.log.out	+	the entry RLIN.W.v of Test.ids_order_saved_a is not in projection form, and the keys of RLIN.W from Test.ids_order_saved_f key its field 0 by name (RLIN.W.v), met loading Test.ids_order_saved_a; Test.ids_order_saved_f's hold; the two libraries never loaded each other
+ids_order_saved_f.log.out	+	Skipping duplicate declaration for RLINP (already declared in Test.ids_order_saved_a).

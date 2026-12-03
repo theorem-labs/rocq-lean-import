@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_range_1.log.out	+	line 455: RLIN_W2.(field).RLIN_W2__m0
+ids_range_2.log.out	+	line 458: RLIN.W2.v
+ids_range_2.log.out	-	Error at line 458
+ids_range_map.log.out	+	["RLIN","W2","v"]	0	-	RLIN_W2_v	Test.ids_range.RLIN_W2_v

@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wfun.log.out	+	Skipping: Error at line 66 (for RLIN.useWmfu0)
+ids_order_reload_wfun.log.out	+	missing RLIN.useWmfu
+ids_order_reload_wfun_map.log.out	-	["RLIN","useWmfu0"]

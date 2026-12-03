@@ -1,0 +1,58 @@
+# Log file, polarity, literal substring (tab-separated).
+# J-share, J-order, J-private, K-*: the field lines, the last field first.
+ids_red.log.out	+	line 70: RLINP.(field).RLINP_x
+ids_red.log.out	+	line 92: RLINQ.(field).RLINQ_x
+ids_red.log.out	-	line 92: RLINQ.(field).x0
+ids_red.log.out	+	line 114: RLIN_Pu.(field).RLIN_Pu_u
+ids_red.log.out	+	line 202: RLIN_Pv.(field).RLIN_Pv_x
+ids_red.log.out	+	line 350: RLINA.(field).RLINA__m0
+ids_red.log.out	+	line 615: RLIN_K.(field).RLIN_K_x
+ids_red.log.out	+	line 615: RLIN_K.(field).RLIN_K__m2
+ids_red.log.out	+	line 615: RLIN_K.(field).RLIN_K__m1
+ids_red.log.out	+	line 615: RLIN_K.(field).RLIN_K__m0
+# J-before-1, J-before-2, P-pass (a)
+ids_red.log.out	+	line 439: RLIN_W.(field).RLIN_W__m0
+ids_red.log.out	+	line 455: RLIN_W2.(field).RLIN_W2__m0
+ids_red.log.out	+	Skipping: Error at line 457 (for line-457)
+ids_red.log.out	-	Error at line 424
+ids_red.log.out	-	Error at line 439
+ids_red.log.out	-	Error at line 458
+# S-rocq: no scheme id is one of Rocq's own labels
+ids_red.log.out	-	Skipping scheme
+# E-num, P2, U1, E-anon
+ids_red.log.out	-	Error at line 578
+ids_red.log.out	-	Error at line 580
+ids_red.log.out	+	Skipping: Error at line 616 (for line-616)
+ids_red.log.out	+	the name 144 has a negative number component
+ids_red.log.out	+	Skipping: Error at line 617 (for line-617)
+ids_red.log.out	+	Skipping: Error at line 618
+ids_red.log.out	+	Skipping: Error at line 619
+ids_red.log.out	+	an entry needs a non-empty Lean name
+ids_red.log.out	+	Done!
+# P3, U1 of the text export
+ids_red_text.log.out	+	the number component x of the name 5 is not a string of decimal digits
+ids_red_text.log.out	+	the number component 0x10 of the name 6 is not a string of decimal digits
+ids_red_text.log.out	+	the number component 1_0 of the name 7 is not a string of decimal digits
+ids_red_text.log.out	+	the number component -1 of the name 8 is not a string of decimal digits
+ids_red_text.log.out	+	the name 9 is not well-formed UTF-8
+ids_red_text.log.out	+	the name 10 is not well-formed UTF-8
+ids_red_text.log.out	+	the name 11 is not well-formed UTF-8
+ids_red_text.log.out	+	the name 12 is not well-formed UTF-8
+ids_red_text.log.out	+	Skipping: Error at line 18 (for line-18)
+ids_red_text.log.out	-	Error at line 20
+# P3: a number component above the largest int is refused with its own message, which names that int; the largest
+# int itself is read, and its axiom (line 23) is declared
+ids_red_text.log.out	+	the number component 4611686018427387904 of the name 14 is above the largest number component the importer reads (4611686018427387903)
+ids_red_text.log.out	-	the number component 4611686018427387904 of the name 14 is not a string of decimal digits
+ids_red_text.log.out	+	Skipping: Error at line 21 (for line-21)
+ids_red_text.log.out	-	Error at line 22
+ids_red_text.log.out	-	Error at line 23
+ids_red_text.log.out	+	line 23: RLINTextOk4611686018427387903
+# S-flags
+ids_red_case.log.out	+	is on
+# J-order: a bound projection function and its projection are one constant; no id names two (the command fails then)
+ids_red_map.log.out	+	["RLINP","x"]	0	-	RLINP_x	Test.ids_red.RLINP_x
+ids_red_map.log.out	+	["RLINP"]	0	proj:0	RLINP_x	Test.ids_red.RLINP_x
+ids_red_map.log.out	+	["RLIN","W"]	0	proj:0	RLIN_W__m0	Test.ids_red.RLIN_W__m0
+ids_red_map.log.out	+	["RLIN","W","v"]	0	-	RLIN_W_v	Test.ids_red.RLIN_W_v
+ids_red_map.log.out	+	0 conflicts

@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_wun.log.out	+	Skipping: Error at line 66 (for RLIN.Wm.g)
+ids_order_saved_wun.log.out	+	Skipping: Error at line 69 (for RLIN.useWmgp)
+ids_order_saved_wun.log.out	+	missing RLIN.Wm.g

@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_jk_map.log.out	+	, 0 conflicts
+ids_order_reload_jk_map.log.out	+	["RLIN","useP"]	0	-	RLIN_useP	Test.ids_order_saved_j.RLIN_useP
+ids_order_reload_jk_map.log.out	+	["RLIN","Wu"]	0	-	RLIN_Wu	Test.ids_order_saved_k.RLIN_Wu

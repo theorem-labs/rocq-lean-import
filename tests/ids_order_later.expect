@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_later_nowv.log.out	+	line 438: RLIN_W.(field).RLIN_W_v
+ids_order_later_wv.log.out	+	Skipping: Error at line 424 (for RLIN.W.v)
+ids_order_later_wv.log.out	+	the Rocq id RLIN_W_v of RLIN.W.v at instance 0 is kept for the projection Test.ids_order_later.RLIN_W_v of field 0 of RLIN.W at instance 0
+ids_order_later_map.log.out	+	["RLIN","W"]	0	proj:0	RLIN_W_v	Test.ids_order_later.RLIN_W_v

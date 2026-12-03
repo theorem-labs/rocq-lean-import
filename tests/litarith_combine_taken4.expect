@@ -1,0 +1,24 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_combine_taken4_lib.log.out	+	Done!
+litarith_combine_taken4_lib.log.out	-	Error at line
+# At 31621 the pair is declined before the decision's lemma.
+litarith_combine_taken4_lo.log.out	+	line 2232: RLI434CB.comb_min_false
+litarith_combine_taken4_lo.log.out	-	RLI434CB.comb_min_false: 
+litarith_combine_taken4_lo.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_taken4_lo.log.out	+	Done!
+# At 31622 and 31623 the decision's own lemma is refused.
+litarith_combine_taken4_at.log.out	+	line 2232: RLI434CB.comb_min_false: the generated lemma RLI434CB_comb_min_false__nat_eq_4 is refused: its Rocq id is already declared in this module
+litarith_combine_taken4_at.log.out	-	argument(s) transported
+litarith_combine_taken4_at.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_taken4_at.log.out	-	Error at line
+litarith_combine_taken4_at.log.out	+	Done!
+litarith_combine_taken4_hi.log.out	+	line 2232: RLI434CB.comb_min_false: the generated lemma RLI434CB_comb_min_false__nat_eq_4 is refused: its Rocq id is already declared in this module
+litarith_combine_taken4_hi.log.out	-	argument(s) transported
+litarith_combine_taken4_hi.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_taken4_hi.log.out	-	Error at line
+litarith_combine_taken4_hi.log.out	+	Done!
+litarith_combine_taken4.log.out	+	line 2232: RLI434CB.comb_min_false: the generated lemma RLI434CB_comb_min_false__nat_eq_4 is refused: its Rocq id is already declared in this module
+litarith_combine_taken4.log.out	-	argument(s) transported
+litarith_combine_taken4.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_taken4.log.out	-	Error at line
+litarith_combine_taken4.log.out	+	Done!

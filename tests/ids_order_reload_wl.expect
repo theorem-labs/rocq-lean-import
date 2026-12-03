@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wl.log.out	+	Skipping: Error at line 69 (for RLIN.useWmgp)
+ids_order_reload_wl.log.out	+	the keys of RLIN.Wm from Test.ids_order_saved_m1 key its field 0 by name
+ids_order_reload_wl_map.log.out	-	["RLIN","useWmgp"]

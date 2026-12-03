@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_rcv.log.out	+	line 62: RLIN.Rc.v
+ids_order_saved_rcv.log.out	-	Error at line
+ids_order_saved_rcv_map.log.out	+	["RLIN","Rc","v"]	0	-	RLIN_Rc_v	Test.ids_order_saved_rcv.RLIN_Rc_v
+ids_order_saved_rcv_map.log.out	-	keys

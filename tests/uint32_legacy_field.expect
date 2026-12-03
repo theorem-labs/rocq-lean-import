@@ -1,0 +1,20 @@
+# Log file, polarity, literal substring (tab-separated).
+# The export of the types: UInt32 and Char are bound to the legacy records the file registers.
+uint32_legacy_field_a.log.out	+	UInt32 is predeclared
+uint32_legacy_field_a.log.out	+	line 25: Char
+uint32_legacy_field_a.log.out	+	Char is predeclared
+uint32_legacy_field_a.log.out	-	Error at line
+uint32_legacy_field_a.log.out	+	Done!
+uint32_legacy_field_map.log.out	+	["UInt32"]	0	-	UInt32_legacy	Test.uint32_legacy_field.UInt32_legacy
+uint32_legacy_field_map.log.out	+	["Char"]	0	-	Char_legacy	Test.uint32_legacy_field.Char_legacy
+# The export of the fields: neither entry is in projection form, and check (B) refuses neither.
+uint32_legacy_field.log.out	+	line 25: UInt32.val
+uint32_legacy_field.log.out	+	line 29: Char.val
+uint32_legacy_field.log.out	-	the entry UInt32.val of Test.uint32_legacy_field is not in projection form
+uint32_legacy_field.log.out	-	the entry Char.val of Test.uint32_legacy_field is not in projection form
+uint32_legacy_field.log.out	-	Error at line
+uint32_legacy_field.log.out	+	Done!
+# Each entry is declared under its own id: no key of UInt32 or Char names a constant of the import.
+uint32_legacy_field_map.log.out	+	["UInt32","val"]	0	-	UInt32_val	Test.uint32_legacy_field.UInt32_val
+uint32_legacy_field_map.log.out	+	["Char","val"]	0	-	Char_val	Test.uint32_legacy_field.Char_val
+uint32_legacy_field_map.log.out	-	proj:

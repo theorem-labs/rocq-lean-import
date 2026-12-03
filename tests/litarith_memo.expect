@@ -1,0 +1,152 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_memo_lib.log.out	+	Done!
+litarith_memo_lib.log.out	-	Error at line
+# pair_same's second pair needs 30171 steps after its first is declined.
+litarith_memo_same_lo.log.out	+	line 1978: RLI434GB.pair_same
+litarith_memo_same_lo.log.out	-	RLI434GB.pair_same: 
+litarith_memo_same_lo.log.out	-	(for RLI434GB.pair_same)
+litarith_memo_same_lo.log.out	-	the transport pass stops
+litarith_memo_same_lo.log.out	-	is refused
+litarith_memo_same_lo.log.out	-	Error at line
+litarith_memo_same_lo.log.out	+	Done!
+litarith_memo_same_at.log.out	+	line 1978: RLI434GB.pair_same: 1 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_same_at.log.out	-	(for RLI434GB.pair_same)
+litarith_memo_same_at.log.out	-	the transport pass stops
+litarith_memo_same_at.log.out	-	is refused
+litarith_memo_same_at.log.out	-	Error at line
+litarith_memo_same_at.log.out	+	Done!
+litarith_memo_same_hi.log.out	+	line 1978: RLI434GB.pair_same: 1 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_same_hi.log.out	-	(for RLI434GB.pair_same)
+litarith_memo_same_hi.log.out	-	the transport pass stops
+litarith_memo_same_hi.log.out	-	is refused
+litarith_memo_same_hi.log.out	-	Error at line
+litarith_memo_same_hi.log.out	+	Done!
+litarith_memo.log.out	+	line 1978: RLI434GB.pair_same: 4 argument(s) transported (RLI434GB_pair_same__nat_eq_5, RLI434GB_pair_same__nat_eq_7)
+litarith_memo.log.out	-	(for RLI434GB.pair_same)
+litarith_memo.log.out	+	line 2015: RLI434GB.pair_big_small: 4 argument(s) transported (RLI434GB_pair_big_small__nat_eq_13, RLI434GB_pair_same__nat_eq_5)
+litarith_memo.log.out	-	(for RLI434GB.pair_big_small)
+litarith_memo.log.out	-	the transport pass stops
+litarith_memo.log.out	-	is refused
+litarith_memo.log.out	-	Error at line
+litarith_memo.log.out	+	Done!
+# pair_small_big's second pair needs 31584 steps after its first is declined.
+litarith_memo_small_big_lo.log.out	+	line 2021: RLI434GB.pair_small_big
+litarith_memo_small_big_lo.log.out	-	RLI434GB.pair_small_big: 
+litarith_memo_small_big_lo.log.out	-	(for RLI434GB.pair_small_big)
+litarith_memo_small_big_lo.log.out	-	the transport pass stops
+litarith_memo_small_big_lo.log.out	-	is refused
+litarith_memo_small_big_lo.log.out	-	Error at line
+litarith_memo_small_big_lo.log.out	+	Done!
+litarith_memo_small_big_at.log.out	+	line 2021: RLI434GB.pair_small_big: 1 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_small_big_at.log.out	-	(for RLI434GB.pair_small_big)
+litarith_memo_small_big_at.log.out	-	the transport pass stops
+litarith_memo_small_big_at.log.out	-	is refused
+litarith_memo_small_big_at.log.out	-	Error at line
+litarith_memo_small_big_at.log.out	+	Done!
+litarith_memo_small_big_hi.log.out	+	line 2021: RLI434GB.pair_small_big: 1 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_small_big_hi.log.out	-	(for RLI434GB.pair_small_big)
+litarith_memo_small_big_hi.log.out	-	the transport pass stops
+litarith_memo_small_big_hi.log.out	-	is refused
+litarith_memo_small_big_hi.log.out	-	Error at line
+litarith_memo_small_big_hi.log.out	+	Done!
+litarith_memo_2.log.out	+	line 2021: RLI434GB.pair_small_big: 4 argument(s) transported (RLI434GB_pair_same__nat_eq_5, RLI434GB_pair_big_small__nat_eq_13)
+litarith_memo_2.log.out	-	(for RLI434GB.pair_small_big)
+litarith_memo_2.log.out	+	line 2023: RLI434GB.ent_a: 2 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_2.log.out	-	(for RLI434GB.ent_a)
+litarith_memo_2.log.out	-	the transport pass stops
+litarith_memo_2.log.out	-	is refused
+litarith_memo_2.log.out	-	Error at line
+litarith_memo_2.log.out	+	Done!
+# ent_b's first pair needs 32544 steps after ent_a; the list does not live across entries.
+litarith_memo_ent_b_lo.log.out	+	line 2025: RLI434GB.ent_b
+litarith_memo_ent_b_lo.log.out	-	RLI434GB.ent_b: 2 argument(s) transported
+litarith_memo_ent_b_lo.log.out	-	(for RLI434GB.ent_b)
+litarith_memo_ent_b_lo.log.out	-	the transport pass stops
+litarith_memo_ent_b_lo.log.out	-	is refused
+litarith_memo_ent_b_lo.log.out	-	Error at line
+litarith_memo_ent_b_lo.log.out	+	Done!
+litarith_memo_ent_b_at.log.out	+	line 2025: RLI434GB.ent_b: 2 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_ent_b_at.log.out	-	(for RLI434GB.ent_b)
+litarith_memo_ent_b_at.log.out	-	the transport pass stops
+litarith_memo_ent_b_at.log.out	-	is refused
+litarith_memo_ent_b_at.log.out	-	Error at line
+litarith_memo_ent_b_at.log.out	+	Done!
+litarith_memo_ent_b_hi.log.out	+	line 2025: RLI434GB.ent_b: 2 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_ent_b_hi.log.out	-	(for RLI434GB.ent_b)
+litarith_memo_ent_b_hi.log.out	-	the transport pass stops
+litarith_memo_ent_b_hi.log.out	-	is refused
+litarith_memo_ent_b_hi.log.out	-	Error at line
+litarith_memo_ent_b_hi.log.out	+	Done!
+litarith_memo_3.log.out	+	line 2025: RLI434GB.ent_b: 2 argument(s) transported (RLI434GB_pair_same__nat_eq_5)
+litarith_memo_3.log.out	-	(for RLI434GB.ent_b)
+litarith_memo_3.log.out	+	line 2208: RLI434GB.sk_odd: 2 argument(s) transported (RLI434GB_sk_odd__nat_eq_1)
+litarith_memo_3.log.out	-	(for RLI434GB.sk_odd)
+litarith_memo_3.log.out	+	line 2225: RLI434GB.sk_even: 2 argument(s) transported (RLI434GB_sk_even__nat_eq_1)
+litarith_memo_3.log.out	-	(for RLI434GB.sk_even)
+litarith_memo_3.log.out	+	line 2234: RLI434GB.sk_succ: 2 argument(s) transported (RLI434GB_sk_succ__nat_eq_1)
+litarith_memo_3.log.out	-	(for RLI434GB.sk_succ)
+litarith_memo_3.log.out	+	line 2252: RLI434GB.sk_succ2: 2 argument(s) transported (RLI434GB_sk_succ2__nat_eq_1)
+litarith_memo_3.log.out	-	(for RLI434GB.sk_succ2)
+litarith_memo_3.log.out	+	line 2261: RLI434GB.sk_lit_only: 2 argument(s) transported (RLI434GB_sk_lit_only__nat_eq_1)
+litarith_memo_3.log.out	-	(for RLI434GB.sk_lit_only)
+litarith_memo_3.log.out	-	the transport pass stops
+litarith_memo_3.log.out	-	is refused
+litarith_memo_3.log.out	-	Error at line
+litarith_memo_3.log.out	+	Done!
+litarith_memo_keys_lib.log.out	+	line 1850: RLI434M3.m3_pair: 1 argument(s) transported (RLI434M3_m3_pair__nat_eq_2, RLI434M3_m3_pair__nat_eq_3)
+litarith_memo_keys_lib.log.out	+	Done!
+litarith_memo_keys_lib.log.out	-	Error at line
+# m3_sum values its two decisions (one scrutinee, two propositions): its pair needs 71342 steps.
+litarith_memo_sum_lo.log.out	+	line 1863: RLI434M3.m3_sum
+litarith_memo_sum_lo.log.out	-	RLI434M3.m3_sum: 
+litarith_memo_sum_lo.log.out	-	(for RLI434M3.m3_sum)
+litarith_memo_sum_lo.log.out	-	the transport pass stops
+litarith_memo_sum_lo.log.out	-	is refused
+litarith_memo_sum_lo.log.out	-	Error at line
+litarith_memo_sum_lo.log.out	+	Done!
+litarith_memo_sum_at.log.out	+	line 1863: RLI434M3.m3_sum: 1 argument(s) transported (RLI434M3_m3_sum__nat_eq_1)
+litarith_memo_sum_at.log.out	-	(for RLI434M3.m3_sum)
+litarith_memo_sum_at.log.out	-	the transport pass stops
+litarith_memo_sum_at.log.out	-	is refused
+litarith_memo_sum_at.log.out	-	Error at line
+litarith_memo_sum_at.log.out	+	Done!
+litarith_memo_sum_hi.log.out	+	line 1863: RLI434M3.m3_sum: 1 argument(s) transported (RLI434M3_m3_sum__nat_eq_1)
+litarith_memo_sum_hi.log.out	-	(for RLI434M3.m3_sum)
+litarith_memo_sum_hi.log.out	-	the transport pass stops
+litarith_memo_sum_hi.log.out	-	is refused
+litarith_memo_sum_hi.log.out	-	Error at line
+litarith_memo_sum_hi.log.out	+	Done!
+litarith_memo_keys.log.out	+	line 1863: RLI434M3.m3_sum: 1 argument(s) transported (RLI434M3_m3_sum__nat_eq_1)
+litarith_memo_keys.log.out	-	(for RLI434M3.m3_sum)
+litarith_memo_keys.log.out	+	line 1886: RLI434M3.m3_direct: 1 argument(s) transported (RLI434M3_m3_direct__nat_eq_1, RLI434M3_m3_direct__nat_eq_2)
+litarith_memo_keys.log.out	-	(for RLI434M3.m3_direct)
+litarith_memo_keys.log.out	-	the transport pass stops
+litarith_memo_keys.log.out	-	is refused
+litarith_memo_keys.log.out	-	Error at line
+litarith_memo_keys.log.out	+	Done!
+# m3_nest, the same nested: its pair needs 131169 steps.
+litarith_memo_nest_lo.log.out	+	line 1913: RLI434M3.m3_nest
+litarith_memo_nest_lo.log.out	-	RLI434M3.m3_nest: 
+litarith_memo_nest_lo.log.out	-	(for RLI434M3.m3_nest)
+litarith_memo_nest_lo.log.out	-	the transport pass stops
+litarith_memo_nest_lo.log.out	-	is refused
+litarith_memo_nest_lo.log.out	-	Error at line
+litarith_memo_nest_lo.log.out	+	Done!
+litarith_memo_nest_at.log.out	+	line 1913: RLI434M3.m3_nest: 1 argument(s) transported (RLI434M3_m3_nest__nat_eq_4)
+litarith_memo_nest_at.log.out	-	(for RLI434M3.m3_nest)
+litarith_memo_nest_at.log.out	-	the transport pass stops
+litarith_memo_nest_at.log.out	-	is refused
+litarith_memo_nest_at.log.out	-	Error at line
+litarith_memo_nest_at.log.out	+	Done!
+litarith_memo_nest_hi.log.out	+	line 1913: RLI434M3.m3_nest: 1 argument(s) transported (RLI434M3_m3_nest__nat_eq_4)
+litarith_memo_nest_hi.log.out	-	(for RLI434M3.m3_nest)
+litarith_memo_nest_hi.log.out	-	the transport pass stops
+litarith_memo_nest_hi.log.out	-	is refused
+litarith_memo_nest_hi.log.out	-	Error at line
+litarith_memo_nest_hi.log.out	+	Done!
+litarith_memo_keys_2.log.out	+	line 1913: RLI434M3.m3_nest: 1 argument(s) transported (RLI434M3_m3_nest__nat_eq_4)
+litarith_memo_keys_2.log.out	-	(for RLI434M3.m3_nest)
+litarith_memo_keys_2.log.out	-	the transport pass stops
+litarith_memo_keys_2.log.out	-	is refused
+litarith_memo_keys_2.log.out	-	Error at line
+litarith_memo_keys_2.log.out	+	Done!

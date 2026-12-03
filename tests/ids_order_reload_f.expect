@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_f_require.log.out	-	never loaded each other
+ids_order_reload_f.log.out	-	Error at line
+ids_order_reload_f_map.log.out	+	["RLINP"]	0	-	RLINP	Test.ids_order_saved_a.RLINP
+ids_order_reload_f_map.log.out	+	["RLIN","W","v"]	0	-	RLIN_W_v	Test.ids_order_saved_a.RLIN_W_v
+ids_order_reload_f_map.log.out	+	["RLIN","W"]	0	proj:0	RLIN_W_v	Test.ids_order_saved_f.RLIN_W_v
+ids_order_reload_f_map.log.out	+	["RLIN","W"]	-	keys	Test.ids_order_saved_a	Test.ids_order_saved_f

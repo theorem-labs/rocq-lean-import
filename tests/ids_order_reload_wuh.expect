@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wuh.log.out	+	line 72: RLIN.useWmgp2
+ids_order_reload_wuh.log.out	-	Error at line
+ids_order_reload_wuh_map.log.out	+	["RLIN","useWmgp2"]	0	-	RLIN_useWmgp2	Test.ids_order_reload_wuh.RLIN_useWmgp2
+ids_order_reload_wuh_map.log.out	+	["RLIN","useWmgp"]	0	-	RLIN_useWmgp	Test.ids_order_reload_wuh.RLIN_useWmgp
+ids_order_reload_wuh_map.log.out	+	["RLIN","Wm","g"]	0	-	RLIN_Wm_g	Test.ids_order_saved_m1.RLIN_Wm_g

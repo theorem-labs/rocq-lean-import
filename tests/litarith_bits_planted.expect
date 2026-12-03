@@ -1,0 +1,16 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_bits_planted.log.out	+	line 31190: RLI434BP.planted_shl: the generated lemma
+litarith_bits_planted.log.out	+	Skipping: Error at line 31190 (for RLI434BP.planted_shl)
+litarith_bits_planted.log.out	+	Skipping: Error at line 31207 (for RLI434BP.planted_or)
+litarith_bits_planted.log.out	+	line 31222: RLI434BP.planted_beq
+litarith_bits_planted.log.out	+	line 31222: RLI434BP.planted_beq: the generated lemma RLI434BP_planted_beq__nat_eq_1
+litarith_bits_planted.log.out	-	(for RLI434BP.planted_beq)
+litarith_bits_planted.log.out	+	line 31231: RLI434BP.planted_ble
+litarith_bits_planted.log.out	+	line 31231: RLI434BP.planted_ble: the generated lemma RLI434BP_planted_ble__nat_eq_1
+litarith_bits_planted.log.out	-	(for RLI434BP.planted_ble)
+litarith_bits_planted.log.out	+	line 31253: RLI434BP.fv_ok: 1 argument(s) transported (
+litarith_bits_planted.log.out	+	Skipping: Error at line 31272 (for RLI434BP.fv_diff)
+litarith_bits_planted.log.out	-	RLI434BP.fv_diff: 
+litarith_bits_planted.log.out	-	Timed out
+litarith_bits_planted.log.out	+	Skipped 3
+litarith_bits_planted.log.out	+	Done!

@@ -1,0 +1,58 @@
+# Log file, polarity, literal substring (tab-separated).
+lean434_strings.log.out	+	line 54562: Char.ofNatAux: 1 argument(s) transported
+lean434_strings.log.out	+	line 343136: RLI434.astral
+lean434_strings.log.out	-	Error at line 343136
+lean434_strings.log.out	-	Error at line 54562
+lean434_strings.log.out	+	Done!
+# The r5 assertion of tests/lean434_strings.v: before its fix, the import skips RLI434.astral.
+lean434_strings.log.out	-	Skipping: Error at line 343136 (for RLI434.astral)
+# RLI434.astral is declared (Locate names the constant).
+lean434_strings_locate.log.out	+	Constant Test.lean434_strings.RLI434_astral
+# The Array proof and the ByteArray lemma are declared (Locate names each constant). The printer may break the line
+# after "Constant" when the path does not fit in 78 columns (Rocq's vernac/prettyp.ml, pr_located_qualid). The Array
+# proof's line has 131 characters, so its log has one row for "Constant" and one row for the path.
+lean434_strings_locate_array.log.out	+	Constant
+lean434_strings_locate_array.log.out	+	Test.lean434_strings._private_Init_Data_Array_Extract0_Array_extract_append_extract__proof_1_1__s8ls4s4s5s7n1s5s22lls10lll
+lean434_strings_locate_bytearray.log.out	+	Constant Test.lean434_strings.ByteArray_extract_append_extract
+# The proof at line 174464 has five casts with scoped replay and open places.
+lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5
+lean434_strings.log.out	+	line 174464: _private.Init.Data.String.Decode0.Char.utf8Size_eq_four_iff._proof_1_5: 5 argument(s) transported
+# Both instances stop at the default total, use the original value, and leave no cast or missing declaration.
+lean434_strings.log.out	+	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1
+lean434_strings.log.out	+	line 267993: ByteArray.extract_append_extract
+lean434_strings.log.out	+	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: the transport pass stops: it needs more than 400000000 steps in total; the value is left as Lean's
+lean434_strings.log.out	+	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: the transport pass stops: it needs more than 400000000 steps in total; the value is left as Lean's
+lean434_strings.log.out	-	Error at line 252070
+lean434_strings.log.out	-	Error at line 267993
+lean434_strings.log.out	-	missing _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1
+lean434_strings.log.out	-	missing ByteArray.extract_append_extract
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 0
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 1
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 2
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 3
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 4
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 5
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 6
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 7
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 8
+lean434_strings.log.out	-	line 252070: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 9
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 0
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 1
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 2
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 3
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 4
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 5
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 6
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 7
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 8
+lean434_strings.log.out	-	line 267993: ByteArray.extract_append_extract: 9
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 0
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 1
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 2
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 3
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 4
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 5
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 6
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 7
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 8
+lean434_strings.log.out	-	line 267993: _private.Init.Data.Array.Extract0.Array.extract_append_extract._proof_1_1: 9

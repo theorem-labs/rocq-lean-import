@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_m_require2.log.out	+	the field keys of RLIN.Wm from Test.ids_order_saved_m1 and from Test.ids_order_saved_m2 differ (RLIN.Wm.f, RLIN.Wm.g), met loading Test.ids_order_saved_m2; Test.ids_order_saved_m2's hold; the two libraries never loaded each other
+ids_order_reload_m_require3.log.out	+	the field keys of RLIN.Wm from Test.ids_order_saved_m2 and from Test.ids_order_saved_m3 differ (RLIN.Wm.g), met loading Test.ids_order_saved_m3; Test.ids_order_saved_m3's hold; the two libraries never loaded each other
+ids_order_reload_m.log.out	+	Skipping: Error at line 65 (for RLIN.Wm.f)
+ids_order_reload_m.log.out	+	the field keys of RLIN.Wm were fixed differently in Test.ids_order_saved_m2 and in Test.ids_order_saved_m3 (whose keys hold)
+ids_order_reload_m_map.log.out	+	["RLIN","Wm"]	-	keys	Test.ids_order_saved_m2	Test.ids_order_saved_m3	["RLIN","Wm","f"],["RLIN","Wm","g"]
+ids_order_reload_m_map.log.out	-	RLIN_Wm_f

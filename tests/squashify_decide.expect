@@ -1,0 +1,74 @@
+# Log file, polarity, literal substring (tab-separated).
+# The record of each decision, one line for each type at instance 0 (README, "Subsingletons"): the Lean name, the instance,
+# the Rocq id, the decision, its source and whether the type was declared with the elimination check on, off or not by the import.
+# T: squashed, check on; Acc: eliminates into any sort, check off (Rocq would squash it); both agree with the export's recursor.
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","T"]	0	RLI434Sq_T	squashed	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","Binder"]	0	RLI434Sq_Binder	squashed	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","BinderProp"]	0	RLI434Sq_BinderProp	any-sort	export-recursor	off
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","Forced"]	0	RLI434Sq_Forced	any-sort	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","BoxProp"]	0	RLI434Sq_BoxProp	squashed	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","TwoProp"]	0	RLI434Sq_TwoProp	squashed	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["RLI434Sq","Two"]	0	RLI434Sq_Two	any-sort	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["Acc"]	0	Acc	any-sort	export-recursor	off
+squashify_decide_lines.log.out	+	squash	["Eq"]	0	Eq	any-sort	export-recursor	predeclared
+squashify_decide_lines.log.out	+	squash	["And"]	0	And	any-sort	export-recursor	predeclared
+squashify_decide_lines.log.out	+	squash	["Nat"]	0	Nat	any-sort	export-recursor	predeclared
+squashify_decide_lines.log.out	+	squash	["True"]	0	True	any-sort	export-recursor	on
+squashify_decide_lines.log.out	+	squash	["False"]	0	False	any-sort	export-recursor	on
+squashify_decide_lines.log.out	-	squash	["RLI434Sq","K"]
+# Types in Sort u, and two types whose exports hold no recursor (decided by the rule alone).
+squashify_decide_import.log.out	+	squash	["RLI434Sq","SortU"]	0	RLI434Sq_SortU	squashed	export-recursor	on
+squashify_decide_import.log.out	+	squash	["RLI434Sq","SortU0"]	0	RLI434Sq_SortU0	any-sort	export-recursor	on
+squashify_decide_import.log.out	+	squash	["RLI434Sq","SortUProp"]	0	RLI434Sq_SortUProp	any-sort	export-recursor	on
+squashify_decide_import.log.out	+	squash	["RLI434Sq","SortUNonProp"]	0	RLI434Sq_SortUNonProp	squashed	export-recursor	on
+squashify_decide_norec.log.out	+	squash	["RLI434Sq","NoRec"]	0	RLI434Sq_NoRec	squashed	rule	on
+squashify_decide_norec_any.log.out	+	squash	["RLI434Sq","NoRecAny"]	0	RLI434Sq_NoRecAny	any-sort	rule	off
+# A refused type has no line: none says that the recursor and the rule disagree.
+squashify_decide_planted_any.log.out	-	squash	["RLI434Sq","PlantedAny"]
+squashify_decide_planted_succ.log.out	-	squash	["RLI434Sq","PlantedSucc"]
+squashify_decide_planted_prop.log.out	-	squash	["RLI434Sq","PlantedProp"]
+squashify_decide_planted_motive.log.out	-	squash	["RLI434Sq","PlantedMotive"]
+# squash_rec.ndjson: four types in Sort u, decided as Lean's recursors say (and the rule agrees: nothing is refused).
+squashify_decide_import.log.out	+	Done!
+squashify_decide_import.log.out	-	Skipping
+squashify_decide_import.log.out	-	Error at line
+squashify_decide_schemes_SortU.log.out	+	RLI434Sq_SortU_rec__s8s5s3:
+squashify_decide_schemes_SortU.log.out	+	forall P : RLI434Sq_SortU -> SProp,
+squashify_decide_schemes_SortU.log.out	-	RLI434Sq_SortU_rec__s8s5s3i1:
+squashify_decide_schemes_SortU0.log.out	+	RLI434Sq_SortU0_rec__s8s6s3:
+squashify_decide_schemes_SortU0.log.out	+	RLI434Sq_SortU0_rec__s8s6s3i1:
+squashify_decide_schemes_SortU0.log.out	+	forall (P : RLI434Sq_SortU0 -> Type) (r : RLI434Sq_SortU0), P r
+squashify_decide_schemes_SortUProp.log.out	+	RLI434Sq_SortUProp_rec__s8s9s3:
+squashify_decide_schemes_SortUProp.log.out	+	RLI434Sq_SortUProp_rec__s8s9s3i1:
+squashify_decide_schemes_SortUProp.log.out	+	forall (p : SProp) (P : RLI434Sq_SortUProp p -> Type),
+squashify_decide_schemes_SortUNonProp.log.out	+	RLI434Sq_SortUNonProp_rec__s8s12s3:
+squashify_decide_schemes_SortUNonProp.log.out	-	RLI434Sq_SortUNonProp_rec__s8s12s3i1:
+squashify_decide_schemes_SortUNonProp.log.out	-	(P : RLI434Sq_SortUNonProp _UU03b1_ -> Type)
+# A planted disagreement, or a motive over a sort Lean never makes, is refused with the type's name; the import goes on.
+squashify_decide_planted_any.log.out	+	Error at line 37 (for RLI434Sq.PlantedAny)
+squashify_decide_planted_any.log.out	+	the export's recursor of RLI434Sq.PlantedAny lets it eliminate into any sort, but Lean v4.34.0's rule (elim_only_at_universe_zero) lets it eliminate only into Prop: RLI434Sq.PlantedAny is refused
+squashify_decide_planted_any.log.out	+	Skipped 1
+squashify_decide_planted_succ.log.out	+	Error at line 38 (for RLI434Sq.PlantedSucc)
+squashify_decide_planted_succ.log.out	+	the first motive of the export's recursor RLI434Sq.PlantedSucc.rec ranges over neither Prop nor a universe parameter of the recursor's own: RLI434Sq.PlantedSucc is refused
+squashify_decide_planted_succ.log.out	+	Skipped 1
+squashify_decide_planted_prop.log.out	+	Error at line 28 (for RLI434Sq.PlantedProp)
+squashify_decide_planted_prop.log.out	+	the export's recursor of RLI434Sq.PlantedProp lets it eliminate only into Prop, but Lean v4.34.0's rule (elim_only_at_universe_zero) lets it eliminate into any sort: RLI434Sq.PlantedProp is refused
+squashify_decide_planted_prop.log.out	+	Skipped 1
+squashify_decide_planted_motive.log.out	+	Error at line 28 (for RLI434Sq.PlantedMotive)
+squashify_decide_planted_motive.log.out	+	the export's recursor of RLI434Sq.PlantedMotive lets it eliminate only into Prop, but Lean v4.34.0's rule (elim_only_at_universe_zero) lets it eliminate into any sort: RLI434Sq.PlantedMotive is refused
+squashify_decide_planted_motive.log.out	+	Skipped 1
+# No recursor in the export: the rule decides, the type imports, squashed.
+squashify_decide_norec.log.out	+	Done!
+squashify_decide_norec.log.out	-	Skipping
+squashify_decide_norec.log.out	-	Skipped
+squashify_decide_schemes_NoRec.log.out	+	RLI434Sq_NoRec_rec__s8s5s3:
+squashify_decide_schemes_NoRec.log.out	+	forall P : RLI434Sq_NoRec -> SProp,
+squashify_decide_schemes_NoRec.log.out	-	RLI434Sq_NoRec_rec__s8s5s3i1:
+# No recursor in the export, and the rule lets the type eliminate into any sort while Rocq would squash it: the type
+# imports with Rocq's elimination check off, and both its schemes exist, the one into Type too.
+squashify_decide_norec_any.log.out	+	Done!
+squashify_decide_norec_any.log.out	-	Skipping
+squashify_decide_norec_any.log.out	-	Skipped
+squashify_decide_schemes_NoRecAny.log.out	+	RLI434Sq_NoRecAny_rec__s8s8s3:
+squashify_decide_schemes_NoRecAny.log.out	+	RLI434Sq_NoRecAny_rec__s8s8s3i1:
+squashify_decide_schemes_NoRecAny.log.out	+	forall P : RLI434Sq_NoRecAny -> Type,

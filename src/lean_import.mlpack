@@ -1,6 +1,10 @@
 LeanName
 LeanParseShared
+LeanIds
 LeanParse
 LeanParseNdjson
+LeanChargedTerm
+LeanChargeCheck
+LeanNatTransport
 Lean
 G_lean

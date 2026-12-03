@@ -1,0 +1,140 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_check.log.out	-	Lean Transport Check Charges
+litarith_check.log.out	+	Done!
+litarith_check.log.out	+	line 23923: RLI434L.tidy_big: 1 argument(s) transported (
+litarith_check_rounds_15.log.out	-	Lean Transport Check Charges
+litarith_check_rounds_15.log.out	+	line 24160: RLI434L.rounds_15: 1 argument(s) transported (
+litarith_check_rounds_15.log.out	-	(for RLI434L.rounds_15)
+litarith_check_rounds_15.log.out	+	Done!
+litarith_check_1.log.out	-	Lean Transport Check Charges
+litarith_check_1.log.out	+	Done!
+litarith_check_rounds_16.log.out	-	Lean Transport Check Charges
+litarith_check_rounds_16.log.out	+	line 24173: RLI434L.rounds_16: 1 argument(s) transported (
+litarith_check_rounds_16.log.out	-	(for RLI434L.rounds_16)
+litarith_check_rounds_16.log.out	+	Done!
+litarith_check_2.log.out	-	Lean Transport Check Charges
+litarith_check_2.log.out	+	Done!
+litarith_check_rounds_17.log.out	-	Lean Transport Check Charges
+litarith_check_rounds_17.log.out	+	line 24190: RLI434L.rounds_17: 1 argument(s) transported (
+litarith_check_rounds_17.log.out	-	(for RLI434L.rounds_17)
+litarith_check_rounds_17.log.out	+	Done!
+litarith_check_3.log.out	-	Lean Transport Check Charges
+litarith_check_3.log.out	-	Skipping: Error at line 24558 (for RLI434L.pow_1024b)
+litarith_check_3.log.out	+	Done!
+litarith_check_3.log.out	+	line 24544: RLI434L.lbits_1023: 1 argument(s) transported (
+litarith_check_3.log.out	+	line 24550: RLI434L.lbits_1024: 1 argument(s) transported (
+litarith_check_3.log.out	+	line 25339: RLI434L.bud_total: 33 argument(s) transported (
+litarith_check_expo.log.out	-	Lean Transport Check Charges
+litarith_check_expo.log.out	+	line 25865: RLI434L.expo_share
+litarith_check_expo.log.out	-	(for RLI434L.expo_share)
+litarith_check_expo.log.out	+	Done!
+litarith_check_3b.log.out	-	Lean Transport Check Charges
+litarith_check_3b.log.out	+	Done!
+litarith_check_3b.log.out	+	line 26219: RLI434L.nest_capped: 1 argument(s) transported (
+litarith_check_3b.log.out	-	(for RLI434L.nest_capped)
+litarith_check_3b.log.out	+	line 26524: RLI434L.chain_8: 1 argument(s) transported (
+litarith_check_3b.log.out	+	line 26537: RLI434L.chain_9: 1 argument(s) transported (
+litarith_check_chain_rounds_15.log.out	-	Lean Transport Check Charges
+litarith_check_chain_rounds_15.log.out	+	line 26545: RLI434L.chain_rounds_15: 1 argument(s) transported (
+litarith_check_chain_rounds_15.log.out	-	(for RLI434L.chain_rounds_15)
+litarith_check_chain_rounds_15.log.out	+	Done!
+litarith_check_4.log.out	-	Lean Transport Check Charges
+litarith_check_4.log.out	+	Done!
+litarith_check_chain_rounds_16.log.out	-	Lean Transport Check Charges
+litarith_check_chain_rounds_16.log.out	+	line 26553: RLI434L.chain_rounds_16: 1 argument(s) transported (
+litarith_check_chain_rounds_16.log.out	-	(for RLI434L.chain_rounds_16)
+litarith_check_chain_rounds_16.log.out	+	Done!
+litarith_check_5.log.out	-	Lean Transport Check Charges
+litarith_check_5.log.out	+	Done!
+litarith_check_chain_rounds_17.log.out	-	Lean Transport Check Charges
+litarith_check_chain_rounds_17.log.out	+	line 26561: RLI434L.chain_rounds_17: 1 argument(s) transported (
+litarith_check_chain_rounds_17.log.out	-	(for RLI434L.chain_rounds_17)
+litarith_check_chain_rounds_17.log.out	+	Done!
+litarith_check_6.log.out	-	Lean Transport Check Charges
+litarith_check_6.log.out	+	Done!
+litarith_check_6.log.out	+	line 26763: RLI434L.mod_rem0: 1 argument(s) transported (
+litarith_check_wait_rounds_17.log.out	-	Lean Transport Check Charges
+litarith_check_wait_rounds_17.log.out	+	line 26955: RLI434L.wait_rounds_17: 1 argument(s) transported (
+litarith_check_wait_rounds_17.log.out	-	(for RLI434L.wait_rounds_17)
+litarith_check_wait_rounds_17.log.out	+	Done!
+litarith_check_7.log.out	-	Lean Transport Check Charges
+litarith_check_7.log.out	+	line 27238: RLI434L.div_assume: 1 argument(s) transported (
+litarith_check_7.log.out	+	line 27250: RLI434L.nd_3: 1 argument(s) transported (
+litarith_check_7.log.out	+	line 27290: RLI434L.nest_pair: 1 argument(s) transported (
+litarith_check_7.log.out	+	Done!
+litarith_check_q.log.out	-	Lean Transport Check Charges
+litarith_check_q.log.out	+	line 27547: RLI434L.lit_qbig: 8 argument(s) transported (
+litarith_check_q.log.out	+	line 27685: RLI434L.bud_total_s: 24 argument(s) transported (
+litarith_check_q.log.out	+	Done!
+litarith_check_r.log.out	-	Lean Transport Check Charges
+litarith_check_r.log.out	+	line 27740: RLI434L.mod_param_cls: 1 argument(s) transported (
+litarith_check_r.log.out	+	line 27753: RLI434L.mod_param_fn: 1 argument(s) transported (
+litarith_check_r.log.out	+	line 27761: RLI434L.cert_succ: 1 argument(s) transported (
+litarith_check_r.log.out	+	line 27787: RLI434L.chain_reset: 1 argument(s) transported (
+litarith_check_r.log.out	-	(for RLI434L.chain_reset)
+litarith_check_r.log.out	+	line 27818: RLI434L.nest_two: 1 argument(s) transported (
+litarith_check_r.log.out	-	(for RLI434L.nest_two)
+litarith_check_r.log.out	+	Done!
+litarith_check_decision.log.out	-	Lean Transport Check Charges
+litarith_check_decision.log.out	+	line 2159: RLI434L.gate_dec: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2164: RLI434L.gate_dec_sym: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2330: RLI434L.dec_t1_up: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2343: RLI434L.dec_t1_down: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2352: RLI434L.dec_t2_ud: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2360: RLI434L.dec_t2_rep: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2372: RLI434L.dec_t3: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2386: RLI434L.dec_t4: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2396: RLI434L.dec_n_keys: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2479: RLI434L.dec_lt_up: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 2494: RLI434L.dec_lt_down: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 5808: RLI434L.dec_hold_65536: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 5821: RLI434L.dec_hold_65537: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 6021: RLI434L.dec_inst: 1 argument(s) transported (
+litarith_check_decision.log.out	+	line 6077: RLI434L.dec_twice: 1 argument(s) transported (
+litarith_check_decision.log.out	-	Error at line
+litarith_check_decision.log.out	+	Done!
+litarith_check_combine.log.out	-	Lean Transport Check Charges
+litarith_check_combine.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2242: RLI434CB.comb_min_true: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2258: RLI434CB.comb_max_true: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2267: RLI434CB.comb_both: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2469: RLI434CB.min_65536: 1 argument(s) transported (
+litarith_check_combine.log.out	+	line 2482: RLI434CB.min_65537: 1 argument(s) transported (
+litarith_check_combine.log.out	-	Error at line
+litarith_check_combine.log.out	+	Done!
+litarith_check_data.log.out	-	Lean Transport Check Charges
+litarith_check_data.log.out	+	line 1909: RLI434D.data_ok._proof_1: 1 argument(s) transported (
+litarith_check_data.log.out	+	line 1966: RLI434D.prop_ok: 1 argument(s) transported (
+litarith_check_data.log.out	+	line 2010: RLI434D.prop_pair: 2 argument(s) transported (
+litarith_check_data.log.out	+	line 2063: RLI434D.two_args: 4 argument(s) transported (
+litarith_check_data.log.out	-	Error at line
+litarith_check_data.log.out	+	Done!
+litarith_check_memo.log.out	-	Lean Transport Check Charges
+litarith_check_memo.log.out	+	line 1978: RLI434GB.pair_same: 4 argument(s) transported (
+litarith_check_memo.log.out	+	line 2015: RLI434GB.pair_big_small: 4 argument(s) transported (
+litarith_check_memo.log.out	+	line 2021: RLI434GB.pair_small_big: 4 argument(s) transported (
+litarith_check_memo.log.out	+	line 2023: RLI434GB.ent_a: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2025: RLI434GB.ent_b: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2208: RLI434GB.sk_odd: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2225: RLI434GB.sk_even: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2234: RLI434GB.sk_succ: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2252: RLI434GB.sk_succ2: 2 argument(s) transported (
+litarith_check_memo.log.out	+	line 2261: RLI434GB.sk_lit_only: 2 argument(s) transported (
+litarith_check_memo.log.out	-	Error at line
+litarith_check_memo.log.out	+	Done!
+litarith_check_skip.log.out	-	Lean Transport Check Charges
+litarith_check_skip.log.out	+	line 1070: RLI434SK.sk_odd: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1088: RLI434SK.sk_even: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1098: RLI434SK.sk_succ: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1117: RLI434SK.sk_succ2: 2 argument(s) transported (
+litarith_check_skip.log.out	+	line 1130: RLI434SK.sk_lit_only
+litarith_check_skip.log.out	-	RLI434SK.sk_lit_only: 
+litarith_check_skip.log.out	-	Error at line
+litarith_check_skip.log.out	+	Done!
+litarith_check_keys.log.out	-	Lean Transport Check Charges
+litarith_check_keys.log.out	+	line 1850: RLI434M3.m3_pair: 1 argument(s) transported (
+litarith_check_keys.log.out	+	line 1863: RLI434M3.m3_sum: 1 argument(s) transported (
+litarith_check_keys.log.out	+	line 1886: RLI434M3.m3_direct: 1 argument(s) transported (
+litarith_check_keys.log.out	+	line 1913: RLI434M3.m3_nest: 1 argument(s) transported (
+litarith_check_keys.log.out	-	Error at line
+litarith_check_keys.log.out	+	Done!

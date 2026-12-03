@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wfu.log.out	+	line 66: RLIN.useWmfu0
+ids_order_reload_wfu.log.out	-	Error at line
+ids_order_reload_wfu_map.log.out	+	["RLIN","useWmfu0"]	0	-	RLIN_useWmfu0	Test.ids_order_reload_wfu.RLIN_useWmfu0
+ids_order_reload_wfu_map.log.out	+	["RLIN","useWmfu"]	0	-	RLIN_useWmfu	Test.ids_order_reload_wfu.RLIN_useWmfu
+ids_order_reload_wfu_map.log.out	+	["RLIN","Wm","f"]	0	-	RLIN_Wm_f	Test.ids_order_reload_wfu.RLIN_Wm_f

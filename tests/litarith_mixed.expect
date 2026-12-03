@@ -1,0 +1,38 @@
+# Log file, polarity, literal substring (tab-separated).
+# Both Check Charges and ordinary imports reach Done! with no refusal or charge error.
+litarith_mixed_check.log.out	+	Done!
+litarith_mixed_check.log.out	-	Check Charges:
+litarith_mixed_check.log.out	-	is refused by the kernel
+litarith_mixed_check.log.out	-	the transport pass stops
+litarith_mixed_check.log.out	-	the transport pass fails
+litarith_mixed_check.log.out	-	Skipping: Error at line
+litarith_mixed_check.log.out	+	line 2812: RLI434Mixed.mixed_if
+litarith_mixed_check.log.out	-	RLI434Mixed.mixed_if: 1 argument(s) transported
+litarith_mixed_check.log.out	+	line 2846: RLI434Mixed.mixed_control: 1 argument(s) transported (RLI434Mixed_mixed_control__nat_eq_4)
+litarith_mixed_check.log.out	+	line 2860: RLI434Mixed.mixed_decide
+litarith_mixed_check.log.out	-	RLI434Mixed.mixed_decide: 1 argument(s) transported
+litarith_mixed_check.log.out	+	line 2897: RLI434Mixed.mixed_decide_control: 1 argument(s) transported (RLI434Mixed_mixed_decide_control__nat_eq_4)
+litarith_mixed_check.log.out	+	line 2907: RLI434Mixed.mixed_diff_ctor: 1 argument(s) transported (RLI434Mixed_mixed_diff_ctor__nat_eq_2)
+litarith_mixed_check.log.out	+	line 2918: RLI434Mixed.mixed_eq_true: 1 argument(s) transported (RLI434Mixed_mixed_eq_true__nat_eq_5)
+litarith_mixed_check.log.out	+	line 3556: RLI434Mixed.allnat_if: 1 argument(s) transported (RLI434Mixed_allnat_if__nat_eq_4)
+litarith_mixed_check.log.out	+	line 3569: RLI434Mixed.allnat_decide: 1 argument(s) transported (RLI434Mixed_allnat_decide__nat_eq_3)
+litarith_mixed_check.log.out	+	line 4521: RLI434Mixed.idx_if
+litarith_mixed_check.log.out	-	RLI434Mixed.idx_if: 1 argument(s) transported
+litarith_mixed.log.out	+	Done!
+litarith_mixed.log.out	-	line 2846: RLI434Mixed.mixed_control: the generated lemma
+litarith_mixed.log.out	-	is refused by the kernel
+litarith_mixed.log.out	-	the transport pass stops
+litarith_mixed.log.out	-	the transport pass fails
+litarith_mixed.log.out	-	Skipping: Error at line
+litarith_mixed.log.out	+	line 2812: RLI434Mixed.mixed_if
+litarith_mixed.log.out	-	RLI434Mixed.mixed_if: 1 argument(s) transported
+litarith_mixed.log.out	+	line 2846: RLI434Mixed.mixed_control: 1 argument(s) transported (RLI434Mixed_mixed_control__nat_eq_4)
+litarith_mixed.log.out	+	line 2860: RLI434Mixed.mixed_decide
+litarith_mixed.log.out	-	RLI434Mixed.mixed_decide: 1 argument(s) transported
+litarith_mixed.log.out	+	line 2897: RLI434Mixed.mixed_decide_control: 1 argument(s) transported (RLI434Mixed_mixed_decide_control__nat_eq_4)
+litarith_mixed.log.out	+	line 2907: RLI434Mixed.mixed_diff_ctor: 1 argument(s) transported (RLI434Mixed_mixed_diff_ctor__nat_eq_2)
+litarith_mixed.log.out	+	line 2918: RLI434Mixed.mixed_eq_true: 1 argument(s) transported (RLI434Mixed_mixed_eq_true__nat_eq_5)
+litarith_mixed.log.out	+	line 3556: RLI434Mixed.allnat_if: 1 argument(s) transported (RLI434Mixed_allnat_if__nat_eq_4)
+litarith_mixed.log.out	+	line 3569: RLI434Mixed.allnat_decide: 1 argument(s) transported (RLI434Mixed_allnat_decide__nat_eq_3)
+litarith_mixed.log.out	+	line 4521: RLI434Mixed.idx_if
+litarith_mixed.log.out	-	RLI434Mixed.idx_if: 1 argument(s) transported

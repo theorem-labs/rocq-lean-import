@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_text_require.log.out	-	Error at line 12 (
+ids_text_require.log.out	+	Error at line 13 (
+ids_text_require.log.out	+	uses expression 3 of a refused line
+ids_text_require.log.out	-	Error at line 15 (
+ids_text_require.log.out	+	Skipped 1

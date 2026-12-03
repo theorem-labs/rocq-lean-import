@@ -1,0 +1,10 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_require0_vl_a.log.out	-	Error at line
+ids_order_require0_vl_require.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_wkvl is not in projection form, and the keys of RLIN.Wk from Test.ids_order_require0_vl key its field 0 by name (RLIN.Wk.v), met loading Test.ids_order_saved_wkvl; Test.ids_order_require0_vl's hold; the two libraries never loaded each other
+ids_order_require0_vl.log.out	+	line 183: RLIN.useWk
+ids_order_require0_vl.log.out	-	Error at line 183
+ids_order_require0_vl.log.out	+	Skipping: Error at line 187 (for RLIN.useWkv)
+ids_order_require0_vl.log.out	+	the Rocq id RLIN_Wk_v of RLIN.Wk.v at instance 0 is already declared in this module
+ids_order_require0_vl_map.log.out	+	["RLIN","useWk"]	0	-	RLIN_useWk	Test.ids_order_require0_vl.RLIN_useWk
+ids_order_require0_vl_map.log.out	-	["RLIN","useWkv"]
+ids_order_require0_vl_map.log.out	-	["RLIN","Wk","v"]	0

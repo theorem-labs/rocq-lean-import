@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_hg2.log.out	+	Skipping: Error at line 91 (for RLIN.Wk.v)
+ids_order_reload_hg2.log.out	+	the field keys of RLIN.Wk were fixed differently in Test.ids_order_saved_h2 and in Test.ids_order_saved_g (whose keys hold)
+ids_order_reload_hg2_map.log.out	-	["RLIN","Wk","v"]	0	-

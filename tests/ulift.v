@@ -10,8 +10,8 @@ From LeanImport Require Import Lean ULiftCumulativeRegistration.
       -- uses [ULift.up] at instance 0, exercising the cumul path. *)
 Redirect "ulift.log" Lean Import "../dumps/ulift".
 
-(** SProp instance falls through to the inductive [ULift_inst2], so the type
-    of [example1] is [MyProd (ULift_inst2 MyNat) Type] and therefore *not*
+(** SProp instance falls through to the inductive [ULift__i2], so the type
+    of [example1] is [MyProd (ULift__i2 MyNat) Type] and therefore *not*
     convertible with the bare [MyProd MyNat Type]. *)
 Check Scratch_example1.
 Fail Check Scratch_example1 : Scratch_MyProd Scratch_MyNat Type.
