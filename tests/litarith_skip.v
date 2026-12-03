@@ -15,8 +15,10 @@ From LeanImport Require Import Lean.
      and 1650 both cast (a walk that compares each Nat_succ of the run with the held operation needs more).
    Each cap row imports its entry under Succeed after the lines before it, so that each sees the same state; each
    Pair Cap line carries #[warnings="-unknown-option"], as in tests/litarith_budget.v. tests/litarith_skip.expect
-   checks the logs. *)
-(* r5 log lacks: "litarith_skip_succ_at.log" line 1098: RLI434SK.sk_succ: 2 argument(s) transported (RLI434SK_sk_succ__nat_eq_1) *)
+   checks the logs. Under ci/build-9.2-cut.sh --revert-fix, the fix parent (src/ of afc4ee29) transports two
+   arguments of RLI434SK.sk_succ at cap 1648 (litarith_skip_succ_lo.log) where the head transports one, and still
+   declares RLI434SK_sk_succ2__nat_eq_1, so the per-fix assertion targets that rejected two-argument line in
+   tests/litarith_skip.expect. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -30,6 +32,7 @@ Redirect "litarith_skip_odd_hi.log" Succeed Lean Import "../dumps/lean434/skip.n
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 Redirect "litarith_skip.log" Lean Import "../dumps/lean434/skip.ndjson" 1070 1098.
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 1648.
+(* r5 assertion: "litarith_skip_succ_lo.log" line 1098: RLI434SK.sk_succ: 2 argument(s) transported *)
 Redirect "litarith_skip_succ_lo.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1098 1099.
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 1649.
 Redirect "litarith_skip_succ_at.log" Succeed Lean Import "../dumps/lean434/skip.ndjson" 1098 1099.
@@ -42,5 +45,4 @@ Redirect "litarith_skip_kept_0.log" Lean Import "../dumps/lean434/skip.ndjson" 1
 Redirect "litarith_skip_kept.log" Lean Import "../dumps/lean434/skip.ndjson" 1117 1118.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 
-(* r5 error: The reference RLI434SK_sk_succ2__nat_eq_1 was not found *)
 Check RLI434SK_sk_succ2__nat_eq_1.

@@ -56,7 +56,7 @@ tests/litarith_combine_taken5.v	litarith-held-decision-combine-taken-id-outer-le
 tests/litarith_data_taken4.v	litarith-held-decision-data-taken-id-decision-lemma	option:Lean Entry Timeout	RLI434D_two_args__nat_eq_6	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
 tests/litarith_data_taken5.v	litarith-held-decision-data-taken-id-outer-lemma	option:Lean Entry Timeout	RLI434D_two_args__nat_eq_6	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
 tests/litarith_memo.v	litarith-held-decision-memo	option:Lean Entry Timeout	RLI434GB_pair_same__nat_eq_7	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
-tests/litarith_skip.v	litarith-literal-skip	option:Lean Entry Timeout	RLI434SK_sk_succ2__nat_eq_1	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
+tests/litarith_skip.v	litarith-literal-skip	option:Lean Entry Timeout	RLI434SK.sk_succ	fixed	01da21220f8f316c39c354e5e9541a5ae742cce0	-
 tests/litarith_bits.v	litarith-held-bitwise-fin-value	option:Lean Entry Timeout	RLI434BT_shl_o65536__nat_eq_2	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
 tests/litarith_bits_check.v	litarith-held-bitwise-check	option:Lean Entry Timeout	RLI434BT_or_b_65536_0__nat_eq_2	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
 tests/litarith_bits_cap.v	litarith-fin-value-pair-cap	option:Lean Entry Timeout	RLI434BT_cap_n__nat_eq_3	fixed	244b5b30f13c84cc93ee18712b239a62674de508	-
