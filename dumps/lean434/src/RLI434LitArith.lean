@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525: fixtures of the literal arithmetic case of the transport pass (tests/litarith_*.v, README, "Transport
+/- Fixtures of the literal arithmetic case of the transport pass (tests/litarith_*.v, README, "Transport
    of proof arguments across Nat literals"). Each theorem passes a proof of `Q 65536 a` where `Q 65536 d` is
    expected, `a` and `d` closed terms of the same value whose conversion needs Nat arithmetic; `Q` is an axiom,
    so that the expected type holds the pair and the literal 65536 (the argument's gate). Most pairs are two
@@ -484,7 +484,7 @@ def ng5 (x : Nat) : Nat := x
 theorem nest_capped (h : Q2 65536 (nf1 (nf2 (nf3 (nf4 (nf5 ncA))))) (2 ^ 32)) :
     Q2 65536 (ng1 (ng2 (ng3 (ng4 (ng5 100))))) 4294967296 := h
 
--- A chain of waits (l-table-r8-A): a match, fixpoint or projection whose scrutinee, recursive argument or subject
+-- A chain of waits: a match, fixpoint or projection whose scrutinee, recursive argument or subject
 -- is a match, fixpoint or projection that waits on a held operation (tests/litarith_eval.v, tests/litarith_dvd.v,
 -- tests/litarith_budget.v)
 noncomputable def isz (n : Nat) : Bool := Nat.casesOn (motive := fun _ => Bool) n true (fun _ => false)
@@ -542,7 +542,7 @@ theorem chain_motive (h : Q 65536 ch_km) : Q 65536 (⟨1, by decide⟩ : Fin (65
 noncomputable def ch_km2 : Fin (65536 + 1) := cond (isz (65536 - 1)) ⟨0, by decide⟩ ⟨1, by decide⟩
 theorem chain_motive2 (h : Q 65536 ch_km2) : Q 65536 (⟨1, by decide⟩ : Fin (65536 + 1)) := h
 
--- G-a1 (gcurl-table-a1): the remainder certificate (a held % through Lean's Nat.mod_add_div: above the threshold,
+-- Remainder certificate (a held % through Lean's Nat.mod_add_div: above the threshold,
 -- by Lean's function, a remainder 0, a divisor above the dividend, a divisor 0, a held operand, a % under an
 -- operation) and the waiting operation (an operation an operand of which waits; tests/litarith_hold.v,
 -- tests/litarith_eval.v, tests/litarith_budget.v)
@@ -584,7 +584,7 @@ theorem wait_dec_op (h : Q 65536 mk_wod) : Q 65536 mk_wo1' := h
 theorem wait_never (h : Q 65536 mk_wou) : Q 65536 mk_wou' := h
 theorem wait_unvalued (h : Q 65536 mk_wox) : Q 65536 mk_wox' := h
 
--- G-a1 r2: rounds of a waiting operation over a chain whose terms stay small (gw keeps its argument), the cap
+-- Rounds of a waiting operation over a chain whose terms stay small (gw keeps its argument), the cap
 -- reached by a waiting operation, and a waiting operation inside a nested evaluation, behind a definition (wnf)
 -- that only the nested evaluation unfolds (tests/litarith_eval.v)
 noncomputable def gw : Nat → Nat → Nat
@@ -597,7 +597,7 @@ theorem wait_cap (h : Q 65536 (cz (gr 16 65536) + cz (gr 16 65536), 65536 - 31))
 noncomputable def wnf (n : Nat) : Nat := cz (n - 1) + n
 noncomputable def mk_wn : Nat × Nat := (cond (decide ((0 : Int) ≤ Int.ofNat (wnf 65536) - 1)) 1 0, 65536 - 31)
 theorem wait_nested (h : Q 65536 mk_wn) : Q 65536 ch_one := h
--- G-p (gcurl-table-g-p): planted pairs whose certificate places a growing operand at every step, a chain
+-- Planted pairs whose certificate places a growing operand at every step, a chain
 -- 65536 + 1 + ... + 1 of K additions held as one operation: K = 25 (the step rows) and K = 100 (declined at
 -- the pair's cap with every placed term paid; tests/litarith_budget.v)
 set_option maxRecDepth 100000 in
@@ -608,11 +608,11 @@ set_option maxRecDepth 100000 in
 def mk_pa100 : Nat × Nat := (65536 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1, 65536 - 31)
 def mk_pa100' : Nat × Nat := (65636, 65505)
 theorem pl_add_100 (h : Q 65536 mk_pa100) : Q 65536 mk_pa100' := h
--- G-p (gcurl-table-g-p): a held division whose pair casts with every placed term paid, for the Print Assumptions
+-- A held division whose pair casts with every placed term paid, for the Print Assumptions
 -- row of tests/litarith_eval.v (its sub-lemma is Lean's Nat.div_eq_of_lt_le; tidy_big, which held the same
 -- division, no longer casts)
 theorem div_assume (h : Q 65536 (4294967296 / 4096)) : Q 65536 1048576 := h
--- G-p (gcurl-table-g-p, its review): ND, a nested division 524288 / 2 / 2 / 2 (each dividend the division before:
+-- ND, a nested division 524288 / 2 / 2 / 2 (each dividend the division before:
 -- certify_div places its dividend's certificate twice, each place paid); NP, a nested pair: a held decide of an equality
 -- at Nat × Nat (prove_prop's nested pair) and one of an Int comparison (Int.NonNeg, nonneg_proof's nested pair), the
 -- division in Lean's function form (the bridge) (tests/litarith_budget.v)
@@ -622,7 +622,7 @@ def mk_np : Nat × Nat :=
     cond (decide ((0 : Int) ≤ Int.ofNat (Nat.div 131072 2) - 1)) 1 0, 65536 - 31)
 def mk_np' : Nat × Nat := (2, 65505)
 theorem nest_pair (h : Q 65536 mk_np) : Q 65536 mk_np' := h
--- G-q (gcurl-table-g-q): the certificate of a binary literal of the importer's form, linear in its nodes: a held
+-- The certificate of a binary literal of the importer's form, linear in its nodes: a held
 -- operation over a literal operand below, at and above small_literal (8192), and over the literals 65537 to
 -- 65544, whose forms are Nat_succ applied r times to the binary form of i - r, r = 1 to 8 (tests/litarith_budget.v,
 -- tests/litarith_hold.v)
@@ -638,14 +638,14 @@ theorem lit_q8191 (h : Q 65536 mk_ql1) : Q 65536 mk_ql1' := h
 theorem lit_q8192 (h : Q 65536 mk_ql2) : Q 65536 mk_ql2' := h
 theorem lit_q8193 (h : Q 65536 mk_ql3) : Q 65536 mk_ql3' := h
 theorem lit_qres (h : Q 65536 mk_qr) : Q 65536 mk_qr' := h
--- G-q (gcurl-table-g-q, its review): eight literals 2 ^ 1023 + i, i = 1 to 8 (the forms Nat_succ^r over the binary
+-- Eight literals 2 ^ 1023 + i, i = 1 to 8 (the forms Nat_succ^r over the binary
 -- form of 2 ^ 1023 + i - r, r = 1 to 8), each the operand of a held + 1, each argument a pair of its own: a
 -- certificate that states another form of the literal leaves the kernel a conversion it cannot end
 -- (tests/litarith_hold.v)
 theorem lit_qbig (h1 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068609 + 1)) (h2 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068610 + 1)) (h3 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068611 + 1)) (h4 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068612 + 1)) (h5 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068613 + 1)) (h6 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068614 + 1)) (h7 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068615 + 1)) (h8 : Q 65536 (89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068616 + 1)) :
     Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068610 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068611 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068612 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068613 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068614 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068615 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068616 ∧ Q 65536 89884656743115795386465259539451236680898848947115328636715040578866337902750481566354238661203768010560056939935696678829394884407208311246423715319737062188883946712432742638151109800623047059726541476042502884419075341171231440736956555270413618581675255342293149119973622969239858152417678164812112068617 :=
   ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
--- G-q (gcurl-table-g-q): 24 held decides 2 ^ k ∣ M, k = 14 to 21 and M = 2 ^ 33, 2 ^ 34, 2 ^ 35 (bud_total's middle
+-- 24 held decides 2 ^ k ∣ M, k = 14 to 21 and M = 2 ^ 33, 2 ^ 34, 2 ^ 35 (bud_total's middle
 -- arguments, whose parts are alike), each part well under a tenth of the total, so that the entry's total stops the
 -- pass first (tests/litarith_budget.v)
 theorem bud_total_s (h0 : Q 65536 (decide (16384 ∣ 8589934592))) (h1 : Q 65536 (decide (32768 ∣ 8589934592))) (h2 : Q 65536 (decide (65536 ∣ 8589934592))) (h3 : Q 65536 (decide (131072 ∣ 8589934592))) (h4 : Q 65536 (decide (262144 ∣ 8589934592))) (h5 : Q 65536 (decide (524288 ∣ 8589934592))) (h6 : Q 65536 (decide (1048576 ∣ 8589934592))) (h7 : Q 65536 (decide (2097152 ∣ 8589934592))) (h8 : Q 65536 (decide (16384 ∣ 17179869184))) (h9 : Q 65536 (decide (32768 ∣ 17179869184))) (h10 : Q 65536 (decide (65536 ∣ 17179869184))) (h11 : Q 65536 (decide (131072 ∣ 17179869184))) (h12 : Q 65536 (decide (262144 ∣ 17179869184))) (h13 : Q 65536 (decide (524288 ∣ 17179869184))) (h14 : Q 65536 (decide (1048576 ∣ 17179869184))) (h15 : Q 65536 (decide (2097152 ∣ 17179869184))) (h16 : Q 65536 (decide (16384 ∣ 34359738368))) (h17 : Q 65536 (decide (32768 ∣ 34359738368))) (h18 : Q 65536 (decide (65536 ∣ 34359738368))) (h19 : Q 65536 (decide (131072 ∣ 34359738368))) (h20 : Q 65536 (decide (262144 ∣ 34359738368))) (h21 : Q 65536 (decide (524288 ∣ 34359738368))) (h22 : Q 65536 (decide (1048576 ∣ 34359738368))) (h23 : Q 65536 (decide (2097152 ∣ 34359738368))) :
@@ -673,7 +673,7 @@ theorem cert_succ (h : Q 65536 mk_rsx) : Q 65536 mk_rsx' := h
 noncomputable def rz (n : Nat) : Nat := Nat.rec (motive := fun _ => Nat) 0 (fun _ ih => ih) n
 noncomputable def ch_cr : Nat × Nat := (cond (isz (65536 - 1)) 1 (rz 1200), rz 1200)
 theorem chain_reset (h : Q 65536 ch_cr) : Q 65536 ((0, 0) : Nat × Nat) := h
--- G-c, the nest (tests/litarith_pair_cap.v): nk and nk' drop their two pair arguments, so the outer pair's evaluation
+-- Nested pairs (tests/litarith_pair_cap.v): nk and nk' drop their two pair arguments, so the outer pair's evaluation
 -- reads neither and ends with nothing held; below it two pairs, each under the wrapper nw (two subtrees of the outer
 -- pair's node): w_match's pair first, then deep_lo's, which needs fewer steps
 def nk (_x _y : Nat × Nat) (n : Nat) : Nat := n

@@ -1,7 +1,7 @@
 import Init
 
-/- BET-1525 G-no part (b) revision 3: a closed proof argument inside data (no cast inside a data definition, the architect's
-   06:37Z condition 2). `data_ok` and `data_opt` are definitions of data (a `Subtype`, an `Option` of one) whose proof field is
+/- A closed proof argument inside data (no cast inside a data definition). `data_ok` and `data_opt` are definitions of data
+   (a `Subtype`, an `Option` of one) whose proof field is
    `@id (min 70000 80000 = 70000) rfl` where `70000 = 70000` is expected: the pair `min 70000 80000` against `70000` needs a held
    decision. `prop_ok` and `prop_pair` are the same pair in a proposition (controls); `two_args` has two such proof arguments in one
    proposition (the taken-id row: the first argument's lemma id is declared before the import, the second argument still casts). -/

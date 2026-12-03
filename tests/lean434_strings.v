@@ -6,8 +6,7 @@ From LeanImport Require Import Lean.
    Nat.Linear reflection proof, Nat.mul_add_div._f, and what stands behind it) are refused; they are
    tests/lean434_string_length.v. The slowest entry RLI434.astral needs is
    _private.Init.Prelude.0.isValidChar_UInt32 (export line 54541). It took 9.2 s and 11.7 s in two trials
-   on the Rocq 9.2 cut at an 8 MiB stack, and more than 5 s in another trial.
-   The 30 s limit is more than twice the longest of the two completed measurements quoted here. *)
+   on the Rocq 9.2 cut at an 8 MiB stack, and more than 5 s in another trial. *)
 Set Lean Error Mode "Skip".
 Set Warnings "+unknown-option".
 (* The inventory row names two entries. A Lean 4.34 String holds a ByteArray of UInt8, whose closure holds
@@ -16,10 +15,11 @@ Set Warnings "+unknown-option".
    (ci/build-9.2-cut.sh --revert-fix): on the src/ of c6c1c9d4, the parent of 50081965, the import skips
    RLI434.astral with "missing String" (it refused the String entry, export line 9552, with "missing
    ByteArray.IsValidUTF8"), and tests/lean434_strings.expect refuses that line after the compile.
-   In two runs of the whole suite at make -j2 (entry times) three entries of this import take more than half of 30 s:
-   _private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1 21.8 and 22.5 s, Char.utf8Size_eq_three_iff 21.2 and
-   21.4 s, Char.utf8Size_eq_four_iff 15.0 and 16.6 s. At the default entry total of 400,000,000 steps, the two
-   instances of Array.extract_append_extract._proof_1_1 at lines 252070 and 267993 stop without a cast. Both
+   In two runs of the whole suite at make -j2 (entry times) three entries of this import took 15 to 22.5 s (well
+   under the 300 s limit below): _private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1 21.8 and 22.5 s,
+   Char.utf8Size_eq_three_iff 21.2 and 21.4 s, Char.utf8Size_eq_four_iff 15.0 and 16.6 s. At the default entry total
+   of 400,000,000 steps, the two instances of Array.extract_append_extract._proof_1_1 at lines 252070 and 267993 stop
+   without a cast. Both
    import with Lean's value; the second is needed by ByteArray.extract_append_extract. A raised-budget probe
    completes the two passes in 437,616,183 and 432,993,097 steps without a cast. The import runs with a 300 s
    limit, including the transport pass and kernel check. *)

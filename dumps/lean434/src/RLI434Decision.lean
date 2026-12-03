@@ -1,8 +1,8 @@
 import Init
 
-/- BET-1525 G-no part (b) revision 2: G-a2's Lean block (ga2-table.md section 3.2: the decide gate, held decisions, lemma
-   constants), exported at the port as `RLI434Decision.ndjson` (tests/litarith_decision.v). Each `dec_*` theorem is `lhs = rhs`
-   proved by `@id _ rfl`; the `max` rows at 65535, 65536 and 65537 are the held operation's bound (hold_min). -/
+/- Fixtures of the decide gate, held decisions, and lemma constants, exported as `decision.ndjson`
+   (tests/litarith_decision.v). Each `dec_*` theorem is `lhs = rhs` proved by `@id _ rfl`; the `max` rows at
+   65535, 65536 and 65537 are the held operation's bound (hold_min). -/
 namespace RLI434L
 
 def gia : Int := 70000

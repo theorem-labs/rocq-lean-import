@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525 G-no part (b): fixtures of Lean.Omega.Constraint.combine through held decisions (tests/litarith_combine.v,
+/- Fixtures of Lean.Omega.Constraint.combine through held decisions (tests/litarith_combine.v,
    README, "Transport of proof arguments across Nat literals"). Each theorem is `lhs = rhs` proved by `@id _ rfl`: the
    transport pass sees `Eq.refl lhs` against `lhs = rhs`. `combine` takes the larger lower bound and the smaller upper
    bound by `Int.instMax` and `Int.instMin`, whose `if a ≤ b` is a `match` on `Decidable` over a chain that waits on a held

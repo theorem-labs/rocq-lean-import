@@ -1,6 +1,6 @@
 import Lean
 
-/- BET-1525: a hole of a cast whose argument a later argument's declared type names (tests/litarith_depcast.v,
+/- A hole of a cast whose argument a later argument's declared type names (tests/litarith_depcast.v,
    README, "Transport of proof arguments across Nat literals"). Each theorem passes a proof `h` of `Q 65536 a` where
    `Q 65536 d` is expected. `a` and `d` differ at a pair of closed constants: `eK` in `a` and `cK` in `d`, where `cK` is
    defined as `eK`, so that Lean converts the two by one delta step and the pass casts the pair along a lemma

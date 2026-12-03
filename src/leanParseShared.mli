@@ -24,9 +24,11 @@ val nat_lit : Z.t -> expr
     [lean_obj] in lean.ml. The text parser's [#ELN] passes any integer, a negative one ("-1") included; such a literal
     is refused later, when the term is built (tests/rocqchk_literal_text.v). *)
 
+val is_decimal_digits : string -> bool
+(** Whether [s] is a non-empty string of the ASCII digits [0]-[9] and nothing else. *)
+
 val decimal : string -> int option
-(** [decimal s]: the number [s] writes when it is a non-empty string of the digits [0]-[9] and nothing else (no sign,
-    no [0x], no [_]) and fits in an [int]; [None] for any other string. *)
+(** [decimal s]: the number [s] writes when [is_decimal_digits s] holds and it fits in an [int]; [None] otherwise. *)
 
 val with_channel : in_channel -> (in_channel -> 'a) -> 'a
 (** [with_channel ch k] is [k ch], and closes [ch] after it, also when [k] raises (the exception is raised again). *)

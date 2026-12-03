@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525: fixtures of the transport pass's walk of an entry's value (tests/transport_walk.v, README, "Transport
+/- Fixtures of the transport pass's walk of an entry's value (tests/transport_walk.v, README, "Transport
    of proof arguments across Nat literals"). The importer writes a Nat literal below 5000 as a chain of `Nat_succ`
    (one shared term per value), so a term that holds `1024` and `4096` many times is a small graph and a large
    tree. Each theorem proves `2 ^ 40 = 2 ^ 40` from `h : 2 ^ 39 + 2 ^ 39 = 2 ^ 40` as `(fun _ => h) l`: the

@@ -1396,7 +1396,10 @@ main() {
     expected=${expected//«/} expected=${expected//»/}
     # An entry of quote marks alone is empty by now, and nothing names an empty entry: refuse it before either side
     # is prepared or run.
-    [[ -n $expected ]] || fail "--revert-fix $test_arg: $INVENTORY line ${row_line[idx]} (${row_file[idx]}): invalid entry '$entry_raw': it is empty once the Lean quote marks « and » are removed"
+    if [[ -z $expected ]]; then
+      local msg="--revert-fix $test_arg: $INVENTORY line ${row_line[idx]} (${row_file[idx]}):"
+      fail "$msg invalid entry '$entry_raw': it is empty once the Lean quote marks « and » are removed"
+    fi
     read -r -a commits <<<"${row_commits[idx]}"
     revert_fix_prepare "$ROOT" "$WORK" "tests/$name.v" "${row_stack[idx]}" "${commits[@]}"
     [[ $RV_STATUS == ok ]] || fail "--revert-fix $test_arg: $RV_MSG"

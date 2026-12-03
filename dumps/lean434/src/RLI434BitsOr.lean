@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525: a proof of the statement of Lean's `Nat.two_pow_add_eq_or_of_lt`, which the proof casts of literal
+/- A proof of the statement of Lean's `Nat.two_pow_add_eq_or_of_lt`, which the proof casts of literal
    arithmetic use for a `|||` (README, "Transport of proof arguments across Nat literals"). Lean's own proof reaches
    `Nat.mul_add_div`, whose closure the importer needs 24 minutes and 18 GiB for; this one follows `Nat.bitwise`'s
    equation by induction on the exponent. `dumps/lean434/bits.ndjson` gives `or_thm` the name of Lean's theorem. -/

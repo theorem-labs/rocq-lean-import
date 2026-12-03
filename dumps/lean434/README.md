@@ -28,7 +28,7 @@ select the legacy path.
 | File | Command or purpose | SHA-256 |
 | --- | --- | --- |
 | `depcast.ndjson` | `lean4export RLI434DepCast -- decide_eq_true Nat.div_eq_of_lt_le Nat.mod_add_div Nat.pred Nat.beq Nat.ble Int.le Dvd.dvd Nat.instDvd Int.subNatNat And Decidable.decide RLI434DC.dc_free RLI434DC.dc_keep RLI434DC.dc_same RLI434DC.dc_other RLI434DC.dc_two RLI434DC.dc_bv RLI434DC.dc_binder RLI434DC.dc_nest RLI434DC.dc_dsame RLI434DC.dc_nat RLI434DC.dc_bool RLI434DC.dc_none RLI434DC.dc_pair RLI434DC.dc_mixed RLI434DC.dc_beq RLI434DC.dc_neq RLI434DC.dc_beqx RLI434DC.dc_var RLI434DC.dc_varx RLI434DC.dc_head RLI434DC.dc_heads RLI434DC.dc_outer RLI434DC.dc_fdom RLI434DC.dc_fdomx RLI434DC.dc_lam RLI434DC.dc_lamx RLI434DC.dc_letb RLI434DC.dc_letbx RLI434DC.dc_letv RLI434DC.dc_letd RLI434DC.dc_part RLI434DC.dc_union RLI434DC.dc_ctor RLI434DC.dc_ind RLI434DC.dc_more RLI434DC.dc_morex RLI434DC.dc_proj RLI434DC.dc_pwalk RLI434DC.dc_match RLI434DC.dc_mbody RLI434DC.dc_redex RLI434DC.dc_bpart RLI434DC.dc_letparam` (Lean 4.34.0, lean4export 076e8e57). 21,015 lines. `tests/litarith_depcast.v` checks dependent positions in cast motives. | `9db3069048d8504534caccae9925ad232c73bbd2826fd9b06f3c59db28e561a8` |
-| `src/RLI434DepCast.lean` | Lean source for `depcast.ndjson`. | `e0fc2dfae32d5a6827df1f9eb14aa152d375250cfb0fc93df62618d1156cf21d` |
+| `src/RLI434DepCast.lean` | Lean source for `depcast.ndjson`. | `4cf3481b407af1fc23acae5f1fc9047bcf0b909861ef96f1bf45a557b2fb1387` |
 | `bitvec_uint32.ndjson` | `lean4export Init -- BitVec.ofNatLT UInt32.ofBitVec UInt32.toBitVec UInt32.add` | `9b69f3f9080aa896c1480327c755bfbed66ccf7d0ea90e998b10fef8f6b2395a` |
 | `pow.ndjson` | `lean4export Init -- Nat.pow_zero Nat.pow_succ Nat.pow_one Nat.pow_pos Nat.pow_le_pow_right Int.pow_succ Nat.shiftLeft_eq Nat.shiftRight_eq_div_pow _private.Init.Data.Nat.Bitwise.Lemmas.0.Nat.div_two_le_of_lt_two _private.Init.Data.Nat.Bitwise.Lemmas.0.Nat.zero_lt_pow` | `8365bcaa62441901940057ea6cc2c50b55c51ebf40746ec1d0868d3059b938da` |
 | `char.ndjson` | `lean4export Init -- Char.ofNatAux Char.ofNat` | `92c1b725a15a2ce4f72d4fb3fbe7dcf10ce6c54ca31a34bdfccae90ecfb3dbae` |
@@ -97,9 +97,9 @@ select the legacy path.
 | `src/RLI434Values.lean` | Lean source for `fin_values.ndjson`. | `5076607b5960063bb942fc216b71dbfb4cb22a18ec66363ca86227d7eb87d96a` |
 | `src/RLI434Bitwise.lean` | Lean source for `bitwise.ndjson` and `bitwise_noofnat.ndjson`. | `d43ac939b9c36b473231954faa4fe004fd177ad65dae500c5afadfad5d9698e4` |
 | `src/RLI434Rep.lean` | Lean source for `replay.ndjson`. | `c0f78512618a4aeea4c6cee67189c650dcc15d50aeb63642bfbbd61f7c8e4e64` |
-| `src/RLI434Beq.lean` | Lean source for `litarith_beq.ndjson` (and through it `litarith_beq_planted.ndjson`). | `a644cf268a0f0186fd334f024e7e76d3df2a95ee163fdae682904e8b46490006` |
-| `src/RLI434LitArith.lean` | Lean source for `litarith.ndjson` and `litarith_cap.ndjson`. | `284fdd905656f87704df4e09b61cb5a2e6172c48497fa698bed1ccd97b804e14` |
-| `src/RLI434Walk.lean` | Lean source for `walk.ndjson` (its lists and its `Nat.succ` chains written by a script, the last two theorems by hand). | `daf9e6b5a85586d8941b422d8f1e4f15817c182162027df380fe39e70ad33f61` |
+| `src/RLI434Beq.lean` | Lean source for `litarith_beq.ndjson` (and through it `litarith_beq_planted.ndjson`). | `90229567c8f063e5e55911da802f9faa1ab828e48410d7eb8cd9bf8a132d63f8` |
+| `src/RLI434LitArith.lean` | Lean source for `litarith.ndjson` and `litarith_cap.ndjson`. | `1efd23762e57757cfce47068a8e2fbfdb4ebf52005aabacae353310048c0875f` |
+| `src/RLI434Walk.lean` | Lean source for `walk.ndjson` (its lists and its `Nat.succ` chains written by a script, the last two theorems by hand). | `38c3f6d47c061ec6d5cfc12f5b5305e7cb9e93d402c6508cce4c9f8995daaf10` |
 | `src/RLI434RelCast.lean` | Lean source for `relcast.ndjson` (its chains, its conjunction of `True`, its rows of sites and its padding written by a script). | `cf9d4680eb7f502278a3ae29ee43c19b06b35692e19b6aecf9e8dc6632210750` |
 | `src/RLI434RelDepth.lean` | Lean source for the base export of `relcast_depth.ndjson` (its row in Derived fixtures gives the command). | `5ebe5d2af9d08000a41777108c85c33b41ebb8ae58de855ffd0151ceb4e0e43f` |
 | `src/RLI434FbWhd.lean` | Lean source for `fb_whd.ndjson`. | `e2ca95174b6d187c1e1142600d34d3955cfa3d6dbc49a67e045317ee1dca5a86` |
@@ -114,16 +114,16 @@ select the legacy path.
 | `src/RLI434IdsWs.lean` | Lean source for `ids_ws_s.ndjson`, `ids_ws_x.ndjson` and `ids_ws_b.ndjson`. | `d7f3cddef8f8286ca3ee270033d031b0458575e547da7f4d253d6e46d4b1afbb` |
 | `src/RLI434IdsUseP.lean` | Lean source for `ids_use_p.ndjson` and `ids_use_p2.ndjson`. | `947fa1ec1cd3a68d887bc5f0a9bcebbf5398c21f5a0a8ca526c3dd0449d2c7e7` |
 | `src/RLI434BvFin.lean` | Lean source for `bvfin.ndjson`. | `27fe4ef5b6227baef27ab963f4ba17459e00d6b28b9c9430d15ae9fb92995034` |
-| `src/RLI434Combine.lean` | Lean source for `combine.ndjson`. | `6e7635488eec1f058a0b5f9c15fb5239d375450ddbbd1327f9d2f143b206c73a` |
-| `src/RLI434Decision.lean` | Lean source for `decision.ndjson`. | `1dc26e2c543359996edfee15d00c39dd94ad6400700563bd0d74fbe1d74ab239` |
-| `src/RLI434Data.lean` | Lean source for `data.ndjson`. | `a7e0b06aa0a9cb610a6a64714f3a5aedf9707a1ee1e38975ddb48515ef6f5b9f` |
-| `src/RLI434GB.lean` | Lean source for `memo.ndjson`. | `9055146eb440ac825c05619e140b49fb7dc3e6372a81deb9158f46ea1cec9033` |
-| `src/RLI434SK.lean` | Lean source for `skip.ndjson`. | `9fa7a1562970e346f7cb2943c650a83f538cef5fd2c73daee2715b84be7409d1` |
-| `src/RLI434M3.lean` | Lean source for `keys.ndjson`. | `b5e442aa5c019c8f883c7a29d8254e78399490df501706888c8a8e0280f57f1f` |
-| `src/RLI434BitsOr.lean` | Lean source of `RLI434BO.or_thm`, a proof of the statement of Lean's `Nat.two_pow_add_eq_or_of_lt` by induction on the exponent along the equation of `Nat.bitwise` (Lean's own proof reaches `Nat.mul_add_div._f`: an export that holds it takes the importer 24 minutes and 17.7 GiB to import). Both modules below import it: compile it first, in the same directory, `lean -o RLI434BitsOr.olean RLI434BitsOr.lean`. | `311958ec5556a4a30b461ce281bc7a9f8941fb724506051620f6e3d585b23eaf` |
-| `src/RLI434Bits.lean` | Lean source for `bits.ndjson`. | `d671f40291cd92304b982502250603d34946fae9577eda6a28785141fa17fbd4` |
-| `src/RLI434BitsPl.lean` | Lean source for `bits_planted.ndjson`. | `71be79f25a61c281310539a5d175828d84499b4deda150edd7a0341182a487eb` |
-| `src/RLI434Open.lean` | Lean source for `litarith_open.ndjson` (and through it `litarith_open_planted.ndjson`). | `a7b52b505da1ba1010b03b5a8ec470ee5d4e2d0f47c9f2340c91a3c7b9511e83` |
+| `src/RLI434Combine.lean` | Lean source for `combine.ndjson`. | `913586254d26b9ce9ede263c1cfbaec21e8e4fc2c234e6881acdd28b7fb736d9` |
+| `src/RLI434Decision.lean` | Lean source for `decision.ndjson`. | `592716faf3c9ef0b6398fde466df076305e37bfa0336a1dbfa3084f4d2e07c0d` |
+| `src/RLI434Data.lean` | Lean source for `data.ndjson`. | `f3868c0bfea09e54f6323d7696d860fecd177d49360d630201f99d6a592898c5` |
+| `src/RLI434GB.lean` | Lean source for `memo.ndjson`. | `7e80cbacabb2927490fa1c779f88fc6783d1aa3232f7c78a1476b1dccf67b059` |
+| `src/RLI434SK.lean` | Lean source for `skip.ndjson`. | `860a2b667adb21d4c5c449d77e155b21f5630dda678d74fde525a65af56a9134` |
+| `src/RLI434M3.lean` | Lean source for `keys.ndjson`. | `935d2b57dfea58bbbd4de3bba3c0d6b0167667871361abe06a334b9607b4c5ef` |
+| `src/RLI434BitsOr.lean` | Lean source of `RLI434BO.or_thm`, a proof of the statement of Lean's `Nat.two_pow_add_eq_or_of_lt` by induction on the exponent along the equation of `Nat.bitwise` (Lean's own proof reaches `Nat.mul_add_div._f`: an export that holds it takes the importer 24 minutes and 17.7 GiB to import). Both modules below import it: compile it first, in the same directory, `lean -o RLI434BitsOr.olean RLI434BitsOr.lean`. | `a8262a01585c97d91bbbe2308c771b124d014fcaa88e2470e0bc2d6f3ad4650e` |
+| `src/RLI434Bits.lean` | Lean source for `bits.ndjson`. | `9eb2bfad0cac0f0baec87dd6aa89679fcaa0afcf7c76caba002d7d91db39d065` |
+| `src/RLI434BitsPl.lean` | Lean source for `bits_planted.ndjson`. | `ad0b34d4f65579efb726a91072627082d2ca127c49cd40b39b1b47eca3481ae1` |
+| `src/RLI434Open.lean` | Lean source for `litarith_open.ndjson` (and through it `litarith_open_planted.ndjson`). | `a65bc4f031a14f41c7c416c81542915bffbcbdf42dacd297c728df2dfe44d945` |
 | `squash.ndjson` | `lean4export RLI434Squash -- RLI434Sq.T RLI434Sq.Binder RLI434Sq.BinderProp RLI434Sq.Forced RLI434Sq.BoxProp RLI434Sq.TwoProp RLI434Sq.useEq RLI434Sq.accSize RLI434Sq.andSize RLI434Sq.trueSize RLI434Sq.falseSize Acc Eq And True False` (611 lines). Types that Lean's kernel squashes and does not (`tests/squashify.v`, `tests/squashify_match.v`), Lean's own `Acc`, `Eq`, `And`, `True` and `False`, and a proof of each that eliminates into `Type`. | `4151a8b7fe1df36c0d9094ea753b1e2ceb7ef260d88cc58d22e1ee9d34a1ec66` |
 | `squash_rec.ndjson` | `lean4export RLI434SquashRec -- RLI434Sq.SortU RLI434Sq.SortU0 RLI434Sq.SortUProp RLI434Sq.SortUNonProp` (102 lines): four types in `Sort u` (`tests/squashify_decide.v`). | `abcdbfc55873dee55f42f014f37eae1523c29a4278199cb98967d2b608e31f1a` |
 | `src/RLI434Squash.lean` | Lean source for `squash.ndjson`. | `8c803d89391e4e9755b24cca38c8e8adc1c621c0afcb84efb51439828dd22a8a` |

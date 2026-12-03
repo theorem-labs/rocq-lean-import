@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525 G-b (decision memo per outer pair, literal skip in `fill_ops`): rows whose pairs share a held decision, and rows
+/- Decision memo per outer pair and literal skip in `fill_ops`: rows whose pairs share a held decision, and rows
    whose pair holds a Nat literal or a `Nat.succ` run at the walk. Each theorem is a proposition whose proof argument is an
    `@id` of `rfl` at a type the pair converts by arithmetic (the shape of `RLI434D.two_args`).
    `pair_same`: two pairs of one entry, the same held decision `max 70000 90000` in both (the second pair's other term is

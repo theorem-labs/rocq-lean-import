@@ -14,8 +14,8 @@ From LeanImport Require Import Lean.
    an open side, a divisor whose reduction stops at an axiom) are left as before: literal arithmetic, or the kernel.
    The rows at the Fin case's ceiling, dd16_65536 and dd16_65537 (a dividend of 65536 or more at width 16), lit65535
    and lit65536 (a divisor or a dividend of 65536 or more at width 32), are imported at 20 s, their skip asserted:
-   the kernel outlasts that limit on Lean's term, and a read past the ceiling would cast them within it (mutants
-   gbv-noceil, gbv-ceil-le); at a stack of 64 MiB or less the kernel's check of lit65535's and
+   the kernel outlasts that limit on Lean's term, and a read past the ceiling would cast them within it
+   (removing or relaxing the ceiling check); at a stack of 64 MiB or less the kernel's check of lit65535's and
    lit65536's term overflows it in 24 to 41 s. dz32 (the divisor 0 at width 32) is imported at 5 s, its skip
    asserted; ovf_dz_w24 (the divisor 0 at width 24, which imports without a cast in 31 to 52 s) is not imported by
    any test. tests/bvfin_transport.expect checks the logs. *)

@@ -5,7 +5,7 @@ From LeanImport Require Import Lean.
    it), and the import refuses the entry, naming the builder, when it is larger. dumps/lean434/litarith.ndjson, all its lines (1 to 27818: every fixture of the
    literal-arithmetic tests, the nested division nd_3 (27250) and the nested pair nest_pair (27290) among
    them), imported with the option on: no entry is refused for a charge, and nd_3,
-   nest_pair and div_assume cast as without it. With an under-charge planted (the mutant gp-div-sa:
+   nest_pair and div_assume cast as without it. With an under-charge planted (where
    certify_div pays its dividend's certificate once though it places it twice) nd_3 is refused with
    certify_div named. The checks of one entry share one memo of tree sizes: pow_1024b (24558) imports within
    the 10 s Entry Timeout (without the memo its checks take about 29 s). Seven entries took 9 to 13 s with the option
@@ -21,8 +21,8 @@ From LeanImport Require Import Lean.
    lit_qbig's eight and bud_total_s's 24 cast.
    The diff reviews' block (27686 to 27787, tests/litarith_hold.v and tests/litarith_budget.v): mod_param_cls,
    mod_param_fn and cert_succ cast, cert_succ's certificate taking the step of a Nat_succ that is no literal
-   (certify_steps, checked against its size: the mutant gp-cert-step, which counts that step's size as its
-   sub-certificate's plus one, has cert_succ refused with certify_steps named), and chain_reset's pair casts at the
+   (certify_steps, checked against its size: counting that step's size as its
+   sub-certificate's plus one has cert_succ refused with certify_steps named), and chain_reset's pair casts at the
    default cap and its builders are checked (its decline at 200000 is tests/litarith_budget.v's row). The nest of
    tests/litarith_pair_cap.v (27788 to 27818): nest_two casts, its builders checked too.
    The file runs at the default cap of the pair (36000000 steps; README, "Lean Transport Pair Cap"): the pairs that

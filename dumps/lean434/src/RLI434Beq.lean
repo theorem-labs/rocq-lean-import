@@ -8,7 +8,7 @@ namespace RLI434B
 axiom Q {α : Type} : Nat → α → Prop
 axiom axN : Nat
 
--- planted wrong Nat.beq (for the kernel-refusal row in beq_planted.ndjson: value replaced by const_false)
+-- planted wrong Nat.beq (for the kernel-refusal row in litarith_beq_planted.ndjson: value replaced by const_false)
 def const_false (_ _ : Nat) : Bool := false
 def pbeq (a b : Nat) : Bool := Nat.beq a b
 
@@ -151,7 +151,7 @@ def opt_huge (n : Nat) : Option Nat := if n = big256 then some 65536 else none
 theorem open_big_256 (h : Q 65536 ((opt_huge big256).getD 0)) : Q 65536 65536 := h
 
 
--- Planted-refusal target (pbeq renamed to Nat.beq with value const_false in beq_planted.ndjson):
+-- Planted-refusal target (pbeq renamed to Nat.beq with value const_false in litarith_beq_planted.ndjson):
 theorem planted_beq (h : Q 65536 (pbeq 65536 3)) : Q 65536 false := h
 end RLI434B
 

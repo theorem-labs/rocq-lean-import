@@ -136,10 +136,9 @@ let numbered_payload state l next = function
       match LeanParseShared.decimal cons with
       | Some v -> N.append_num base v
       | None ->
-        let digits = cons <> "" && String.for_all (fun c -> '0' <= c && c <= '9') cons in
         CErrors.user_err
           Pp.(str "the number component " ++ str cons ++ str " of the name " ++ int next
-              ++ (if digits then
+              ++ (if LeanParseShared.is_decimal_digits cons then
                     str " is above the largest number component the importer reads (" ++ int max_int ++ str ")"
                   else str " is not a string of decimal digits"))
     in

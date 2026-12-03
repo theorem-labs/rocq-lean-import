@@ -78,7 +78,7 @@ From LeanImport Require Import Lean.
    - chain_motive2 (26671): motive_proof's shape behind a chain at a match of Bool (no parameter): the chain waits,
      the cast's motive abstracts the held 65536 + 1 inside Fin (65536 + 1) and inside a proof by decide; the kernel
      refuses the pair's lemma and the argument keeps Lean's term.
-   - G-a1 (lines 26672 to 26993, after every other range): the waiting operation, wait_op, wait_op_op,
+   - Waiting-operation rows (lines 26672 to 26993, after every other range): wait_op, wait_op_op,
      wait_fix_op, wait_dec_op (26853 to 26873): cast; wait_never, wait_unvalued (26881, 26889): no line; at 60 s,
      wait_rounds_15 to _17 (26931 to 26955) on gw, a chain whose terms stay small: 15 and 16 rounds both places
      cast, 17 the replacement field's lemma only; wait_cap (26964): its first place at the pair cap, the

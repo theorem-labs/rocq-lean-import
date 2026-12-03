@@ -1,7 +1,7 @@
 import Init
 import RLI434BitsOr
 
-/- BET-1525: the rows of tests/litarith_bits_planted.v. Four theorems pass a proof of `Q 65536 (f ..)` where its value
+/- The rows of tests/litarith_bits_planted.v. Four theorems pass a proof of `Q 65536 (f ..)` where its value
    is expected, `f` a wrapper (`pshl`, `por`, `pbeq`, `pble`) of Lean's `Nat.shiftLeft`, `Nat.lor`, `Nat.beq`, `Nat.ble`:
    the export `dumps/lean434/bits_planted.ndjson` gives the wrapper the name of the library function and a wrong value
    (README of that directory). `fv_ok` and `fv_diff` are two pairs of `BitVec 32` terms of one value over 65,536 each; in

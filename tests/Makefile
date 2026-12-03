@@ -35,7 +35,7 @@ EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_
   path_deferred_legacy path_deferred_reload path_deferred_string predeclared relcast relcast_absent relcast_depth \
   relcast_lemma relcast_refused rocqchk_literal_below \
   rocqchk_literal_text squashify squashify_decide squashify_match string_literal_mk uint32_legacy_only \
-  uint32_legacy_field \
+  uint32_legacy_field uint32_legacy_field_lazy \
   transport_check transport_walk transport_work uint32_transport_ofnatlt uint32_transport_shiftleft univ_undeclared \
   utf8size_transport_one utf8size_transport_two \
   core ndjson_quot ids_injective ids_vectors ids_vectors_bound ids_red ids_red_value ids_red_type ids_red_form \
@@ -111,45 +111,6 @@ $(error tests/Makefile: no tests/*.v reads $(STRINGS_NDJSON))
 endif
 STRINGS_DEPS = $(foreach t,$(STRINGS_READERS),--eval='$(t).vo: $(STRINGS_NDJSON)')
 
-define STRINGS_EXTRACT
-import os, shutil, sys, tempfile, zipfile
-
-zpath, opath, member = sys.argv[1], sys.argv[2], "strings.ndjson"
-if not os.path.isfile(zpath):
-    sys.exit(f"tests/Makefile: missing archive {zpath}")
-if not os.access(zpath, os.R_OK):
-    sys.exit(f"tests/Makefile: unreadable archive {zpath}")
-zst = os.stat(zpath)
-if os.path.isfile(opath) and os.stat(opath).st_mtime_ns >= zst.st_mtime_ns:
-    sys.exit(0)
-outdir = os.path.dirname(opath) or "."
-tmp = None
-try:
-    with zipfile.ZipFile(zpath) as zf:
-        info = zf.getinfo(member)
-        if info.is_dir():
-            raise KeyError(f"{member} is a directory")
-        with zf.open(info) as src:
-            with tempfile.NamedTemporaryFile(dir=outdir, prefix=".strings.ndjson.", suffix=".tmp", delete=False) as dst:
-                tmp = dst.name
-                shutil.copyfileobj(src, dst)
-    umask = os.umask(0o022)
-    os.umask(umask)
-    os.chmod(tmp, 0o666 & ~umask)
-    if os.stat(tmp).st_mtime_ns < zst.st_mtime_ns:
-        os.utime(tmp, ns=(zst.st_mtime_ns, zst.st_mtime_ns))
-    os.replace(tmp, opath)
-    tmp = None
-except BaseException as exc:
-    if tmp is not None:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-    sys.exit(f"tests/Makefile: failed to extract {member} from {zpath}: {exc}")
-endef
-export STRINGS_EXTRACT
-
 # Rocq's makefile compiles each test (its .vo, .vos and .vok rules) with $(ROCQ) compile. check_expect.py --rocq
 # runs that command after it deletes the logs of the test it compiles, so a log only an earlier compile wrote
 # cannot satisfy an assertion; a make that compiles nothing keeps the logs.
@@ -159,7 +120,7 @@ submake: Makefile.rocq
 	  test -f $(DUMPS)/$$f.ndjson || \
 	    ( cd $(DUMPS) && python3 -m zipfile -e $$f.ndjson.zip $$(dirname $$f) ) || exit; \
 	done
-	@python3 -c "$$STRINGS_EXTRACT" '$(STRINGS_ZIP)' '$(STRINGS_NDJSON)'
+	@python3 extract_zip.py '$(STRINGS_ZIP)' '$(STRINGS_NDJSON)' strings.ndjson
 	@test ids_vectors.tsv -nt ids_vectors.tsv.zip || python3 -m zipfile -e ids_vectors.tsv.zip . || exit
 	@status=0; failed=0; \
 	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq $(SAVED_DEPS) $(STRINGS_DEPS) ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \

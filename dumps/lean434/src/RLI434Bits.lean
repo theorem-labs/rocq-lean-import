@@ -1,7 +1,7 @@
 import Init
 import RLI434BitsOr
 
-/- BET-1525: fixtures of literal arithmetic's held `Nat.shiftLeft` and `Nat.lor`, of the Fin value path and of the
+/- Fixtures of literal arithmetic's held `Nat.shiftLeft` and `Nat.lor`, of the Fin value path and of the
    structural bound rule of the Fin case (tests/litarith_bits.v and the tests beside it). Each row passes a proof of
    `Q 65536 a` where `Q 65536 d` is expected; `Q` is an axiom, so the argument passes the gate (the literal 65536) and
    the pair `a` against `d` is looked at. The rows come in three sections, in this order: the ones the importer decides

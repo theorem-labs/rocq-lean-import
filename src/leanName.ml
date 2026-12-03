@@ -31,9 +31,9 @@ let comp_compare c d =
 
 let equal = CList.equal comp_equal
 
-(* The importer's text of a name before ids followed README, "Rocq ids" (item 7, L(n)): each string component
-   through [Unicode.ascii_of_ident] and the ten replacements below, a number component appended to the part before
-   it. Messages, binder names, universe names and registration keys keep this text. *)
+(* The ten special ASCII characters of a name: [(char, replacement, role)]. [clean_string] applies [(char,
+   replacement)] in this order for L(n) (README, "Rocq ids", item 7: messages, binder names, universe names and
+   registration keys); [segment], [is_role] and [decode_string] also use the [role] letter (item 1). *)
 let replacements =
   [
     ('@', "__at__", 'a');
@@ -52,6 +52,7 @@ let clean_string s =
   List.fold_left
     (fun s (c, replace, _) -> String.concat replace (String.split_on_char c s))
     (Unicode.ascii_of_ident s) replacements
+
 (* The parts of L(n), outermost first. *)
 let legacy (x : t) =
   List.rev

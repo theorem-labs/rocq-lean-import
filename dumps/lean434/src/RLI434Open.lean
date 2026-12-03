@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525 G-open: fixtures of literal arithmetic's open places (tests/litarith_open.v, README, "Transport of proof
+/- Fixtures of literal arithmetic's open places (tests/litarith_open.v, README, "Transport of proof
    arguments across Nat literals"). Each theorem passes a proof of `Q 65536 a` where `Q 65536 d` is expected; `a`
    and `d` differ at an open place: two terms of different shapes, one or both holding a variable, whose closed
    sub-terms hold Int, Nat or omega arithmetic that Rocq's kernel computes on the unary `Nat`. The helpers `ip`,

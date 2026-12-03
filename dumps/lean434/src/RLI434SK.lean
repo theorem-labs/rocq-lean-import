@@ -1,6 +1,6 @@
 import Init
 
-/- BET-1525 G-b (the literal skip in `fill_ops`): pairs at `Int` whose two sides have different heads (`Int.ofNat` of a Nat term, and
+/- Literal skip in `fill_ops`: pairs at `Int` whose two sides have different heads (`Int.ofNat` of a Nat term, and
    an `OfNat` literal), so that literal arithmetic evaluates them (`ec_hole`) and `fill_ops` walks their normal forms. Each theorem is a
    proposition whose proof argument is an `@id` of `rfl` at a type the pair converts by arithmetic (the shape of `RLI434D.two_args`).
    `sk_odd`: a held `*` and a `+ 1`; the value 140001 is odd, so its literal form has a `Nat.succ` at the top (the skip). `sk_even`: the value

@@ -1,7 +1,7 @@
 From LeanImport Require Import Lean.
 
 (* Literal arithmetic's Nat.gcd (the Gcd row: its value certified from Lean's own Nat.gcd_rec, Nat.gcd_zero_left and
-   Nat.gcd_zero_right, read by name from the import's own map) and the one exception to rule E's hidden-operand guard
+   Nat.gcd_zero_right, read by name from the import's own map) and the one exception to the hidden-operand guard
    (README, "Transport of proof arguments across Nat literals"). The guard is a kernel-time heuristic, not a
    soundness guard: it keeps the kernel from redoing, without the evaluator's shortcuts, an operand's evaluation that
    no recorded step shows. The exception waives it for Nat.gcd in three states: held (certified in that round, the

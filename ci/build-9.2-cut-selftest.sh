@@ -346,13 +346,15 @@ st_fx() { # <file> <text, printf %b>: a file of the case's play:<status> outcome
 
 st_unreadable_checked() { # <name>: the play:<status> outcome, right after its chmod 000 of the copied tests/<name>,
   # found that file unreadable (fx/unreadable.checked); an identity that reads it anyway fails the case, never skips it
-  local f uid r seen=0
+  local f uid r seen=0 msg
   if [[ -f $ST_CASE/fx/unreadable.checked ]]; then
     while IFS=$'\t' read -r f uid r; do
       [[ $f == "$1" ]] || continue
       seen=1
-      [[ $r == unreadable ]] ||
-        st_bad "tests/$1 is readable right after chmod 000 (effective uid $uid): this identity bypasses the file mode, so the case tests no unreadable log"
+      if [[ $r != unreadable ]]; then
+        msg="tests/$1 is readable right after chmod 000 (effective uid $uid):"
+        st_bad "$msg this identity bypasses the file mode, so the case tests no unreadable log"
+      fi
     done <"$ST_CASE/fx/unreadable.checked"
   fi
   ((seen)) || st_bad "the play: outcome recorded no check of tests/$1 after its chmod 000"
@@ -1893,6 +1895,21 @@ st_r5_header_rows() {
   st_row S7l-A8d
 }
 
+st_r5_verdict() { # <file> <entry> <case_met> <reason>: empty reason = accept; non-empty = refuse
+  local file=$1 entry=$2 case_met=$3 reason=$4 msg
+  if [[ -z $reason ]]; then
+    st_rc zero
+    st_line "$case_met"
+    st_line "R5 NEGATIVE MET: $file at $entry (src/ of $ST_BASE)"
+  else
+    st_rc 1
+    msg="R5 negative not met: the test fails, but not as the r5 lines of $file say: $reason;"
+    st_has "$msg its row names $entry (src/ of $ST_BASE, "
+    st_lacks 'R5 NEGATIVE MET'
+    st_lacks 'R5 CASE MET'
+  fi
+}
+
 # S7p-A to S7p-H, S7q and S7r: when a text names an entry (names_token), which r5_unmet asks of the Rocq error of an
 # "r5 error" line and of the text of an "r5 assertion" line. The entry occurs in the text, literally and in its case,
 # at some occurrence (an overlapping one counts) with no letter, digit, "_", "." or "'" right before or after it.
@@ -1903,7 +1920,7 @@ st_n_case() { # <label> <arm: error|assertion> <row entry> <text> <accept|refuse
   # line 2 is the text) or an "r5 assertion" line on the Redirect "case_t.log" (the parent side's log has that
   # assertion's failure on the text, and case_t.log.out has the text as a line, unless the last argument gives the
   # log). The parent side fails with the stub's play:1 outcome. The row's entry may hold Lean's quote marks.
-  local label=$1 arm=$2 entry=$3 text=$4 want=$5 log=${6:-} named reason met
+  local label=$1 arm=$2 entry=$3 text=$4 want=$5 log=${6:-} named reason met test_t
   named=${entry//«/}
   named=${named//»/}
   st_new "$label"
@@ -1913,27 +1930,21 @@ st_n_case() { # <label> <arm: error|assertion> <row entry> <text> <accept|refuse
     reason="the Rocq error at tests/case_t.v line 2 does not name $named: $text"
     met="R5 CASE MET: tests/case_t.v, r5 error 2: $text"
   else
-    st_r5_test case_t "$entry" <<<"(* r5 assertion: \"case_t.log\" $text *)"$'\n''Redirect "case_t.log" Lean Import "../dumps/small.ndjson".'
+    test_t="(* r5 assertion: \"case_t.log\" $text *)"$'\n'
+    test_t+='Redirect "case_t.log" Lean Import "../dumps/small.ndjson".'
+    st_r5_test case_t "$entry" <<<"$test_t"
     st_fx run.log "EXPECT FAIL: tests/case_t.expect:3: case_t.log.out: unexpected '$text'\n"
     st_fx case_t.log.out "${log:-$text\nDone!\n}"
     reason="'$text' does not name $named, and no line right before it in case_t.log.out is a refusal header of $named"
     met="R5 CASE MET: tests/case_t.v, r5 assertion case_t.log: $text"
   fi
   st_revert play:1 tests/case_t.v
-  if [[ $want == accept ]]; then
-    st_rc zero
-    st_line "$met"
-    st_line "R5 NEGATIVE MET: tests/case_t.v at $named (src/ of $ST_BASE)"
-  else
-    st_rc 1
-    st_has "R5 negative not met: the test fails, but not as the r5 lines of tests/case_t.v say: $reason; its row names $named (src/ of $ST_BASE, "
-    st_lacks 'R5 NEGATIVE MET'
-    st_lacks 'R5 CASE MET'
-  fi
+  if [[ $want == accept ]]; then reason=''; fi
+  st_r5_verdict tests/case_t.v "$named" "$met" "$reason"
 }
 
 st_names_rows() {
-  local arm c t v b o raw empty_pair=0
+  local arm c t v b o raw empty_pair=0 msg
   local hdr='Skipping: Error at line 7 (for Alpha): {"thm": 7}'
 
   # S7p-A: the entry alone, between whitespace, and between name-less punctuation: both arms accept.
@@ -2008,11 +2019,13 @@ st_names_rows() {
   for v in base own; do
     st_new "S7q/$v"
     if [[ $v == base ]]; then b='«»' o=- raw='«»'; else b=Alpha.one o='«»«»' raw='«»«»'; fi
-    st_inventory "$(st_tsv tests/lean434_a.v F1 "$b" "$o" fixed "$ST_FIX_A" -)" "$ST_ROW_B" "$ST_ROW_C" "$ST_ROW_OPT" >"$ST_REPO/$INVENTORY"
+    st_inventory "$(st_tsv tests/lean434_a.v F1 "$b" "$o" fixed "$ST_FIX_A" -)" \
+      "$ST_ROW_B" "$ST_ROW_C" "$ST_ROW_OPT" >"$ST_REPO/$INVENTORY"
     st_commit "row a: an entry of quote marks only"
     st_revert pass tests/lean434_a.v
     st_rc 1
-    st_has "$INVENTORY line 2 (tests/lean434_a.v): invalid entry '$raw': it is empty once the Lean quote marks « and » are removed"
+    msg="$INVENTORY line 2 (tests/lean434_a.v): invalid entry '$raw':"
+    st_has "$msg it is empty once the Lean quote marks « and » are removed"
     st_lacks 'R5 CONTROL'
     st_lacks 'R5 NEGATIVE MET'
     st_not_ran
@@ -2078,16 +2091,7 @@ st_l_case() { # <row: S7s|S7t> <state: missing|directory|unreadable|empty|other-
     st_lacks 'has no line'
     st_lacks 'has the line'
   fi
-  if [[ -z $reason ]]; then
-    st_rc zero
-    st_line "R5 CASE MET: tests/case_l.v, r5 $kind case_l.log: $line"
-    st_line "R5 NEGATIVE MET: tests/case_l.v at L (src/ of $ST_BASE)"
-  else
-    st_rc 1
-    st_has "R5 negative not met: the test fails, but not as the r5 lines of tests/case_l.v say: $reason; its row names L (src/ of $ST_BASE, "
-    st_lacks 'R5 NEGATIVE MET'
-    st_lacks 'R5 CASE MET'
-  fi
+  st_r5_verdict tests/case_l.v L "R5 CASE MET: tests/case_l.v, r5 $kind case_l.log: $line" "$reason"
 }
 
 st_log_rows() {
