@@ -1167,16 +1167,26 @@ let lean_type_of n =
    ([get_predeclared_ind_some]), read with [ind]'s constructors, by which the [UInt32] row picks its registration
    ([get_predeclared_uint32]), and with whether UInt32 is bound at instance 0 to its [legacy_suffix] registration, by
    which the [Char] row picks its own ([get_predeclared_char]): [declare_ind]'s lookup, and [predeclared_at_0]'s on
-   S's saved entry. *)
+   S's saved entry. When [UInt32] has not yet been declared (lazy instantiation), its saved inductive entry in
+   [!entries] is read on its saved path the same way. *)
 let predeclared_ind_of (ind : ind) i =
   let uint32_is_legacy =
+    N.equal ind.name (N.append_list N.anon [ "Char" ])
+    &&
     let uname = N.append_list N.anon [ "UInt32" ] in
-    match declared_at uname 0 with
+    match Rocqlib.lib_ref_opt (N.registration_key uname 0 ^ legacy_suffix) with
     | None -> false
-    | Some { ref = uint32_ref; _ } -> (
-      match Rocqlib.lib_ref_opt (N.registration_key uname 0 ^ legacy_suffix) with
-      | Some legacy_ref -> Names.GlobRef.CanOrd.equal uint32_ref legacy_ref
-      | None -> false)
+    | Some legacy_ref -> (
+      match declared_at uname 0 with
+      | Some { ref = uint32_ref; _ } -> Names.GlobRef.CanOrd.equal uint32_ref legacy_ref
+      | None -> (
+        match N.Map.find_opt uname !entries with
+        | Some { path; entry = Ind uind; _ } ->
+          on_path path (fun () ->
+              match get_predeclared_ind_some ~ctors:uind.ctors ~uint32_is_legacy:false uname 0 with
+              | Some (UInt32, _, (_, mind)) -> Names.GlobRef.CanOrd.equal (GlobRef.IndRef (mind, 0)) legacy_ref
+              | Some _ | None -> false)
+        | Some { entry = Def _ | Ax _ | Quot _; _ } | None -> false))
   in
   get_predeclared_ind_some ~ctors:ind.ctors ~uint32_is_legacy ind.name i
 
