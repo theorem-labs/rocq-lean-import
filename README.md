@@ -1114,7 +1114,8 @@ most OCaml's `max_int`, 2^62 - 1 on 64-bit systems). The pass of proof casts, th
 the second pass of relevant casts each have parts and a total of their own, and no step of one is charged to
 another. Two charges come after their work. The importer's list of the export's constants of a Lean name, whose
 length is known only once the list is returned, is charged by that length then; the first and the second pass each
-ask for 47 fixed names, once per entry, and 58 when the lemmas of literal arithmetic are registered, and the
+ask for 47 fixed names, once per entry, and 59 when the lemmas of literal arithmetic are registered (66 once the
+export declares Lean's `Nat.gcd`), and the
 detector for the 47 only. The first pass's list of its proof
 cast places, one cell per cast it placed, is charged to the second pass, one step per cell, when the second pass
 starts. A reused

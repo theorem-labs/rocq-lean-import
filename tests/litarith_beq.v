@@ -17,7 +17,7 @@ From LeanImport Require Import Lean.
    tests/litarith_beq.expect checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
    reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
-   order: b65536_at 3,688 from 3,663; chain_at 15,610 from 15,548; open_at 23,579 from 23,518; dbool_at 34,329
+   order: b65536_at 3,688 from 3,663; chain_at 15,609 from 15,548; open_at 23,580 from 23,518; dbool_at 34,329
    from 34,266; dint_at 81,550 from 81,485; dnat_at 103,562 from 103,499. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".

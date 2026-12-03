@@ -14,11 +14,11 @@ From LeanImport Require Import Lean.
    Lean's, which the gate reads from the declaration and refuses, naming the lemma and Lean's statement in the
    line (so no certificate is built from it, and the kernel is never asked to decide it by unfolding Nat.gcd), each imported up to the row both_zero (lines 1 to 20086: the later rows have a 2^64 operand whose
    certificate the planted lemma removes, so the pass falls back to the kernel's unary reduction and the entry ends at
-   the entry limit): litarith_gcd_refused.ndjson (a planted Nat.gcd_zero_left whose zero is 5: the pass
-   certifies the theorem's own zero and refuses it), litarith_gcd_type.ndjson (a planted Nat.gcd_zero_right whose right side is 0: the pass reads it as of an
-   unexpected type), litarith_gcd_roundl.ndjson and litarith_gcd_roundr.ndjson (a planted Nat.gcd_rec whose left side has
-   its operands swapped, and one whose right side is gcd (n % m) n: the pass reads each as of an unexpected shape,
-   and refuses a round that does not decrease, as these do at equal operands).
+   the entry limit): litarith_gcd_refused.ndjson (a planted Nat.gcd_zero_left whose zero is 5),
+   litarith_gcd_type.ndjson (a planted Nat.gcd_zero_right whose right side is 0), litarith_gcd_roundl.ndjson and
+   litarith_gcd_roundr.ndjson (a planted Nat.gcd_rec whose left side has its operands swapped, and one whose right
+   side is gcd (n % m) n): the gate refuses the statement of each, so the row is off and the pass goes on with Nat.gcd
+   unfolded.
    - The certificate: a zero on each side (z_left, z_right, and the computed-zero casts z_cast_l, z_cast_r), one,
      equal, coprime, Euclid rounds, both zero, 2^64 operands (big_zero_l, big_zero_r, big_round);
    - The hold boundary: an operand at 65,535 (computed), 65,536 and 65,537 (held) on each side;
@@ -46,7 +46,7 @@ From LeanImport Require Import Lean.
    - the three exports whose gate refuses a lemma by its statement or by its absence: litarith_gcd_comm.ndjson
      (a Nat.gcd_rec of the shape of Lean's Nat.gcd_comm, whose rounds would never decrease), and
      litarith_gcd_nomod.ndjson and litarith_gcd_nodiv.ndjson (the same source and names without Nat.mod_add_div
-     and without Nat.div_eq_of_lt_le, which a round's %% and / need): the row is off in each, with a line that
+     and without Nat.div_eq_of_lt_le, which a round's % and / need): the row is off in each, with a line that
      names the lemma, and the pass goes on with Nat.gcd unfolded;
    - Print Assumptions of the certificate and exception rows: no new axiom beyond Lean's own.
    tests/litarith_gcd.expect checks the logs. *)

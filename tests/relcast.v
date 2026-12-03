@@ -104,8 +104,8 @@ Unset Lean Transport Step Budget.
 
 (* The budget fixtures: B-arg (rel_arg), B-own (rel_own), B-detect-part (detect_arg) at budgets around the
    part the default-budget import measures (rel_own's relevant part 9,546: 9,537 before the held decisions of
-   literal arithmetic, whose setup reads Lean's Decidable and False at 7 more steps of that part, and one more for the
-   fixed name of the held Nat.lor, Nat.two_pow_add_eq_or_of_lt, that the setup asks for);
+   literal arithmetic, whose setup reads Lean's Decidable and False at 7 more steps of that part, and one more each
+   for the fixed names of the held Nat.lor (Nat.two_pow_add_eq_or_of_lt) and of the held Nat.gcd, that the setup asks for);
    F-cache-later (rel_total_hi discarded, then cache_after). *)
 Set Lean Transport Step Budget 242751.
 Redirect "relcast_rel_arg_lo.log" Succeed Lean Import "../dumps/lean434/relcast.ndjson" 15983 15984.

@@ -13,8 +13,8 @@ From LeanImport Require Import Lean.
      then outlasts the limit.
    - walk_limit (line 796): the same with 160 times each: its own part, the walk's, needs 16,841 steps, its argument
      8,515 (the lemma of walk_lits read from the cache). At 16,840 the pass stops at the entry's own part; at
-     16,841 it casts. The own part is one step more than it was (16,840): the importer asks for one more fixed name per
-     entry, Lean's Nat.two_pow_add_eq_or_of_lt, for the held Nat.lor (README), charged to the entry's own part.
+     16,841 it casts. The own part is two steps more than it was (16,839): the importer asks for two more fixed names
+     per entry, for the held Nat.lor (Lean's Nat.two_pow_add_eq_or_of_lt) and for the held Nat.gcd (README), charged to the entry's own part.
    - walk_open (line 1403): l holds x under 600 Nat.succ, a run of Nat_succ that is no literal (its base is the
      entry's variable x), walked in one loop. Its argument needs 8,582 steps (walk_lits's lemma is read from the
      cache, including its carrier and level). At 8,581 the pass stops at the argument; at 8,582, 8,583 and
@@ -32,8 +32,8 @@ From LeanImport Require Import Lean.
    - walk_evict (line 1602): l holds 1000 to 1016 in turn, then 1001 to 1016 twice: 17 literals of 16 levels or
      more, so that the walk drops 1000, the least recently met, from the 16 it keeps, and then finds each of
      1001 to 1016 among them. Its own part, the walk's, needs 21,475 steps, its argument 8,515 (the cached lemma): at
-     21,474 the pass stops at the entry's own part, at 21,475 it casts (one step more than it was, 21,473, for the
-     fixed name of walk_limit). A walk that kept no new literal once 16 are kept, or put the new one in place of the
+     21,474 the pass stops at the entry's own part, at 21,475 it casts (two steps more than it was, 21,473, for the
+     two fixed names of walk_limit). A walk that kept no new literal once 16 are kept, or put the new one in place of the
      most recent, walks 1016 or 1015 again in each round, and stops at 21,475.
    Each limit row runs under Succeed, which undoes the import, so that the next row imports the same entry again.
    tests/transport_walk.expect checks the logs.
