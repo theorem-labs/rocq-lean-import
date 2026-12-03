@@ -34,9 +34,12 @@ From LeanImport Require Import Lean.
      appears once in each entry that unfolds a Nat.gcd (litarith_gcd_miss_one.log is the exact log of the first entry:
      a line repeated within the entry shows only there), and the gcds are unfolded (e_gcd casts by unfolding, p_round
      stops at the step budget);
-   - the planted exports: see tests/litarith_gcd.expect;
-   - the exact log litarith_gcd_miss_one.log holds the line number of its own Redirect below ("File ... line N, characters"
-     of the compiler's output-directory warning): a change that moves that line changes the log, and its .expect line;
+   - the planted exports: see tests/litarith_gcd.expect. Each planted import below stops at line 20,087, before
+     the p_zero_left, p_zero_right and p_round rows of dumps/lean434/src/RLI434Gcd.lean, whose comment calls
+     them the planted exports' targets: those three rows are read by the whole-file imports alone;
+   - the exact log litarith_gcd_miss_one.log holds the line number of its own Redirect below, in the "File ... line N,
+     characters" line of the importer's warning that it skips the export's second declaration of Quot: a change that
+     moves that Redirect changes the log, and its .expect line;
    - Print Assumptions of the certificate and exception rows: no new axiom beyond Lean's own.
    tests/litarith_gcd.expect checks the logs. *)
 Set Warnings "+unknown-option".

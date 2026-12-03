@@ -876,7 +876,9 @@ What it changes:
   the operation, as the kernel does. `Nat.gcd` is held only when the export declares Lean's `Nat.gcd_rec`,
   `Nat.gcd_zero_left` and `Nat.gcd_zero_right` (read by name from the import's own map, as the other lemmas): an
   export without one of them keeps `Nat.gcd` unfolded, as without this rule, and the import prints the line "the
-  Gcd row is off: the export declares no ..." once in each entry whose evaluation unfolds a `Nat.gcd`. In an entry whose declared type is a proposition it holds the same way
+  Gcd row is off: the export declares no ..." once in each pass whose evaluation unfolds a `Nat.gcd` (the SProp
+  pass and the relevant pass each read the export into a state of their own, so an entry whose two passes both
+  unfold one prints it twice). In an entry whose declared type is a proposition it holds the same way
   `Nat.shiftLeft` (and `<<<` at Lean's `Nat` instance), whose value the lemma `toN_shiftLeft` of `src/Lean.v`
   gives from the certificate of `Nat.mul` (a shift of more than 1024 bits of a first operand that is not 0 is
   refused: no lemma for the pair), and `Nat.lor` (`|||`), of a first operand that is 0 or has at least as many
