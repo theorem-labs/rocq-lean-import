@@ -29,9 +29,11 @@ Set Lean Entry Timeout 300.
 Redirect "lean434_strings.log" Lean Import "../dumps/lean434/strings.ndjson".
 Set Lean Entry Timeout 30.
 
-Check _private_Init_Data_Array_Extract0_Array_extract_append_extract__proof_1_1__s8ls4s4s5s7n1s5s22lls10lll.
-Check ByteArray_extract_append_extract.
-
-(* RLI434.astral is declared: tests/lean434_strings.expect reads this log. Locate does not fail when no constant
-   has the name, so the compile ends normally and the .expect is checked also when the import skipped it. *)
+(* The three constants are declared: tests/lean434_strings.expect reads these logs. Locate does not fail when no
+   constant has the name, so the compile ends normally and the .expect is checked also when the import skipped one
+   of them. A Check of a missing constant stops the compile, and then the .expect is not checked, the r5 assertion
+   above included. On the src/ of c6c1c9d4, the Array proof is missing. Each Locate has its own log, because a
+   Redirect replaces the file it names. *)
+Redirect "lean434_strings_locate_array.log" Locate _private_Init_Data_Array_Extract0_Array_extract_append_extract__proof_1_1__s8ls4s4s5s7n1s5s22lls10lll.
+Redirect "lean434_strings_locate_bytearray.log" Locate ByteArray_extract_append_extract.
 Redirect "lean434_strings_locate.log" Locate RLI434_astral.
