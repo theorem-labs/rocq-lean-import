@@ -9,7 +9,7 @@ import Lean
    `dite`'s branches' types `c → α` and `¬c → α` name it too: a hole in `c` that the instance does not share leaves
    the motive's instance of the wrong type. The theorems after `dc_mixed` take the rules of dependent places one by
    one: each rule has a theorem whose holes agree (one cast) or disagree (no cast, and no value the kernel
-   refuses), and the last two a term whose type the pass does not read. -/
+   refuses); `dc_proj` takes a term whose type the pass does not read (a primitive projection). -/
 namespace RLI434DC
 
 axiom Q {α : Type} : Nat → α → Prop
