@@ -762,7 +762,8 @@ type lstate = {
       (** the current pair's values [v] and lemma constants [c] for [w = v] at the requested carrier and level,
           last first ([equation_value]); empty at each pair's start, with [valued] *)
   op_classes : Constant.t list;
-      (** open places: the class functions of Lean's [+], [*], [^], [-], [/] and [%] ([has_op]) *)
+      (** open places: the class functions of Lean's [+], [*], [^], [-], [/] and [%] ([has_op], which also reads
+          [held], so it sees Lean's [Nat.gcd] where the [Gcd] row is on: that function has no class function) *)
   gcd : gcd_mode;
       (** what the entry's export gives of Lean's [Nat.gcd]: [Gcd_absent] where it declares none; [Gcd_on funs]
           where the gate passes each lemma the row relies on ([gcd_gate]), and [funs] are its [Nat.gcd] functions
