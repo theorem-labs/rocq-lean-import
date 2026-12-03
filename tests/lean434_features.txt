@@ -77,4 +77,4 @@ tests/rocqchk_literal_text.v	rocqchk-text-literal-unused	check:rocqchk	check:roc
 tests/ids_red.v	lean-ids-injective	RLIN_A__b__s4s1s2l	-	fixed	c49f56bfa3c0700d22f7180d5544dc30b628b693 04b39da9a2de2c39b7c3bd6ee6aac8598d3656f2	-
 tests/squashify.v	squash-field-mentions-type	RLI434Sq_T	-	fixed	c3fddc9d2b8f7bd6d5e473da7330ada09ab42fa0	-
 tests/squashify_decide.v	squash-decide-from-recursor	RLI434Sq_PlantedAny	-	fixed	6f4c52a9a175c6179a3fed2079fb0aa4893e54a6	-
-tests/litarith_depcast.v	litarith-dependent-cast-motive	RLI434DC.dc_keep	-	fixed	40a38396169474a064b4a4b3c18f919696fd3f94	-
+tests/litarith_depcast.v	litarith-dependent-cast-motive	RLI434DC_dc_pair	-	fixed	40a38396169474a064b4a4b3c18f919696fd3f94	-
