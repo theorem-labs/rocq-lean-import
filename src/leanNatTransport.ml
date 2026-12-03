@@ -1727,13 +1727,17 @@ and certify_gcd st r dv gt depth t v h a b =
   | Some va, Some vb ->
     if Z.sign va = 0 || Z.sign vb = 0 then
       certify_gcd_zero st r dv gt depth t v h ~left:(Z.sign va = 0) a b
-    else certify_gcd_round st r dv gt depth t v h a b
+    else certify_gcd_round st r dv gt depth t v h ~va a b
   | _ -> None
 
 (* [t] = [Nat.gcd a b], the zero side [a] ([left]: Lean's [Nat.gcd_zero_left b : gcd 0 b = b]) or [b]
    ([Nat.gcd_zero_right a : gcd a 0 = a]), the other side [o] of value [v]: [toN_of_eq t o w E (certificate of o)],
    [E] the theorem's instance at [o], [None] when that instance is not [gcd z0 o = o] (or [gcd o z0 = o]), its
-   operand and its right side compared charged ([C.equal]). When the zero side is [Nat_zero] itself, the kernel
+   operand and its right side compared charged ([C.equal]), and [None] too when the theorem's own zero [z0] is of
+   no value 0: the name alone does not say that the export's theorem is Lean's, so each form certifies [z0], and a
+   theorem declared under the name with another zero is refused here rather than left to the kernel, which would
+   decide it by unfolding [Nat.gcd], the work this row exists to avoid. When the zero side is [Nat_zero] itself,
+   the kernel
    converts the theorem's [OfNat.ofNat Nat 0 _] to it when it checks [E]'s type; else [E] is cast along [z0 = zero]
    ([Nat_eq_of_toN], [z0] the theorem's own zero, both certified of value 0), the motive [fun z => gcd z o = o] (or
    [gcd o z = o]), so that the kernel never converts an operation of the zero side. Every place paid before it is
@@ -1750,8 +1754,8 @@ and certify_gcd_zero st r dv gt depth t v h ~left a b =
     when Z.equal vo v && C.equal st.ch depth (if left then l1 else l0) other && C.equal st.ch depth rhs other -> (
     let z0 = if left then l0 else l1 in
     let thm_at () = app (Constr.mkConstU (thm, UVars.Instance.empty)) [| other |] in
-    match nat_form st r depth zero with
-    | Some Zero ->
+    match (nat_form st r depth zero, sub z0) with
+    | Some Zero, Some (vz0, _, _) when Z.sign vz0 = 0 ->
       let mark = Check.mark st.ch in
       let fixed = paid_n st.ch 4 in
       let s = so + fixed + paid_places st.ch depth [ Tree t; Tree other; Lit v; Tree other ] in
@@ -1761,7 +1765,7 @@ and certify_gcd_zero st r dv gt depth t v h ~left a b =
           Check.check_cert st.ch "certify_gcd" ~given:[ po ] mark s
             (app lr.lr_of_eq [| t; other; n_literal nt v; e; po |]),
           s )
-    | Some _ | None -> (
+    | _ -> (
       match (sub zero, sub z0) with
       | Some (vz, pz, sz), Some (vz0, pz0, sz0) when Z.sign vz = 0 && Z.sign vz0 = 0 ->
         let mark = Check.mark st.ch in
@@ -1785,20 +1789,24 @@ and certify_gcd_zero st r dv gt depth t v h ~left a b =
       | _ -> None))
   | _ -> None
 
-(* [t] = [Nat.gcd a b], both operands positive, [m] the [b % a] of Lean's [Nat.gcd_rec a b : gcd a b = gcd (b % a) a]
-   ([gcd_statement]): [m] certified ([certify_mod]) of value [vm], then [m = rlit] ([Nat_eq_of_toN], [rlit] the
+(* [t] = [Nat.gcd a b], both operands positive of values [va] and [vb], [m] the [b % a] of Lean's
+   [Nat.gcd_rec a b : gcd a b = gcd (b % a) a] ([gcd_statement]): [m] certified ([certify_mod]) of value [vm],
+   which must be below [va], since the round of Lean's theorem is [b % a < a] and the rounds of a theorem declared
+   under that name must end; a theorem that does not decrease (the statement of [Nat.gcd_comm], for one) is
+   refused here, where it would otherwise turn rounds until the pass reaches [C.max_depth] and stop the whole
+   entry. Then [m = rlit] ([Nat_eq_of_toN], [rlit] the
    importer's literal of [vm]), the theorem cast along it ([sprop_transport], the motive [fun z => t = gcd z a]) to
    [t = gcd rlit a], so that the terms of the next round do not grow, and [toN_of_eq] with the certificate of
    [gcd rlit a] (the same function, one round on). 16 nodes of its own: the applications of [toN_of_eq],
    [sprop_transport], [Nat_eq_of_toN] and the theorem with their constants (8), and the motive's 8. *)
-and certify_gcd_round st r dv gt depth t v h a b =
+and certify_gcd_round st r dv gt depth t v h ~va a b =
   let nt = st.refs and lr = dv.div_lr in
   match gcd_statement st depth gt.gcd_rec [ a; b ] h with
   | Some (l0, l1, rhs) when C.equal st.ch depth l0 a && C.equal st.ch depth l1 b -> (
     match gcd_app st depth h rhs with
     | Some (m, a') when C.equal st.ch depth a' a -> (
       match certify st r (depth + 1) m with
-      | Some (vm, pm, sm) -> (
+      | Some (vm, pm, sm) when Z.lt vm va -> (
         let rlit = nat_lit st vm in
         match certify ~known:vm st r (depth + 1) rlit with
         | Some (_, prl, srl) -> (
@@ -1826,7 +1834,7 @@ and certify_gcd_round st r dv gt depth t v h a b =
                 s )
           | Some _ | None -> None)
         | None -> None)
-      | None -> None)
+      | Some _ | None -> None)
     | Some _ | None -> None)
   | Some _ | None -> None
 

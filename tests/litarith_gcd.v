@@ -12,10 +12,11 @@ From LeanImport Require Import Lean.
    exported without Nat.gcd_rec: the Gcd row is off, with a log line, and Nat.gcd is unfolded), and four planted
    exports, each imported up to the row both_zero (lines 1 to 20086: the later rows have a 2^64 operand whose
    certificate the planted lemma removes, so the pass falls back to the kernel's unary reduction and the entry ends at
-   the entry limit): litarith_gcd_refused.ndjson (a planted Nat.gcd_zero_left whose zero is 5: the kernel refuses its
-   instance), litarith_gcd_type.ndjson (a planted Nat.gcd_zero_right whose right side is 0: the pass reads it as of an
+   the entry limit): litarith_gcd_refused.ndjson (a planted Nat.gcd_zero_left whose zero is 5: the pass
+   certifies the theorem's own zero and refuses it), litarith_gcd_type.ndjson (a planted Nat.gcd_zero_right whose right side is 0: the pass reads it as of an
    unexpected type), litarith_gcd_roundl.ndjson and litarith_gcd_roundr.ndjson (a planted Nat.gcd_rec whose left side has
-   its operands swapped, and one whose right side is gcd (n % m) n: the pass reads each as of an unexpected shape).
+   its operands swapped, and one whose right side is gcd (n % m) n: the pass reads each as of an unexpected shape,
+   and refuses a round that does not decrease, as these do at equal operands).
    - The certificate: a zero on each side (z_left, z_right, and the computed-zero casts z_cast_l, z_cast_r), one,
      equal, coprime, Euclid rounds, both zero, 2^64 operands (big_zero_l, big_zero_r, big_round);
    - The hold boundary: an operand at 65,535 (computed), 65,536 and 65,537 (held) on each side;
