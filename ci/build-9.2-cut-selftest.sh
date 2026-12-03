@@ -1396,7 +1396,7 @@ EOF
   st_row S20
 
   # S20b: CUT_STACK_KIB above 131072 KiB fails under gVisor, or when uname -r fails or prints nothing; 131071 and
-  # 131072 run under gVisor, and 131073 runs elsewhere.
+  # 131072 run under gVisor, and 131073 runs elsewhere: it exits 0, prints no gVisor refusal, and runs the suite.
   for v in gvisor fail empty; do
     st_new "S20b/131073-$v"
     st_set_stack "$ST_REPO/$SCRIPT_REL" 131073
@@ -1418,6 +1418,8 @@ EOF
   st_run ST_UNAME=generic --
   st_rc zero
   st_line 'STACK soft=131073 hard=131073'
+  st_lacks 'gVisor caps the stack'
+  st_ran suite
   st_row S20b
 
   # S21: a soft stack read back that differs from CUT_STACK_KIB fails; no test runs.
@@ -1658,7 +1660,9 @@ st_repo_rows() {
   # hashes: the text of build_switch (declare -f, without its comments) names no version, package or compiler
   # option, and the settings give the OCaml configuration, the pins and the packages it installs.
   ST_LABEL=S26
-  body=$(declare -f build_switch)
+  if ! body=$(declare -f build_switch) || [[ -z $body ]]; then
+    st_bad "build_switch is not defined: declare -f build_switch failed or printed nothing"
+  fi
   if [[ $body =~ [0-9]+\.[0-9]+\.[0-9]+ ]]; then st_bad "build_switch names the version ${BASH_REMATCH[0]}"; fi
   for w in flambda naked_pointers rocq-runtime rocq-core coq-core coqide-server coq-stdlib rocq-stdlib dune yojson; do
     [[ $body != *"$w"* ]] || st_bad "build_switch names $w"
