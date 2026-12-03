@@ -8,8 +8,8 @@ From LeanImport Require Import Lean.
      (_44, _4); 65 overflows to the ordinary lemma (_3);
    - look_hit (18672): the side of gate_12 again, in a later entry: the file's lemma is used (cast _3);
    - lb_row (18899): a 50-state path with a replay lower bound of 13,102 steps. After importing 1..18898,
-     pair cap 38,328 leaves the replay 13,101 steps. It declines before building an edge and uses the ordinary
-     lemma (_4). At 38,329 and 38,330 the allowance reaches the bound. Replay starts, exceeds its allowance,
+     pair cap 38,335 leaves the replay 13,101 steps. It declines before building an edge and uses the ordinary
+     lemma (_4). At 38,336 and 38,337 the allowance reaches the bound. Replay starts, exceeds its allowance,
      and the pair hits its cap without casting.
    - hid_add (18909): g0 3 + 1 (non-% held op with evaluated operand) and hid_mod_l (18924): g0 3 % (Nat.succ^7 0)
      (% with only one evaluated operand): neither behaves as a recorded operand path; both import without a cast;
@@ -75,11 +75,11 @@ Redirect "litarith_replay_look_hit_hi.log" Succeed Lean Import "../dumps/lean434
 Unset Lean Transport Step Budget.
 (* lb_row: the first pair cap that leaves enough replay allowance for the lower bound, and its neighbours. *)
 Redirect "litarith_replay_lb_base.log" Lean Import "../dumps/lean434/replay.ndjson" 18671 18898.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 38328.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 38335.
 Redirect "litarith_replay_lb_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18898 18900.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 38329.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 38336.
 Redirect "litarith_replay_lb_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18898 18900.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 38330.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 38337.
 Redirect "litarith_replay_lb_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson" 18898 18900.
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
 (* is_literal 16-entry recent list pins: 15 (235,213), 16 (255,507), 17 (416,711) *)

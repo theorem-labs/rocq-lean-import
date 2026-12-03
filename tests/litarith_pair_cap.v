@@ -14,7 +14,7 @@ From LeanImport Require Import Lean.
      steps at its place below, and P_D1, RLI434L.cap_2424_0_10_0 (line 107878), 400006: the pair of the chain of the
      E-cap rows of tests/litarith_budget.v, carried on to dl_2424 and dr_2424, behind the knobs idl, idl2 and idl3
      that adjust its count (dumps/lean434/README.md). P_D is declined at the caps 1 and 400003 and casts at 400004
-     and 400005; P_D1 casts at 400006 and max_int and is declined at 400005; at max_int, with a step budget one below P_D1's argument part (401649 steps),
+     and 400005; P_D1 casts at 400006 and max_int and is declined at 400005; at max_int, with a step budget one below P_D1's argument part (401684 steps),
      the part stops the pass before any cap. Each import runs under Succeed, so that each sees the same state (an
      entry's count depends on the lemmas declared before it), and each Set follows a cap under which the rows it
      governs read otherwise.
@@ -89,8 +89,10 @@ Set Lean Transport Pair Cap 400005.
 Redirect "litarith_pair_cap_d1.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
 Set Lean Transport Pair Cap 4611686018427387903.
 Redirect "litarith_pair_cap_d1_max.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
-Set Lean Transport Step Budget 401648.
+Set Lean Transport Step Budget 401683.
 Redirect "litarith_pair_cap_d1_budget.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
+Set Lean Transport Step Budget 401684.
+Redirect "litarith_pair_cap_d1_part.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
 Unset Lean Transport Step Budget.
 Unset Lean Transport Pair Cap.
 
