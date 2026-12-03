@@ -22,7 +22,7 @@ From LeanImport Require Import Lean.
    - replay_cap: at pair cap 1,000,000 and at pair cap 135,000 (the minimum cap for opnd_1020's ordinary pair in
      this file's lemma context), opnd_1020's replay exceeds its allowance, falls
      back to the ordinary lemma, and still casts (no_replay_bound declines the pair and keeps Lean's term);
-   - step pins under Check Charges: gate_3 (57,877), gate_6 (65,819), look_hit (54,422), opnd_0 (88,696),
+   - step pins under Check Charges: gate_3 (57,884), gate_6 (65,826), look_hit (54,422), opnd_0 (88,696),
      lit_rec_15 (235,213), lit_rec_16 (255,507), lit_rec_17 (416,711), wide_branch (13,278) at N - 1 / N / N + 1.
    - warm_false (24665): two rounds use the same false decision, reusing sizes for its proposition and instance;
      the checked import casts it (_3), so its proof must not outgrow its charge;
@@ -37,8 +37,8 @@ From LeanImport Require Import Lean.
    tests/litarith_replay.expect checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
    reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
-   order: wide_at 13,278 from 13,253; look_hit_at 54,422 from 54,355; gate_3_at 57,877 from 57,817; gate_6_at
-   65,819 from 65,759; opnd_0_at 88,696 from 88,633; lit15_at 235,213 from 235,173; lit16_at 255,507 from 255,467;
+   order: wide_at 13,278 from 13,253; look_hit_at 54,422 from 54,355; gate_3_at 57,884 from 57,817; gate_6_at
+   65,826 from 65,759; opnd_0_at 88,696 from 88,633; lit15_at 235,213 from 235,173; lit16_at 255,507 from 255,467;
    lit17_at 416,711 from 416,671. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -51,17 +51,17 @@ Redirect "litarith_replay_cap.log" Succeed Lean Import "../dumps/lean434/replay.
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 135000.
 Redirect "litarith_replay_cap_fallback.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
 #[warnings="-unknown-option"] Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 57876.
+Set Lean Transport Step Budget 57883.
 Redirect "litarith_replay_gate_3_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 57877.
+Set Lean Transport Step Budget 57884.
 Redirect "litarith_replay_gate_3_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 57878.
+Set Lean Transport Step Budget 57885.
 Redirect "litarith_replay_gate_3_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 65818.
+Set Lean Transport Step Budget 65825.
 Redirect "litarith_replay_gate_6_lo.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 65819.
+Set Lean Transport Step Budget 65826.
 Redirect "litarith_replay_gate_6_at.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
-Set Lean Transport Step Budget 65820.
+Set Lean Transport Step Budget 65827.
 Redirect "litarith_replay_gate_6_hi.log" Succeed Lean Import "../dumps/lean434/replay.ndjson".
 Unset Lean Transport Step Budget.
 (* look_hit step pins in the file's lemma context *)

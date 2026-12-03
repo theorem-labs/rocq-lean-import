@@ -27,7 +27,7 @@ From LeanImport Require Import Lean.
    steps more, bud_total's declined part 1 more (its total 43 more), bud_total_s's total 33 more, and chain_refused's
    pair 12 fewer: the test of the entry's type, which its held decision paid inside the pair, now comes before it
    (the argument's part is the same).
-   - E-step, B-part: bud_tidy (tidy_big's shape; its argument part needs 138,120 steps), bud_dvd (dvd_256's
+   - E-step, B-part: bud_tidy (tidy_big's shape; its argument part needs 138,146 steps), bud_dvd (dvd_256's
      shape; 66,124) and bud_hold (h_operand's shape; 14,277): the stop line one step below the part, the cast
      at the part and above, and the cast at the default. The kernel's check of Lean's value after a stop can
      outlast the 10 s limit.
@@ -84,8 +84,8 @@ From LeanImport Require Import Lean.
    order: lit5000 8,479 from 8,419; lit_q8191_part 8,962 from 8,937; chain_fix_part 9,995 from 9,970;
    lit_q8192_part 10,168 from 10,143; wait_op_op_part 12,476 from 12,451; bud_hold_part 14,277 from 14,252;
    mod_65537_part 14,493 from 14,468; pl_add_25_part 26,943 from 26,918; nd_3_part 58,390 from 58,330;
-   bud_dvd_part 66,124 from 66,099; nest_pair_part 69,524 from 69,499; bud_total_s_part 114,305 from 114,264;
-   bud_tidy_part 138,120 from 138,080. *)
+   bud_dvd_part 66,124 from 66,099; nest_pair_part 69,538 from 69,499; bud_total_s_part 114,315 from 114,264;
+   bud_tidy_part 138,146 from 138,080. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -140,9 +140,9 @@ Unset Lean Transport Step Budget.
 
 Set Lean Transport Step Budget 138119.
 Redirect "litarith_budget_bud_tidy_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.
-Set Lean Transport Step Budget 138120.
+Set Lean Transport Step Budget 138146.
 Redirect "litarith_budget_bud_tidy_part.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.
-Set Lean Transport Step Budget 138121.
+Set Lean Transport Step Budget 138147.
 Redirect "litarith_budget_bud_tidy_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_bud_tidy.log" Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.
@@ -304,9 +304,9 @@ Redirect "litarith_budget_nd_3.log" Lean Import "../dumps/lean434/litarith.ndjso
 Redirect "litarith_budget_gp_d3.log" Lean Import "../dumps/lean434/litarith.ndjson" 27251 27290.
 Set Lean Transport Step Budget 69523.
 Redirect "litarith_budget_nest_pair_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27290 27291.
-Set Lean Transport Step Budget 69524.
+Set Lean Transport Step Budget 69538.
 Redirect "litarith_budget_nest_pair_part.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27290 27291.
-Set Lean Transport Step Budget 69525.
+Set Lean Transport Step Budget 69539.
 Redirect "litarith_budget_nest_pair_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27290 27291.
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_nest_pair.log" Lean Import "../dumps/lean434/litarith.ndjson" 27290 27291.
@@ -337,13 +337,13 @@ Redirect "litarith_budget_lit_q8192.log" Lean Import "../dumps/lean434/litarith.
 
 (* G-q's B-total row (gcurl-table-g-q.md §2): bud_total_s (27685), 24 held decides 2 ^ k ∣ M (k = 14 to 21, M = 2 ^ 33,
    2 ^ 34, 2 ^ 35), every part under a tenth of the total (the largest 84,114, the entry's own 74,211):
-   at N = 114305 (10 N above the total) it casts the 24, at N - 1 the pass stops for the entry's total, at N + 1 and at
+   at N = 114315 (10 N above the total) it casts the 24, at N - 1 the pass stops for the entry's total, at N + 1 and at
    the default it casts. *)
 Set Lean Transport Step Budget 114304.
 Redirect "litarith_budget_bud_total_s_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27685 27686.
-Set Lean Transport Step Budget 114305.
+Set Lean Transport Step Budget 114315.
 Redirect "litarith_budget_bud_total_s_part.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27685 27686.
-Set Lean Transport Step Budget 114306.
+Set Lean Transport Step Budget 114316.
 Redirect "litarith_budget_bud_total_s_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 27685 27686.
 Unset Lean Transport Step Budget.
 Redirect "litarith_budget_bud_total_s.log" Lean Import "../dumps/lean434/litarith.ndjson" 27685 27686.

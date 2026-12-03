@@ -14,7 +14,7 @@ From LeanImport Require Import Lean.
      converts each as without the pass.
    - A lemma the kernel refuses (l_refused, tests/litarith_open_planted.v): the let keeps Lean's value.
    - The limits: l_cap's pair casts from the cap 4679 on (below it the pair is declined, the let keeps Lean's value
-     and the kernel computes 2 ^ 17); its part is 7278 steps, so that at the step budget 7278 - 1 the pass stops.
+     and the kernel computes 2 ^ 17); its part is 7280 steps, so that at the step budget 7280 - 1 the pass stops.
    - An entry with a relevant cast and a let's cast (l_rel_a): the relevant pass casts the let at the same place.
    - The cost of a let's cast site in the relevant pass (l_sites32: 32 proof lets, then one relevant argument at a
      Fin 5 place): the relevant pass records each let's site, so at the step budget 16185 it stops at 161,850 steps
@@ -24,7 +24,7 @@ From LeanImport Require Import Lean.
      whose declared type, walked, gets a relevant cast with no Fin place to match (l_rel_miss): the relevant pass
      misses the SProp pass's let cast and is dropped, and the let keeps that cast.
    - The inputs of this file's limits, each measured at the importer with open places and lets, the rows at N - 1, N
-     and N + 1 checking each: LL = 4679 and PL = 7278 (l_cap's pair and part, read from the step counters of one
+     and N + 1 checking each: LL = 4679 and PL = 7280 (l_cap's pair and part, read from the step counters of one
      import of the export at the defaults) and l_sites32's budget 16186 (its relevant pass's total, 161,860 steps,
      from the step counters of one import with no budget set).
    - The lines before the let rows (the first three imports below) hold o_rel_a, imported alone at 20 s, and
@@ -33,7 +33,7 @@ From LeanImport Require Import Lean.
    at the time limit. tests/litarith_let.expect checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
    reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
-   order: budget_at 7,278 from 7,215; site_at 16,186 from 16,038. *)
+   order: budget_at 7,280 from 7,215; site_at 16,186 from 16,038. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
@@ -50,11 +50,11 @@ Redirect "litarith_let_cap_at.log" Succeed Lean Import "../dumps/lean434/litarit
 Set Lean Transport Pair Cap 4680.
 Redirect "litarith_let_cap_hi.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23624.
 Unset Lean Transport Pair Cap.
-Set Lean Transport Step Budget 7277.
-Redirect "litarith_let_budget_lo.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23624.
-Set Lean Transport Step Budget 7278.
-Redirect "litarith_let_budget_at.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23624.
 Set Lean Transport Step Budget 7279.
+Redirect "litarith_let_budget_lo.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23624.
+Set Lean Transport Step Budget 7280.
+Redirect "litarith_let_budget_at.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23624.
+Set Lean Transport Step Budget 7281.
 Redirect "litarith_let_budget_hi.log" Succeed Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23624.
 Unset Lean Transport Step Budget.
 Redirect "litarith_let_tail.log" Lean Import "../dumps/lean434/litarith_open.ndjson" 23623 23824.

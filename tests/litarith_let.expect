@@ -19,7 +19,7 @@ litarith_let_cap_lo.log.out	-	(for RLI434O.l_cap)
 litarith_let_cap_lo.log.out	+	Done!
 litarith_let_cap_at.log.out	+	line 23623: RLI434O.l_cap: 1 argument(s) transported (RLI434O_l_cap__nat_eq_
 litarith_let_cap_hi.log.out	+	line 23623: RLI434O.l_cap: 1 argument(s) transported (RLI434O_l_cap__nat_eq_
-litarith_let_budget_lo.log.out	+	the transport pass stops: it needs more than 7277 steps
+litarith_let_budget_lo.log.out	+	the transport pass stops: it needs more than 7279 steps
 litarith_let_budget_lo.log.out	-	RLI434O.l_cap: 1 argument(s)
 litarith_let_budget_at.log.out	+	line 23623: RLI434O.l_cap: 1 argument(s) transported (RLI434O_l_cap__nat_eq_
 litarith_let_budget_at.log.out	-	the transport pass stops: it needs more than
