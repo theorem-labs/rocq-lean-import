@@ -5150,12 +5150,12 @@ let rec fold_free_rels st f k acc depth c =
    products read are fewer than [want] (the arguments of the application; none by default), a type that is no
    product is read through its head ([C.expose_prod], as [C.type_of] reads a type that takes more arguments than
    it has products: [DecidableEq Bool] is [forall a b : Bool, Decidable (a = b)]), each step charged and bounded
-   as there. On the retry for one application ([retry_mentions]), [actual j] is that application's argument [j]
-   when it may stand for the variable of product [j] (it holds no hole, and names no let and no binder whose type
-   names a hole), else [None]: such an argument, lifted over the [j] products before it, is pushed as a local
-   definition of that variable, one step and its lift, so that [C.expose_prod] can substitute it; any other product
-   stays an assumption, and no product is numbered again. One charged walk of each domain and of the type after the
-   last product ([fold_free_rels]). *)
+   as there. [actual j], where it is given, is a term that may stand for the variable of product [j]: lifted over
+   the [j] products before it, it is pushed as a local definition of that variable, one step and its lift, so that
+   [C.expose_prod] can substitute it; a product whose [actual] is [None] stays an assumption, and no product is
+   numbered again. Which argument of an application may stand for its product is the caller's rule
+   ([retry_mentions]). One charged walk of each domain and of the type after the last product
+   ([fold_free_rels]). *)
 let binder_mentions ?(want = 0) ?actual st env depth ty =
   (* [env] holds the products above [ty] while one may still be exposed *)
   let rec prods env depth ty count doms =
@@ -5287,8 +5287,9 @@ type dep_cx = { dc_env : Environ.env; dc_vars : dep_var list; dc_lets : int; dc_
    place where no hole is and no variable above has a type or a value with a hole, nothing is read. The walk
    enters a projection's subject, but not raw match or (co)fixpoint bodies. Each lookup and comparison is
    charged; with no hole, no step. Its walks ([check], [type_holes], [dom_holes] and the reads they make) count
-   their nesting from [depth], one level for each binder and argument they go under, and stop deeper than
-   [C.max_depth] ([C.check_depth]), as every walk of the pass does. *)
+   their nesting from [depth], one level for each subterm they go into ([dom_holes] one for each product, as
+   [binder_mentions] reads them), and stop deeper than [C.max_depth] ([C.check_depth]), as every walk of the pass
+   does. *)
 let drop_dependent st env depth masters term shape holes =
   let n = Array.length holes in
   if n = 0 then (shape, holes)
@@ -5310,11 +5311,12 @@ let drop_dependent st env depth masters term shape holes =
       C.tick st.ch r;
       List.nth_opt cx.dc_vars (r - 1)
     in
-    (* The hole lists of let values: the holes that a let's value holds ([dv_value]) and every list that [let_holes]
-       gathers are sorted and without duplicates. [union] merges two such lists, one step for each element it takes
-       from either list while both have one (the rest of the longer list is kept, not read), so that such a list
-       holds at most the [n] holes, every element of it paid for, however often the terms above name a let: copied
-       instead, the list of a chain of lets whose values each name the let before twice doubles at each let. *)
+    (* The hole list of a let's value ([dv_value]) is sorted and without duplicates: [union] merges two such lists,
+       one step for each element it takes from either list while both have one (the rest of the longer list is kept,
+       not read), and [set_of] makes one of any list. So a [dv_value] holds at most the [n] holes, every element of
+       it paid for, however often the terms above name a let: copied instead, the list of a chain of lets whose
+       values each name the let before twice doubles at each let. No other hole list is sorted: the walks read them
+       through [List.rev_append], [differ] and [mem_int], which take any order. *)
     let rec union xs ys =
       match (xs, ys) with
       | [], l | l, [] -> l
@@ -5334,19 +5336,16 @@ let drop_dependent st env depth masters term shape holes =
     in
     (* [l] as such a list, each of its elements merged in turn *)
     let set_of l = List.fold_left (fun acc k -> union [ k ] acc) [] l in
-    (* the holes of the values of the lets of [cx] whose variables [c] names, under [k] binders of [c]'s own, merged
-       into [acc] (sorted and without duplicates) *)
-    let let_holes cx k acc depth c =
-      fold_free_rels st (fun r acc -> match var cx r with Some v -> union v.dv_value acc | None -> acc) k acc depth c
+    (* the holes of the values of the lets of [cx] whose variables [c] names, under [k] binders of [c]'s own; sorted
+       and without duplicates, since each [dv_value] is ([union]) *)
+    let let_holes cx k depth c =
+      fold_free_rels st (fun r acc -> match var cx r with Some v -> union v.dv_value acc | None -> acc) k [] depth c
     in
-    (* the holes that [t], of the shape [s], at the nesting [depth], holds under [k] binders of its own; sorted and
-       without duplicates where [cx] has a let whose value holds a hole *)
+    (* the holes that [t], of the shape [s], at the nesting [depth], holds under [k] binders of its own, in no
+       particular order *)
     let term_holes ?(k = 0) cx depth s t =
-      let acc = holes_of s [] in
-      if cx.dc_lets = 0 then acc
-      else
-        let lets = let_holes cx k [] depth t in
-        union (set_of acc) lets
+      let own = holes_of s [] in
+      if cx.dc_lets = 0 then own else List.rev_append (let_holes cx k depth t) own
     in
     (* [cx] under one more binder [decl], whose declared type has the shape [s] and names the holes [ty], and
        whose value (a let's) holds the holes [value] *)
@@ -5364,12 +5363,11 @@ let drop_dependent st env depth masters term shape holes =
       let ty = term_holes cx depth s t in
       (bind cx (Context.Rel.Declaration.LocalAssum (nm, t)) s ty [], ty)
     in
-    (* under a let's binder, its value [v] and its declared type [t] at the nesting [depth]; the holes of [v] kept
-       sorted and without duplicates ([union]) *)
+    (* under a let's binder, its value [v] and its declared type [t] at the nesting [depth]; the holes of [v] as the
+       sorted list without duplicates that [dv_value] is ([set_of]) *)
     let def cx depth nm sv v s t =
-      let value = term_holes cx depth sv v in
-      let value = if cx.dc_lets = 0 then set_of value else value in
-      bind cx (Context.Rel.Declaration.LocalDef (nm, v, t)) s (term_holes cx depth s t) value
+      bind cx (Context.Rel.Declaration.LocalDef (nm, v, t)) s (term_holes cx depth s t)
+        (set_of (term_holes cx depth sv v))
     in
     (* the shapes below a shape, [Keep] below [Keep] *)
     let sub2 = function Prod_s (s1, s2) | Lambda_s (s1, s2) -> (s1, s2) | _ -> (Keep, Keep) in
@@ -5422,7 +5420,8 @@ let drop_dependent st env depth masters term shape holes =
         | decl ->
           let ty = C.lift_ch st.ch depth r (Context.Rel.Declaration.get_type decl) in
           let m = binder_mentions ~want:na st cx.dc_env depth ty in
-          (* each product of [ty] at [depth] and its domain there, as [binder_mentions] reads them *)
+          (* the holes that the domain of each product of [ty] names, and those that the type after the last
+             product names, each product read at its own nesting, as [binder_mentions] reads them *)
           let rec dom_holes depth s ty k acc =
             C.tick st.ch 1;
             C.check_depth depth;

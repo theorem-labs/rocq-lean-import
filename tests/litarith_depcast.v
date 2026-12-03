@@ -44,9 +44,9 @@ Set Printing Width 10000.
 Redirect "litarith_depcast.log" Lean Import "../dumps/lean434/depcast.ndjson" 1 20756.
 Redirect "litarith_depcast_morex.log" Lean Import "../dumps/lean434/depcast.ndjson" 20756 20757.
 Redirect "litarith_depcast_late.log" Lean Import "../dumps/lean434/depcast.ndjson" 20757.
-(* The three imports below stand after the Check of RLI434DC_dc_pair, the entry the row of
-   tests/lean434_features.txt names: with the fix of their own rows reverted (--revert-fix), the file
-   then stops at that Check, before dc_letchain's list can grow outside its charge. *)
+(* The three imports of the last lines stand after the Check of RLI434DC_dc_pair, the entry the row of
+   tests/lean434_features.txt names: the reverted build of --revert-fix stops at that Check, so those
+   three imports run on the head's source alone. *)
 (* r5 log: "litarith_depcast.log" line 18659: RLI434DC.dc_binder: the transported value is refused by the kernel (it has more than 256 nodes: the kernel's error is not printed); Lean's value goes to the kernel instead *)
 (* r5 log: "litarith_depcast_morex.log" line 20756: RLI434DC.dc_morex: the transported value is refused by the kernel (it has more than 256 nodes: the kernel's error is not printed); Lean's value goes to the kernel instead *)
 (* r5 error: The reference RLI434DC_dc_pair was not found *)
