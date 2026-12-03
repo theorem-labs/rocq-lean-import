@@ -1069,6 +1069,7 @@ EOF
   st_row S7o
 
   st_r5_header_rows
+  st_names_rows
 
   # S8: --revert-fix of a test with no row fails; each mode with no argument or one short prints the usage and
   # exits 2; no test runs.
@@ -1859,6 +1860,147 @@ st_r5_header_rows() {
   st_lacks 'R5 NEGATIVE MET'
   st_not_ran
   st_row S7l-A8d
+}
+
+# S7p-A to S7p-H, S7q and S7r: when a text names an entry (names_token), which r5_unmet asks of the Rocq error of an
+# "r5 error" line and of the text of an "r5 assertion" line. The entry occurs in the text, literally and in its case,
+# at some occurrence (an overlapping one counts) with no letter, digit, "_", "." or "'" right before or after it.
+# Every S7p row runs the real --revert-fix on both arms (st_n_case). A text that names the entry meets the control: its
+# verdict line and its r5 case line. Any other text fails the control with that one reason and no verdict line.
+st_n_case() { # <label> <arm: error|assertion> <row entry> <text> <accept|refuse> [<case_t.log.out, printf %b>]: the
+  # control of tests/case_t.v, whose one r5 line is an "r5 error" line above `Check X.` (the parent side's Rocq error at
+  # line 2 is the text) or an "r5 assertion" line on the Redirect "case_t.log" (the parent side's log has that
+  # assertion's failure on the text, and case_t.log.out has the text as a line, unless the last argument gives the
+  # log). The parent side fails with the stub's play:1 outcome. The row's entry may hold Lean's quote marks.
+  local label=$1 arm=$2 entry=$3 text=$4 want=$5 log=${6:-} named reason met
+  named=${entry//«/}
+  named=${named//»/}
+  st_new "$label"
+  if [[ $arm == error ]]; then
+    st_r5_test case_t "$entry" <<<"(* r5 error: $text *)"$'\n''Check X.'
+    st_fx run.log "File \"./case_t.v\", line 2, characters 0-7:\nError: $text\n\n"
+    reason="the Rocq error at tests/case_t.v line 2 does not name $named: $text"
+    met="R5 CASE MET: tests/case_t.v, r5 error 2: $text"
+  else
+    st_r5_test case_t "$entry" <<<"(* r5 assertion: \"case_t.log\" $text *)"$'\n''Redirect "case_t.log" Lean Import "../dumps/small.ndjson".'
+    st_fx run.log "EXPECT FAIL: tests/case_t.expect:3: case_t.log.out: unexpected '$text'\n"
+    st_fx case_t.log.out "${log:-$text\nDone!\n}"
+    reason="'$text' does not name $named, and no line right before it in case_t.log.out is a refusal header of $named"
+    met="R5 CASE MET: tests/case_t.v, r5 assertion case_t.log: $text"
+  fi
+  st_revert play:1 tests/case_t.v
+  if [[ $want == accept ]]; then
+    st_rc zero
+    st_line "$met"
+    st_line "R5 NEGATIVE MET: tests/case_t.v at $named (src/ of $ST_BASE)"
+  else
+    st_rc 1
+    st_has "R5 negative not met: the test fails, but not as the r5 lines of tests/case_t.v say: $reason; its row names $named (src/ of $ST_BASE, "
+    st_lacks 'R5 NEGATIVE MET'
+    st_lacks 'R5 CASE MET'
+  fi
+}
+
+st_names_rows() {
+  local arm c t v b o raw empty_pair=0
+  local hdr='Skipping: Error at line 7 (for Alpha): {"thm": 7}'
+
+  # S7p-A: the entry alone, between whitespace, and between name-less punctuation: both arms accept.
+  for arm in error assertion; do
+    for t in Alpha 'see Alpha now' '(Alpha)' '-Alpha,'; do
+      st_n_case "S7p-A/$arm/$t" "$arm" Alpha "$t" accept
+    done
+  done
+  st_row S7p-A
+
+  # S7p-B: the entry twice in a row (AlphaAlpha), the same after a prefix, and an occurrence attached before it
+  # followed by one attached after it: no occurrence is clear of a name character, so both arms refuse.
+  for arm in error assertion; do
+    for t in AlphaAlpha xAlphaAlpha 'xAlpha Alphax'; do
+      st_n_case "S7p-B/$arm/$t" "$arm" Alpha "$t" refuse
+    done
+  done
+  st_row S7p-B
+
+  # S7p-C: the entry once, a letter, digit, "_", "." or "'" attached on one side only: both arms refuse each.
+  for arm in error assertion; do
+    for c in x 7 _ . "'"; do
+      st_n_case "S7p-C/$arm/before $c" "$arm" Alpha "${c}Alpha" refuse
+      st_n_case "S7p-C/$arm/after $c" "$arm" Alpha "Alpha$c" refuse
+    done
+  done
+  st_row S7p-C
+
+  # S7p-D: an attached occurrence, then a standalone one: both arms accept the standalone one.
+  for arm in error assertion; do
+    for t in 'xAlpha Alpha' 'Alphax Alpha'; do
+      st_n_case "S7p-D/$arm/$t" "$arm" Alpha "$t" accept
+    done
+  done
+  st_row S7p-D
+
+  # S7p-E: the entry a-a in ba-a-a: its first occurrence is attached to the b, and the later one overlaps it, with
+  # a "-" before and nothing after: both arms accept it.
+  for arm in error assertion; do
+    st_n_case "S7p-E/$arm" "$arm" a-a ba-a-a accept
+  done
+  st_row S7p-E
+
+  # S7p-F: names match literally: the "." of A.B is no wildcard (AxB), nor the "*" of A*B (AxxB), and the text with
+  # the name itself is accepted: both arms.
+  for arm in error assertion; do
+    st_n_case "S7p-F/$arm/AxB" "$arm" A.B AxB refuse
+    st_n_case "S7p-F/$arm/A.B" "$arm" A.B A.B accept
+    st_n_case "S7p-F/$arm/AxxB" "$arm" 'A*B' AxxB refuse
+    st_n_case "S7p-F/$arm/A*B" "$arm" 'A*B' 'A*B' accept
+  done
+  st_row S7p-F
+
+  # S7p-G: the assertion arm's refusal-header alternative is unchanged: AlphaAlpha names the entry at no occurrence,
+  # but the line right before it in the log is a refusal header of exactly Alpha, so the control is met.
+  st_n_case S7p-G assertion Alpha AlphaAlpha accept "line 7: Alpha\n$hdr\nAlphaAlpha\nDone!\n"
+  st_row S7p-G
+
+  # S7p-H: the case of a name is literal, and an entry written with Lean's quote marks is read without them and
+  # then matched by the same rule: both arms.
+  for arm in error assertion; do
+    st_n_case "S7p-H/$arm/case" "$arm" Alpha alpha refuse
+    st_n_case "S7p-H/$arm/quoted" "$arm" '«Alpha».one' 'see Alpha.one now' accept
+    st_n_case "S7p-H/$arm/quoted-attached" "$arm" '«Alpha».one' 'Alpha.onex' refuse
+  done
+  st_row S7p-H
+
+  # S7q: an entry that is empty once Lean's quote marks are removed (the row's own entry, or its base entry when the
+  # own one is "-") names nothing: --revert-fix refuses it as an invalid entry, naming the inventory line, before it
+  # prepares or runs either side. The parent side of the case passes, so a script that does not refuse fails here
+  # without reaching a matcher.
+  for v in base own; do
+    st_new "S7q/$v"
+    if [[ $v == base ]]; then b='«»' o=- raw='«»'; else b=Alpha.one o='«»«»' raw='«»«»'; fi
+    st_inventory "$(st_tsv tests/lean434_a.v F1 "$b" "$o" fixed "$ST_FIX_A" -)" "$ST_ROW_B" "$ST_ROW_C" "$ST_ROW_OPT" >"$ST_REPO/$INVENTORY"
+    st_commit "row a: an entry of quote marks only"
+    st_revert pass tests/lean434_a.v
+    st_rc 1
+    st_has "$INVENTORY line 2 (tests/lean434_a.v): invalid entry '$raw': it is empty once the Lean quote marks « and » are removed"
+    st_lacks 'R5 CONTROL'
+    st_lacks 'R5 NEGATIVE MET'
+    st_not_ran
+  done
+  st_row S7q
+
+  # S7r: names_token called directly with an empty text, an empty name, or both. No row or r5 line passes it one
+  # through --revert-fix (check_inventory refuses an empty field, r5_lines an empty text, main an entry that its
+  # quote marks leave empty, S7q), and each such call refuses. The empty pair is called first, and a text with an
+  # empty name only once the pair was refused: a matcher that accepts the empty pair can loop for ever on that call.
+  ST_LABEL=S7r
+  if names_token '' ''; then st_bad "names_token accepts an empty text and an empty name"; else empty_pair=1; fi
+  if names_token '' Alpha; then st_bad "names_token accepts an empty text and the name Alpha"; fi
+  if ((empty_pair)); then
+    for t in Alpha '(Alpha)'; do
+      if names_token "$t" ''; then st_bad "names_token accepts the text '$t' and an empty name"; fi
+    done
+  fi
+  st_row S7r
 }
 
 st_revert_rows() {

@@ -998,12 +998,24 @@ squeeze() { # <text>: its words, joined by single spaces
   printf '%s' "${w[*]}"
 }
 
-names_token() { # <text> <name>: status 0 when <name> occurs in <text> with no name character right before or after
-  local rest=$1 before after namech="[[:alnum:]_.']"
-  while [[ $rest == *"$2"* ]]; do
-    before=${rest%%"$2"*} after=${rest#*"$2"}
-    if [[ ! ${before: -1} =~ $namech && ! ${after:0:1} =~ $namech ]]; then return 0; fi
-    rest=$after
+# <text> <name>: status 0 when <name> occurs in <text>, matched literally (its case too), with no name character (a
+# letter, digit, "_", "." or "'") right before or after it. Every occurrence is tried, an overlapping one too, and the
+# characters around it are read from <text> itself. Status 1 when no occurrence is clear of a name character, and for
+# an empty <text> or <name>: nothing occurs in an empty text, and an empty name occurs everywhere.
+names_token() {
+  local text=$1 name=$2 rest before at end prev next namech="[[:alnum:]_.']"
+  [[ -n $text && -n $name ]] || return 1
+  at=0
+  rest=$text
+  while [[ $rest == *"$name"* ]]; do
+    before=${rest%%"$name"*}
+    at=$((at + ${#before}))
+    end=$((at + ${#name}))
+    prev='' next=${text:end:1}
+    if ((at > 0)); then prev=${text:at-1:1}; fi
+    if [[ ! $prev =~ $namech && ! $next =~ $namech ]]; then return 0; fi
+    at=$((at + 1))
+    rest=${text:at}
   done
   return 1
 }
@@ -1355,7 +1367,7 @@ main() {
   fi
 
   # The scratch tree and the inputs of each mode.
-  local expected='' run_tree=$ROOT stack_out='' idx=-1 r5_facts='' cases='' head_src parent_src
+  local expected='' run_tree=$ROOT stack_out='' idx=-1 r5_facts='' cases='' head_src parent_src entry_raw
   local -a commits=()
   if [[ $mode == revert ]]; then
     name=${test_arg#tests/} name=${name%.v}
@@ -1375,9 +1387,13 @@ main() {
     esac
     expected=${row_own[idx]}
     if [[ $expected == - ]]; then expected=${row_base[idx]}; fi
+    entry_raw=$expected
     # An inventory name may quote a component as Lean does (Nat.«Internal».Linear…), since a push check of
     # our tooling reads some dotted names as host names; the log prints the name unquoted.
     expected=${expected//«/} expected=${expected//»/}
+    # An entry of quote marks alone is empty by now, and nothing names an empty entry: refuse it before either side
+    # is prepared or run.
+    [[ -n $expected ]] || fail "--revert-fix $test_arg: $INVENTORY line ${row_line[idx]} (${row_file[idx]}): invalid entry '$entry_raw': it is empty once the Lean quote marks « and » are removed"
     read -r -a commits <<<"${row_commits[idx]}"
     revert_fix_prepare "$ROOT" "$WORK" "tests/$name.v" "${row_stack[idx]}" "${commits[@]}"
     [[ $RV_STATUS == ok ]] || fail "--revert-fix $test_arg: $RV_MSG"
