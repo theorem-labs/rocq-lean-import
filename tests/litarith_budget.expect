@@ -82,7 +82,7 @@ litarith_budget_lit5000.log.out	+	line 24337: RLI434L.lit_5000: 1 argument(s) tr
 litarith_budget_lit5000.log.out	-	the transport pass stops
 litarith_budget_lit5000.log.out	-	(for RLI434L.lit_5000)
 litarith_budget_lit5000.log.out	+	Done!
-litarith_budget_bud_tidy_stop.log.out	+	line 24765: RLI434L.bud_tidy: the transport pass stops: it needs more than 138145 steps or a nesting deeper than 10000
+litarith_budget_bud_tidy_stop.log.out	+	line 24765: RLI434L.bud_tidy: the transport pass stops: it needs more than 138150 steps or a nesting deeper than 10000
 litarith_budget_bud_tidy_stop.log.out	-	argument(s) transported
 litarith_budget_bud_tidy_stop.log.out	+	Done!
 litarith_budget_bud_tidy_stop.log.out	+	Skipping: Error at line 24765 (for RLI434L.bud_tidy)
