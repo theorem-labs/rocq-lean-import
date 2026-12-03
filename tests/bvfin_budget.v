@@ -11,7 +11,7 @@ From LeanImport Require Import Lean.
      P' + 1 and the default. A stop line does not say where in the part the pass stopped, so no row isolates
      fin_hole's charge from the cast's; both rows move when either does (mutants gbv-read-free and the f7 ones).
    - BV-total: tot12 (21727), twelve proof arguments, one Fin cast each (k = 1 to 12, twelve lemmas), the entry's
-     total T = 476,044 steps, its largest part 29,205: at N = 47733 the twelve cast, at N - 1 the pass stops
+     total T = 477,329 steps, its largest part 29,205: at N = 47733 the twelve cast, at N - 1 the pass stops
      for the total, and at N + 1 and at the default the twelve cast.
    P, P' and N moved with open places (README, "Lean Transport Step Budget": at each place where the two types differ
    in shape the part also pays for the test of the entry's type and of whether each side is closed): P from 21,652,
@@ -21,7 +21,8 @@ From LeanImport Require Import Lean.
    checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
    reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
-   order: hole_part 19,535 from 19,385; step_part 21,827 from 21,675; total_part 47,733 from 47,605. *)
+   order: hole_part 19,535 from 19,385; step_part 21,827 from 21,675; total_part 47,733 from 47,605 (T 477,329 from
+   476,044). *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 20.

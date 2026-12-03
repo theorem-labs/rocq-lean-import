@@ -169,11 +169,31 @@ litarith_depcast_late.log.out	+	line 21015: RLI434DC.dc_letparam: 1 argument(s) 
 litarith_depcast_late.log.out	-	the transported value is refused
 litarith_depcast_late.log.out	-	Skipping: Error at line
 litarith_depcast_late.log.out	+	Done!
+# dc_letchain (depcast_lets.ndjson): 64 lets, each value Nat.add x x of the let before it; the holes of each let's
+# value stay one sorted hole, so the pass ends and the pair casts.
+litarith_depcast_lets.log.out	+	line 21101: RLI434DC.dc_letchain
+litarith_depcast_lets.log.out	+	line 21101: RLI434DC.dc_letchain: 1 argument(s) transported (RLI434DC_dc_letchain__nat_eq_1)
+litarith_depcast_lets.log.out	-	line 21101: RLI434DC.dc_letchain: the transported value is refused
+litarith_depcast_lets.log.out	-	Skipping: Error at line 21101 (for RLI434DC.dc_letchain)
+litarith_depcast_lets.log.out	-	the transport pass stops
+litarith_depcast_lets.log.out	-	Timed out
+litarith_depcast_lets.log.out	+	Done!
+# dc_deep_at and dc_deep_hi (depcast_deep.ndjson): the walk of dependent places reads g's type at the nesting 10000
+# (the pair casts) and 10001 (the pass stops, Lean's value goes to the kernel).
+litarith_depcast_deep_at.log.out	+	line 31041: RLI434DC.dc_deep_at: 1 argument(s) transported (RLI434DC_dc_deep_at__nat_eq_1)
+litarith_depcast_deep_at.log.out	-	the transport pass stops
+litarith_depcast_deep_at.log.out	-	the transported value is refused
+litarith_depcast_deep_at.log.out	-	Skipping: Error at line
+litarith_depcast_deep_at.log.out	+	Done!
+litarith_depcast_deep_hi.log.out	+	line 31058: RLI434DC.dc_deep_hi: the transport pass stops: it needs more than 40000000 steps or a nesting deeper than 10000
+litarith_depcast_deep_hi.log.out	-	argument(s) transported
+litarith_depcast_deep_hi.log.out	-	Skipping: Error at line
+litarith_depcast_deep_hi.log.out	+	Done!
 # The lemmas of dc_nest, dc_mixed (that of dc_pair) and dc_union are those of the pairs that cast.
 litarith_depcast_nest.log.out	+	RLI434DC_dc_nest__nat_eq_3
 litarith_depcast_nest.log.out	+	: eq RLI434DC_e8 RLI434DC_c8
 litarith_depcast_pair.log.out	+	RLI434DC_dc_pair__nat_eq_3
-litarith_depcast_pair.log.out	+	: eq RLI434DC_big (OfNat_ofNat__i1 Int (Nat_succ (Nat_succ (Nat_succ (Nat_succ (double (double (Nat_succ (double
+litarith_depcast_pair.log.out	+	: eq RLI434DC_big (OfNat_ofNat__i1 Int
 litarith_depcast_union3.log.out	+	RLI434DC_dc_union__nat_eq_3
 litarith_depcast_union3.log.out	+	: eq RLI434DC_e32 RLI434DC_c32
 litarith_depcast_union4.log.out	+	RLI434DC_dc_union__nat_eq_4

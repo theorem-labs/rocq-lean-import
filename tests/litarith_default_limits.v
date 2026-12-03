@@ -5,8 +5,8 @@ From LeanImport Require Import Lean.
    argument does beside its pair. dumps/lean434/litarith_cap.ndjson is dumps/lean434/litarith.ndjson (lines 1 to
    27818) with the lines of its row in dumps/lean434/README.md after them: the definitions lp, mk_lp' and mk_lp, and
    four theorems written by a script. Each theorem passes a proof of Q 65536 (wrapped mk_lp a b c) where
-   Q 65536 mk_lp' is expected. The capture inventory gives the wrapper chain for each row, including the nine idl
-   for lp_part. The pair evaluates
+   Q 65536 mk_lp' is expected. The row of litarith_cap.ndjson in dumps/lean434/README.md gives the wrapper chain of
+   each theorem, nine idl for lp_part. The pair evaluates
    lp a b, two nested recursions on unary literals that count about 100 steps for each of a times b, and the
    held subtraction 65536 - 31, so that one pair counts tens of millions of steps.
    - The cap's default: lp_cap1 (line 27961) needs exactly 36,000,000 steps and casts, as at cap_hi (36,000,001)

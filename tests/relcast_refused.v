@@ -39,9 +39,9 @@ Redirect "relcast_after_refused.log" Lean Import "../dumps/lean434/relcast_refus
 Set Lean Entry Timeout 10.
 
 (* F-cache-later: theorem_closed, rel_total_hi discarded by its total, then cache_after at the head's part: its
-   largest argument part, 239860 steps (239790 before open places: the part also pays for the test of the entry's
-   type and of whether each side is closed at each place where the two types differ in shape, README, "Lean
-   Transport Step Budget"). *)
+   largest argument part, 239860 steps (239805 before the rule of dependent places, 239790 before open places: the
+   part also pays for the test of the entry's type and of whether each side is closed at each place where the two
+   types differ in shape, README, "Lean Transport Step Budget"). *)
 Redirect "relcast_refused_theorem.log" Lean Import "../dumps/lean434/relcast_refused.ndjson" 15434 15435.
 Set Lean Transport Step Budget 299999.
 Redirect "relcast_refused_total_lo.log" Succeed Lean Import "../dumps/lean434/relcast_refused.ndjson" 16169 16170.

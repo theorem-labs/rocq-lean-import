@@ -29,7 +29,7 @@ From LeanImport Require Import Lean.
    tests/nat_transport_parts.expect checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
    reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
-   order: arg_13339 13,419 from 13,339. *)
+   order: arg_13419 13,419 from 13,339. *)
 Set Warnings "+unknown-option".
 Set Lean Transport Step Budget 1000000.
 Set Lean Error Mode "Skip".

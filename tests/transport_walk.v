@@ -17,7 +17,7 @@ From LeanImport Require Import Lean.
      entry, Lean's Nat.two_pow_add_eq_or_of_lt, for the held Nat.lor (README), charged to the entry's own part.
    - walk_open (line 1403): l holds x under 600 Nat.succ, a run of Nat_succ that is no literal (its base is the
      entry's variable x), walked in one loop. Its argument needs 8,582 steps (walk_lits's lemma is read from the
-     cache, including its carrier and level). At 8,581 the pass stops at the argument; at 8,519, 8,583 and
+     cache, including its carrier and level). At 8,581 the pass stops at the argument; at 8,582, 8,583 and
      the default it casts. A walk that asked whether each suffix is a literal would stop at 8,582.
      At the src/ of the fix's parent walk_lits stops first, so walk_open's argument
      finds no cached lemma and needs more: its red there is walk_lits's, not its own. The argument needed 8,493 steps

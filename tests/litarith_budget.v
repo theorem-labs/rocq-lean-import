@@ -75,7 +75,7 @@ From LeanImport Require Import Lean.
      steps in this file's order. The import of lines 26604 to 26652 runs under Succeed at 168021 (declined),
      168022 and 168023 (casts), then at the file's cap 200000 (also casts).
    - A-step: chain_fix (26462), cond (isz (65536 - 1)) 0 1 in the pair's first field, a match on a fixpoint that
-     waits on a held subtraction. Its argument part needs 9,995 steps: it stops at 9,994 and casts at 9,970,
+     waits on a held subtraction. Its argument part needs 9,995 steps: it stops at 9,994 and casts at 9,995,
      at 9,996 and at the default.
    tests/litarith_budget.expect checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
