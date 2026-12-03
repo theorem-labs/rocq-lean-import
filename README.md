@@ -1659,9 +1659,10 @@ or has not, the line TEXT), and `r5 assertion: "LOG" TEXT` (the test's
 exactly one `r5 error` or `r5 assertion` line; `r5_lines` in
 `ci/build-9.2-cut.sh` states each rule in full.
 
-Lean 4.34.0's entry `_private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1`
-(as printed by the importer) fails with `Stack overflow.` at 8, 16, 32
-and 64 MiB, and imports at 128 MiB, the gVisor stack ceiling.
+The original stack probe imported Lean 4.34.0's
+`_private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1` at 128 MiB,
+but reported `Stack overflow.` at 8, 16, 32 and 64 MiB. The current
+importer also imports that entry at 8 MiB.
 Run a corpus reading on a machine with a hard stack limit of at least
 131072 KiB; the script refuses to run with a lower limit.
 
