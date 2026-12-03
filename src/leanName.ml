@@ -34,25 +34,24 @@ let equal = CList.equal comp_equal
 (* The importer's text of a name before ids followed README, "Rocq ids" (item 7, L(n)): each string component
    through [Unicode.ascii_of_ident] and the ten replacements below, a number component appended to the part before
    it. Messages, binder names, universe names and registration keys keep this text. *)
-let toclean =
+let replacements =
   [
-    ('@', "__at__");
-    ('?', "__q");
-    ('!', "__B");
-    ('\\', "__bs");
-    ('/', "__fs");
-    ('^', "__v");
-    ('(', "__o");
-    (')', "__c");
-    (':', "__co");
-    ('=', "__eq");
+    ('@', "__at__", 'a');
+    ('?', "__q", 'q');
+    ('!', "__B", 'b');
+    ('\\', "__bs", 'k');
+    ('/', "__fs", 'f');
+    ('^', "__v", 'v');
+    ('(', "__o", 'o');
+    (')', "__c", 'c');
+    (':', "__co", 'd');
+    ('=', "__eq", 'e');
   ]
 
 let clean_string s =
   List.fold_left
-    (fun s (c, replace) -> String.concat replace (String.split_on_char c s))
-    (Unicode.ascii_of_ident s) toclean
-
+    (fun s (c, replace, _) -> String.concat replace (String.split_on_char c s))
+    (Unicode.ascii_of_ident s) replacements
 (* The parts of L(n), outermost first. *)
 let legacy (x : t) =
   List.rev
@@ -76,18 +75,8 @@ let is_letter c = ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z')
 let is_digit c = '0' <= c && c <= '9'
 let is_plain c = is_letter c || is_digit c || c = '\''
 
-let replacement = function
-  | '@' -> Some ("__at__", 'a')
-  | '?' -> Some ("__q", 'q')
-  | '!' -> Some ("__B", 'b')
-  | '\\' -> Some ("__bs", 'k')
-  | '/' -> Some ("__fs", 'f')
-  | '^' -> Some ("__v", 'v')
-  | '(' -> Some ("__o", 'o')
-  | ')' -> Some ("__c", 'c')
-  | ':' -> Some ("__co", 'd')
-  | '=' -> Some ("__eq", 'e')
-  | _ -> None
+let replacement c =
+  List.find_map (fun (c', rep, role) -> if c = c' then Some (rep, role) else None) replacements
 
 (* Item 1: the segment of a string component, and the role letters of its replacements that begin with [_]. *)
 let segment s =
@@ -270,7 +259,8 @@ let kept_of_text t =
   let x = List.rev_map (fun s -> Str s) (decompose t) in
   if kept x && String.equal (base_of_parts (parts x)) t then x else raise Bad
 
-let is_role c = String.contains "laqbkfvocdeuwx" c
+let is_role c =
+  c = 'l' || c = 'u' || c = 'w' || c = 'x' || List.exists (fun (_, _, r) -> r = c) replacements
 
 (* The value of the lowercase hexadecimal digits [h]: at most six, the digits of a code point up to U+10FFFF, so
    that it fits; [Bad] for any other text. *)
@@ -319,8 +309,8 @@ let decode_string seg roles =
         go (k + 5) (r + 1)
       | Some role ->
         let c, rep =
-          match List.find_opt (fun c -> match replacement c with Some (_, r) -> r = role | None -> false) [ '@'; '?'; '!'; '\\'; '/'; '^'; '('; ')'; ':'; '=' ] with
-          | Some c -> (c, fst (Option.get (replacement c)))
+          match List.find_opt (fun (_, _, r) -> r = role) replacements with
+          | Some (c, rep, _) -> (c, rep)
           | None -> raise Bad
         in
         if not (starts k rep) then raise Bad;

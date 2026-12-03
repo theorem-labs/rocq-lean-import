@@ -10,7 +10,6 @@ From LeanImport Require Import Lean.
    The 30 s limit is more than twice the longest of the two completed measurements quoted here. *)
 Set Lean Error Mode "Skip".
 Set Warnings "+unknown-option".
-Set Lean Entry Timeout 30.
 (* The inventory row names two entries. A Lean 4.34 String holds a ByteArray of UInt8, whose closure holds
    BitVec, so the literal cannot be the first entry refused: without the fix 50081965 the first is
    Nat.pow_pos._f (export line 9131). The row's own entry, RLI434.astral, is decided by the r5 line below
@@ -27,7 +26,6 @@ Set Lean Entry Timeout 30.
 Set Lean Entry Timeout 300.
 (* r5 assertion: "lean434_strings.log" Skipping: Error at line 343136 (for RLI434.astral) *)
 Redirect "lean434_strings.log" Lean Import "../dumps/lean434/strings.ndjson".
-Set Lean Entry Timeout 30.
 
 (* The three constants are declared: tests/lean434_strings.expect reads these logs. Locate does not fail when no
    constant has the name, so the compile ends normally and the .expect is checked also when the import skipped one

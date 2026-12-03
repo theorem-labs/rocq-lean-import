@@ -104,7 +104,7 @@ def check(spec):
             if name not in logs:
                 try:
                     logs[name] = (spec.parent / name).read_text(encoding="utf-8", errors="surrogateescape")
-                except (OSError, UnicodeError) as error:
+                except OSError as error:
                     logs[name] = error
             log = logs[name]
             if isinstance(log, Exception):

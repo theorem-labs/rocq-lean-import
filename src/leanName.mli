@@ -24,10 +24,9 @@ val concat : t -> t -> t
 val split_last : t -> (t * comp) option
 val equal : t -> t -> bool
 
-(** The importer's text of a name before ids followed README, "Rocq ids" (item 7, L(n)), byte for byte as before:
-    messages, binder and universe names. *)
+(** The importer's text of a name before ids followed README, "Rocq ids" (item 7, L(n)): messages, binder and
+    universe names. *)
 
-val to_coq_string : t -> string
 val to_lean_string : t -> string
 val to_id : t -> Id.t
 val to_name : t -> Name.t

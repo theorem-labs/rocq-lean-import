@@ -1171,12 +1171,12 @@ let lean_type_of n =
 let predeclared_ind_of (ind : ind) i =
   let uint32_is_legacy =
     let uname = N.append_list N.anon [ "UInt32" ] in
-    match N.Map.find_opt uname !declared with
+    match declared_at uname 0 with
     | None -> false
-    | Some m -> (
-      match (Int.Map.find_opt 0 m, Rocqlib.lib_ref_opt (N.registration_key uname 0 ^ legacy_suffix)) with
-      | Some { ref = uint32_ref; _ }, Some legacy_ref -> Names.GlobRef.CanOrd.equal uint32_ref legacy_ref
-      | _ -> false)
+    | Some { ref = uint32_ref; _ } -> (
+      match Rocqlib.lib_ref_opt (N.registration_key uname 0 ^ legacy_suffix) with
+      | Some legacy_ref -> Names.GlobRef.CanOrd.equal uint32_ref legacy_ref
+      | None -> false)
   in
   get_predeclared_ind_some ~ctors:ind.ctors ~uint32_is_legacy ind.name i
 
@@ -1550,7 +1550,6 @@ let compare_predeclared_arity ~name uconv rocq_univs export inst =
 type translated_ind = {
   tr_params : Constr.rel_context;
   tr_arity : Constr.types;
-  tr_indices : Constr.rel_context;
   tr_sort : Sorts.t;
   tr_ctor_env : Environ.rel_context_val;
   tr_ctors : (N.t * Constr.types) list;
@@ -1785,8 +1784,9 @@ and instantiate n univs uconv =
   instance_term (ensure_exists n i) univs uconv
 
 and ensure_exists n i =
-  try !declared |> N.Map.find n |> Int.Map.find i
-  with Not_found ->
+  match declared_at n i with
+  | Some inst -> inst
+  | None ->
     (* TODO can we end up asking for a ctor or eliminator before
        asking for the inductive type? *)
     (* if i = 0 then CErrors.user_err Pp.(N.pp n ++ str " was not instantiated!"); *)
@@ -2022,7 +2022,7 @@ and to_params uconv params =
 and translate_ind uconv ({ name; params; ty; ctors; _ } : ind) =
   let (env_params, uconv), params = to_params uconv params in
   let uconv, arity = to_constr env_params ty uconv in
-  let indices, sort =
+  let _, sort =
     Reduction.dest_arity
       (Environ.set_rel_context_val env_params
          (Environ.set_universes uconv.graph (Global.env ())))
@@ -2047,7 +2047,6 @@ and translate_ind uconv ({ name; params; ty; ctors; _ } : ind) =
     {
       tr_params = params;
       tr_arity = arity;
-      tr_indices = indices;
       tr_sort = sort;
       tr_ctor_env = ctor_env;
       tr_ctors = ctors;
@@ -2145,7 +2144,6 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
             {
               tr_params = params;
               tr_arity = ty;
-              tr_indices = _;
               tr_sort = sort;
               tr_ctor_env = env_ind_params;
               tr_ctors;
@@ -3132,7 +3130,7 @@ let rec do_input state ~from ~until ch =
                now that the entry's state is undone, so that the space it held
                is given back before the next entry. The two lines around the
                compaction give the time from the entry's start to its stop and
-               the time of the compaction, which comes after the stop (R2).
+               the time of the compaction, which comes after the stop.
                They read "line N: NAME, MSG": the ", ", not [line_msg]'s ": ",
                keeps them apart from the transport pass's lines about the
                entry, "line N: NAME: MSG". *)
@@ -3537,11 +3535,10 @@ let merge { lib = l; maps = lm } =
    a module (its kept leaves). The Summary.refs it merges into are frozen and unfrozen in memory only. rocqchk reads
    the object with the rest of the .vo, and its reader (checker/analyze.ml of the cut) reads an OCaml custom block
    only when it is an Int64 (identifier "_j"). Zarith writes a number of 2^62 or more as a custom block with code
-   0x18 (CODE_CUSTOM_LEN), which that reader refuses: Job zchk-c83d7e3a-20261127t101628 ran the cut's rocqchk
-   (ci/build-9.2-cut.sh --check) on tests/core.vo and tests/lean434_bigint.vo, whose state then held literals of
-   2^64 as Zarith numbers, and it printed "Unhandled code 0018" and stopped at the assert of line 420 of
-   checker/analyze.ml. So the object holds no Zarith number: a natural literal is the decimal string of its value
-   ([LeanExpr.Nat], written by [LeanParseShared.nat_lit]). A leaf holds names, strings (digests among them), ints,
+   0x18 (CODE_CUSTOM_LEN), which that reader refuses with "Unhandled code 0018" (verified by
+   tests/rocqchk_literal_over.v). So the object holds no Zarith number: a natural literal is the decimal string of
+   its value ([LeanExpr.Nat], written by [LeanParseShared.nat_lit]). A leaf holds names, strings (digests among
+   them), ints,
    bools, DirPaths, Rocq's Level, Universe and GlobRef values, and maps, sets, arrays, lists and ranges of these. *)
 let lean_obj =
   let open Libobject in
@@ -3716,7 +3713,7 @@ let bindings () =
     else
       List.concat_map
         (fun (x, nunivs) ->
-          let n = quot_entry (N.append_list N.anon [ "Quot" ]) x in
+          let n = quot_entry LeanParseShared.quot_name x in
           List.init (1 lsl nunivs) (fun b_inst ->
               { b_name = n; b_inst; b_kind = Bound_quot; b_target = quot_ref n b_inst; b_paths = Both_paths }))
         quots
@@ -3773,8 +3770,12 @@ let output_lines file lines =
   | None -> List.iter (fun l -> Feedback.msg_info (Pp.str l)) lines
   | Some f ->
     let ch = open_out_bin f in
-    emit_lines (output_string ch) lines;
-    close_out ch
+    (match emit_lines (output_string ch) lines with
+     | () -> close_out ch
+     | exception e ->
+       let e = Exninfo.capture e in
+       close_out_noerr ch;
+       Exninfo.iraise e)
 
 (* README, "Rocq ids", item 10: the lines of [Lean Print Bindings], the header and then one line per binding, sorted
    by code point (as bytes: UTF-8 keeps that order). The path is [both] for a binding of both paths and [legacy] for
