@@ -80,3 +80,4 @@ tests/squashify.v	squash-field-mentions-type	RLI434Sq_T	-	fixed	c3fddc9d2b8f7bd6
 tests/squashify_decide.v	squash-decide-from-recursor	RLI434Sq_PlantedAny	-	fixed	6f4c52a9a175c6179a3fed2079fb0aa4893e54a6	-
 tests/litarith_depcast.v	litarith-dependent-cast-motive	RLI434DC_dc_pair	-	fixed	40a38396169474a064b4a4b3c18f919696fd3f94	-
 tests/uint32_legacy_field.v	legacy-only-predeclared-field	UInt32.val	-	fixed	fcc291971b026a765c710cd700cd455974520997	-
+tests/litarith_mixed.v	litarith-refute-nat-fields	option:Lean Entry Timeout	RLI434Mixed.mixed_control	fixed	26d889cfc3923dc0a172165223a174f38f023387	-

@@ -105,7 +105,7 @@ litarith_beq_dbool_at.log.out	-	Check Charges:
 litarith_beq_dbool_hi.log.out	+	line 19178: RLI434B.dbool_f: 1 argument(s) transported (RLI434B_dbool_f__nat_eq_3)
 litarith_beq_dbool_hi.log.out	-	Skipping:
 litarith_beq_dbool_hi.log.out	-	Check Charges:
-litarith_beq_dint_lo.log.out	+	line 19548: RLI434B.dint_f: the transport pass stops: it needs more than 81549 steps
+litarith_beq_dint_lo.log.out	+	line 19548: RLI434B.dint_f: the transport pass stops: it needs more than 81554 steps
 litarith_beq_dint_lo.log.out	-	Check Charges:
 litarith_beq_dint_at.log.out	+	line 19548: RLI434B.dint_f: 1 argument(s) transported (RLI434B_dint_f__nat_eq_4)
 litarith_beq_dint_at.log.out	-	Check Charges:
@@ -117,7 +117,7 @@ litarith_beq_open_at.log.out	+	line 19703: RLI434B.open_chain: 1 argument(s) tra
 litarith_beq_open_at.log.out	-	Check Charges:
 litarith_beq_open_hi.log.out	+	line 19703: RLI434B.open_chain: 1 argument(s) transported (RLI434B_open_chain__nat_eq_3)
 litarith_beq_open_hi.log.out	-	Check Charges:
-litarith_beq_chain_lo.log.out	+	line 19917: RLI434B.chain_links_15: the transport pass stops: it needs more than 15608 steps
+litarith_beq_chain_lo.log.out	+	line 19917: RLI434B.chain_links_15: the transport pass stops: it needs more than 15613 steps
 litarith_beq_chain_lo.log.out	-	Check Charges:
 litarith_beq_chain_at.log.out	+	line 19917: RLI434B.chain_links_15: 1 argument(s) transported (RLI434B_chain_links_15__nat_eq_2)
 litarith_beq_chain_at.log.out	-	Check Charges:

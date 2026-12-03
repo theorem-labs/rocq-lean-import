@@ -53,12 +53,12 @@ Set Lean Transport Step Budget 34330.
 Redirect "litarith_beq_dbool_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19170 19179.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_4.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19170 19534.
-(* Pin dint_f (81550) *)
-Set Lean Transport Step Budget 81549.
+(* Pin dint_f (81555) *)
+Set Lean Transport Step Budget 81554.
 Redirect "litarith_beq_dint_lo.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19534 19549.
-Set Lean Transport Step Budget 81550.
+Set Lean Transport Step Budget 81555.
 Redirect "litarith_beq_dint_at.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19534 19549.
-Set Lean Transport Step Budget 81551.
+Set Lean Transport Step Budget 81556.
 Redirect "litarith_beq_dint_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19534 19549.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_5.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19534 19691.
@@ -71,12 +71,12 @@ Set Lean Transport Step Budget 23581.
 Redirect "litarith_beq_open_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19691 19704.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_6.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19691 19911.
-(* Pin chain_links_15 (15609) *)
-Set Lean Transport Step Budget 15608.
+(* Pin chain_links_15 (15614) *)
+Set Lean Transport Step Budget 15613.
 Redirect "litarith_beq_chain_lo.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
-Set Lean Transport Step Budget 15609.
+Set Lean Transport Step Budget 15614.
 Redirect "litarith_beq_chain_at.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
-Set Lean Transport Step Budget 15610.
+Set Lean Transport Step Budget 15615.
 Redirect "litarith_beq_chain_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_7.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911.
