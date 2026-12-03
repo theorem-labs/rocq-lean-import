@@ -24,6 +24,9 @@ axiom bad_zero_left (y : Nat) : Nat.gcd (@OfNat.ofNat Nat 0 weirdZero) y = y
 axiom bad_zero_right (n : Nat) : Nat.gcd n 0 = 0
 axiom bad_gcd_rec_lhs (m n : Nat) : Nat.gcd n m = Nat.gcd (n % m) m
 axiom bad_gcd_rec_rhs (m n : Nat) : Nat.gcd m n = Nat.gcd (n % m) n
+-- A `Nat.gcd_rec` of the shape of Lean's `Nat.gcd_comm`: each round swaps the operands, so no round decreases
+-- and the rounds would never end. The pass refuses it at the gate, by its statement.
+axiom bad_gcd_comm (m n : Nat) : Nat.gcd m n = Nat.gcd n m
 
 -- The certificate: a zero on each side (the theorem's instance directly, and cast along a computed zero),
 -- one, equal operands, coprime operands, Euclid rounds, both zero (computed directly), large operands.

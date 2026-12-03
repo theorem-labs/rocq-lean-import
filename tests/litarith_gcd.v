@@ -43,6 +43,11 @@ From LeanImport Require Import Lean.
    - the exact log litarith_gcd_miss_one.log holds the line number of its own Redirect below, in the "File ... line N,
      characters" line of the importer's warning that it skips the export's second declaration of Quot: a change that
      moves that Redirect changes the log, and its .expect line;
+   - the three exports whose gate refuses a lemma by its statement or by its absence: litarith_gcd_comm.ndjson
+     (a Nat.gcd_rec of the shape of Lean's Nat.gcd_comm, whose rounds would never decrease), and
+     litarith_gcd_nomod.ndjson and litarith_gcd_nodiv.ndjson (the same source and names without Nat.mod_add_div
+     and without Nat.div_eq_of_lt_le, which a round's %% and / need): the row is off in each, with a line that
+     names the lemma, and the pass goes on with Nat.gcd unfolded;
    - Print Assumptions of the certificate and exception rows: no new axiom beyond Lean's own.
    tests/litarith_gcd.expect checks the logs. *)
 Set Warnings "+unknown-option".
@@ -57,6 +62,9 @@ Redirect "litarith_gcd_refused.log" Succeed Lean Import "../dumps/lean434/litari
 Redirect "litarith_gcd_type.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_type.ndjson" 1 20087.
 Redirect "litarith_gcd_roundl.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_roundl.ndjson" 1 20087.
 Redirect "litarith_gcd_roundr.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_roundr.ndjson" 1 20087.
+Redirect "litarith_gcd_comm.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_comm.ndjson" 1 20087.
+Redirect "litarith_gcd_nomod.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_nomod.ndjson" 1 19300.
+Redirect "litarith_gcd_nodiv.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_nodiv.ndjson" 1 16300.
 Redirect "litarith_gcd.log" Lean Import "../dumps/lean434/litarith_gcd.ndjson".
 
 (* Every lemma a cast above uses exists; a lemma the guard declined was not declared. *)

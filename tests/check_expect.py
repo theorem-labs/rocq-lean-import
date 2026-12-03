@@ -3,8 +3,8 @@
 
 check_expect.py <test>.expect...
     Check each file. Each line that is not blank or a "#" comment is "<log><TAB><polarity><TAB><text>":
-    "+" the log holds the text, "-" it does not, "=" the log is exactly the text (in it, \\n is a line break
-    and \\\\ a backslash), "<=N" two heap readings (below). <log> is a Redirect's output in the test's
+    "+" the log holds the text, "-" it does not, "=" the log is exactly the text (in it, \\n is a line break,
+    \\t a tab, which the importer writes between the fields of a squash decision line, and \\\\ a backslash), "<=N" two heap readings (below). <log> is a Redirect's output in the test's
     directory (LOG_NAME). A log is read as UTF-8 with each byte that is not well-formed UTF-8 kept as itself
     (errors="surrogateescape": an export's raw bytes, which the importer echoes in a refusal, match nothing
     but the same bytes), so the matching stays byte-exact. A missing file, an .expect line that cannot be
@@ -50,13 +50,15 @@ def heap_readings(name, log, text, margin):
 
 
 def unescape(text):
-    """The text of an "=" line with its escapes read (\\n, \\\\), or None when it holds another escape."""
+    """The text of an "=" line with its escapes read (\\n, \\t, \\\\), or None when it holds another escape."""
     out, rest = [], text
     while "\\" in rest:
         before, rest = rest.split("\\", 1)
         out.append(before)
         if rest[:1] == "n":
             out.append("\n")
+        elif rest[:1] == "t":
+            out.append("\t")
         elif rest[:1] == "\\":
             out.append("\\")
         else:
@@ -81,7 +83,7 @@ def parse_assertion(line):
     exact = unescape(fields[2]) if polarity == "=" else None
     if (len(fields) != 3 or not fields[0] or not fields[2]
             or not (polarity in ("+", "-") or margin or exact is not None)):
-        return "expected log<TAB>+, -, = or <=N<TAB>text (in an = text, only the escapes \\n and \\\\)"
+        return "expected log<TAB>+, -, = or <=N<TAB>text (in an = text, only the escapes \\n, \\t and \\\\)"
     if not LOG_NAME.fullmatch(fields[0]):
         return (f"{fields[0]!r} is not a Redirect log: a log is <name>.out in the test's directory "
                 "(letters, digits and _.+- only)")
