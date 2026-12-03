@@ -1623,6 +1623,10 @@ entry). `ci/build-9.2-cut.sh` sets the soft stack limit to 131072 KiB
 the test fail at its expected entry. Both sides use the head's tests and
 dumps, with a separate plugin build for each side.
 
+The plain corpus run, which uses the settings above, runs on an on-demand
+`c2d-highmem-112` node. Its CPU request and its CPU limit are each 4 vCPU.
+This is the run profile, not a prerequisite for ordinary use of the plugin.
+
 For a source fix, the parent side builds the source of the parent of the
 first fix commit. Both sides use the head's stack unless the row in
 `tests/lean434_features.txt` sets `stack`, the seventh tab-separated
