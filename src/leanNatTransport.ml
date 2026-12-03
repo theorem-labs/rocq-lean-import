@@ -14,7 +14,7 @@
    importer lists ([consts]), are charged by the length of the list once it is returned, since that length is
    not known before; for each entry [setup] runs once for the SProp pass, and once each for the detector and the
    relevant pass when they run, and asks for 47 fixed names, 59 when literal arithmetic's lemmas are registered
-   ([l_refs]; 62 once the export declares Lean's [Nat.gcd], [setup_l]), but always 47 for the detector, which runs
+   ([l_refs]; 66 once the export declares Lean's [Nat.gcd], [setup_l]), but always 47 for the detector, which runs
    without literal arithmetic. The pass asks Rocq for no
    unbounded reduction or retyping. It reads types and exposes products and sorts by its own charged head
    reduction (unfolding of a transparent constant, beta, zeta, cast, projection of a constructor:
@@ -533,7 +533,8 @@ let lor_spec =
    its own ([certify_gcd]): its certificate ends in [toN_of_eq], from Lean's [Nat.gcd_rec], [Nat.gcd_zero_left] and
    [Nat.gcd_zero_right], and the [%] of a Euclid round computes [N.sub] ([certify_mod]). Its constants and those
    theorems are the export's, read by name ([setup_l]), not through a row of the Fin case, which reads no
-   [Nat.gcd]; the row is off in an entry whose export declares [Nat.gcd] and not the three theorems. It is no
+   [Nat.gcd]; the row is off in an entry whose export declares [Nat.gcd] and not each of those three theorems,
+   [Nat.mod_add_div] and [Nat.div_eq_of_lt_le] with the statement Lean gives it ([gcd_gate]). It is no
    member of [ev_op_specs], so [registered] reads neither of its names: they say what the certificate uses of
    src/Lean.v, and no [lemma_of] or [fun_args] reads them, because [certify_steps] answers [Gcd] itself. *)
 let gcd_names = { funs = [ "Nat"; "gcd" ]; classes = []; inst_pat = Any }
@@ -551,7 +552,7 @@ let gcd_spec =
 
 (* The rows that only the evaluator of literal arithmetic reads, in this order: [Sub], and the bitwise [Shl] and
    [Lor], which it holds only in an entry whose declared type is a proposition ([bits_on]). The [Gcd] row comes
-   after them in an entry whose export declares its theorems ([setup_l]). *)
+   after them in an entry whose export declares each lemma it relies on with Lean's statement ([gcd_gate]). *)
 let ev_op_specs = [ sub_spec; shl_spec; lor_spec ]
 
 let is_bit_op = function Shl | Lor -> true | Add | Mul | Pow | Sub | Gcd -> false
@@ -624,8 +625,8 @@ let fin_op_specs =
 (* A row of [fin_op_specs] at one entry: its constants in the export. *)
 type fin_op_row = { fin_spec : fin_op_spec; fin_op_consts : Constant.t list op_names }
 
-(* Lean's [Nat.gcd_rec], [Nat.gcd_zero_left] and [Nat.gcd_zero_right] in the export, which the certificate of the
-   [Gcd] row instantiates ([certify_gcd]). *)
+(* Lean's [Nat.gcd_rec], [Nat.gcd_zero_left] and [Nat.gcd_zero_right] in the export, each of the statement Lean gives
+   it ([gcd_gate]), which the certificate of the [Gcd] row instantiates ([certify_gcd]). *)
 type gcd_thms = { gcd_rec : Constant.t; gcd_zero_left : Constant.t; gcd_zero_right : Constant.t }
 
 (* Lean's [/] and [%] at one entry, which a reader of literal arithmetic reads as the forms [Div] and [Rem]: the
@@ -717,12 +718,19 @@ type valued_dec = {
 }
 
 (* What an entry's export gives of Lean's [Nat.gcd] ([setup_l]): none; the row, with the export's [Nat.gcd]
-   functions; or [Nat.gcd] with no row, because the export declares it and not each theorem of the row's
-   certificate, with the names it lacks and whether the entry's line about them is written. *)
+   functions; or [Nat.gcd] with no row, because the export declares it and the gate refuses a lemma the row relies
+   on ([gcd_gate]), with the Lean names the export declares no constant of ([missing]), those whose constant states
+   another statement than Lean's, each with Lean's as the line prints it ([misstated]), and whether the entry's line
+   about them is written ([gcd_off_note]). *)
 type gcd_mode =
   | Gcd_absent
   | Gcd_on of Constant.t list
-  | Gcd_off of { funs : Constant.t list; missing : string list; mutable logged : bool }
+  | Gcd_off of {
+      funs : Constant.t list;
+      missing : string list;
+      misstated : (string * string) list;
+      mutable logged : bool;
+    }
 
 (* Literal arithmetic's view of the export at one entry ([setup_l], when [l_refs ()] is [Some]). *)
 type lstate = {
@@ -757,12 +765,12 @@ type lstate = {
       (** open places: the class functions of Lean's [+], [*], [^], [-], [/] and [%] ([has_op]) *)
   gcd : gcd_mode;
       (** what the entry's export gives of Lean's [Nat.gcd]: [Gcd_absent] where it declares none; [Gcd_on funs]
-          where it declares the row's three theorems too, and [funs] are its [Nat.gcd] functions (they are among
-          [held]), the one function whose guard is waived whether the round holds it, computes it, or leaves it
-          waiting, so that the evaluation may evaluate its operands inside a head step of a written side's path
-          and still give the side a lemma (rule E's exception, [hold_op]); [Gcd_off] where it declares [Nat.gcd]
-          and not each theorem, so that the entry has no [Gcd] row and the evaluation unfolds it ([gcd_off_note]
-          writes its line once per state) *)
+          where the gate passes each lemma the row relies on ([gcd_gate]), and [funs] are its [Nat.gcd] functions
+          (they are among [held]), the one function whose guard is waived whether the round holds it, computes it,
+          or leaves it waiting, so that the evaluation may evaluate its operands inside a head step of a written
+          side's path and still give the side a lemma (rule E's exception, [hold_op]); [Gcd_off] where it declares
+          [Nat.gcd] and the gate refuses one of those lemmas, so that the entry has no [Gcd] row and the evaluation
+          unfolds it ([gcd_off_note] writes its line once per state) *)
 }
 
 (* The place of a cast the walk placed: the ordinal of the application in the walk's order, applications
@@ -1734,10 +1742,10 @@ and certify_gcd st r dv gt depth t v h a b =
    ([Nat.gcd_zero_right a : gcd a 0 = a]), the other side [o] of value [v]: [toN_of_eq t o w E (certificate of o)],
    [E] the theorem's instance at [o], [None] when that instance is not [gcd z0 o = o] (or [gcd o z0 = o]), its
    operand and its right side compared charged ([C.equal]), and [None] too when the theorem's own zero [z0] is of
-   no value 0: the name alone does not say that the export's theorem is Lean's, so each form certifies [z0], and a
-   theorem declared under the name with another zero is refused here rather than left to the kernel, which would
-   decide it by unfolding [Nat.gcd], the work this row exists to avoid. When the zero side is [Nat_zero] itself,
-   the kernel
+   no value 0: the gate refuses a theorem declared under the name with another zero first ([gcd_gate]: the row is
+   then off, and its line says why), so this guard fires for no export the gate passed; it stays as the last line,
+   each form certifying [z0], so that such a theorem is never left to the kernel, which would decide it by
+   unfolding [Nat.gcd], the work this row exists to avoid. When the zero side is [Nat_zero] itself, the kernel
    converts the theorem's [OfNat.ofNat Nat 0 _] to it when it checks [E]'s type; else [E] is cast along [z0 = zero]
    ([Nat_eq_of_toN], [z0] the theorem's own zero, both certified of value 0), the motive [fun z => gcd z o = o] (or
    [gcd o z = o]), so that the kernel never converts an operation of the zero side. Every place paid before it is
@@ -1792,13 +1800,14 @@ and certify_gcd_zero st r dv gt depth t v h ~left a b =
 (* [t] = [Nat.gcd a b], both operands positive of values [va] and [vb], [m] the [b % a] of Lean's
    [Nat.gcd_rec a b : gcd a b = gcd (b % a) a] ([gcd_statement]): [m] certified ([certify_mod]) of value [vm],
    which must be below [va], since the round of Lean's theorem is [b % a < a] and the rounds of a theorem declared
-   under that name must end; a theorem that does not decrease (the statement of [Nat.gcd_comm], for one) is
-   refused here, where it would otherwise turn rounds until the pass reaches [C.max_depth] and stop the whole
-   entry. Then [m = rlit] ([Nat_eq_of_toN], [rlit] the
-   importer's literal of [vm]), the theorem cast along it ([sprop_transport], the motive [fun z => t = gcd z a]) to
-   [t = gcd rlit a], so that the terms of the next round do not grow, and [toN_of_eq] with the certificate of
-   [gcd rlit a] (the same function, one round on). 16 nodes of its own: the applications of [toN_of_eq],
-   [sprop_transport], [Nat_eq_of_toN] and the theorem with their constants (8), and the motive's 8. *)
+   under that name must end. The gate refuses a theorem of another statement first ([gcd_gate]: the row is then off,
+   and its line says why), so this guard fires for no export the gate passed; it stays as the last line: a theorem
+   that does not decrease (the statement of [Nat.gcd_comm], for one) answers [None] here, where it would otherwise
+   turn rounds until the pass reaches [C.max_depth] and stop the whole entry. Then [m = rlit] ([Nat_eq_of_toN],
+   [rlit] the importer's literal of [vm]), the theorem cast along it ([sprop_transport], the motive
+   [fun z => t = gcd z a]) to [t = gcd rlit a], so that the terms of the next round do not grow, and [toN_of_eq]
+   with the certificate of [gcd rlit a] (the same function, one round on). 16 nodes of its own: the applications of
+   [toN_of_eq], [sprop_transport], [Nat_eq_of_toN] and the theorem with their constants (8), and the motive's 8. *)
 and certify_gcd_round st r dv gt depth t v h ~va a b =
   let nt = st.refs and lr = dv.div_lr in
   match gcd_statement st depth gt.gcd_rec [ a; b ] h with
@@ -2681,15 +2690,22 @@ let op_value st ls k a b =
 
 (* The entry's line about the [Gcd] row being off ([setup_l]): written once per state, when the evaluation meets
    Lean's [Nat.gcd] applied to two arguments and unfolds it, as it did before the row, because the export declares
-   [Nat.gcd] and not every theorem of the row's certificate. *)
+   [Nat.gcd] and the gate refuses a lemma the row relies on ([gcd_gate]). It names each lemma refused and why, in
+   the order of [gcd_gate]: the names the export declares no constant of, in one clause
+   ("the export declares no Nat.gcd_rec, ..."), then one clause for each lemma it declares with another statement,
+   with Lean's ("the export declares Nat.gcd_zero_left with another statement than Lean's (forall y, ...)"). *)
 let gcd_off_note st ls =
   match ls.gcd with
   | Gcd_off r when not r.logged ->
     r.logged <- true;
+    let lacks = match r.missing with [] -> [] | names -> [ "the export declares no " ^ String.concat ", " names ] in
+    let misstated =
+      List.map
+        (fun (name, lean) -> "the export declares " ^ name ^ " with another statement than Lean's (" ^ lean ^ ")")
+        r.misstated
+    in
     st.ctx.log
-      Pp.(
-        str "the Gcd row is off: the export declares no " ++ str (String.concat ", " r.missing)
-        ++ str "; Nat.gcd is unfolded")
+      Pp.(str "the Gcd row is off: " ++ str (String.concat "; " (lacks @ misstated)) ++ str "; Nat.gcd is unfolded")
   | Gcd_absent | Gcd_on _ | Gcd_off _ -> ()
 
 let bool_ctor ls b =
@@ -6454,7 +6470,7 @@ let may_apply st ty body =
 
 (* The export's constants of the Lean name [path]: one step for the call and one per constant of the list the
    importer returns, charged once it is returned (its length is not known before). [setup] asks for 47 fixed
-   names once per entry for the SProp pass and for the relevant pass, 59 with literal arithmetic ([setup_l], 62
+   names once per entry for the SProp pass and for the relevant pass, 59 with literal arithmetic ([setup_l], 66
    once the export declares Lean's [Nat.gcd]), and
    always 47 for the detector, which runs without it; the importer builds each list from the instances it declared
    of that one name. *)
@@ -6480,20 +6496,152 @@ let one_relevant_nat nt ty =
   | Constr.Prod (na, d, c) -> (not (is_irrelevant_binder na)) && is_nat_ind nt d && is_nat_ind nt c
   | _ -> false
 
+(* Lean's [x ≤ y] and [x < y] at Nat as Lean's library states them, [LE.le Nat instLENat x y] and
+   [LT.lt Nat instLTNat x y]: the hypotheses of Lean's [Nat.div_eq_of_lt_le], which the gate of the [Gcd] row reads
+   ([gcd_gate]). *)
+let le_pat = Inst ([ "LE"; "le" ], [ Nat_type; Inst ([ "instLENat" ], []); Any; Any ])
+
+let lt_pat = Inst ([ "LT"; "lt" ], [ Nat_type; Inst ([ "instLTNat" ], []); Any; Any ])
+
+(* The gate of the [Gcd] row ([setup_l]): whether each lemma the row relies on is declared and states what the row
+   expects. For each, by its Lean name, the export's first constant of that name ([recs], [lefts], [rights], [mods],
+   [quots]: the one the certificates use, [certify_gcd], [certify_mod] and [certify_div]), its declaration read
+   ([C.const_decl], one step), and its declared type compared with the statement Lean v4.34.0 gives it, up to the
+   bound variables' names, the binders in the order the certificates instantiate them:
+   - [Nat.gcd_rec : ∀ m n, Nat.gcd m n = Nat.gcd (n % m) m], the same [Nat.gcd] on both sides;
+   - [Nat.gcd_zero_left : ∀ y, Nat.gcd 0 y = y] and [Nat.gcd_zero_right : ∀ n, Nat.gcd n 0 = n];
+   - [Nat.mod_add_div : ∀ m k, m % k + k * (m / k) = m], its [+] the class function at Nat's instance (the six
+     arguments [mod_statement] reads);
+   - [Nat.div_eq_of_lt_le : ∀ k n m, k * n ≤ m → m < (k + 1) * n → m / n = k].
+   A binder is of type [Nat]; [=] is src/Lean.v's [eq] at [Nat]; [Nat.gcd] one of the export's [funs] at two
+   operands; [%], [+], [*] and [/] the operations of [st.mod_op], the [Add] and [Mul] rows and [divs] as the pass
+   reads them ([is_op]: the function at two operands, or the class function at Nat's instance at six); [≤] and [<]
+   Lean's at [Nat] ([le] and [lt], [pat_matches]); a literal [0] or [1] any term the reader [r] values 0 or 1
+   ([value]), as the cast form of [certify_gcd_zero] reads the theorem's zero, so a closed term, since a bound
+   variable has no value; each bound variable where Lean's statement has it, so that a hypothesis is independent.
+   A lemma with universes of its own states none of them ([theorem_parts] reads none). Each node read is one step,
+   each constant compared one ([mem_const]), and [r] is a reader of the gate's own, whose memos no later read sees.
+   [Ok] the row's three theorems when all five are declared with Lean's statements; else
+   [Error (missing, misstated)]: the Lean names of no constant, and those of another statement, each with Lean's as
+   [gcd_off_note] prints it, both in the order above. *)
+let gcd_gate st r ~funs ~divs ~le ~lt ~recs ~lefts ~rights ~mods ~quots =
+  let nt = st.refs and ch = st.ch in
+  let add = (find_row st Add).op_consts in
+  let mul = (find_row st Mul).op_consts in
+  (* the head and arguments of the node [c], one step *)
+  let node c =
+    C.tick ch 1;
+    Constr.decompose_app c
+  in
+  let var i c =
+    C.tick ch 1;
+    match Constr.kind c with Constr.Rel j -> j = i | _ -> false
+  in
+  let lit n c = match value st r 0 c with Some v -> Z.equal v (Z.of_int n) | None -> false in
+  (* the operation [ops] at two operands, of which [x] and [y] hold, at [arity] arguments when it is given *)
+  let op ?arity ops x y c =
+    let h, args = node c in
+    match Constr.kind h with
+    | Constr.Const (k, _)
+      when (match arity with Some n -> Array.length args = n | None -> true) && is_op st ops k args ->
+      let a, b = operands args in
+      x a && y b
+    | _ -> false
+  in
+  (* the head of [c] when it is one of the export's [Nat.gcd] at two operands, of which [x] and [y] hold *)
+  let gcd x y c =
+    let h, args = node c in
+    match Constr.kind h with
+    | Constr.Const (k, _) when Array.length args = 2 && mem_const st k funs && x args.(0) && y args.(1) -> Some h
+    | _ -> None
+  in
+  (* the relation [pat] at two sides, of which [x] and [y] hold *)
+  let rel pat x y c =
+    let _, args = node c in
+    pat_matches st pat c && x args.(2) && y args.(3)
+  in
+  (* the body of the product [c] when [dom] holds of its binder's type *)
+  let prod dom c =
+    C.tick ch 1;
+    match Constr.kind c with Constr.Prod (_, d, b) when dom d -> Some b | _ -> None
+  in
+  let rec nats n c = if n = 0 then Some c else Option.bind (prod (is_nat_ind nt) c) (nats (n - 1)) in
+  (* the two sides of [c] when it is [x = y] at Nat *)
+  let eq c =
+    let h, args = node c in
+    if is_eq_ind nt h && Array.length args = 3 && is_nat_ind nt args.(0) then Some (args.(1), args.(2)) else None
+  in
+  (* the two sides of the equation under the [n] binders of type Nat of [c] *)
+  let sides n c = Option.bind (nats n c) eq in
+  let rec_stated ty =
+    match sides 2 ty with
+    | Some (x, y) -> (
+      match gcd (var 2) (var 1) x with
+      | Some g -> (
+        match gcd (op st.mod_op (var 1) (var 2)) (var 2) y with Some g' -> C.equal ch 0 g g' | None -> false)
+      | None -> false)
+    | None -> false
+  in
+  let zero_stated ~left ty =
+    match sides 1 ty with
+    | Some (x, y) -> Option.has_some (if left then gcd (lit 0) (var 1) x else gcd (var 1) (lit 0) x) && var 1 y
+    | None -> false
+  in
+  let mod_stated ty =
+    match sides 2 ty with
+    | Some (x, y) ->
+      op ~arity:6 add (op st.mod_op (var 2) (var 1)) (op mul (var 1) (op divs (var 2) (var 1))) x && var 2 y
+    | None -> false
+  in
+  let div_stated ty =
+    let lo = rel le (op mul (var 3) (var 2)) (var 1) in
+    let hi = rel lt (var 2) (op mul (op add (var 4) (lit 1)) (var 3)) in
+    match Option.bind (Option.bind (Option.bind (nats 3 ty) (prod lo)) (prod hi)) eq with
+    | Some (x, y) -> op divs (var 3) (var 4) x && var 5 y
+    | None -> false
+  in
+  let verdict (name, lean, stated, ks) =
+    match ks with
+    | [] -> (name, lean, `Missing)
+    | k :: _ -> (
+      match C.const_decl ch k with
+      | Some cb when mono cb && stated cb.Declarations.const_type -> (name, lean, `Stated k)
+      | Some _ | None -> (name, lean, `Misstated))
+  in
+  let verdicts =
+    List.map verdict
+      [
+        ("Nat.gcd_rec", "forall m n, Nat.gcd m n = Nat.gcd (n % m) m", rec_stated, recs);
+        ("Nat.gcd_zero_left", "forall y, Nat.gcd 0 y = y", zero_stated ~left:true, lefts);
+        ("Nat.gcd_zero_right", "forall n, Nat.gcd n 0 = n", zero_stated ~left:false, rights);
+        ("Nat.mod_add_div", "forall m k, m % k + k * (m / k) = m", mod_stated, mods);
+        ("Nat.div_eq_of_lt_le", "forall k n m, k * n <= m -> m < (k + 1) * n -> m / n = k", div_stated, quots);
+      ]
+  in
+  match List.map (fun (_, _, v) -> v) verdicts with
+  | [ `Stated gcd_rec; `Stated gcd_zero_left; `Stated gcd_zero_right; `Stated _; `Stated _ ] ->
+    Ok { gcd_rec; gcd_zero_left; gcd_zero_right }
+  | _ ->
+    let missing (name, _, v) = match v with `Missing -> Some name | `Stated _ | `Misstated -> None in
+    let misstated (name, lean, v) = match v with `Misstated -> Some (name, lean) | `Stated _ | `Missing -> None in
+    Error (List.filter_map missing verdicts, List.filter_map misstated verdicts)
+
 (* Literal arithmetic's view of the export at one entry, when [l_refs ()] is [Some] (in [setup], inside the stop
-   handler of [transport], each read charged): 12 fixed names more (15 once the export declares Lean's [Nat.gcd]);
-   the constants of the Fin case's rows of [sub_names], [shl_names], [lor_names] and [div_names] (found by those
-   very names) for the [Sub], [Shl] and [Lor] rows and the [Div] form, those of [%] ([mod_op], which [nat_form]
-   reads from the state for the [Rem] form), and Lean's [Nat.gcd] with its three certificate theorems for the
-   [Gcd] row among the held functions ([Shl] and [Lor] kept apart in [bits], gated by [bits_on]); Lean's [Bool]
-   (the inductive type that ends [Decidable.decide]'s declared type, each product peeled one step, its level read
-   from its arity); Lean's [Int.NonNeg] (the inductive type that heads [Int.le]'s body, each lambda peeled one
-   step); Lean's [Decidable] (the inductive type that heads [Decidable.decide]'s second binder) and Lean's [False]
-   (the codomain of the body of [Not], the constant that heads the field of [Decidable.isFalse]); and the function
-   without universes of [Nat.pred] with its [toN_pred] proof. Each read that fails gives [None], never an
-   exception. *)
-let setup_l ctx ch nt lr rows fin_ops mod_op =
-  let fin_row names = (List.find (fun row -> row.fin_spec.fin_names == names) fin_ops).fin_op_consts in
+   handler of [transport], each read charged), read on the entry's state [st] without it ([setup]), from which it
+   takes the context, the ledger, the references, the rows, the Fin case's rows and [%]: 12 fixed names more (19
+   once the export declares Lean's [Nat.gcd]); the constants of the Fin case's rows of [sub_names], [shl_names],
+   [lor_names] and [div_names] (found by those very names) for the [Sub], [Shl] and [Lor] rows and the [Div] form,
+   those of [%] ([mod_op], which [nat_form] reads from the state for the [Rem] form), and Lean's [Nat.gcd] with its
+   three certificate theorems for the [Gcd] row among the held functions when the gate passes each lemma the row
+   relies on ([gcd_gate]) ([Shl] and [Lor] kept apart in [bits], gated by [bits_on]); Lean's [Bool] (the inductive
+   type that ends [Decidable.decide]'s declared type, each product peeled one step, its level read from its
+   arity); Lean's [Int.NonNeg] (the inductive type that heads [Int.le]'s body, each lambda peeled one step); Lean's
+   [Decidable] (the inductive type that heads [Decidable.decide]'s second binder) and Lean's [False] (the codomain
+   of the body of [Not], the constant that heads the field of [Decidable.isFalse]); and the function without
+   universes of [Nat.pred] with its [toN_pred] proof. Each read that fails gives [None], never an exception. *)
+let setup_l st lr =
+  let ctx = st.ctx and ch = st.ch and nt = st.refs and rows = st.rows and mod_op = st.mod_op in
+  let fin_row names = (List.find (fun row -> row.fin_spec.fin_names == names) st.fin_ops).fin_op_consts in
   let ev_rows = List.map (fun spec -> { spec; op_consts = fin_row spec.names }) ev_op_specs in
   let divs = fin_row div_names in
   let pred =
@@ -6506,10 +6654,18 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
   let div_thms = consts ctx ch [ "Nat"; "div_eq_of_lt_le" ] in
   let mod_thms = consts ctx ch [ "Nat"; "mod_add_div" ] in
   let or_thms = consts ctx ch [ "Nat"; "two_pow_add_eq_or_of_lt" ] in
-  (* Lean's [Nat.gcd] with its [Nat.gcd_rec], [Nat.gcd_zero_left] and [Nat.gcd_zero_right], read by name from the
-     import's own map as the other theorems are (one [consts] call, three more when the export declares
-     [Nat.gcd]): the [Gcd] row when it declares all three ([Gcd_on]); else no row, and [Gcd_off] with the names
-     the export lacks ([gcd_off_note]); never a hand copy of a theorem. *)
+  (* Lean's [Nat.gcd] with the lemmas its row relies on, read by name from the import's own map as the other
+     theorems are (one [consts] call; seven more when the export declares [Nat.gcd]: [Nat.gcd_rec],
+     [Nat.gcd_zero_left], [Nat.gcd_zero_right], and the two names each of Lean's [≤] and [<] at Nat, [le_pat] and
+     [lt_pat]; its [Nat.mod_add_div] and [Nat.div_eq_of_lt_le] are [mod_thms] and [div_thms]). The gate
+     ([gcd_gate]) reads the declared statement of the first constant of each of the five and checks that it is the
+     one Lean v4.34.0 gives, up to the bound variables' names: [∀ m n, Nat.gcd m n = Nat.gcd (n % m) m],
+     [∀ y, Nat.gcd 0 y = y], [∀ n, Nat.gcd n 0 = n], [∀ m k, m % k + k * (m / k) = m] and
+     [∀ k n m, k * n ≤ m → m < (k + 1) * n → m / n = k], its [0] and [1] any term that the evaluator's reader below
+     without the [Gcd] row values 0 and 1, on memos of its own. The [Gcd] row is on when each of the five is
+     declared and states that ([Gcd_on]); else there is no row, and [Gcd_off] holds the names the export lacks and
+     those it declares with another statement, for the line that names each ([gcd_off_note]); never a hand copy of
+     a theorem. *)
   let gcd_funs = consts ctx ch gcd_names.funs in
   let gcd_rows, gcd_thms, gcd =
     match gcd_funs with
@@ -6518,21 +6674,17 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
       let recs = consts ctx ch [ "Nat"; "gcd_rec" ] in
       let lefts = consts ctx ch [ "Nat"; "gcd_zero_left" ] in
       let rights = consts ctx ch [ "Nat"; "gcd_zero_right" ] in
-      match (recs, lefts, rights) with
-      | gcd_rec :: _, gcd_zero_left :: _, gcd_zero_right :: _ ->
+      let le = resolve ctx ch le_pat in
+      let lt = resolve ctx ch lt_pat in
+      let r =
+        nat_reader (rows @ ev_rows) (Some { div_op = divs; div_thms; div_lr = lr; mod_thms; or_thms; gcd_thms = None })
+      in
+      match gcd_gate st r ~funs:gcd_funs ~divs ~le ~lt ~recs ~lefts ~rights ~mods:mod_thms ~quots:div_thms with
+      | Ok gt ->
         ( [ { spec = gcd_spec; op_consts = { funs = gcd_funs; classes = []; inst_pat = Any } } ],
-          Some { gcd_rec; gcd_zero_left; gcd_zero_right },
+          Some gt,
           Gcd_on gcd_funs )
-      | _ ->
-        let lacks name = function [] -> [ "Nat." ^ name ] | _ :: _ -> [] in
-        ( [],
-          None,
-          Gcd_off
-            {
-              funs = gcd_funs;
-              missing = lacks "gcd_rec" recs @ lacks "gcd_zero_left" lefts @ lacks "gcd_zero_right" rights;
-              logged = false;
-            } ))
+      | Error (missing, misstated) -> ([], None, Gcd_off { funs = gcd_funs; missing; misstated; logged = false }))
   in
   let beqs = consts ctx ch [ "Nat"; "beq" ] in
   let bles = consts ctx ch [ "Nat"; "ble" ] in
@@ -6631,7 +6783,8 @@ let setup_l ctx ch nt lr rows fin_ops mod_op =
 
 (* The pass at the entry [entry]: the entry's view of the export, read once and charged as the rest of its part
    (the rows' constants, the constants of the Fin case and its rows, the declared types of [Nat_succ] and
-   [Nat_double], see [unary_nat_head], and literal arithmetic's view when [lrefs] is [Some]), and empty memos. *)
+   [Nat_double], see [unary_nat_head], and, last, literal arithmetic's view when [lrefs] is [Some], read on the
+   state without it, whose readers the gate of the [Gcd] row uses: [setup_l], [gcd_gate]), and empty memos. *)
 let setup ctx refs lrefs ch entry ty =
   let rows = List.map (fun spec -> { spec; op_consts = resolve_names ctx ch spec.names }) op_specs in
   let fin_ops =
@@ -6644,7 +6797,6 @@ let setup ctx refs lrefs ch entry ty =
     (fun k -> C.table_add ch triggers k ())
     (refs.nt_double :: List.concat_map (fun row -> row.op_consts.funs @ row.op_consts.classes) rows);
   let mod_op = resolve_names ctx ch mod_names in
-  let l = Option.map (fun lr -> setup_l ctx ch refs lr rows fin_ops mod_op) lrefs in
   let unary_succ =
     match C.ctor_type ch 0 (refs.nt_nat, 2) UVars.Instance.empty with
     | Some ty -> one_relevant_nat refs ty
@@ -6655,48 +6807,52 @@ let setup ctx refs lrefs ch entry ty =
     | Some ty -> one_relevant_nat refs ty
     | None -> false
   in
-  {
-    ctx;
-    refs;
-    ch;
-    entry;
-    rows;
-    l;
-    of_nat;
-    inst_of_nat;
-    triggers;
-    mod_op;
-    unary_succ;
-    unary_double;
-    lemma_ops = [];
-    records = C.ind_table ();
-    fin_consts = C.constant_table ();
-    data_records = C.ind_table ();
-    data_consts = C.constant_table ();
-    fin_ops;
-    nat = nat_reader rows None;
-    fin_reader = { ceiling = fin_ceiling; divisor_by_value = true; rmemo = C.memo (); rconsts = C.constant_table () };
-    param_reader =
-      { ceiling = param_ceiling; divisor_by_value = false; rmemo = C.memo (); rconsts = C.constant_table () };
-    nat_lits = C.value_table ();
-    lit_memo = C.memo ();
-    walk_memo = C.memo ();
-    walk_lits = Array.make walk_lits_max Constr.mkProp;
-    walk_lits_n = 0;
-    lit_lits = Array.make walk_lits_max Constr.mkProp;
-    lit_lits_n = 0;
-    next = 0;
-    count = 0;
-    lemmas = [];
-    lemma_ids = C.id_table ();
-    apps = 0;
-    cells = [];
-    rel_mode = Rel_off;
-    prop_entry = lazy (is_proposition ch ch.C.genv 0 ty);
-    open_consts = C.constant_table ();
-    open_ctors = C.constructor_table ();
-    dep_heads = C.globref_table ();
-  }
+  let st =
+    {
+      ctx;
+      refs;
+      ch;
+      entry;
+      rows;
+      l = None;
+      of_nat;
+      inst_of_nat;
+      triggers;
+      mod_op;
+      unary_succ;
+      unary_double;
+      lemma_ops = [];
+      records = C.ind_table ();
+      fin_consts = C.constant_table ();
+      data_records = C.ind_table ();
+      data_consts = C.constant_table ();
+      fin_ops;
+      nat = nat_reader rows None;
+      fin_reader =
+        { ceiling = fin_ceiling; divisor_by_value = true; rmemo = C.memo (); rconsts = C.constant_table () };
+      param_reader =
+        { ceiling = param_ceiling; divisor_by_value = false; rmemo = C.memo (); rconsts = C.constant_table () };
+      nat_lits = C.value_table ();
+      lit_memo = C.memo ();
+      walk_memo = C.memo ();
+      walk_lits = Array.make walk_lits_max Constr.mkProp;
+      walk_lits_n = 0;
+      lit_lits = Array.make walk_lits_max Constr.mkProp;
+      lit_lits_n = 0;
+      next = 0;
+      count = 0;
+      lemmas = [];
+      lemma_ids = C.id_table ();
+      apps = 0;
+      cells = [];
+      rel_mode = Rel_off;
+      prop_entry = lazy (is_proposition ch ch.C.genv 0 ty);
+      open_consts = C.constant_table ();
+      open_ctors = C.constructor_table ();
+      dep_heads = C.globref_table ();
+    }
+  in
+  match lrefs with None -> st | Some lr -> { st with l = Some (setup_l st lr) }
 
 (* The detector of the SProp pass [st] of an entry of type [ty], when src/Lean.v registers [rel_transport]: on a
    ledger of its own, its own part reads whether [ty] is a proposition ([is_proposition] at depth 0) and sets up a

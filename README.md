@@ -873,12 +873,15 @@ What it changes:
   `Nat.pow`, `Nat.sub`, `Nat.div`, `Nat.mod` and `Nat.gcd` with an operand or a
   value of 65536 or more, or a held operand, and each closed `decide p`
   whose `p` holds a `Nat` term of 65536 or more; below that it computes
-  the operation, as the kernel does. `Nat.gcd` is held only when the export declares Lean's `Nat.gcd_rec`,
-  `Nat.gcd_zero_left` and `Nat.gcd_zero_right` (read by name from the import's own map, as the other lemmas): an
-  export without one of them keeps `Nat.gcd` unfolded, as without this rule, and the import prints the line "the
-  Gcd row is off: the export declares no ..." once in each pass whose evaluation unfolds a `Nat.gcd` (the SProp
-  pass and the relevant pass each read the export into a state of their own, so an entry whose two passes both
-  unfold one prints it twice). In an entry whose declared type is a proposition it holds the same way
+  the operation, as the kernel does. `Nat.gcd` is held only where the export declares Lean's `Nat.gcd_rec`,
+  `Nat.gcd_zero_left`, `Nat.gcd_zero_right`, `Nat.mod_add_div` and `Nat.div_eq_of_lt_le` (read by name from the
+  import's own map, as the other lemmas) **and** each of the five states what the row expects, which the import
+  reads from the declaration: a lemma declared under one of those names with another statement is never used. An
+  export that lacks one, or that states one differently, keeps `Nat.gcd` unfolded, as without this rule, and the
+  import prints the line "the Gcd row is off: ..." naming each lemma it lacks and each it refused with Lean's
+  statement, once in each pass whose evaluation unfolds a `Nat.gcd` (the SProp pass and the relevant pass each
+  read the export into a state of their own, so an entry whose two passes both unfold one prints it twice). In an
+  entry whose declared type is a proposition it holds the same way
   `Nat.shiftLeft` (and `<<<` at Lean's `Nat` instance), whose value the lemma `toN_shiftLeft` of `src/Lean.v`
   gives from the certificate of `Nat.mul` (a shift of more than 1024 bits of a first operand that is not 0 is
   refused: no lemma for the pair), and `Nat.lor` (`|||`), of a first operand that is 0 or has at least as many

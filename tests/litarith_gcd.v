@@ -9,8 +9,10 @@ From LeanImport Require Import Lean.
    computed below 65536 (replaced by its literal and reduced directly by the kernel); every other operation and
    comparison still sets the guard.
    dumps/lean434/litarith_gcd.ndjson (dumps/lean434/src/RLI434Gcd.lean), litarith_gcd_miss.ndjson (the same source
-   exported without Nat.gcd_rec: the Gcd row is off, with a log line, and Nat.gcd is unfolded), and four planted
-   exports, each imported up to the row both_zero (lines 1 to 20086: the later rows have a 2^64 operand whose
+   exported without Nat.gcd_rec: the Gcd row is off, with a log line that names the lemma, and Nat.gcd is
+   unfolded), and planted exports, each of which declares a lemma under a Lean name with another statement than
+   Lean's, which the gate reads from the declaration and refuses, naming the lemma and Lean's statement in the
+   line (so no certificate is built from it, and the kernel is never asked to decide it by unfolding Nat.gcd), each imported up to the row both_zero (lines 1 to 20086: the later rows have a 2^64 operand whose
    certificate the planted lemma removes, so the pass falls back to the kernel's unary reduction and the entry ends at
    the entry limit): litarith_gcd_refused.ndjson (a planted Nat.gcd_zero_left whose zero is 5: the pass
    certifies the theorem's own zero and refuses it), litarith_gcd_type.ndjson (a planted Nat.gcd_zero_right whose right side is 0: the pass reads it as of an
