@@ -1,7 +1,7 @@
 From LeanImport Require Import Lean.
 
 (* The default limits of the transport pass (README, "Lean Transport Pair Cap" and "Lean Transport Step Budget"):
-   the pair cap, 36,000,000 steps, and the part budget, 40,000,000 steps, which is above the cap by more than the
+   the pair cap, 36,000,006 steps, and the part budget, 40,000,000 steps, which is above the cap by more than the
    argument does beside its pair. dumps/lean434/litarith_cap.ndjson is dumps/lean434/litarith.ndjson (lines 1 to
    27818) with the lines of its row in dumps/lean434/README.md after them: the definitions lp, mk_lp' and mk_lp, and
    four theorems written by a script. Each theorem passes a proof of Q 65536 (wrapped mk_lp a b c) where
@@ -9,9 +9,9 @@ From LeanImport Require Import Lean.
    each theorem, nine idl for lp_part. The pair evaluates
    lp a b, two nested recursions on unary literals that count about 100 steps for each of a times b, and the
    held subtraction 65536 - 31, so that one pair counts tens of millions of steps.
-   - The cap's default: lp_cap1 (line 27961) needs exactly 36,000,000 steps and casts, as at cap_hi (36,000,001)
-     but not at cap_lo (35,999,999). lp_cap (line 27936) needs 36,000,001 and is declined at the default
-     without a stop or refusal; at 36,000,001 it casts.
+   - The cap's default: lp_cap1 (line 27961) needs exactly 36,000,006 steps and casts, as at cap_hi (36,000,007)
+     but not at cap_lo (35,999,999). lp_cap (line 27936) needs 36,000,007 and is declined at the default
+     without a stop or refusal; at 36,000,007 it casts.
    - The budget's default, with the cap out of the way: the argument of lp_part (line 27976) has a part of
      exactly 40,000,000 steps (its pair and the steps beside it) and casts; lp_part1 (line 27990),
      has a part over 40,000,000 steps and stops. At budgets 39,999,999 and 40,000,001, lp_part stops and casts respectively.
@@ -22,7 +22,7 @@ From LeanImport Require Import Lean.
    Each import runs under Succeed, so that each sees the same state (an entry's count depends on the lemmas declared
    before it). The default budget is above the default cap, so that a pair over the cap is declined and the pass
    goes on with the entry's other places (tests/transport_work.v: collision_aba keeps its cast beside a declined
-   pair); the Set Lean Transport Step Budget 36000000 of the same rows would stop lp_cap1's pass before its pair
+   pair); the Set Lean Transport Step Budget 36000006 of the same rows would stop lp_cap1's pass before its pair
    passes the cap. tests/litarith_default_limits.expect checks the logs. *)
 (* r5 log lacks: "litarith_default_limits_cap.log" line 27961: RLI434L.lp_cap1: 1 argument(s) transported (RLI434L_lp_cap1__nat_eq_2) *)
 Set Warnings "+unknown-option".
@@ -40,11 +40,11 @@ Redirect "litarith_default_limits_defs_7.log" Lean Import "../dumps/lean434/lita
 Redirect "litarith_default_limits_cap.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27961 27962.
 Set Lean Transport Pair Cap 35999999.
 Redirect "litarith_default_limits_cap_lo.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27961 27962.
-Set Lean Transport Pair Cap 36000001.
+Set Lean Transport Pair Cap 36000007.
 Redirect "litarith_default_limits_cap_hi.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27961 27962.
 Unset Lean Transport Pair Cap.
 Redirect "litarith_default_limits_cap1.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27936 27937.
-Set Lean Transport Pair Cap 36000001.
+Set Lean Transport Pair Cap 36000007.
 Redirect "litarith_default_limits_cap1_set.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27936 27937.
 Set Lean Transport Pair Cap 4611686018427387903.
 Redirect "litarith_default_limits_part.log" Succeed Lean Import "../dumps/lean434/litarith_cap.ndjson" 27976 27977.

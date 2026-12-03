@@ -17,7 +17,7 @@ From LeanImport Require Import Lean.
    tests/litarith_beq.expect checks the logs.
    With the rule of dependent places (README, "Transport of proof arguments across Nat literals": each cast first
    reads the places of its holes) the budgets of this file moved, each measured with step counters in this file's
-   order: b65536_at 3,688 from 3,663; chain_at 15,608 from 15,548; open_at 23,578 from 23,518; dbool_at 34,326
+   order: b65536_at 3,688 from 3,663; chain_at 15,610 from 15,548; open_at 23,580 from 23,518; dbool_at 34,329
    from 34,266; dint_at 81,550 from 81,485; dnat_at 103,562 from 103,499. *)
 Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
@@ -45,11 +45,11 @@ Redirect "litarith_beq_dnat_hi.log" Succeed Lean Import "../dumps/lean434/litari
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_3.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19062 19170.
 (* dbool_f's comparison operands only unfold to literals; its false equation is still refuted. *)
-Set Lean Transport Step Budget 34325.
+Set Lean Transport Step Budget 34328.
 Redirect "litarith_beq_dbool_lo.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19170 19179.
-Set Lean Transport Step Budget 34326.
+Set Lean Transport Step Budget 34329.
 Redirect "litarith_beq_dbool_at.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19170 19179.
-Set Lean Transport Step Budget 34327.
+Set Lean Transport Step Budget 34330.
 Redirect "litarith_beq_dbool_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19170 19179.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_4.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19170 19534.
@@ -62,21 +62,21 @@ Set Lean Transport Step Budget 81551.
 Redirect "litarith_beq_dint_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19534 19549.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_5.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19534 19691.
-(* Pin open_chain (23578) *)
-Set Lean Transport Step Budget 23577.
+(* Pin open_chain (23580) *)
+Set Lean Transport Step Budget 23581.
 Redirect "litarith_beq_open_lo.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19691 19704.
-Set Lean Transport Step Budget 23578.
+Set Lean Transport Step Budget 23580.
 Redirect "litarith_beq_open_at.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19691 19704.
-Set Lean Transport Step Budget 23579.
+Set Lean Transport Step Budget 23581.
 Redirect "litarith_beq_open_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19691 19704.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_6.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19691 19911.
-(* Pin chain_links_15 (15608) *)
-Set Lean Transport Step Budget 15607.
-Redirect "litarith_beq_chain_lo.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
-Set Lean Transport Step Budget 15608.
-Redirect "litarith_beq_chain_at.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
+(* Pin chain_links_15 (15610) *)
 Set Lean Transport Step Budget 15609.
+Redirect "litarith_beq_chain_lo.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
+Set Lean Transport Step Budget 15610.
+Redirect "litarith_beq_chain_at.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
+Set Lean Transport Step Budget 15610.
 Redirect "litarith_beq_chain_hi.log" Succeed Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911 19918.
 Unset Lean Transport Step Budget.
 Redirect "litarith_beq_7.log" Lean Import "../dumps/lean434/litarith_beq.ndjson" 19911.

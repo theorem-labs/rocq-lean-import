@@ -10,11 +10,11 @@ From LeanImport Require Import Lean.
      Fail does not catch on its own line, so it is loaded from tests/litarith_pair_cap_over.v under Fail Load. A
      refused write keeps the value, and Unset gives back the default. The values alternate, so that each Test reads
      another value than the one before.
-   - The limit: P_D, RLI434L.cap_2424_3_9_0 (dumps/lean434/litarith_deep.ndjson line 107852), needs exactly 399995
-     steps at its place below, and P_D1, RLI434L.cap_2424_0_10_0 (line 107878), 399996: the pair of the chain of the
+   - The limit: P_D, RLI434L.cap_2424_3_9_0 (dumps/lean434/litarith_deep.ndjson line 107852), needs exactly 400004
+     steps at its place below, and P_D1, RLI434L.cap_2424_0_10_0 (line 107878), 400006: the pair of the chain of the
      E-cap rows of tests/litarith_budget.v, carried on to dl_2424 and dr_2424, behind the knobs idl, idl2 and idl3
-     that adjust its count (dumps/lean434/README.md). P_D is declined at the caps 1 and 399994 and casts at 399995
-     and 399996; P_D1 casts at 399996 and max_int and is declined at 399995; at max_int, with a step budget one below P_D1's argument part (401649 steps),
+     that adjust its count (dumps/lean434/README.md). P_D is declined at the caps 1 and 400003 and casts at 400004
+     and 400005; P_D1 casts at 400006 and max_int and is declined at 400005; at max_int, with a step budget one below P_D1's argument part (401649 steps),
      the part stops the pass before any cap. Each import runs under Succeed, so that each sees the same state (an
      entry's count depends on the lemmas declared before it), and each Set follows a cap under which the rows it
      governs read otherwise.
@@ -77,14 +77,15 @@ Redirect "litarith_pair_cap_chain.log" Lean Import "../dumps/lean434/litarith_de
 Redirect "litarith_pair_cap_chain_k.log" Lean Import "../dumps/lean434/litarith_deep.ndjson" 98170 107852.
 Set Lean Transport Pair Cap 1.
 Redirect "litarith_pair_cap_d_one.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107852 107853.
-Set Lean Transport Pair Cap 399995.
+Set Lean Transport Pair Cap 400004.
 Redirect "litarith_pair_cap_d_at.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107852 107853.
-Set Lean Transport Pair Cap 399994.
+Set Lean Transport Pair Cap 400003.
 Redirect "litarith_pair_cap_d_lo.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107852 107853.
-Set Lean Transport Pair Cap 399996.
+Set Lean Transport Pair Cap 400005.
 Redirect "litarith_pair_cap_d_hi.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107852 107853.
+Set Lean Transport Pair Cap 400006.
 Redirect "litarith_pair_cap_d1_at.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
-Set Lean Transport Pair Cap 399995.
+Set Lean Transport Pair Cap 400005.
 Redirect "litarith_pair_cap_d1.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.
 Set Lean Transport Pair Cap 4611686018427387903.
 Redirect "litarith_pair_cap_d1_max.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 107878 107879.

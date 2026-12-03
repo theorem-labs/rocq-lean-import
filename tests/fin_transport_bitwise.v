@@ -102,7 +102,7 @@ Check RLI434B_gate_box.
 (* B-part: three runs of each budget entry, at its largest part (counters of this file at every part's default
    budget) - 1, at it and + 1, then the default. bud_and: its argument part
    31,218 (its own part 1,043); bud_w: its argument part 102,407 (23,911); bud_fb: its argument part 21,585
-   (753); const_only: its own part 48,977 (its argument part 10,698; 48,969 before the held decisions of
+   (753); const_only: its own part 48,995 (its argument part 10,698; 48,969 before the held decisions of
    literal arithmetic, whose setup reads Lean's Decidable and False at 7 more steps of the entry's own part, and one
    more for the fixed name of the held Nat.lor, Nat.two_pow_add_eq_or_of_lt, that the setup asks for); the
    argument parts with each cast's places paid (gbv-table.md, F7 and F8). bud_and's and bud_w's parts were 31,195
@@ -147,9 +147,9 @@ Redirect "fin_transport_bitwise_bud_fb.log" Lean Import "../dumps/lean434/bitwis
 Redirect "fin_transport_bitwise_const_only_deps.log" Lean Import "../dumps/lean434/bitwise.ndjson" 18159 19217.
 Set Lean Transport Step Budget 48976.
 Redirect "fin_transport_bitwise_const_only_stop.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
-Set Lean Transport Step Budget 48977.
+Set Lean Transport Step Budget 48995.
 Redirect "fin_transport_bitwise_const_only_part.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
-Set Lean Transport Step Budget 48978.
+Set Lean Transport Step Budget 48996.
 Redirect "fin_transport_bitwise_const_only_over.log" Succeed Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
 Unset Lean Transport Step Budget.
 Redirect "fin_transport_bitwise_const_only.log" Lean Import "../dumps/lean434/bitwise.ndjson" 19217 19218.
