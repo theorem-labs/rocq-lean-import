@@ -876,8 +876,10 @@ What it changes:
   the operation, as the kernel does. `Nat.gcd` is held only where the export declares Lean's `Nat.gcd_rec`,
   `Nat.gcd_zero_left`, `Nat.gcd_zero_right`, `Nat.mod_add_div` and `Nat.div_eq_of_lt_le` (read by name from the
   import's own map, as the other lemmas) **and** each of the five states what the row expects, which the import
-  reads from the declaration: a lemma declared under one of those names with another statement is never used. An
-  export that lacks one, or that states one differently, keeps `Nat.gcd` unfolded, as without this rule, and the
+  reads from the declaration: the `Gcd` row never uses a lemma declared under one of those names with another
+  statement. This statement gate applies only to the `Gcd` row. Separate `/` and `%` certificates still use their
+  own per-certificate rules on `Nat.div_eq_of_lt_le` and `Nat.mod_add_div`. An
+  export that lacks one of the five, or that states one differently, keeps `Nat.gcd` unfolded, as without this rule, and the
   import prints the line "the Gcd row is off: ..." naming each lemma it lacks and each it refused with Lean's
   statement, once in each pass whose evaluation unfolds a `Nat.gcd` (the SProp pass and the relevant pass each
   read the export into a state of their own, so an entry whose two passes both unfold one prints it twice). In an

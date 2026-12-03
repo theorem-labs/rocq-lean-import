@@ -12,7 +12,7 @@ From LeanImport Require Import Lean.
    exported without Nat.gcd_rec: the Gcd row is off, with a log line that names the lemma, and Nat.gcd is
    unfolded), and planted exports, each of which declares a lemma under a Lean name with another statement than
    Lean's, which the gate reads from the declaration and refuses, naming the lemma and Lean's statement in the
-   line (so no certificate is built from it, and the kernel is never asked to decide it by unfolding Nat.gcd), each imported up to the row both_zero (lines 1 to 20086: the later rows have a 2^64 operand whose
+   line (so no certificate is built from it, and the kernel is never asked to decide it by unfolding Nat.gcd), each imported through rounds (lines 1 to 20086, stopping before both_zero at 20091 and the 2^64 rows whose
    certificate the planted lemma removes, so the pass falls back to the kernel's unary reduction and the entry ends at
    the entry limit): litarith_gcd_refused.ndjson (a planted Nat.gcd_zero_left whose zero is 5),
    litarith_gcd_type.ndjson (a planted Nat.gcd_zero_right whose right side is 0), litarith_gcd_roundl.ndjson and
@@ -37,9 +37,9 @@ From LeanImport Require Import Lean.
      appears once in each entry that unfolds a Nat.gcd (litarith_gcd_miss_one.log is the exact log of the first entry:
      a line repeated within the entry shows only there), and the gcds are unfolded (e_gcd casts by unfolding, p_round
      stops at the step budget);
-   - the planted exports: see tests/litarith_gcd.expect. Each planted import below stops at line 20,087, before
-     the p_zero_left, p_zero_right and p_round rows of dumps/lean434/src/RLI434Gcd.lean, whose comment calls
-     them the planted exports' targets: those three rows are read by the whole-file imports alone;
+   - the planted exports: see tests/litarith_gcd.expect. The five 1 20087 imports stop after rounds (line 20,085, before
+     both_zero at 20,091), and litarith_gcd_badmoddiv.ndjson ends at z_left (line 20,016), all before the p_zero_left,
+     p_zero_right and p_round rows of RLI434Gcd.lean (read by the whole-file imports of litarith_gcd and litarith_gcd_miss);
    - the exact log litarith_gcd_miss_one.log holds the line number of its own Redirect below, in the "File ... line N,
      characters" line of the importer's warning that it skips the export's second declaration of Quot: a change that
      moves that Redirect changes the log, and its .expect line;
@@ -65,6 +65,9 @@ Redirect "litarith_gcd_roundr.log" Succeed Lean Import "../dumps/lean434/litarit
 Redirect "litarith_gcd_comm.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_comm.ndjson" 1 20087.
 Redirect "litarith_gcd_nomod.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_nomod.ndjson" 1 19300.
 Redirect "litarith_gcd_nodiv.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_nodiv.ndjson" 1 16300.
+(* Both Nat.mod_add_div and Nat.div_eq_of_lt_le present with wrong statements: the gate reports both on z_left
+   and keeps the Gcd row off (Nat.gcd is unfolded). *)
+Redirect "litarith_gcd_badmoddiv.log" Succeed Lean Import "../dumps/lean434/litarith_gcd_badmoddiv.ndjson".
 Redirect "litarith_gcd.log" Lean Import "../dumps/lean434/litarith_gcd.ndjson".
 
 (* Every lemma a cast above uses exists; a lemma the guard declined was not declared. *)

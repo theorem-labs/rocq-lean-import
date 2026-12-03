@@ -201,3 +201,10 @@ litarith_gcd_nodiv.log.out	+	(for RLI434G.big_zero_r)
 litarith_gcd_nodiv.log.out	+	(for RLI434G.big_round)
 litarith_gcd_nodiv.log.out	-	(for RLI434G.z_left)
 litarith_gcd_nodiv.log.out	+	Done!
+# badmoddiv: both Nat.mod_add_div and Nat.div_eq_of_lt_le are declared with other statements than Lean's; the gate
+# reports both as wrong on z_left (not as missing names) and leaves the Gcd row off with Nat.gcd unfolded.
+litarith_gcd_badmoddiv.log.out	+	line 20016: RLI434G.z_left: the Gcd row is off: the export declares Nat.mod_add_div with another statement than Lean's (forall m k, m % k + k * (m / k) = m); the export declares Nat.div_eq_of_lt_le with another statement than Lean's (forall k n m, k * n <= m -> m < (k + 1) * n -> m / n = k); Nat.gcd is unfolded
+litarith_gcd_badmoddiv.log.out	-	line 20016: RLI434G.z_left: the Gcd row is off: the export declares no
+litarith_gcd_badmoddiv.log.out	-	(for RLI434G.z_left)
+litarith_gcd_badmoddiv.log.out	-	Skipping: Error
+litarith_gcd_badmoddiv.log.out	+	Done!
