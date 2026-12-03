@@ -48,10 +48,11 @@ From LeanImport Require Import Lean.
      the pair and the part (or the total) below zero together, and the part (or the total) is tested first, so the
      pass stops with its line.
    - E-cap, E-cap-next: the pair of a chain of constants (dl_1214 against dr_1214, with idl, idl2 and idl3
-     adjusting the count). cap_1214_23_3_2 (98091) needs 200020 steps: it is declined at a cap of 200019 and
-     casts at 200020 and 200021, each undone; then its import at 200018 is kept, declined. At a cap of 200018
-     cap_1214_23_4_0 (98128) casts. It needs exactly 200018 steps. cap_1214_25_2_2 (98169) needs 200019 steps
-     after that import.
+     adjusting the count). cap_1214_23_3_2 (98091) needs 200023 steps: it is declined at a cap of 200022 and
+     casts at 200023 and 200024, each undone; then its import at 200022 is kept, declined. cap_1214_23_4_0
+     (98128) needs exactly 200027 steps, and casts at that cap after that import; cap_1214_25_2_2 (98169) needs
+     200016 steps after it. Each of the three has a ladder of its own, since their needs are no longer one step
+     apart.
      The bracket checks roll back their lemmas. cap_next (dl_1217 and dl_811) puts a declined pair beside one
      that needs about two thirds as many steps. The second casts because the counter starts again for each
      outer pair. The count of an entry depends on the lemmas declared before it.
@@ -108,25 +109,25 @@ Redirect "litarith_budget_defs_14.log" Lean Import "../dumps/lean434/litarith.nd
 
 Redirect "litarith_budget_chain.log" Lean Import "../dumps/lean434/litarith_deep.ndjson" 85774 97964.
 Redirect "litarith_budget_cap_next.log" Lean Import "../dumps/lean434/litarith_deep.ndjson" 98050 98051.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200019.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200022.
 Redirect "litarith_budget_cap_hi_below.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98091 98092.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200020.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200023.
 Redirect "litarith_budget_cap_hi_at.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98091 98092.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200021.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200024.
 Redirect "litarith_budget_cap_hi_above.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98091 98092.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200018.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200022.
 Redirect "litarith_budget_cap_hi.log" Lean Import "../dumps/lean434/litarith_deep.ndjson" 98091 98092.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200017.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200026.
 Redirect "litarith_budget_cap_lo_below.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98128 98129.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200019.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200028.
 Redirect "litarith_budget_cap_lo_above.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98128 98129.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200018.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200027.
 Redirect "litarith_budget_cap_lo.log" Lean Import "../dumps/lean434/litarith_deep.ndjson" 98128 98129.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200018.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200015.
 Redirect "litarith_budget_cap_at_below.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98169 98170.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200019.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200016.
 Redirect "litarith_budget_cap_at.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98169 98170.
-#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200020.
+#[warnings="-unknown-option"] Set Lean Transport Pair Cap 200017.
 Redirect "litarith_budget_cap_at_above.log" Succeed Lean Import "../dumps/lean434/litarith_deep.ndjson" 98169 98170.
 #[warnings="-unknown-option"] Set Lean Transport Pair Cap 200000.
 Redirect "litarith_budget_deep_lo.log" Lean Import "../dumps/lean434/litarith_deep.ndjson" 45911 45912.
