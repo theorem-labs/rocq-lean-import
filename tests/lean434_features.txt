@@ -82,3 +82,5 @@ tests/litarith_depcast.v	litarith-dependent-cast-motive	RLI434DC_dc_pair	-	fixed
 tests/uint32_legacy_field.v	legacy-only-predeclared-field	UInt32.val	-	fixed	fcc291971b026a765c710cd700cd455974520997	-
 tests/litarith_mixed.v	litarith-refute-nat-fields	option:Lean Entry Timeout	RLI434Mixed.mixed_control	fixed	26d889cfc3923dc0a172165223a174f38f023387	-
 tests/uint32_legacy_field_lazy.v	legacy-only-predeclared-field-lazy	Char.val	-	fixed	bcc8ad12caf108cb4e71f325424193fb797c6785	-
+tests/ids_proj_check.v	bound-projection-kernel-check	RLIN.Wk.v	-	fixed	b54e62bab0510ec539b47b05d837a6a2866ffb04	-
+tests/predeclared_bound_check.v	bound-predeclared-kernel-check	Nat.le	-	fixed	b54e62bab0510ec539b47b05d837a6a2866ffb04	-
