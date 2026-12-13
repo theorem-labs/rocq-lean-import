@@ -15,18 +15,15 @@ Redirect "entry_timeout_negative.log" Fail Set Lean Entry Timeout -1.
 Set Lean Entry Timeout 1073741824.
 Redirect "entry_timeout_large.log" Succeed Lean Import "../dumps/lean434/timeout.ndjson" 1 132.
 
-(* T1, T14: Unset removes the limit. The decide proof slow_sum takes
-   more than 1 s. On the Rocq 9.2 cut it took 49.3 s and 59.8 s at
-   an 8 MiB stack in two trials, and more than 60 s in another.
-   Paired runs in one Job without the entry limit, alternating the base and the replay rule:
-   base 45.620, 42.412, 42.559, 43.306, 42.566 s; replay rule 42.780, 43.238, 42.744, 42.802, 42.413 s.
-   The ranges overlap. In separate earlier runs with the rule disabled, the new proof check took
-   79.684 s and 81.689 s for this entry.
-   The outer timeout gives the proof time to finish and still bounds
-   the test if the import does not finish. *)
+(* T1: the same proof is refused at 1 s and imported at 300 s.
+   Fail rolls back the first attempt so the second must check the proof again. *)
 Set Lean Entry Timeout 1.
-Unset Lean Entry Timeout.
-Redirect "entry_timeout_unset.log" Succeed Timeout 300 Lean Import "../dumps/lean434/timeout.ndjson" 1 2196.
+Set Lean Error Mode "Fail".
+Redirect "entry_timeout_retry.log" Fail Timeout 20 Lean Import "../dumps/lean434/timeout.ndjson" 1 2196.
+Fail Check RLI434T_slow_sum.
+Set Lean Entry Timeout 300.
+Redirect "entry_timeout_retry_ok.log" Timeout 320 Lean Import "../dumps/lean434/timeout.ndjson" 1 2196.
+Check RLI434T_slow_sum.
 
 (* T8: an outer Timeout shorter than the entry limit fires first: the command
    ends in Timeout!, and no entry is refused for the entry limit. *)

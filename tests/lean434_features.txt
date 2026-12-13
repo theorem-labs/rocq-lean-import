@@ -5,7 +5,6 @@ tests/lean434_pow.v	F2 F3 F4 F8 F9 F10 F11 F12 F13	Nat.pow_succ	-	fixed	50081965
 tests/lean434_char.v	char-ofnataux	BitVec.ofNatLT	Char.ofNatAux	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
 tests/lean434_isvalidchar.v	F6	_private.Init.Prelude0.isValidChar_UInt32.match_1_1	-	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c	8192
 tests/lean434_strings.v	string-literals	Nat.pow_pos._f	RLI434.astral	fixed	50081965aa3fc78936727ec4d74012fcdbd6e06c 17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
-tests/lean434_string_length.v	string-length nat-linear-reflection	Nat.pow_pos._f	RLI434.ab_length	listed	-	-
 tests/lean434_nested.v	char-ofnataux-autoparam-closure	Nat.pow_pos._f	Char.ofNatAux	fixed	17ac70f1528ee2d9f74cd8c2026c5c342834b4d1	-
 tests/lean434_linear.v	F5	Nat.«Internal».Linear.ExprCnstr.denote_toNormPoly	-	fixed	c7fcdb6c8046ce10f9b8f87c782b149d72847eba	-
 tests/lean434_bigint.v	int-literals record-rfl	RLI434.big_fields	-	fixed	c7fcdb6c8046ce10f9b8f87c782b149d72847eba	-
@@ -72,6 +71,7 @@ tests/litarith_replay.v	litarith-head-replay	option:Lean Entry Timeout	RLI434R_g
 tests/transport_walk.v	transport-walk-literal	option:Lean Entry Timeout	RLI434Wk.walk_lits	fixed	5b8b335940d35af8b89dfc6f353e923805a8f57c	-
 tests/relcast.v	relcast-relevant-position	option:Lean Entry Timeout	RLI434RC.theorem_closed	fixed	4e2aac38f2e69bf8f491a4dc43afb60cc9fdd60a	-
 tests/bvfin_overflow.v	bvfin-lemma-overflow	option:Lean Entry Timeout	RLI434U8.le16_65535	fixed	88c85c273a0f2a1c208a988f445d81e7044e118f	8192
+tests/bvfin_transport.v	bvfin-pair-transport	option:Lean Entry Timeout	RLI434BV.sh_w8_k6	fixed	88c85c273a0f2a1c208a988f445d81e7044e118f	-
 tests/rocqchk_literal.v	rocqchk-nat-literal-2pow62	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
 tests/rocqchk_literal_over.v	rocqchk-nat-literal-2pow62-plus1	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-
 tests/rocqchk_literal_text.v	rocqchk-text-literal-unused	check:rocqchk	check:rocqchk	fixed	79c00f5f6ededb9795ee63f5533492e15f7a9d1d	-

@@ -1,0 +1,3 @@
+# Log file, polarity, literal substring (tab-separated).
+entry_timeout_unset.log.out	+	line 2195: RLI434T.slow_sum
+entry_timeout_unset.log.out	-	Error at line

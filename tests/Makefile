@@ -17,12 +17,12 @@ STRINGS_ZIP := $(STRINGS_NDJSON).zip
 # A test whose Redirect logs nothing checks has no .expect: for example path_deferred_saved.v, the library
 # tests/path_deferred_reload.v loads, lean434_stack.v, whose log only ci/build-9.2-cut.sh --revert-fix reads, and
 # the tests of the base.
-EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_memory entry_timeout entry_timeout_parse \
+EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_memory entry_timeout entry_timeout_unset entry_timeout_parse \
   fin_transport_bitwise fin_transport_bitwise_absent \
   fin_transport_budget_name fin_transport_fb_whd \
   fin_transport_ceiling fin_transport_charge fin_transport_lemma_refused fin_transport_nest fin_transport_refused \
   fin_transport_shape fin_transport_share \
-  fin_transport_values fin_transport_values_differ lean434_bigint_decide lean434_string_length lean434_strings \
+  fin_transport_values fin_transport_values_differ lean434_bigint_decide entry_timeout_string_length lean434_strings \
   litarith_absent litarith_beq litarith_bits litarith_bits_cap litarith_bits_check litarith_bits_planted litarith_budget litarith_chain \
   litarith_check litarith_combine litarith_combine_taken \
   litarith_combine_taken4 litarith_combine_taken5 litarith_data litarith_data_taken litarith_data_taken4 \
