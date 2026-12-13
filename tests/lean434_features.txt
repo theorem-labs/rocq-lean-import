@@ -83,4 +83,4 @@ tests/uint32_legacy_field.v	legacy-only-predeclared-field	UInt32.val	-	fixed	fcc
 tests/litarith_mixed.v	litarith-refute-nat-fields	option:Lean Entry Timeout	RLI434Mixed.mixed_control	fixed	26d889cfc3923dc0a172165223a174f38f023387	-
 tests/uint32_legacy_field_lazy.v	legacy-only-predeclared-field-lazy	Char.val	-	fixed	bcc8ad12caf108cb4e71f325424193fb797c6785	-
 tests/ids_proj_check.v	bound-projection-kernel-check	RLIN.Wk.v	-	fixed	b54e62bab0510ec539b47b05d837a6a2866ffb04	-
-tests/predeclared_bound_check.v	bound-predeclared-kernel-check	Nat.le	-	fixed	b54e62bab0510ec539b47b05d837a6a2866ffb04	-
+tests/predeclared_bound_check.v	bound-predeclared-kernel-check	Nat.le	-	fixed	b54e62bab0510ec539b47b05d837a6a2866ffb04 fb488239a0f6b3d4bdad1de1fe8f6ef44c55aadd	-
