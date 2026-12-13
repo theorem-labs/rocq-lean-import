@@ -14,6 +14,7 @@ module RRange : sig
   val singleton : 'a -> 'a t
 end
 
+val replace_ind : LeanName.t -> int -> expr -> expr
 val pop_params : int -> expr -> (binder_kind * LeanName.t * expr) list * expr
 val fix_ctor : LeanName.t -> int -> expr -> expr
 val quot_name : LeanName.t

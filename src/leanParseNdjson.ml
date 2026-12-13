@@ -371,15 +371,16 @@ let parse_ind_val ~announce ~lcnt state ind_json ctor_jsons payload =
     let params, ty =
       parse_ind_param_shape ~lcnt (fun () -> LeanParseShared.pop_params nparams ty0)
     in
+    let raw_ctors = List.map (parse_ctor_val ~lcnt state) ctor_jsons in
     let ctors =
-      ctor_jsons
-      |> List.map (parse_ctor_val ~lcnt state)
-      |> List.map (fun (ctor_name, ctor_ty) ->
-        (ctor_name, parse_ind_param_shape ~lcnt (fun () ->
-          LeanParseShared.fix_ctor name nparams ctor_ty)))
+      List.map
+        (fun (ctor_name, ctor_ty) ->
+          (ctor_name, parse_ind_param_shape ~lcnt (fun () ->
+            LeanParseShared.fix_ctor name nparams ctor_ty)))
+        raw_ctors
     in
     let univs = level_params ~lcnt state ind_json in
-    Entry (Ind { name; params; ty; ctors; univs; recs = parse_recs ~lcnt state payload }))
+    Entry (Ind { name; params; ty; ctors; raw_ctors; univs; recs = parse_recs ~lcnt state payload }))
 
 let parse_inductive ~announce ~lcnt state payload =
   let types = require_list ~lcnt "types" payload in

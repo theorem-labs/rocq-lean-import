@@ -234,13 +234,13 @@ let do_line ?(announce = true) ~lcnt state l =
     and ty = get_expr state ty
     and nctors = int_of_string nctors in
     let params, ty = pop_params nparams ty in
-    let ctors, univs = do_ctors state nctors [] rest in
+    let raw_ctors, univs = do_ctors state nctors [] rest in
     let ctors =
-      List.map (fun (nctor, ty) -> (nctor, fix_ctor name nparams ty)) ctors
+      List.map (fun (nctor, ty) -> (nctor, fix_ctor name nparams ty)) raw_ctors
     in
     let univs = List.map (get_name state) univs in
     let recs = [ { rec_name = N.append name "rec"; rec_nunivs = List.length univs + 1; rec_motive = None } ] in
-    let ind = { name; params; ty; ctors; univs; recs } in
+    let ind = { name; params; ty; ctors; raw_ctors; univs; recs } in
     (state, Some (Entry (Ind ind)))
   | [ "#QUOT" ] ->
     line_msg quot_name;

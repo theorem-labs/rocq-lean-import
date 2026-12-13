@@ -1,31 +1,31 @@
 # Log file, polarity, literal substring (tab-separated).
 # B9: predeclared inductive arity redex.
 predeclared_bound_arity_redex.log.out	+	Skipping: Error at line 185 (for Nat.le)
-predeclared_bound_arity_redex.log.out	+	The export's Nat.le does not agree with the predeclared LeanImport.Lean.Nat_le: its type is not well typed:
+predeclared_bound_arity_redex.log.out	+	The export's Nat.le does not agree with the predeclared Nat_le: its type is not well typed:
 predeclared_bound_arity_redex.log.out	+	Illegal application:
 predeclared_bound_arity_redex.log.out	+	Skipped 1
 predeclared_bound_arity_redex.log.out	+	Done!
 # B10: predeclared inductive constructor type redex.
 predeclared_bound_ctor_redex.log.out	+	Skipping: Error at line 185 (for Nat.le)
-predeclared_bound_ctor_redex.log.out	+	The export's Nat.le does not agree with the predeclared LeanImport.Lean.Nat_le: the type of its constructor Nat.le.refl is not well typed:
+predeclared_bound_ctor_redex.log.out	+	The export's Nat.le does not agree with the predeclared Nat_le: the type of its constructor Nat.le.refl is not well typed:
 predeclared_bound_ctor_redex.log.out	+	Illegal application:
 predeclared_bound_ctor_redex.log.out	+	Skipped 1
 predeclared_bound_ctor_redex.log.out	+	Done!
 # B11: legacy predeclared definition declared type redex.
 predeclared_bound_legacy_ty_redex.log.out	+	Skipping: Error at line 57 (for UInt32.size)
-predeclared_bound_legacy_ty_redex.log.out	+	The export's UInt32.size does not agree with the predeclared LeanImport.Lean.UInt32_size: its declared type is not well typed:
+predeclared_bound_legacy_ty_redex.log.out	+	The export's UInt32.size does not agree with the predeclared UInt32_size: its declared type is not well typed:
 predeclared_bound_legacy_ty_redex.log.out	+	Illegal application:
 predeclared_bound_legacy_ty_redex.log.out	+	Skipped 1
 predeclared_bound_legacy_ty_redex.log.out	+	Done!
 # B12: legacy predeclared definition ill-typed body.
 predeclared_bound_legacy_bad_body.log.out	+	Skipping: Error at line 54 (for UInt32.size)
-predeclared_bound_legacy_bad_body.log.out	+	The export's UInt32.size does not agree with the predeclared LeanImport.Lean.UInt32_size: its value does not have its declared type:
+predeclared_bound_legacy_bad_body.log.out	+	The export's UInt32.size does not agree with the predeclared UInt32_size: its value does not have its declared type:
 predeclared_bound_legacy_bad_body.log.out	+	while it is expected to have type
 predeclared_bound_legacy_bad_body.log.out	+	Skipped 1
 predeclared_bound_legacy_bad_body.log.out	+	Done!
 # B13: legacy predeclared definition missing-constant body.
 predeclared_bound_legacy_missing_body.log.out	+	Skipping: Error at line 56 (for UInt32.size)
-predeclared_bound_legacy_missing_body.log.out	+	The export's UInt32.size does not agree with the predeclared LeanImport.Lean.UInt32_size: its value does not have its declared type:
+predeclared_bound_legacy_missing_body.log.out	+	The export's UInt32.size does not agree with the predeclared UInt32_size: its value does not have its declared type:
 predeclared_bound_legacy_missing_body.log.out	+	missing NoSuchType
 predeclared_bound_legacy_missing_body.log.out	+	Skipped 1
 predeclared_bound_legacy_missing_body.log.out	+	Done!

@@ -45,6 +45,8 @@ type ind = {
   params : (binder_kind * LeanName.t * expr) list;
   ty : expr;
   ctors : (LeanName.t * expr) list;
+  raw_ctors : (LeanName.t * expr) list;
+      (** Unstripped constructor types as the export gives them, keeping parameter binders for predeclared checks. *)
   univs : LeanName.t list;
   recs : recursor list;
       (** The recursors of the type's block: the NDJSON export's [recs]; in a text export, which lists none,

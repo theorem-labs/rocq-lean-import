@@ -1903,17 +1903,30 @@ and check_predeclared_ind (ind : ind) i ~nparams ~ctors:pred_ctors (pred : insta
       (Term.it_mkProd_or_LetIn t.tr_arity t.tr_params)
       pred
   in
-  count "constructors" (List.length t.tr_ctors) (List.length pred_ctors);
+  count "constructors" (List.length ind.raw_ctors) (List.length pred_ctors);
   let uconv, ind_term = instance_term pred rocq_univs uconv in
+  let env_ind =
+    Environ.push_rel_context_val
+      (LocalAssum
+         ( Context.make_annot (N.to_name ind.name) (Sorts.relevance_of_sort t.tr_sort),
+           Term.it_mkProd_or_LetIn t.tr_arity t.tr_params ))
+      empty_env
+  in
   ignore
     (List.fold_left2
-       (fun uconv (cname, cty) cinst ->
-         let cty = Vars.subst1 ind_term (Term.it_mkProd_or_LetIn cty t.tr_params) in
+       (fun uconv (cname, raw_cty) cinst ->
+         let uconv, cty =
+           check_predeclared_step ind.name pred.ref
+             Pp.(str "the type of its constructor " ++ N.pp cname ++ str " is not well typed")
+             (fun () ->
+               to_constr env_ind (LeanParseShared.replace_ind ind.name 0 raw_cty) uconv)
+         in
+         let cty = Vars.subst1 ind_term cty in
          compare_predeclared_type ~name:ind.name ~pred:pred.ref uconv rocq_univs
            ~what_conv:Pp.(str "the type of its constructor " ++ N.pp cname ++ str ",")
            Pp.(str "the type of its constructor " ++ N.pp cname)
            cty cinst)
-       uconv t.tr_ctors pred_ctors)
+       uconv ind.raw_ctors pred_ctors)
 
 (* The projection function S.f of the export, bound to S's projection [p] at
    instance [i] (README, "Rocq ids", item 5): kernel-check [ty] as a type,
@@ -2514,7 +2527,7 @@ and declare_ind ({ name = n; ctors; univs; _ } as ind) ~decided i =
   inst
 
 (** Generate and add the squashy info *)
-let squashify { name = n; params; ty; ctors; univs } =
+let squashify { name = n; params; ty; ctors; univs; _ } =
   let uconvP =
     (* NB: if univs = [] this is just instantiation 0 *)
     start_uconv univs ((1 lsl List.length univs) - 1)
