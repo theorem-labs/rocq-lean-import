@@ -31,12 +31,13 @@ Redirect "litarith_refused_lib.log" Lean Import "../dumps/lean434/litarith_plant
 Redirect "litarith_refused.log" Lean Import "../dumps/lean434/litarith_planted.ndjson" 24673 24714.
 Redirect "litarith_refused_shared.log" Lean Import "../dumps/lean434/litarith_planted.ndjson" 26051 26064.
 
-(* Locate lets the parent reach the refusal diagnostic's expectation even when a cast helper is missing;
-   separate logs preserve both positive existence requirements in tests/litarith_refused.expect. *)
+(* Locate lets the parent reach the refusal diagnostic's expectation even when a cast helper is missing or a
+   refused lemma is still declared; separate logs preserve both positive existence and non-declaration assertions
+   in tests/litarith_refused.expect. *)
 Redirect "litarith_refused_locate_proof_1.log" Locate RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
 Redirect "litarith_refused_locate_proof_2.log" Locate RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
-Fail Check RLI434L_refused_hole__nat_eq_2.
-Fail Check RLI434L_refused_sub__nat_eq_1.
-Fail Check RLI434L_refused_twice__nat_eq_2.
-Fail Check RLI434L_refused_twice__nat_eq_3.
-Fail Check RLI434L_refused_again__nat_eq_2.
+Redirect "litarith_refused_locate_hole_2.log" Locate RLI434L_refused_hole__nat_eq_2.
+Redirect "litarith_refused_locate_sub_1.log" Locate RLI434L_refused_sub__nat_eq_1.
+Redirect "litarith_refused_locate_twice_2.log" Locate RLI434L_refused_twice__nat_eq_2.
+Redirect "litarith_refused_locate_twice_3.log" Locate RLI434L_refused_twice__nat_eq_3.
+Redirect "litarith_refused_locate_again_2.log" Locate RLI434L_refused_again__nat_eq_2.
