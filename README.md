@@ -232,9 +232,10 @@ wrong one.
    S.f is the name of S's constructor or of one of S's recursors (`S.rec`, `S.rec_1`, …); or the Lean entries the
    key is read from (item 9) hold an entry named S.f that is not a definition in projection form (item 6). A Lean
    entry named S.f in projection form, for a field keyed by name, at an instance at which S has that projection, is
-   that projection: it has no constant of its own when its type converts to the projection's, and it is refused when
-   it does not. At an instance at which S has no projection for f (S is no record there), it is an entry like any
-   other, id(S.f, i).
+   bound to that projection with no constant of its own once Rocq's kernel checks its declared type as a type, its
+   declared type converts to the projection's type, its full value translates and checks against that type, and the
+   checked value converts to the projection; otherwise it is refused. At an instance at which S has no projection for
+   f (S is no record there), it is an entry like any other, id(S.f, i).
 6. *Projection form.* A definition (or theorem, or opaque) named S.f is in projection form when its value, as the
    export gives it, is np + 1 nested lambdas (np the parameters of S) whose last binder's type is S, at the
    definition's own universe parameters in order (as many as S has), applied to the np bound parameters in order,
@@ -650,9 +651,11 @@ switch between the pre-4.17 records `UInt32_legacy`/`Char_legacy` and
 
 On either path each entry bound to a predeclared constant is first
 checked against it, after the translation the importer gives any entry:
-an inductive type's parameter count, type, constructor count and
-constructor types, and a definition's declared type (its value is not
-read: the predeclared one is kept). Types are compared by conversion,
+an inductive type's parameter count, kernel-checked type, constructor
+count and kernel-checked constructor types, and a definition's
+kernel-checked declared type and value (the value is translated and
+checked against the declared type, but need not equal the predeclared
+value, which is kept). Checked types are compared by conversion,
 except the sort of an inductive type, which must be exactly the one the
 predeclared type stands for: `src/Lean.v` declares in `Set` the types
 Lean declares in `Type`, so a type predeclared in `Set` accepts only
@@ -1663,10 +1666,16 @@ says what the failure is
 in comment lines that start `(* r5 `: `r5 error: TEXT` (the Rocq error
 of the next command holds TEXT and names the entry), `r5 log: "LOG"
 TEXT` and `r5 log lacks: "LOG" TEXT` (the log of `Redirect "LOG"` has,
-or has not, the line TEXT), and `r5 assertion: "LOG" TEXT` (the test's
-`.expect` fails with `unexpected 'TEXT'` on that log). Such a test has
-exactly one `r5 error` or `r5 assertion` line; `r5_lines` in
-`ci/build-9.2-cut.sh` states each rule in full.
+or has not, the line TEXT). `r5 assertion: "LOG" TEXT` selects a failed
+negative expectation reported as `unexpected 'TEXT'` on that log.
+`r5 assertion missing: "LOG" TEXT` selects a failed positive expectation
+reported as `missing 'TEXT'` for that exact Redirect and text. The
+missing-positive verdict requires a readable regular log in which the
+literal substring is absent, and TEXT must name the inventory entry under
+`names_token`. It also requires `r5 log: "LOG" line N: ENTRY` and
+`r5 log: "LOG" Done!` qualifiers on the same Redirect. Such a test has
+exactly one `r5 error`, `r5 assertion`, or `r5 assertion missing` verdict
+line; `r5_lines` in `ci/build-9.2-cut.sh` states each rule in full.
 
 The original stack probe imported Lean 4.34.0's
 `_private.Init.Data.String.Decode0.Char.toNat_le._proof_1_1` at 128 MiB,

@@ -25,12 +25,16 @@ Set Warnings "+unknown-option".
 Set Lean Error Mode "Skip".
 Set Lean Entry Timeout 10.
 Redirect "litarith_refused_lib.log" Lean Import "../dumps/lean434/litarith_planted.ndjson" 1 23879.
+(* r5 assertion missing: "litarith_refused.log" line 24685: RLI434L.refused_hole: the generated lemma RLI434L_refused_hole__nat_eq_ *)
+(* r5 log: "litarith_refused.log" line 24685: RLI434L.refused_hole *)
+(* r5 log: "litarith_refused.log" Done! *)
 Redirect "litarith_refused.log" Lean Import "../dumps/lean434/litarith_planted.ndjson" 24673 24714.
 Redirect "litarith_refused_shared.log" Lean Import "../dumps/lean434/litarith_planted.ndjson" 26051 26064.
 
-(* Every lemma a cast above uses exists; a lemma the kernel refused was not declared. *)
-Check RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
-Check RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
+(* Locate lets the parent reach the refusal diagnostic's expectation even when a cast helper is missing;
+   separate logs preserve both positive existence requirements in tests/litarith_refused.expect. *)
+Redirect "litarith_refused_locate_proof_1.log" Locate RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1.
+Redirect "litarith_refused_locate_proof_2.log" Locate RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1.
 Fail Check RLI434L_refused_hole__nat_eq_2.
 Fail Check RLI434L_refused_sub__nat_eq_1.
 Fail Check RLI434L_refused_twice__nat_eq_2.

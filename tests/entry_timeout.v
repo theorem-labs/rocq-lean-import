@@ -15,15 +15,17 @@ Redirect "entry_timeout_negative.log" Fail Set Lean Entry Timeout -1.
 Set Lean Entry Timeout 1073741824.
 Redirect "entry_timeout_large.log" Succeed Lean Import "../dumps/lean434/timeout.ndjson" 1 132.
 
-(* T1: the same proof is refused at 1 s and imported at 300 s.
-   Fail rolls back the first attempt so the second must check the proof again. *)
+(* T1, T9: Fail rolls back the first attempt, so the successful run checks the
+   same proof fresh. Its shorter line limit must not time the declaration. *)
 Set Lean Entry Timeout 1.
 Set Lean Error Mode "Fail".
 Redirect "entry_timeout_retry.log" Fail Timeout 20 Lean Import "../dumps/lean434/timeout.ndjson" 1 2196.
 Fail Check RLI434T_slow_sum.
 Set Lean Entry Timeout 300.
+Set Lean Line Timeout 1.
 Redirect "entry_timeout_retry_ok.log" Timeout 320 Lean Import "../dumps/lean434/timeout.ndjson" 1 2196.
 Check RLI434T_slow_sum.
+Unset Lean Line Timeout.
 
 (* T8: an outer Timeout shorter than the entry limit fires first: the command
    ends in Timeout!, and no entry is refused for the entry limit. *)
@@ -41,9 +43,8 @@ Redirect "entry_timeout_stop.log" Succeed Timeout 20 Lean Import "../dumps/lean4
 Set Lean Error Mode "Fail".
 Redirect "entry_timeout_fail.log" Fail Timeout 20 Lean Import "../dumps/lean434/timeout_cases.ndjson".
 
-(* T3, T7, T9, T16: in Skip mode the entry that runs out of time and the entry
-   that uses it are refused, and the import goes on; the line limit does not
-   bound declaring an entry. *)
+(* T3, T7, T16: in Skip mode the entry that runs out of time and the entry
+   that uses it are refused, and the import goes on. *)
 Set Lean Error Mode "Skip".
 Set Lean Line Timeout 5.
 Redirect "entry_timeout_skip.log" Timeout 20 Lean Import "../dumps/lean434/timeout_cases.ndjson".

@@ -90,6 +90,7 @@ litarith_budget_bud_tidy_stop.log.out	+	Timed out after 10 s (Lean Entry Timeout
 litarith_budget_bud_tidy_part.log.out	+	line 24765: RLI434L.bud_tidy: 1 argument(s) transported (
 litarith_budget_bud_tidy_part.log.out	-	the transport pass stops
 litarith_budget_bud_tidy_part.log.out	-	(for RLI434L.bud_tidy)
+litarith_budget_bud_tidy_part.log.out	-	Skipping: Error at line 24765 (for RLI434L.bud_tidy)
 litarith_budget_bud_tidy_part.log.out	+	Done!
 litarith_budget_bud_tidy_over.log.out	+	line 24765: RLI434L.bud_tidy: 1 argument(s) transported (
 litarith_budget_bud_tidy_over.log.out	-	the transport pass stops

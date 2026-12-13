@@ -141,6 +141,7 @@ Unset Lean Transport Step Budget.
 Set Lean Transport Step Budget 138150.
 Redirect "litarith_budget_bud_tidy_stop.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.
 Set Lean Transport Step Budget 138151.
+(* r5 assertion: "litarith_budget_bud_tidy_part.log" Skipping: Error at line 24765 (for RLI434L.bud_tidy) *)
 Redirect "litarith_budget_bud_tidy_part.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.
 Set Lean Transport Step Budget 138152.
 Redirect "litarith_budget_bud_tidy_over.log" Succeed Lean Import "../dumps/lean434/litarith.ndjson" 24765 24766.

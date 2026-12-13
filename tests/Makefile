@@ -32,13 +32,13 @@ EXPECT_TESTS := bvfin_budget bvfin_overflow bvfin_planted bvfin_transport entry_
   nat_transport nat_transport_budget nat_transport_parts nat_transport_step_budget \
   nat_transport_total negative_controls parse_text_numbering parse_text_recovery parse_text_recovery_prefix \
   parse_unclear_id parse_untagged parse_untagged_prefix parse_wrong_payload parse_wrong_payload_prefix path_choice \
-  path_deferred_legacy path_deferred_reload path_deferred_string predeclared relcast relcast_absent relcast_depth \
+  path_deferred_legacy path_deferred_reload path_deferred_string predeclared predeclared_bound_check relcast relcast_absent relcast_depth \
   relcast_lemma relcast_refused rocqchk_literal_below \
-  rocqchk_literal_text squashify squashify_decide squashify_match string_literal_mk uint32_legacy_only \
+  rocqchk_literal_text squashify squashify_decide squashify_match squashify_match_norec string_literal_mk uint32_legacy_only \
   uint32_legacy_field uint32_legacy_field_lazy \
   transport_check transport_walk transport_work uint32_transport_ofnatlt uint32_transport_shiftleft univ_undeclared \
   utf8size_transport_one utf8size_transport_two \
-  core ndjson_quot ids_injective ids_vectors ids_vectors_bound ids_red ids_red_value ids_red_type ids_red_form \
+  core ndjson_quot ids_injective ids_vectors ids_vectors_bound ids_red ids_red_value ids_red_type ids_red_form ids_proj_check \
   ids_range ids_range_text ids_print_bound ids_bound ids_ulift_down \
   ids_taken ids_order_earlier ids_order_later ids_order_reload_a ids_order_reload_b ids_order_reload_c \
   ids_order_reload_d ids_order_reload_ab ids_order_reload_ba ids_order_reload_gh ids_order_reload_hg \
@@ -123,7 +123,7 @@ submake: Makefile.rocq
 	@python3 extract_zip.py '$(STRINGS_ZIP)' '$(STRINGS_NDJSON)' strings.ndjson
 	@test ids_vectors.tsv -nt ids_vectors.tsv.zip || python3 -m zipfile -e ids_vectors.tsv.zip . || exit
 	@status=0; failed=0; \
-	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq $(SAVED_DEPS) $(STRINGS_DEPS) ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \
+	$(MAKE) $(MAKE_OPTS) -f Makefile.rocq $(SAVED_DEPS) $(STRINGS_DEPS) --eval='ids_vectors.vo ids_bound.vo: ids_vectors.tsv' ROCQ='python3 check_expect.py --rocq $(COQBIN)rocq' $(MAKECMDGOALS) || status=$$?; \
 	expects=''; for spec in $(EXPECTS); do \
 	  if [ $$status -eq 0 ] || [ -f "$${spec%.expect}.vo" ]; then expects="$$expects $$spec"; fi; \
 	done; \

@@ -22,3 +22,5 @@ litarith_refused_shared.log.out	-	RLI434L.refused_shared: 1 argument(s) transpor
 litarith_refused_shared.log.out	+	(for RLI434L.refused_shared)
 litarith_refused_shared.log.out	+	Done!
 litarith_refused_shared.log.out	-	the transport pass fails
+litarith_refused_locate_proof_1.log.out	+	Constant Test.litarith_refused.RLI434L_mpf_a__proof_1__s7s5ls8ll__nat_eq_1
+litarith_refused_locate_proof_2.log.out	+	Constant Test.litarith_refused.RLI434L_mpf_a__proof_2__s7s5ls8ll__nat_eq_1

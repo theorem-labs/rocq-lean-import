@@ -961,11 +961,11 @@ EOF
   done
   st_row S7j
 
-  # S7k: r5 lines that cannot be read fail --revert-fix before the test runs: an unknown kind, an "r5 error" line
-  # with no command right after it, a line naming a Redirect the test does not have, two error lines, a test with
-  # only "r5 log" lines, and r5 lines on an option row.
+  # Invalid annotations must fail before any test runs, rather than falling back to an incidental refusal.
   local m_lines
-  for v in kind no-command no-redirect two-verdicts log-only option-row; do
+  for v in kind no-command no-redirect two-verdicts log-only option-row missing-no-redirect missing-no-text \
+    two-missing-verdicts error-and-missing assertion-and-missing missing-option-row missing-check-row \
+    missing-qualifiers missing-reach missing-done missing-other-redirect missing-other-entry; do
     st_new "S7k/$v"
     case $v in
       kind) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 maybe: "case_m.log" x *)' '(* r5 error: The reference M was not found *)' 'Check M.') ;;
@@ -974,18 +974,41 @@ EOF
       two-verdicts) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 error: The reference M was not found *)' 'Check M.' '(* r5 error: The reference N was not found *)' 'Check N.') ;;
       log-only) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 log: "case_m.log" x *)') ;;
       option-row) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 error: The reference M was not found *)' 'Check M.') ;;
+      missing-no-redirect) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "nosuch.log" M *)') ;;
+      missing-no-text) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" *)') ;;
+      two-missing-verdicts) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)' '(* r5 assertion missing: "case_m.log" N *)') ;;
+      error-and-missing) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)' '(* r5 error: The reference M was not found *)' 'Check M.') ;;
+      assertion-and-missing) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion: "case_m.log" M *)' '(* r5 assertion missing: "case_m.log" M *)') ;;
+      missing-option-row | missing-check-row) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)') ;;
+      missing-qualifiers) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)') ;;
+      missing-reach) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)' '(* r5 log: "case_m.log" Done! *)') ;;
+      missing-done) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)' '(* r5 log: "case_m.log" line 7: M *)') ;;
+      missing-other-redirect) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' 'Redirect "case_other.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)' '(* r5 log: "case_other.log" line 7: M *)' '(* r5 log: "case_other.log" Done! *)') ;;
+      missing-other-entry) m_lines=$(printf '%s\n' 'Redirect "case_m.log" Lean Import "x".' '(* r5 assertion missing: "case_m.log" M *)' '(* r5 log: "case_m.log" line 7: N *)' '(* r5 log: "case_m.log" Done! *)') ;;
     esac
-    if [[ $v == option-row ]]; then c='option:Lean Entry Timeout'; else c=M; fi
-    st_r5_test case_m "$c" <<<"$m_lines"
+    if [[ $v == missing-check-row ]]; then
+      st_chk_test case_m check:rocqchk check:rocqchk listed <<<"$m_lines"
+    else
+      if [[ $v == option-row || $v == missing-option-row ]]; then c='option:Lean Entry Timeout'; else c=M; fi
+      st_r5_test case_m "$c" <<<"$m_lines"
+    fi
     st_revert fail:M tests/case_m.v
     st_rc nonzero
     case $v in
       kind) st_has 'tests/case_m.v line 2: an r5 line of no known kind: (* r5 maybe: "case_m.log" x *)' ;;
       no-command) st_has 'tests/case_m.v line 2: no command right after this r5 error line' ;;
       no-redirect) st_has 'tests/case_m.v line 2: no Redirect "nosuch.log" in the test' ;;
-      two-verdicts) st_has 'tests/case_m.v has 2 r5 error or assertion lines; it needs exactly one' ;;
-      log-only) st_has 'tests/case_m.v has 0 r5 error or assertion lines; it needs exactly one' ;;
-      option-row) st_has 'an option row is decided at its Set line, but tests/case_m.v has r5 lines' ;;
+      two-verdicts | two-missing-verdicts | error-and-missing | assertion-and-missing)
+        st_has 'tests/case_m.v has 2 r5 error, assertion or assertion missing lines; it needs exactly one'
+        ;;
+      log-only) st_has 'tests/case_m.v has 0 r5 error, assertion or assertion missing lines; it needs exactly one' ;;
+      option-row | missing-option-row) st_has 'an option row is decided at its Set line, but tests/case_m.v has r5 lines' ;;
+      missing-no-redirect) st_has 'tests/case_m.v line 2: no Redirect "nosuch.log" in the test' ;;
+      missing-no-text) st_has 'tests/case_m.v line 2: no "<redirect>" and text after "r5 assertion missing:"' ;;
+      missing-check-row) st_has 'a check row is decided by the rocqchk step of tests/Makefile, but tests/case_m.v has r5 lines' ;;
+      missing-qualifiers | missing-reach | missing-done | missing-other-redirect | missing-other-entry)
+        st_has "r5 assertion missing on case_m.log needs r5 log lines for 'line <n>: M' and 'Done!' on that Redirect"
+        ;;
     esac
     st_lacks 'R5 NEGATIVE MET'
     st_not_ran
@@ -1097,6 +1120,7 @@ EOF
   st_r5_header_rows
   st_names_rows
   st_log_rows
+  st_missing_rows
 
   # S8: --revert-fix of a test with no row fails; each mode with no argument or one short prints the usage and
   # exits 2; no test runs.
@@ -2106,6 +2130,130 @@ st_log_rows() {
   # has the line, each that one reason; an empty log and one without the line meet the control.
   for v in missing directory unreadable empty other-line exact-line; do st_l_case S7t "$v"; done
   st_row S7t
+}
+
+# The real expectation checker supplies these parser inputs; no importer result is inferred from the fixture logs.
+st_missing_rows() {
+  local root dir v text entry spec log out rc facts unmet reason polarity report
+  root=$(mktemp -d "$ST_ROOT/r5-missing.XXXXXX") || { st_bad 'cannot create missing-assertion cases'; return 1; }
+  for v in met quote backslash punctuation-entry other-assertion other-redirect other-test wrong-polarity no-assertion \
+    unrelated-error substring-present missing directory unreadable empty unreached unfinished wrong-entry \
+    prefix-entry suffix-entry repeated-entry case-entry literal-name header-only; do
+    ST_LABEL="S7u/$v"
+    dir=$(mktemp -d "$root/case.XXXXXX") || { st_bad 'cannot create parser inputs'; break; }
+    text='line 7: M.target: the generated lemma M_target__nat_eq_'
+    entry=M.target spec=$dir/case_missing.expect log=case_missing.log.out polarity=+
+    out=$dir/case_missing.log.out reason=''
+    case $v in
+      quote) text="line 7: M.target: lemma's certificate" ;;
+      backslash) text='line 7: M.target: C:\lean\certificate' ;;
+      punctuation-entry) text='(M.target): the generated lemma' ;;
+      other-test) spec=$dir/case_other.expect ;;
+      other-redirect) log=case_other.log.out ;;
+      wrong-polarity) polarity=- ;;
+      wrong-entry) entry=M.other ;;
+      prefix-entry) text='line 7: M.targetSuffix: the generated lemma' ;;
+      suffix-entry) text='line 7: xM.target: the generated lemma' ;;
+      repeated-entry) text='line 7: M.targetM.target: the generated lemma' ;;
+      case-entry) text='line 7: m.target: the generated lemma' ;;
+      literal-name) text='line 7: Mxtarget: the generated lemma' ;;
+      header-only) text='the generated lemma is refused' ;;
+    esac
+    printf '(* r5 assertion missing: "case_missing.log" %s *)\n' "$text" >"$dir/case_missing.v"
+    printf '%s\n' '(* r5 log: "case_missing.log" line 7: M.target *)' \
+      '(* r5 log: "case_missing.log" Done! *)' \
+      'Redirect "case_missing.log" Lean Import "../dumps/small.ndjson".' >>"$dir/case_missing.v"
+    printf 'line 7: M.target\nDone!\n' >"$out"
+    case $v in
+      wrong-polarity | no-assertion | unrelated-error) printf '%s\n' "$text" >>"$out" ;;
+      other-redirect) printf 'line 7: M.target\nDone!\n' >"$dir/$log" ;;
+      empty) : >"$out" ;;
+      unreached) printf 'line 7: M.targetSuffix\nDone!\n' >"$out" ;;
+      unfinished) printf 'line 7: M.target\n' >"$out" ;;
+      header-only) printf 'Skipping: Error at line 7 (for M.target): {"thm":7}\n' >>"$out" ;;
+    esac
+    if [[ $v == other-assertion ]]; then
+      printf '%s\t+\t%s other\n' "$log" "$text" >"$spec"
+    else
+      printf '%s\t%s\t%s\n' "$log" "$polarity" "$text" >"$spec"
+    fi
+    python3 "$ROOT/tests/check_expect.py" "$spec" >"$dir/run.log" 2>&1
+    rc=$?
+    if [[ $v == no-assertion || $v == unrelated-error ]]; then
+      ((rc == 0)) || st_bad "the satisfied expectation failed with status $rc"
+    else
+      ((rc == 1)) || st_bad "the failed expectation returned status $rc"
+    fi
+    case $v in
+      unrelated-error)
+        printf 'File "./case_missing.v", line 5, characters 6-23:\nError: The reference Unrelated was not found.\n' >"$dir/run.log"
+        ;;
+      substring-present) printf 'prefix %s suffix\n' "$text" >>"$out" ;;
+      missing) rm -- "$out" ;;
+      directory) rm -- "$out" && mkdir -- "$out" ;;
+      unreadable)
+        chmod 000 -- "$out"
+        if [[ -r $out ]] || { : <"$out"; } 2>/dev/null; then
+          st_bad "effective uid $EUID can read the mode-000 log; this is no unreadable-log test"
+        fi
+        ;;
+    esac
+    facts=$(r5_lines "$dir/case_missing.v")
+    [[ $facts == "assertion missing"$'\t'"case_missing.log"$'\t'"$text"$'\n'"log"$'\t'"case_missing.log"$'\t'"line 7: M.target"$'\n'"log"$'\t'"case_missing.log"$'\t'"Done!" ]] ||
+      st_bad "unexpected annotation facts: $facts"
+    unmet=$(r5_unmet "$dir/case_missing.v" "$entry" "$dir/run.log" "$dir")
+    case $v in
+      met | quote | backslash | punctuation-entry) [[ -z $unmet ]] || st_bad "the missing-positive assertion was refused: $unmet" ;;
+      *)
+        case $v in
+          other-assertion | other-redirect | other-test | wrong-polarity | no-assertion | unrelated-error)
+            reason="the run's log has no line \"EXPECT FAIL: tests/case_missing.expect:<n>: case_missing.log.out: missing '$text'\""
+            ;;
+          substring-present) reason="case_missing.log.out has the text '$text'" ;;
+          missing | directory) reason='case_missing.log.out does not exist' ;;
+          unreadable) reason='case_missing.log.out cannot be read' ;;
+          empty | unreached) reason="case_missing.log.out has no line 'line 7: M.target'" ;;
+          unfinished) reason="case_missing.log.out has no line 'Done!'" ;;
+          wrong-entry | prefix-entry | suffix-entry | repeated-entry | case-entry | literal-name | header-only)
+            reason="'$text' does not name $entry"
+            ;;
+        esac
+        [[ $unmet == *"$reason"* ]] || st_bad "missing reason '$reason': $unmet"
+        ;;
+    esac
+    if [[ $v == unreadable ]]; then
+      [[ $unmet != *'has the text'* && $unmet != *'does not name'* ]] || st_bad "the unreadable log was inspected: $unmet"
+      chmod 600 -- "$out"
+    fi
+  done
+  st_row S7u
+
+  ST_LABEL=S7v
+  text="M.target's certificate at C:\lean"
+  for v in met wrong-polarity other-test other-redirect other-text prefix suffix bad-number; do
+    report="EXPECT FAIL: tests/case_missing.expect:7: case_missing.log.out: missing '$text'"
+    case $v in
+      wrong-polarity) report=${report/: missing /: unexpected } ;;
+      other-test) report=${report/case_missing.expect/case_other.expect} ;;
+      other-redirect) report=${report/case_missing.log.out/case_other.log.out} ;;
+      other-text) report=${report/certificate/proof} ;;
+      prefix) report="note: $report" ;;
+      suffix) report+=" trailing" ;;
+      bad-number) report=${report/.expect:7:/.expect:x:} ;;
+    esac
+    printf '%s\n' "$report" >"$root/report.log"
+    if expect_failure_seen "$root/report.log" case_missing case_missing.log "$text" missing; then
+      [[ $v == met ]] || st_bad "the missing-report parser accepts $v"
+    elif [[ $v == met ]]; then
+      st_bad 'the missing-report parser refuses the exact report'
+    fi
+    if expect_failure_seen "$root/report.log" case_missing case_missing.log "$text"; then
+      [[ $v == wrong-polarity ]] || st_bad "the unexpected-report parser accepts $v"
+    elif [[ $v == wrong-polarity ]]; then
+      st_bad 'the existing assertion parser refuses an unexpected report'
+    fi
+  done
+  st_row S7v
 }
 
 st_revert_rows() {

@@ -1078,10 +1078,10 @@ rocq_error_at() {
   if [[ $state == msg ]]; then RE_MSG=$(squeeze "$msg"); fi
 }
 
-# <log> <test name> <redirect> <text>: status 0 when the log has the line
-# "EXPECT FAIL: tests/<name>.expect:<n>: <redirect>.out: unexpected '<text>'" that tests/check_expect.py prints
+# <log> <test name> <redirect> <text> [unexpected|missing]: status 0 for the exact assertion-failure line that
+# tests/check_expect.py prints; the default keeps negative expectations distinct from missing positive ones.
 expect_failure_seen() {
-  local line mid pre="EXPECT FAIL: tests/$2.expect:" post=": $3.out: unexpected '$4'"
+  local line mid pre="EXPECT FAIL: tests/$2.expect:" post=": $3.out: ${5:-unexpected} '$4'"
   while IFS= read -r line || [[ -n $line ]]; do
     [[ $line == "$pre"*"$post" ]] || continue
     mid=${line#"$pre"} mid=${mid%"$post"}
@@ -1103,13 +1103,17 @@ expect_failure_seen() {
 #                                            <text> comes right after a refusal header of the entry
 #                                            (after_refusal_header): src/lean.ml's refusal prints the header, a
 #                                            line break, then the message, whose first line can name no entry
-# One fact per r5 line: "error<TAB><line no of the command><TAB><text>", "log|lacks|assertion<TAB><redirect><TAB>
-# <text>", or "bad<TAB><line no><TAB><why>" for a line starting "(* r5 " that is none of these, or that names a
-# Redirect the test does not have.
+#   (* r5 assertion missing: "<redirect>" <text> *)
+#                                            the test's .expect reports "missing '<text>'" on that Redirect's
+#                                            readable regular log, the literal substring is absent, and <text>
+#                                            names the row's entry; r5 log lines qualify reach and completion
+# One fact per r5 line: "error<TAB><line no of the command><TAB><text>", "log|lacks|assertion|assertion missing<TAB>
+# <redirect><TAB><text>", or "bad<TAB><line no><TAB><why>" for a line starting "(* r5 " that is none of these, or that
+# names a Redirect the test does not have.
 r5_lines() {
   local line kind rest i j n
   local marker_re='^[[:space:]]*\(\*[[:space:]]+r5[[:space:]]' comment_re='^[[:space:]]*\(\*'
-  local line_re='^[[:space:]]*\(\*[[:space:]]+r5 (error|log|log lacks|assertion):[[:space:]]+(.*[^[:space:]])[[:space:]]+\*\)[[:space:]]*$'
+  local line_re='^[[:space:]]*\(\*[[:space:]]+r5 (error|log|log lacks|assertion|assertion missing):[[:space:]]+(.*[^[:space:]])[[:space:]]+\*\)[[:space:]]*$'
   local named_re='^"([^"]+)"[[:space:]]+(.+)$'
   local -a lines=()
   local -A redirects=()
@@ -1192,6 +1196,25 @@ r5_unmet() {
           if ! names_token "$text" "$entry" && ! after_refusal_header "$out" "$text" "$entry"; then
             printf "'%s' does not name %s, and no line right before it in %s.out is a refusal header of %s\n" \
               "$text" "$entry" "$a" "$entry"
+          fi
+        fi
+        ;;
+      'assertion missing')
+        if ! expect_failure_seen "$log" "$name" "$a" "$text" missing; then
+          printf "the run's log has no line \"EXPECT FAIL: tests/%s.expect:<n>: %s.out: missing '%s'\"\n" "$name" "$a" "$text"
+        fi
+        if [[ ! -f $out ]]; then
+          printf '%s.out does not exist\n' "$a"
+        elif [[ ! -r $out ]]; then
+          printf '%s.out cannot be read\n' "$a"
+        else
+          if LC_ALL=C grep -qF -- "$text" "$out"; then
+            printf "%s.out has the text '%s'\n" "$a" "$text"
+          elif (($? != 1)); then
+            printf '%s.out cannot be read\n' "$a"
+          fi
+          if ! names_token "$text" "$entry"; then
+            printf "'%s' does not name %s\n" "$text" "$entry"
           fi
         fi
         ;;
@@ -1408,16 +1431,24 @@ main() {
     if [[ $RV_SRC == parent ]]; then parent_src=$RV_PARENT; fi
     source_at_prepare "$ROOT" "$WORK/head" "$head_src" "$name"
     [[ $SA_STATUS == ok ]] || fail "--revert-fix $test_arg: head side: $SA_CAUSE"
-    # The r5 lines of the head's test (r5_lines), checked before it runs (S7k): a test that has them is decided by
-    # them, with exactly one error or assertion line, and never on an option row or a check row (S7o).
+    # An annotated test must not fall back to an incidental entry-refusal header.
     r5_facts=$(r5_lines "$WORK/head/tests/$name.v")
     if [[ -n $r5_facts ]]; then
-      local verdicts=0
+      local verdicts=0 missing_redirect='' reach_re='^line [0-9]+: (.*)$'
       local -a r5_bad=()
+      local -A r5_reached=() r5_done=()
       while IFS=$'\t' read -r kind a b; do
         case $kind in
           bad) r5_bad+=("tests/$name.v line $a: $b") ;;
           error | assertion) verdicts=$((verdicts + 1)) ;;
+          'assertion missing') verdicts=$((verdicts + 1)) missing_redirect=$a ;;
+          log)
+            if [[ $b == 'Done!' ]]; then
+              r5_done[$a]=1
+            elif [[ $b =~ $reach_re && ${BASH_REMATCH[1]} == "$expected" ]]; then
+              r5_reached[$a]=1
+            fi
+            ;;
         esac
       done <<<"$r5_facts"
       if ((${#r5_bad[@]})); then
@@ -1426,7 +1457,11 @@ main() {
       fi
       [[ $expected != option:* ]] || fail "--revert-fix $test_arg: an option row is decided at its Set line, but tests/$name.v has r5 lines"
       [[ $expected != check:* ]] || fail "--revert-fix $test_arg: a check row is decided by the rocqchk step of tests/Makefile, but tests/$name.v has r5 lines"
-      ((verdicts == 1)) || fail "--revert-fix $test_arg: tests/$name.v has $verdicts r5 error or assertion lines; it needs exactly one"
+      ((verdicts == 1)) || fail "--revert-fix $test_arg: tests/$name.v has $verdicts r5 error, assertion or assertion missing lines; it needs exactly one"
+      if [[ -n $missing_redirect ]]; then
+        [[ -n ${r5_reached[$missing_redirect]:-} && -n ${r5_done[$missing_redirect]:-} ]] ||
+          fail "--revert-fix $test_arg: r5 assertion missing on $missing_redirect needs r5 log lines for 'line <n>: $expected' and 'Done!' on that Redirect"
+      fi
     fi
   fi
   if [[ $mode == source ]]; then

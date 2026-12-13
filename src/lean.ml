@@ -1484,41 +1484,92 @@ let refuse_predeclared name ref difference =
       str "The export's " ++ N.pp name ++ str " does not agree with the predeclared "
       ++ Printer.pr_global ref ++ str ": " ++ difference ++ str ".")
 
-(* The type of the predeclared [inst] at the Rocq universes [rocq_univs], with
-   the environment to compare it in. *)
-let predeclared_type uconv rocq_univs inst =
+(* Run [f ()] under [CErrors.noncritical]; rewrap a noncritical failure with
+   [header] on its own line so [missing NAME] stays at column zero. *)
+let check_bound_step header f =
+  try f ()
+  with e when CErrors.noncritical e ->
+    let e = Exninfo.capture e in
+    CErrors.user_err Pp.(header ++ fnl () ++ CErrors.iprint e)
+
+let refuse_predeclared_exn name ref what e =
+  CErrors.user_err
+    Pp.(
+      str "The export's " ++ N.pp name ++ str " does not agree with the predeclared "
+      ++ Printer.pr_global ref ++ str ": " ++ what ++ str ":" ++ fnl () ++ CErrors.iprint e)
+
+let check_predeclared_step name ref what f =
+  try f ()
+  with e when CErrors.noncritical e ->
+    let e = Exninfo.capture e in
+    refuse_predeclared_exn name ref what e
+
+(* Kernel-check [ty] as a type in [env], preserving its relevance-checked judgment. *)
+let kernel_check_type env ty = Typeops.infer_type env ty
+
+(* Kernel-check [body] against the checked type judgment [tj] in [env],
+   returning the relevance-checked value judgment. *)
+let kernel_check_value env body tj =
+  let j = Typeops.infer env body in
+  Typeops.check_cast env j Constr.DEFAULTcast tj;
+  j
+
+(* The concrete-universe instance of [inst] at [rocq_univs], with its live
+   environment and type. *)
+let predeclared_instance uconv rocq_univs inst =
   let uconv, c = instance_term inst rocq_univs uconv in
   let env = Environ.set_universes uconv.graph (Global.env ()) in
   let evd = Evd.from_env env in
-  (uconv, env, EConstr.to_constr evd (Retyping.get_type_of env evd (EConstr.of_constr c)))
+  (uconv, env, c, EConstr.to_constr evd (Retyping.get_type_of env evd (EConstr.of_constr c)))
 
-(* Compare [export], [what] of the entry [name] of the export, with the type of
-   the predeclared [inst] by conversion, and refuse the entry, bound to the
-   predeclared [pred], when they differ. *)
-let compare_predeclared_type ~name ~pred uconv rocq_univs what export inst =
+(* The type of the predeclared [inst] at the Rocq universes [rocq_univs], with
+   the environment to compare it in. *)
+let predeclared_type uconv rocq_univs inst =
+  let uconv, env, _, ty = predeclared_instance uconv rocq_univs inst in
+  (uconv, env, ty)
+
+(* Kernel-check [export] as a type, then compare it with the type of the
+   predeclared [inst] by conversion, refusing the entry [name] bound to [pred]
+   when [export] does not type-check or differs. Returns the updated universe
+   state and checked type judgment so callers checking a value reuse it. *)
+let compare_predeclared_type_judgment ~name ~pred uconv rocq_univs ~what_conv what export inst =
   let uconv, env, predeclared = predeclared_type uconv rocq_univs inst in
+  let tj =
+    check_predeclared_step name pred
+      Pp.(what ++ str " is not well typed")
+      (fun () -> kernel_check_type env export)
+  in
+  let export = tj.Environ.utj_val in
   match Conversion.conv env predeclared export with
-  | Ok () -> uconv
+  | Ok () -> (uconv, tj)
   | Error () ->
     let pr = Printer.pr_constr_env env (Evd.from_env env) in
     refuse_predeclared name pred
       Pp.(
-        what ++ spc () ++ pr export ++ spc () ++ str "is not convertible with" ++ spc ()
+        what_conv ++ spc () ++ pr export ++ spc () ++ str "is not convertible with" ++ spc ()
         ++ pr predeclared ++ str ", the type of " ++ Printer.pr_global inst.ref)
 
-(* Compare the type [export] of the inductive type [name] of the export with
-   the type of the predeclared [inst] it is bound to, and refuse the entry when
-   they differ. The parameters and indices are compared by conversion, and the
-   sort exactly: the export's sort, the importer's translation of the sort Lean
-   gives the type, must be the one the predeclared type stands for. src/Lean.v
-   declares in [Set] the types Lean declares in [Type], so a type predeclared
-   in [Set] accepts only the translation of Lean's [Type] ([Type@{Set+1}], see
-   [level_of_sets]); a type predeclared in [SProp], or at the universes of the
-   entry (as [ULift], predeclared as a definition), accepts only its own
-   sort. *)
+let compare_predeclared_type ~name ~pred uconv rocq_univs ~what_conv what export inst =
+  fst (compare_predeclared_type_judgment ~name ~pred uconv rocq_univs ~what_conv what export inst)
+
+(* Kernel-check the inductive type [export] of [name], then compare it with the
+   type of the predeclared [inst] it is bound to, and refuse the entry when it
+   does not type-check or differs. The parameters and indices are compared by
+   conversion, and the sort exactly: the export's sort, the importer's
+   translation of the sort Lean gives the type, must be the one the predeclared
+   type stands for. src/Lean.v declares in [Set] the types Lean declares in
+   [Type], so a type predeclared in [Set] accepts only the translation of Lean's
+   [Type] ([Type@{Set+1}], see [level_of_sets]); a type predeclared in [SProp],
+   or at the universes of the entry (as [ULift], predeclared as a definition),
+   accepts only its own sort. *)
 let compare_predeclared_arity ~name uconv rocq_univs export inst =
   let refuse difference = refuse_predeclared name inst.ref difference in
   let uconv, env, predeclared = predeclared_type uconv rocq_univs inst in
+  let tj =
+    check_predeclared_step name inst.ref (Pp.str "its type is not well typed") (fun () ->
+        kernel_check_type env export)
+  in
+  let export = tj.Environ.utj_val in
   let evd = Evd.from_env env in
   let export_binders, export_sort = Reduction.dest_arity env export in
   let binders, sort = Reduction.dest_arity env predeclared in
@@ -1813,13 +1864,21 @@ and ensure_exists n i =
 
 (* Check the definition [def] of the export against the predeclared constant
    [pred] the importer binds it to at instance [i]: its declared type is
-   compared by conversion, not its value (the predeclared value is kept). *)
-and check_predeclared_def ({ name; ty; univs; _ } : def) i (pred : instantiation) =
+   kernel-checked and compared by conversion, and its value is translated and
+   kernel-checked against that checked type without requiring equality with the
+   retained predeclared body. *)
+and check_predeclared_def ({ name; ty; body; univs } : def) i (pred : instantiation) =
   let uconv, rocq_univs = predeclared_univs univs i in
   let uconv, ty = to_constr empty_env ty uconv in
-  ignore
-    (compare_predeclared_type ~name ~pred:pred.ref uconv rocq_univs (Pp.str "its declared type") ty
-       pred)
+  let uconv, tj =
+    let what = Pp.str "its declared type" in
+    compare_predeclared_type_judgment ~name ~pred:pred.ref uconv rocq_univs ~what_conv:what what ty pred
+  in
+  check_predeclared_step name pred.ref (Pp.str "its value does not have its declared type")
+    (fun () ->
+      let uconv, body = to_constr empty_env body uconv in
+      let env = Environ.set_universes uconv.graph (Global.env ()) in
+      ignore (kernel_check_value env body tj))
 
 (* Check the inductive type [ind] of the export against the predeclared [pred]
    the importer binds it to at instance [i], translated as [declare_ind]
@@ -1851,27 +1910,48 @@ and check_predeclared_ind (ind : ind) i ~nparams ~ctors:pred_ctors (pred : insta
        (fun uconv (cname, cty) cinst ->
          let cty = Vars.subst1 ind_term (Term.it_mkProd_or_LetIn cty t.tr_params) in
          compare_predeclared_type ~name:ind.name ~pred:pred.ref uconv rocq_univs
-           Pp.(str "the type of its constructor " ++ N.pp cname ++ str ",")
+           ~what_conv:Pp.(str "the type of its constructor " ++ N.pp cname ++ str ",")
+           Pp.(str "the type of its constructor " ++ N.pp cname)
            cty cinst)
        uconv t.tr_ctors pred_ctors)
 
-(* The projection function S.f of the export, bound to S's projection [p] at instance [i] (README, "Rocq ids",
-   item 5): no constant of its own, when its type [ty], translated at the universes [uconv] of the definition's
-   own parameters [univs], converts to [p]'s; refused when it does not. *)
-and bind_projection n i univs uconv ty s p =
+(* The projection function S.f of the export, bound to S's projection [p] at
+   instance [i] (README, "Rocq ids", item 5): kernel-check [ty] as a type,
+   compare it to [p]'s type, translate and kernel-check [body] against [ty],
+   and require the checked concrete value to convert to [p] before binding. *)
+and bind_projection n i univs uconv ty body s p =
   let s_inst = ensure_exists s i in
   let p_inst = { ref = GlobRef.ConstRef p; algs = s_inst.algs } in
   let rocq_univs = snd (int_of_univs (List.map (fun u -> to_universe uconv.map (U.UNamed u)) univs)) in
-  let _, env, p_ty = predeclared_type uconv rocq_univs p_inst in
-  match Conversion.conv env p_ty ty with
+  let uconv, env_ty, p_term, p_ty = predeclared_instance uconv rocq_univs p_inst in
+  let header =
+    Pp.(str "the definition " ++ N.pp n ++ str " cannot be bound to the projection " ++ pr_path_of_ref p_inst.ref ++ str ":")
+  in
+  let tj = check_bound_step header (fun () -> kernel_check_type env_ty ty) in
+  let ty = tj.Environ.utj_val in
+  (match Conversion.conv env_ty p_ty ty with
+  | Ok () -> ()
+  | Error () ->
+    CErrors.user_err
+      Pp.(
+        str "the definition " ++ N.pp n ++ str " is the projection " ++ pr_path_of_ref p_inst.ref
+        ++ str " but its type is not the projection's type"));
+  let env_body, body_val =
+    check_bound_step header (fun () ->
+        let uconv, body = to_constr empty_env body uconv in
+        let env_body = Environ.set_universes uconv.graph (Global.env ()) in
+        let j = kernel_check_value env_body body tj in
+        (env_body, j.Environ.uj_val))
+  in
+  match Conversion.conv env_body p_term body_val with
   | Ok () ->
     add_declared n i p_inst;
     p_inst
   | Error () ->
     CErrors.user_err
       Pp.(
-        str "the definition " ++ N.pp n ++ str " is the projection " ++ pr_path_of_ref p_inst.ref
-        ++ str " but its type is not the projection's type")
+        str "the definition " ++ N.pp n ++ str " cannot be bound to the projection " ++ pr_path_of_ref p_inst.ref
+        ++ str " because its value is not convertible with the projection")
 
 (* The projection the definition [def] is, at instance [i]: [proj_keys] keys its name by name for field [m] of
    [s], its Lean value is in projection form for them, and [s] has that projection at [i]. *)
@@ -1908,7 +1988,7 @@ and declare_def ({ name = n; ty; body; univs; } as def) i =
       let uconv = start_uconv univs i in
       let uconv, ty = to_constr empty_env ty uconv in
       match bound_projection n i def with
-      | Some (s, p) -> bind_projection n i univs uconv ty s p
+      | Some (s, p) -> bind_projection n i univs uconv ty body s p
       | None ->
       let uconv, body = to_constr empty_env body uconv in
       let id = name_for n i in

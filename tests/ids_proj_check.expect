@@ -1,0 +1,48 @@
+# Log file, polarity, literal substring (tab-separated).
+# B2: missing constant in earlier lambda domain of body.
+ids_proj_missing_domain.log.out	+	Skipping: Error at line 93 (for RLIN.Wk.v)
+ids_proj_missing_domain.log.out	+	the definition RLIN.Wk.v cannot be bound to the projection Test.ids_proj_check.RLIN_Wk_v
+ids_proj_missing_domain.log.out	+	missing NoSuchType
+ids_proj_missing_domain.log.out	+	Skipped 1
+ids_proj_missing_domain.log.out	+	Done!
+# B3: ill-typed earlier lambda domain of body.
+ids_proj_bad_domain.log.out	+	Skipping: Error at line 91 (for RLIN.Wk.v)
+ids_proj_bad_domain.log.out	+	the definition RLIN.Wk.v cannot be bound to the projection Test.ids_proj_check.RLIN_Wk_v
+ids_proj_bad_domain.log.out	+	Illegal application:
+ids_proj_bad_domain.log.out	+	Skipped 1
+ids_proj_bad_domain.log.out	+	Done!
+# B4: ill-typed beta-redex declared projection type.
+ids_proj_illtyped_ty_redex.log.out	+	Skipping: Error at line 94 (for RLIN.Wk.v)
+ids_proj_illtyped_ty_redex.log.out	+	the definition RLIN.Wk.v cannot be bound to the projection Test.ids_proj_check.RLIN_Wk_v
+ids_proj_illtyped_ty_redex.log.out	+	Illegal application:
+ids_proj_illtyped_ty_redex.log.out	+	Skipped 1
+ids_proj_illtyped_ty_redex.log.out	+	Done!
+# B5: undeclared universe in earlier lambda domain of body.
+ids_proj_bad_univ.log.out	+	Skipping: Error at line 91 (for RLIN.Wk.v)
+ids_proj_bad_univ.log.out	+	the definition RLIN.Wk.v cannot be bound to the projection Test.ids_proj_check.RLIN_Wk_v
+ids_proj_bad_univ.log.out	+	the universe u_1 is not a universe parameter of this entry
+ids_proj_bad_univ.log.out	+	Skipped 1
+ids_proj_bad_univ.log.out	+	Done!
+# B6: well-typed body with strictly narrower domain (Type 0 vs Sort u).
+ids_proj_narrow_domain.log.out	+	Skipping: Error at line 91 (for RLIN.Wk.v)
+ids_proj_narrow_domain.log.out	+	the definition RLIN.Wk.v cannot be bound to the projection Test.ids_proj_check.RLIN_Wk_v
+ids_proj_narrow_domain.log.out	+	while it is expected to have type
+ids_proj_narrow_domain.log.out	+	Skipped 1
+ids_proj_narrow_domain.log.out	+	Done!
+# B1: valid projection import binds both instance 0 and nonzero instance 1 to the record projections.
+ids_proj_valid.log.out	+	line 83: RLIN_Wk.(field).RLIN_Wk_v
+ids_proj_valid.log.out	+	line 83: RLIN_Wk__i1.(field).RLIN_Wk_v__i1
+ids_proj_valid.log.out	-	Error at line
+ids_proj_valid_map.log.out	+	["RLIN","Wk"]	0	proj:0	RLIN_Wk_v	Test.ids_proj_check.RLIN_Wk_v
+ids_proj_valid_map.log.out	+	["RLIN","Wk","v"]	0	-	RLIN_Wk_v	Test.ids_proj_check.RLIN_Wk_v
+ids_proj_valid_map.log.out	+	["RLIN","Wk"]	1	proj:0	RLIN_Wk_v__i1	Test.ids_proj_check.RLIN_Wk_v__i1
+ids_proj_valid_map.log.out	+	["RLIN","Wk","v"]	1	-	RLIN_Wk_v__i1	Test.ids_proj_check.RLIN_Wk_v__i1
+ids_proj_valid_map.log.out	-	["RLIN","use_bad"]
+ids_proj_valid_map.log.out	+	0 conflicts
+# B8: lazy instantiation triggered by RLIN.use_bad explicitly names RLIN.WkL.v.
+ids_proj_lazy_save.log.out	-	Error at line
+ids_proj_lazy_bad_domain.log.out	+	Skipping: Error at line 98 (for RLIN.use_bad)
+ids_proj_lazy_bad_domain.log.out	+	the definition RLIN.WkL.v cannot be bound to the projection Test.ids_proj_check.RLIN_WkL_v
+ids_proj_lazy_bad_domain.log.out	+	Illegal application:
+ids_proj_lazy_bad_domain.log.out	+	Skipped 1
+ids_proj_lazy_bad_domain.log.out	+	Done!
