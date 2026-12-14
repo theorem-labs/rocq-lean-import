@@ -1,0 +1,6 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_mg_a.log.out	-	Error at line
+ids_order_saved_mg.log.out	+	line 57: RLIN.Wm.g
+ids_order_saved_mg.log.out	-	Error at line
+ids_order_saved_mg_map.log.out	+	["RLIN","Wm","g"]	0	-	RLIN_Wm_g	Test.ids_order_saved_mg.RLIN_Wm_g
+ids_order_saved_mg_map.log.out	-	["RLIN","Wm"]

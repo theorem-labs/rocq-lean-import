@@ -1,0 +1,21 @@
+1 #NS 0 Nat
+1 #US 0
+0 #ES 1
+2 #NS 1 zero
+1 #EC 1
+3 #NS 1 succ
+4 #NS 0 n
+2 #EP #BD 4 1 1
+#IND 0 1 0 2 2 1 3 2
+5 #NS 0 RLINT
+6 #NS 5 c
+3 #ELN 0
+#DEF 6 1 3
+7 #NS 5 S
+8 #NS 7 mk
+9 #NS 0 f
+4 #EC 7
+5 #EP #BD 9 1 4
+#IND 0 7 0 1 8 5
+10 #NS 7 f
+#DEF 10 1 3

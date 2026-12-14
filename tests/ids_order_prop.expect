@@ -1,0 +1,9 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_prop_a.log.out	+	line 67: RLIN_Pp.(field).RLIN_Pp_h
+ids_order_prop_a.log.out	-	Error at line
+ids_order_prop.log.out	+	Skipping: Error at line 75 (for RLIN.Pp.h)
+ids_order_prop.log.out	+	is kept for the projection Test.ids_order_prop.RLIN_Pp_h of field 0 of RLIN.Pp at instance 0
+ids_order_prop.log.out	+	Skipping: Error at line 77 (for RLIN.Pa.h)
+ids_order_prop_map.log.out	+	["RLIN","Pp"]	0	proj:0	RLIN_Pp_h	Test.ids_order_prop.RLIN_Pp_h
+ids_order_prop_map.log.out	-	["RLIN","Pp","h"]
+ids_order_prop_map.log.out	-	["RLIN","Pa","h"]

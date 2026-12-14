@@ -1,0 +1,10 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_lazy_range_a.log.out	-	Error at line
+ids_order_lazy_range_u.log.out	+	line 183: RLIN_Wk__i1.(field).RLIN_Wk__m0i1
+ids_order_lazy_range_u.log.out	-	RLIN_Wk_v__i1
+ids_order_lazy_range_u.log.out	-	Error at line
+ids_order_lazy_range_b.log.out	+	line 159: RLIN.Wk.v
+ids_order_lazy_range_b.log.out	-	Error at line
+ids_order_lazy_range_map.log.out	+	["RLIN","Wk"]	1	proj:0	RLIN_Wk__m0i1	Test.ids_order_lazy_range.RLIN_Wk__m0i1
+ids_order_lazy_range_map.log.out	+	["RLIN","Wk","v"]	0	-	RLIN_Wk_v	Test.ids_order_lazy_range.RLIN_Wk_v
+ids_order_lazy_range_map.log.out	-	RLIN_Wk_v__i1

@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wko_require_k.log.out	-	the entry RLIN.Wm.f of Test.ids_order_saved_wko
+ids_order_reload_wko_map.log.out	+	["RLIN","Wm"]	-	keys	Test.ids_order_saved_m1l	Test.ids_order_saved_m2l	["RLIN","Wm","f"],["RLIN","Wm","g"]
+ids_order_reload_wko_map.log.out	-	keys	Test.ids_order_saved_wko
+ids_order_reload_wko_map.log.out	+	["RLIN","Wm","f"]	0	-	RLIN_Wm_f	Test.ids_order_saved_mf.RLIN_Wm_f

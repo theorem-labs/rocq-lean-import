@@ -1,0 +1,10 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_red_form.log.out	+	line 234: RLINI.(field).RLINI_y
+ids_red_form.log.out	+	line 234: RLINI.(field).RLINI__m0
+ids_red_form.log.out	+	line 282: RLINU.(field).RLINU__m0
+ids_red_form.log.out	+	line 323: RLINO.(field).RLINO__m0
+ids_red_form.log.out	-	Error at line 617
+ids_red_form.log.out	+	Skipping: Error at line 624 (for RLINU.x)
+ids_red_form.log.out	+	Skipping: Error at line 630 (for RLINO.x)
+ids_red_form_map.log.out	+	["RLINI","x"]	0	-	RLINI_x	Test.ids_red_form.RLINI_x
+ids_red_form_map.log.out	+	["RLINI","y"]	0	-	RLINI_y	Test.ids_red_form.RLINI_y

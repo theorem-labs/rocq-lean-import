@@ -1,0 +1,13 @@
+# Log file, polarity, literal substring (tab-separated). Rows BV-plant-lemma and BV-plant-cong.
+bvfin_planted.log.out	-	Error at line
+bvfin_planted.log.out	+	Done!
+bvfin_planted_rows.log.out	+	line 21752: RLI434BV.plant_div: the generated lemma RLI434BV_plant_div__nat_eq_1
+bvfin_planted_rows.log.out	+	is refused by the kernel
+bvfin_planted_rows.log.out	-	RLI434BV.plant_div: 1 argument(s) transported
+bvfin_planted_rows.log.out	+	Skipping: Error at line 21752 (for RLI434BV.plant_div)
+bvfin_planted_rows.log.out	+	line 21768: RLI434BV.plant_cong: the transported value is refused
+bvfin_planted_rows.log.out	+	Lean's value goes to the kernel instead
+bvfin_planted_rows.log.out	+	Skipping: Error at line 21768 (for RLI434BV.plant_cong)
+bvfin_planted_rows.log.out	+	line 21770: RLI434BV.after
+bvfin_planted_rows.log.out	-	Error at line 21770
+bvfin_planted_rows.log.out	+	Done!

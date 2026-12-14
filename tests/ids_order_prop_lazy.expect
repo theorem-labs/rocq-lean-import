@@ -1,0 +1,9 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_prop_lazy_a.log.out	-	Error at line
+ids_order_prop_lazy.log.out	+	Skipping: Error at line 75 (for RLIN.Pp.h)
+ids_order_prop_lazy.log.out	+	the entry RLIN.Pp.h of Test.ids_order_prop_lazy is not in projection form, and the keys of RLIN.Pp from Test.ids_order_prop_lazy key its field 0 by name
+ids_order_prop_lazy.log.out	-	RLIN.Pp, a proposition
+ids_order_prop_lazy.log.out	+	Skipping: Error at line 77 (for RLIN.Pa.h)
+ids_order_prop_lazy.log.out	+	the entry RLIN.Pa.h of Test.ids_order_prop_lazy is not in projection form, and the keys of RLIN.Pa from Test.ids_order_prop_lazy key its field 0 by name; RLIN.Pa, a proposition, is a record at instance 0 only if every field is a proof, and the importer cannot infer whether the type of its field 0 is a proposition
+ids_order_prop_lazy_map.log.out	-	["RLIN","Pp","h"]
+ids_order_prop_lazy_map.log.out	-	["RLIN","Pa","h"]

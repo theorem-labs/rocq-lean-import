@@ -1,0 +1,3 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wu.log.out	+	Skipping duplicate declaration for RLIN.useWmgp (already declared in Test.ids_order_saved_wu).
+ids_order_reload_wu.log.out	-	Error at line

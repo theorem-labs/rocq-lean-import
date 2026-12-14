@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_f2_require.log.out	-	never loaded each other
+ids_order_reload_f2.log.out	-	Error at line
+ids_order_reload_f2_map.log.out	+	, 0 conflicts

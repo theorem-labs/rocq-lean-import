@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_q0_a.log.out	-	Error at line
+ids_order_saved_q0_require.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_wkv is not in projection form, and the keys of RLIN.Wk from Test.ids_order_saved_q0 key its field 0 by name (RLIN.Wk.v)
+ids_order_saved_q0_map.log.out	-	["RLIN","Wk"]	0
+ids_order_saved_q0_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_wkv	Test.ids_order_saved_q0	["RLIN","Wk","v"]

@@ -1,0 +1,8 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_lazy_require0_a.log.out	-	Error at line
+ids_order_lazy_require0_require.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_wkv is not in projection form, and the keys of RLIN.Wk from Test.ids_order_lazy_require0 key its field 0 by name (RLIN.Wk.v), met loading Test.ids_order_saved_wkv; Test.ids_order_lazy_require0's hold; the two libraries never loaded each other
+ids_order_lazy_require0.log.out	-	Error at line
+ids_order_lazy_require0_map.log.out	+	["RLIN","Wk"]	0	-	RLIN_Wk	Test.ids_order_lazy_require0.RLIN_Wk
+ids_order_lazy_require0_map.log.out	+	["RLIN","Wk"]	0	proj:0	RLIN_Wk_v	Test.ids_order_lazy_require0.RLIN_Wk_v
+ids_order_lazy_require0_map.log.out	+	["RLIN","useWk"]	0	-	RLIN_useWk	Test.ids_order_lazy_require0.RLIN_useWk
+ids_order_lazy_require0_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_wkv	Test.ids_order_lazy_require0	["RLIN","Wk","v"]

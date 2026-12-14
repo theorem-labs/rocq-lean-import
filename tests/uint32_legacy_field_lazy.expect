@@ -1,0 +1,19 @@
+# Log file, polarity, literal substring (tab-separated).
+uint32_legacy_field_lazy_a.log.out	-	Error at line
+uint32_legacy_field_lazy_a.log.out	+	Done!
+# Forcing Char.val before UInt32 is declared binds Char to Char_legacy.
+uint32_legacy_field_lazy_force_char.log.out	+	Char is predeclared
+uint32_legacy_field_lazy_force_char.log.out	+	UInt32 is predeclared
+uint32_legacy_field_lazy_force_char.log.out	-	Error at line
+uint32_legacy_field_lazy_force_char.log.out	+	Done!
+# Lazy save of UInt32.val and Char.val hits no Check (B) conflict.
+uint32_legacy_field_lazy.log.out	+	line 25: UInt32.val
+uint32_legacy_field_lazy.log.out	+	line 29: Char.val
+uint32_legacy_field_lazy.log.out	-	the entry Char.val of Test.uint32_legacy_field_lazy is not in projection form
+uint32_legacy_field_lazy.log.out	-	Error at line
+uint32_legacy_field_lazy.log.out	+	Done!
+# Both entries were saved, so importing them again skips both as duplicates.
+uint32_legacy_field_lazy_again.log.out	+	Skipping duplicate declaration for UInt32.val (already declared earlier in the export).
+uint32_legacy_field_lazy_again.log.out	+	Skipping duplicate declaration for Char.val (already declared earlier in the export).
+uint32_legacy_field_lazy_again.log.out	-	Error at line
+uint32_legacy_field_lazy_again.log.out	+	Done!

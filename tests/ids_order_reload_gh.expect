@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_gh_require.log.out	+	the field keys of RLIN.Wk from Test.ids_order_saved_g and from Test.ids_order_saved_h differ (RLIN.Wk.v), met loading Test.ids_order_saved_h; Test.ids_order_saved_h's hold; the two libraries never loaded each other
+ids_order_reload_gh.log.out	+	Skipping duplicate declaration for RLIN.Wk (already declared in Test.ids_order_saved_h).
+ids_order_reload_gh.log.out	+	Skipping duplicate declaration for RLIN.Wk.v (already declared in Test.ids_order_saved_h).
+ids_order_reload_gh.log.out	+	Skipping: Error at line 184 (for RLIN.useWk)
+ids_order_reload_gh.log.out	+	the field keys of RLIN.Wk were fixed differently in Test.ids_order_saved_g and in Test.ids_order_saved_h (whose keys hold)
+ids_order_reload_gh_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_g	Test.ids_order_saved_h

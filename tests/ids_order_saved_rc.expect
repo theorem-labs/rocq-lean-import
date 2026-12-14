@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_rc.log.out	+	line 60: RLIN_Rc.(field).RLIN_Rc_v
+ids_order_saved_rc.log.out	-	Error at line
+ids_order_saved_rc_map.log.out	+	["RLIN","Rc"]	0	-	RLIN_Rc	Test.ids_order_saved_rc.RLIN_Rc
+ids_order_saved_rc_map.log.out	-	proj:

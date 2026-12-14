@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_e2.log.out	-	Error at line
+ids_order_reload_e2_map.log.out	+	["RLINP"]	0	-	RLINP	Test.ids_order_saved_b.RLINP
+ids_order_reload_e2_map.log.out	+	["RLIN","W"]	-	keys	Test.ids_order_saved_a	Test.ids_order_saved_b
+ids_order_reload_e2_map.log.out	+	["RLINP"]	0	conflict	Test.ids_order_saved_a.RLINP	Test.ids_order_saved_b.RLINP

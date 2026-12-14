@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_q0_u.log.out	+	Skipping: Error at line 183 (for RLIN.useWk)
+ids_order_reload_q0_u.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_wkv is not in projection form, and the keys of RLIN.Wk from Test.ids_order_saved_q0 key its field 0 by name
+ids_order_reload_q0.log.out	-	Error at line
+ids_order_reload_q0_map.log.out	+	["RLIN","Wk"]	0	-	RLIN_Wk	Test.ids_order_reload_q0.RLIN_Wk
+ids_order_reload_q0_map.log.out	+	["RLIN","useWk"]	0	-	RLIN_useWk	Test.ids_order_reload_q0.RLIN_useWk
+ids_order_reload_q0_map.log.out	-	RLIN_Wk__i1

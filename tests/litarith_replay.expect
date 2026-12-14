@@ -1,0 +1,155 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_replay.log.out	+	Done!
+litarith_replay.log.out	-	Check Charges:
+litarith_replay.log.out	-	Skipping
+litarith_replay.log.out	+	line 18330: RLI434R.gate_3: 1 argument(s) transported (RLI434R_gate_3__nat_eq_6)
+litarith_replay.log.out	+	line 18343: RLI434R.gate_4: 1 argument(s) transported (RLI434R_gate_4__nat_eq_3)
+litarith_replay.log.out	+	line 18356: RLI434R.gate_5: 1 argument(s) transported (RLI434R_gate_5__nat_eq_3)
+litarith_replay.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) transported (RLI434R_gate_6__nat_eq_18)
+litarith_replay.log.out	+	line 18382: RLI434R.gate_7: 1 argument(s) transported (RLI434R_gate_7__nat_eq_4)
+litarith_replay.log.out	+	line 18395: RLI434R.gate_8: 1 argument(s) transported (RLI434R_gate_8__nat_eq_4)
+litarith_replay.log.out	+	line 18423: RLI434R.gate_12: 1 argument(s) transported (RLI434R_gate_12__nat_eq_7)
+litarith_replay.log.out	+	line 18636: RLI434R.gate_53: 1 argument(s) transported (RLI434R_gate_53__nat_eq_44)
+litarith_replay.log.out	+	line 18649: RLI434R.gate_54: 1 argument(s) transported (RLI434R_gate_54__nat_eq_4)
+litarith_replay.log.out	+	line 18662: RLI434R.gate_55: 1 argument(s) transported (RLI434R_gate_55__nat_eq_3)
+litarith_replay.log.out	+	line 18672: RLI434R.look_hit: 1 argument(s) transported (RLI434R_look_hit__nat_eq_3)
+litarith_replay.log.out	+	line 18899: RLI434R.lb_row: 1 argument(s) transported (RLI434R_lb_row__nat_eq_53)
+litarith_replay.log.out	+	line 18909: RLI434R.hid_add
+litarith_replay.log.out	-	RLI434R.hid_add: 
+litarith_replay.log.out	+	line 18924: RLI434R.hid_mod_l
+litarith_replay.log.out	-	RLI434R.hid_mod_l: 
+litarith_replay.log.out	+	line 19292: RLI434R.lit_rec_15: 1 argument(s) transported (RLI434R_lit_rec_15__nat_eq_2)
+litarith_replay.log.out	+	line 19339: RLI434R.lit_rec_16: 1 argument(s) transported (RLI434R_lit_rec_16__nat_eq_1)
+litarith_replay.log.out	+	line 19363: RLI434R.lit_rec_17: 1 argument(s) transported (RLI434R_lit_rec_17__nat_eq_1)
+litarith_replay.log.out	+	line 19385: RLI434R.opnd_0: 1 argument(s) transported (RLI434R_opnd_0__nat_eq_13)
+litarith_replay.log.out	+	line 19404: RLI434R.opnd_1: 1 argument(s) transported (RLI434R_opnd_1__nat_eq_7)
+litarith_replay.log.out	+	line 19423: RLI434R.opnd_2: 1 argument(s) transported (RLI434R_opnd_2__nat_eq_7)
+litarith_replay.log.out	+	line 24517: RLI434R.opnd_1018: 1 argument(s) transported (RLI434R_opnd_1018__nat_eq_1022)
+litarith_replay.log.out	+	line 24536: RLI434R.opnd_1019: 1 argument(s) transported (RLI434R_opnd_1019__nat_eq_7)
+litarith_replay.log.out	+	line 24555: RLI434R.opnd_1020: 1 argument(s) transported (RLI434R_opnd_1020__nat_eq_7)
+litarith_replay.log.out	+	line 24574: RLI434R.opnd_1021: 1 argument(s) transported (RLI434R_opnd_1021__nat_eq_4)
+litarith_replay.log.out	+	line 24593: RLI434R.opnd_1022: 1 argument(s) transported (RLI434R_opnd_1022__nat_eq_4)
+litarith_replay.log.out	+	line 24665: RLI434R.warm_false: 1 argument(s) transported (RLI434R_warm_false__nat_eq_3)
+litarith_replay.log.out	+	line 24681: RLI434R.hid_cmp
+litarith_replay.log.out	-	RLI434R.hid_cmp: 
+litarith_replay.log.out	+	line 24741: RLI434R.warm_edges_seed: 1 argument(s) transported (RLI434R_warm_edges_seed__nat_eq_21)
+litarith_replay.log.out	+	line 24752: RLI434R.warm_edges: 1 argument(s) transported (RLI434R_warm_edges__nat_eq_4)
+litarith_replay.log.out	+	line 24787: RLI434R.carrier_pair: 1 argument(s) transported (RLI434R_carrier_pair__nat_eq_4)
+litarith_replay.log.out	+	line 24807: RLI434R.carrier_file: 1 argument(s) transported (RLI434R_carrier_file__nat_eq_3)
+litarith_replay.log.out	+	line 27270: RLI434R.wide_branch: 1 argument(s) transported (RLI434R_wide_branch__nat_eq_3)
+litarith_replay_check.log.out	+	Done!
+litarith_replay_check.log.out	-	Check Charges:
+litarith_replay_check.log.out	-	Skipping
+litarith_replay_check.log.out	+	line 18330: RLI434R.gate_3: 1 argument(s) transported (RLI434R_gate_3__nat_eq_6)
+litarith_replay_check.log.out	+	line 18343: RLI434R.gate_4: 1 argument(s) transported (RLI434R_gate_4__nat_eq_3)
+litarith_replay_check.log.out	+	line 18356: RLI434R.gate_5: 1 argument(s) transported (RLI434R_gate_5__nat_eq_3)
+litarith_replay_check.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) transported (RLI434R_gate_6__nat_eq_18)
+litarith_replay_check.log.out	+	line 18382: RLI434R.gate_7: 1 argument(s) transported (RLI434R_gate_7__nat_eq_4)
+litarith_replay_check.log.out	+	line 18395: RLI434R.gate_8: 1 argument(s) transported (RLI434R_gate_8__nat_eq_4)
+litarith_replay_check.log.out	+	line 18423: RLI434R.gate_12: 1 argument(s) transported (RLI434R_gate_12__nat_eq_7)
+litarith_replay_check.log.out	+	line 18636: RLI434R.gate_53: 1 argument(s) transported (RLI434R_gate_53__nat_eq_44)
+litarith_replay_check.log.out	+	line 18649: RLI434R.gate_54: 1 argument(s) transported (RLI434R_gate_54__nat_eq_4)
+litarith_replay_check.log.out	+	line 18662: RLI434R.gate_55: 1 argument(s) transported (RLI434R_gate_55__nat_eq_3)
+litarith_replay_check.log.out	+	line 18672: RLI434R.look_hit: 1 argument(s) transported (RLI434R_look_hit__nat_eq_3)
+litarith_replay_check.log.out	+	line 18899: RLI434R.lb_row: 1 argument(s) transported (RLI434R_lb_row__nat_eq_53)
+litarith_replay_check.log.out	+	line 18909: RLI434R.hid_add
+litarith_replay_check.log.out	-	RLI434R.hid_add: 
+litarith_replay_check.log.out	+	line 18924: RLI434R.hid_mod_l
+litarith_replay_check.log.out	-	RLI434R.hid_mod_l: 
+litarith_replay_check.log.out	+	line 19292: RLI434R.lit_rec_15: 1 argument(s) transported (RLI434R_lit_rec_15__nat_eq_2)
+litarith_replay_check.log.out	+	line 19339: RLI434R.lit_rec_16: 1 argument(s) transported (RLI434R_lit_rec_16__nat_eq_1)
+litarith_replay_check.log.out	+	line 19363: RLI434R.lit_rec_17: 1 argument(s) transported (RLI434R_lit_rec_17__nat_eq_1)
+litarith_replay_check.log.out	+	line 19385: RLI434R.opnd_0: 1 argument(s) transported (RLI434R_opnd_0__nat_eq_13)
+litarith_replay_check.log.out	+	line 19404: RLI434R.opnd_1: 1 argument(s) transported (RLI434R_opnd_1__nat_eq_7)
+litarith_replay_check.log.out	+	line 19423: RLI434R.opnd_2: 1 argument(s) transported (RLI434R_opnd_2__nat_eq_7)
+litarith_replay_check.log.out	+	line 24517: RLI434R.opnd_1018: 1 argument(s) transported (RLI434R_opnd_1018__nat_eq_1022)
+litarith_replay_check.log.out	+	line 24536: RLI434R.opnd_1019: 1 argument(s) transported (RLI434R_opnd_1019__nat_eq_7)
+litarith_replay_check.log.out	+	line 24555: RLI434R.opnd_1020: 1 argument(s) transported (RLI434R_opnd_1020__nat_eq_7)
+litarith_replay_check.log.out	+	line 24574: RLI434R.opnd_1021: 1 argument(s) transported (RLI434R_opnd_1021__nat_eq_4)
+litarith_replay_check.log.out	+	line 24593: RLI434R.opnd_1022: 1 argument(s) transported (RLI434R_opnd_1022__nat_eq_4)
+litarith_replay_check.log.out	+	line 24665: RLI434R.warm_false: 1 argument(s) transported (RLI434R_warm_false__nat_eq_3)
+litarith_replay_check.log.out	+	line 24681: RLI434R.hid_cmp
+litarith_replay_check.log.out	-	RLI434R.hid_cmp: 
+litarith_replay_check.log.out	+	line 24741: RLI434R.warm_edges_seed: 1 argument(s) transported (RLI434R_warm_edges_seed__nat_eq_21)
+litarith_replay_check.log.out	+	line 24752: RLI434R.warm_edges: 1 argument(s) transported (RLI434R_warm_edges__nat_eq_4)
+litarith_replay_check.log.out	+	line 24787: RLI434R.carrier_pair: 1 argument(s) transported (RLI434R_carrier_pair__nat_eq_4)
+litarith_replay_check.log.out	+	line 24807: RLI434R.carrier_file: 1 argument(s) transported (RLI434R_carrier_file__nat_eq_3)
+litarith_replay_check.log.out	+	line 27270: RLI434R.wide_branch: 1 argument(s) transported (RLI434R_wide_branch__nat_eq_3)
+litarith_replay_cap.log.out	+	line 24555: RLI434R.opnd_1020: 1 argument(s) transported (RLI434R_opnd_1020__nat_eq_11)
+litarith_replay_cap.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) transported (RLI434R_gate_6__nat_eq_18)
+litarith_replay_cap_fallback.log.out	+	line 24555: RLI434R.opnd_1020: 1 argument(s) transported (RLI434R_opnd_1020__nat_eq_7)
+litarith_replay_cap_fallback.log.out	-	Check Charges:
+litarith_replay_cap_fallback.log.out	+	Done!
+litarith_replay_lb_lo.log.out	+	line 18899: RLI434R.lb_row: 1 argument(s) transported (RLI434R_lb_row__nat_eq_4)
+litarith_replay_lb_lo.log.out	-	Check Charges:
+litarith_replay_lb_lo.log.out	-	Skipping:
+litarith_replay_lb_at.log.out	+	line 18899: RLI434R.lb_row
+litarith_replay_lb_at.log.out	-	RLI434R.lb_row: 
+litarith_replay_lb_at.log.out	-	Check Charges:
+litarith_replay_lb_at.log.out	-	Skipping:
+litarith_replay_lb_hi.log.out	+	line 18899: RLI434R.lb_row
+litarith_replay_lb_hi.log.out	-	RLI434R.lb_row: 
+litarith_replay_lb_hi.log.out	-	Check Charges:
+litarith_replay_lb_hi.log.out	-	Skipping:
+litarith_replay_gate_3_lo.log.out	+	line 18330: RLI434R.gate_3: the transport pass stops: it needs more than 57883 steps
+litarith_replay_gate_3_lo.log.out	-	Check Charges:
+litarith_replay_gate_3_at.log.out	+	line 18330: RLI434R.gate_3: 1 argument(s) transported (RLI434R_gate_3__nat_eq_6)
+litarith_replay_gate_3_at.log.out	-	Check Charges:
+litarith_replay_gate_3_hi.log.out	+	line 18330: RLI434R.gate_3: 1 argument(s) transported (RLI434R_gate_3__nat_eq_6)
+litarith_replay_gate_3_hi.log.out	-	Check Charges:
+litarith_replay_gate_6_lo.log.out	+	line 18369: RLI434R.gate_6: the transport pass stops: it needs more than 65825 steps
+litarith_replay_gate_6_lo.log.out	-	Check Charges:
+litarith_replay_gate_6_at.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) transported (RLI434R_gate_6__nat_eq_18)
+litarith_replay_gate_6_at.log.out	-	Check Charges:
+litarith_replay_gate_6_hi.log.out	+	line 18369: RLI434R.gate_6: 1 argument(s) transported (RLI434R_gate_6__nat_eq_18)
+litarith_replay_gate_6_hi.log.out	-	Check Charges:
+litarith_replay_opnd_0_lo.log.out	+	line 19385: RLI434R.opnd_0: the transport pass stops: it needs more than 88695 steps
+litarith_replay_opnd_0_lo.log.out	-	Check Charges:
+litarith_replay_opnd_0_at.log.out	+	line 19385: RLI434R.opnd_0: 1 argument(s) transported (RLI434R_opnd_0__nat_eq_13)
+litarith_replay_opnd_0_at.log.out	-	Check Charges:
+litarith_replay_opnd_0_hi.log.out	+	line 19385: RLI434R.opnd_0: 1 argument(s) transported (RLI434R_opnd_0__nat_eq_13)
+litarith_replay_opnd_0_hi.log.out	-	Check Charges:
+litarith_replay_look_hit_lo.log.out	+	line 18672: RLI434R.look_hit: the transport pass stops: it needs more than 54421 steps
+litarith_replay_look_hit_lo.log.out	-	Check Charges:
+litarith_replay_look_hit_at.log.out	+	line 18672: RLI434R.look_hit: 1 argument(s) transported (RLI434R_look_hit__nat_eq_3)
+litarith_replay_look_hit_at.log.out	-	Check Charges:
+litarith_replay_look_hit_hi.log.out	+	line 18672: RLI434R.look_hit: 1 argument(s) transported (RLI434R_look_hit__nat_eq_3)
+litarith_replay_look_hit_hi.log.out	-	Check Charges:
+litarith_replay_lit15_lo.log.out	+	line 19292: RLI434R.lit_rec_15: the transport pass stops: it needs more than 235212 steps
+litarith_replay_lit15_lo.log.out	-	Check Charges:
+litarith_replay_lit15_at.log.out	+	line 19292: RLI434R.lit_rec_15: 1 argument(s) transported (RLI434R_lit_rec_15__nat_eq_2)
+litarith_replay_lit15_at.log.out	-	Check Charges:
+litarith_replay_lit15_hi.log.out	+	line 19292: RLI434R.lit_rec_15: 1 argument(s) transported (RLI434R_lit_rec_15__nat_eq_2)
+litarith_replay_lit15_hi.log.out	-	Check Charges:
+litarith_replay_lit16_lo.log.out	+	line 19339: RLI434R.lit_rec_16: the transport pass stops: it needs more than 255506 steps
+litarith_replay_lit16_lo.log.out	-	Check Charges:
+litarith_replay_lit16_at.log.out	+	line 19339: RLI434R.lit_rec_16: 1 argument(s) transported (RLI434R_lit_rec_16__nat_eq_1)
+litarith_replay_lit16_at.log.out	-	Check Charges:
+litarith_replay_lit16_hi.log.out	+	line 19339: RLI434R.lit_rec_16: 1 argument(s) transported (RLI434R_lit_rec_16__nat_eq_1)
+litarith_replay_lit16_hi.log.out	-	Check Charges:
+litarith_replay_lit17_lo.log.out	+	line 19363: RLI434R.lit_rec_17: the transport pass stops: it needs more than 416710 steps
+litarith_replay_lit17_lo.log.out	-	Check Charges:
+litarith_replay_lit17_at.log.out	+	line 19363: RLI434R.lit_rec_17: 1 argument(s) transported (RLI434R_lit_rec_17__nat_eq_1)
+litarith_replay_lit17_at.log.out	-	Check Charges:
+litarith_replay_lit17_hi.log.out	+	line 19363: RLI434R.lit_rec_17: 1 argument(s) transported (RLI434R_lit_rec_17__nat_eq_1)
+litarith_replay_lit17_hi.log.out	-	Check Charges:
+litarith_replay_review_seed.log.out	+	line 24741: RLI434R.warm_edges_seed: 1 argument(s) transported (RLI434R_warm_edges_seed__nat_eq_21)
+litarith_replay_review_seed.log.out	+	line 24665: RLI434R.warm_false: 1 argument(s) transported (RLI434R_warm_false__nat_eq_3)
+litarith_replay_review_seed.log.out	-	RLI434R.hid_cmp: 
+litarith_replay_review_seed.log.out	-	Skipping:
+litarith_replay_review_seed.log.out	-	Check Charges:
+litarith_replay_warm_edges.log.out	+	line 24752: RLI434R.warm_edges: 1 argument(s) transported (RLI434R_warm_edges__nat_eq_4)
+litarith_replay_warm_edges.log.out	-	Skipping:
+litarith_replay_warm_edges.log.out	-	Check Charges:
+litarith_replay_warm_edges.log.out	+	Done!
+litarith_replay_review_keep.log.out	-	Skipping:
+litarith_replay_review_keep.log.out	-	Check Charges:
+litarith_replay_review_keep.log.out	+	Done!
+litarith_replay_review_keep.log.out	+	line 24787: RLI434R.carrier_pair: 1 argument(s) transported (RLI434R_carrier_pair__nat_eq_4)
+litarith_replay_review_keep.log.out	+	line 24807: RLI434R.carrier_file: 1 argument(s) transported (RLI434R_carrier_file__nat_eq_3)
+litarith_replay_wide_lo.log.out	+	line 27270: RLI434R.wide_branch: the transport pass stops: it needs more than 13277 steps
+litarith_replay_wide_lo.log.out	-	Check Charges:
+litarith_replay_wide_at.log.out	+	line 27270: RLI434R.wide_branch: 1 argument(s) transported (RLI434R_wide_branch__nat_eq_3)
+litarith_replay_wide_at.log.out	-	Check Charges:
+litarith_replay_wide_hi.log.out	+	line 27270: RLI434R.wide_branch: 1 argument(s) transported (RLI434R_wide_branch__nat_eq_3)
+litarith_replay_wide_hi.log.out	-	Check Charges:

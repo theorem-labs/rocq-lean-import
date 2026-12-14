@@ -1,0 +1,8 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_r1_b.log.out	+	Skipping: Error at line 159 (for RLIN.Wk.v)
+ids_order_saved_r1_b.log.out	+	the entry RLIN.Wk.v of Test.ids_order_saved_r1 is not in projection form, and the keys of RLIN.Wk from Test.ids_order_saved_g key its field 0 by name
+ids_order_saved_r1.log.out	+	line 183: RLIN_Wk__i1.(field).RLIN_Wk_v__i1
+ids_order_saved_r1.log.out	-	Error at line
+ids_order_saved_r1_map.log.out	+	["RLIN","Wk"]	1	proj:0	RLIN_Wk_v__i1	Test.ids_order_saved_r1.RLIN_Wk_v__i1
+ids_order_saved_r1_map.log.out	-	["RLIN","Wk","v"]
+ids_order_saved_r1_map.log.out	-	keys

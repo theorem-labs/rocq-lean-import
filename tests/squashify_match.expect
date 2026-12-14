@@ -1,0 +1,11 @@
+# Log file, polarity, literal substring (tab-separated).
+# The kernel refuses a match of the squashed T (and Binder) into a type that is not in SProp; Fail takes the refusal.
+squashify_match_T.log.out	+	The command has indeed failed with message:
+squashify_match_T.log.out	+	Incorrect elimination of "t" in the inductive type "RLI434Sq_T":
+squashify_match_T.log.out	+	the return type has sort "Type" while it should be SProp.
+squashify_match_Binder.log.out	+	The command has indeed failed with message:
+squashify_match_Binder.log.out	+	Incorrect elimination of "t" in the inductive type "RLI434Sq_Binder":
+squashify_match_Binder.log.out	+	the return type has sort "Type" while it should be SProp.
+# The control, a match of BinderProp (whose recursive field is in Prop) into Nat, is accepted: it relies on the
+# unchecked eliminations of its type, which Lean does not squash.
+squashify_match_control.log.out	+	RLI434Sq_BinderProp relies on unchecked sort eliminations.

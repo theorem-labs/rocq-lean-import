@@ -1,0 +1,9 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_print_proj_gap.log.out	-	Error at line
+ids_print_proj_gap.log.out	+	line 41: RLIN_Ws.(field).RLIN_Ws_x
+ids_print_proj_gap.log.out	+	line 105: RLIN_Ws__i1.(field).RLIN_Ws_x__i1
+ids_print_proj_gap_map.log.out	+	["RLIN","Ws"]	0	-	RLIN_Ws	Test.ids_print_proj_gap.RLIN_Ws
+ids_print_proj_gap_map.log.out	+	["RLIN","Ws"]	1	-	RLIN_Ws__i1	Test.ids_print_proj_gap.RLIN_Ws__i1
+# The gap: no projection line of RLIN.Ws at instance 0, whose keys the line-41 field line shows; then instance 1's.
+ids_print_proj_gap_map.log.out	-	["RLIN","Ws"]	0	proj:
+ids_print_proj_gap_map.log.out	+	["RLIN","Ws"]	1	proj:0	RLIN_Ws_x__i1	Test.ids_print_proj_gap.RLIN_Ws_x__i1

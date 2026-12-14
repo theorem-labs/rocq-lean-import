@@ -1,0 +1,10 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_d_require.log.out	+	the two libraries never loaded each other
+ids_order_reload_d.log.out	+	Skipping: Error at line 424 (for RLIN.W.v)
+ids_order_reload_d.log.out	+	is kept for the projection Test.ids_order_saved_b.RLIN_W_v of field 0 of RLIN.W at instance 0
+ids_order_reload_d.log.out	+	Skipping duplicate declaration for RLINP (already declared in Test.ids_order_saved_b).
+ids_order_reload_d_map.log.out	+	["RLINP"]	0	-	RLINP	Test.ids_order_saved_b.RLINP
+ids_order_reload_d_map.log.out	+	["RLIN","Wu"]	0	-	RLIN_Wu	Test.ids_order_saved_c.RLIN_Wu
+ids_order_reload_d_map.log.out	+	["RLIN","W"]	0	proj:0	RLIN_W_v	Test.ids_order_saved_b.RLIN_W_v
+ids_order_reload_d_map.log.out	+	["RLIN","Wu"]	0	proj:0	RLIN_Wu_v	Test.ids_order_saved_c.RLIN_Wu_v
+ids_order_reload_d_map.log.out	+	conflict

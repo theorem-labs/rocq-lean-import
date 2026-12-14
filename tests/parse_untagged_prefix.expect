@@ -1,0 +1,31 @@
+# Log file, polarity, literal substring (tab-separated).
+# Lines 1-143 are read by the prefix reader: no declaration of timeout.ndjson's is announced.
+parse_untagged_prefix.log.out	-	line 131: RLI434T.fast
+# The name case: line 132 has only "in":32, line 133 is name 33, line 134 uses name 32.
+parse_untagged_prefix.log.out	+	Skipping: Error at line 132 (for line-132)
+parse_untagged_prefix.log.out	+	NDJSON parse error at line 132: bad name record
+parse_untagged_prefix.log.out	-	Error at line 133 (
+parse_untagged_prefix.log.out	+	NDJSON parse error at line 134: uses name id 32 of a refused line
+# The level case: line 135 has only "il":5, line 136 is level 6, line 137 uses level 5.
+parse_untagged_prefix.log.out	+	NDJSON parse error at line 135: bad level record
+parse_untagged_prefix.log.out	-	Error at line 136 (
+parse_untagged_prefix.log.out	+	NDJSON parse error at line 137: uses level id 5 of a refused line
+# The expression case: line 138 has only "ie":90, line 139 is expression 91, line 140 uses expression 90.
+parse_untagged_prefix.log.out	+	NDJSON parse error at line 138: bad expression record
+parse_untagged_prefix.log.out	-	Error at line 139 (
+parse_untagged_prefix.log.out	+	NDJSON parse error at line 140: uses expression id 90 of a refused line
+# The records after the three cases, and the axioms, which the normal reader reads.
+parse_untagged_prefix.log.out	-	Error at line 141 (
+parse_untagged_prefix.log.out	-	Error at line 142 (
+parse_untagged_prefix.log.out	-	Error at line 143 (
+parse_untagged_prefix.log.out	+	line 144: RLIUntaggedName
+parse_untagged_prefix.log.out	-	Error at line 144 (
+parse_untagged_prefix.log.out	+	line 145: RLIUntaggedLevel
+parse_untagged_prefix.log.out	-	Error at line 145 (
+parse_untagged_prefix.log.out	+	line 146: RLIUntaggedExpr
+parse_untagged_prefix.log.out	-	Error at line 146 (
+parse_untagged_prefix.log.out	-	is not the next expected id
+parse_untagged_prefix.log.out	+	Done!
+parse_untagged_prefix.log.out	+	Skipped 6
+# Exact full-log expectations.
+parse_untagged_prefix.log.out	=	Skipping: Error at line 132 (for line-132): {"in":32}\nNDJSON parse error at line 132: bad name record\nSkipping: Error at line 134 (for line-134): {"in":34,"str":{"pre":32,"str":"dep"}}\nNDJSON parse error at line 134: uses name id 32 of a refused line\nSkipping: Error at line 135 (for line-135): {"il":5}\nNDJSON parse error at line 135: bad level record\nSkipping: Error at line 137 (for line-137): {"il":7,"succ":5}\nNDJSON parse error at line 137: uses level id 5 of a refused line\nSkipping: Error at line 138 (for line-138): {"ie":90}\nNDJSON parse error at line 138: bad expression record\nSkipping: Error at line 140 (for line-140): {"app":{"arg":0,"fn":90},"ie":92}\nNDJSON parse error at line 140: uses expression id 90 of a refused line\nline 144: RLIUntaggedName\nline 145: RLIUntaggedLevel\nline 146: RLIUntaggedExpr\n\n\nDone!\n- 3 entries (3 possible instances).\n- 8 universe expressions\n- 37 names\n- 94 expression nodes\nSkipped 6\nMax universe instance length 0.\n0 inductives have non syntactically arity types.\n

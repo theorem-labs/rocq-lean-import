@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_b.log.out	+	Skipping: Error at line 424 (for RLIN.W.v)
+ids_order_reload_b.log.out	+	the Rocq id RLIN_W_v of RLIN.W.v at instance 0 is kept for the projection Test.ids_order_saved_b.RLIN_W_v of field 0 of RLIN.W at instance 0
+ids_order_reload_b_map.log.out	+	["RLIN","W"]	0	proj:0	RLIN_W_v	Test.ids_order_saved_b.RLIN_W_v
+ids_order_reload_b_map.log.out	-	Test.ids_order_reload_b.RLIN_W_v

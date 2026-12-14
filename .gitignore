@@ -13,7 +13,12 @@ src/g_lean.ml
 META*
 
 *.log.out
+# the rocqchk step of tests/Makefile
+*.rocqchk.log
 
-# decompressed from dumps/*.ndjson.zip by the tests
+# decompressed from dumps/init.ndjson.zip, dumps/stdlib.ndjson.zip and dumps/lean434/strings.ndjson.zip by the tests
 /dumps/init.ndjson
 /dumps/stdlib.ndjson
+/dumps/lean434/strings.ndjson
+# decompressed from tests/ids_vectors.tsv.zip by the tests
+/tests/ids_vectors.tsv

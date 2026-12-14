@@ -1,0 +1,10 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_ulift_down_a.log.out	+	ULift is predeclared (cumulative)
+ids_ulift_down_a.log.out	-	Error at line
+ids_ulift_down.log.out	+	line 674: ULift.down
+ids_ulift_down.log.out	-	Error at line
+ids_ulift_down_map.log.out	+	["ULift"]	0	bound	ULift_cumul	LeanImport.ULiftCumulativeRegistration.ULift_cumul
+ids_ulift_down_map.log.out	+	["ULift","down"]	0	-	ULift_down	Test.ids_ulift_down.ULift_down
+ids_ulift_down_map.log.out	-	ULift_down_cumul
+ids_ulift_down_bindings.log.out	+	["ULift","up"]	0	constructor	0	LeanImport.ULiftCumulativeRegistration.ULift_up_cumul	both	ULiftCumulativeRegistration
+ids_ulift_down_bindings.log.out	-	["ULift","down"]

@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_wln.log.out	+	Skipping: Error at line 69 (for RLIN.useWmgp)
+ids_order_reload_wln.log.out	+	missing RLIN.Wm.g
+ids_order_reload_wln_map.log.out	-	["RLIN","useWmgp"]

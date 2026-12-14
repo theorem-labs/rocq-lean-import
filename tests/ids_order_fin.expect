@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_fin_a.log.out	-	Error at line
+ids_order_fin.log.out	-	Error at line
+ids_order_fin_map.log.out	+	["Fin"]	0	bound	Fin	LeanImport.Lean.Fin
+ids_order_fin_map.log.out	+	["Fin","val"]	0	-	Fin_val	Test.ids_order_fin.Fin_val

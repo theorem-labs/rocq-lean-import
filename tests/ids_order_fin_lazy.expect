@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_fin_lazy_a.log.out	-	Error at line
+ids_order_fin_lazy.log.out	-	Error at line
+ids_order_fin_lazy_again.log.out	+	Skipping duplicate declaration for Fin.val (already declared earlier in the export).

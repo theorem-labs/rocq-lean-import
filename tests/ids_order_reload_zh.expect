@@ -1,0 +1,5 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_zh_require.log.out	+	the field keys of RLIN.Wk from Test.ids_order_saved_z and from Test.ids_order_saved_h differ (), met loading Test.ids_order_saved_h; Test.ids_order_saved_h's hold; the two libraries never loaded each other
+# The keys line ends with a tab, its field of names empty: no name follows it.
+ids_order_reload_zh_map.log.out	+	["RLIN","Wk"]	-	keys	Test.ids_order_saved_z	Test.ids_order_saved_h	
+ids_order_reload_zh_map.log.out	-	["RLIN","Wk"]	-	keys	Test.ids_order_saved_z	Test.ids_order_saved_h	[

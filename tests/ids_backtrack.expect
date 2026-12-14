@@ -1,0 +1,8 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_backtrack_a.log.out	+	line 83: RLIN_Wk.(field).RLIN_Wk__m0
+ids_backtrack_a.log.out	+	RLIN_Wk__i1.(field).RLIN_Wk__m0i1
+ids_backtrack_a.log.out	-	Error at line
+ids_backtrack_qa.log.out	+	Skipping: Error at line 71 (for RLIN.Wq)
+ids_backtrack_qa.log.out	+	the Rocq id RLIN_Wq_mk of RLIN.Wq.mk at instance 0 is already declared in this module (by this module)
+ids_backtrack_qb.log.out	+	line 71: RLIN_Wq.(field).RLIN_Wq__m0
+ids_backtrack_qb.log.out	-	Error at line

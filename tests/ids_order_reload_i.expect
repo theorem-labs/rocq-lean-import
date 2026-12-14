@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_reload_i.log.out	+	Skipping: Error at line 105 (for RLIN.useWs)
+ids_order_reload_i.log.out	+	the Rocq id RLIN_Ws_x__i1 of the projection of field 0 of RLIN.Ws at instance 1 is held by RLIN.Ws.x at instance 1 (Test.ids_order_saved_i.RLIN_Ws_x__i1)
+ids_order_reload_i_map.log.out	-	Test.ids_order_reload_i.RLIN_Ws_x__i1

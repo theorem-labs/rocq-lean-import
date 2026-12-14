@@ -1,0 +1,7 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_data_taken.log.out	+	line 2063: RLI434D.two_args: the generated lemma RLI434D_two_args__nat_eq_3 is refused: its Rocq id is already declared in this module
+litarith_data_taken.log.out	+	line 2063: RLI434D.two_args: 3 argument(s) transported (RLI434D_data_ok__proof_1__s7s7ls8ll__nat_eq_5, RLI434D_two_args__nat_eq_6)
+litarith_data_taken.log.out	-	RLI434D.two_args: 4 argument(s) transported
+litarith_data_taken.log.out	-	(for RLI434D.two_args)
+litarith_data_taken.log.out	-	Error at line
+litarith_data_taken.log.out	+	Done!

@@ -1,0 +1,62 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_skip_lib.log.out	+	Done!
+litarith_skip_lib.log.out	-	Error at line
+# sk_odd's first pair needs 4222 steps: declined one step below (the second casts), cast at it and above.
+litarith_skip_odd_lo.log.out	+	line 1070: RLI434SK.sk_odd: 1 argument(s) transported (RLI434SK_sk_odd__nat_eq_2)
+litarith_skip_odd_lo.log.out	-	line 1070: RLI434SK.sk_odd: 2 argument(s) transported
+litarith_skip_odd_lo.log.out	-	(for RLI434SK.sk_odd)
+litarith_skip_odd_lo.log.out	-	the transport pass stops
+litarith_skip_odd_lo.log.out	-	is refused
+litarith_skip_odd_lo.log.out	-	Error at line
+litarith_skip_odd_lo.log.out	+	Done!
+litarith_skip_odd_at.log.out	+	line 1070: RLI434SK.sk_odd: 2 argument(s) transported (RLI434SK_sk_odd__nat_eq_2)
+litarith_skip_odd_at.log.out	-	(for RLI434SK.sk_odd)
+litarith_skip_odd_at.log.out	-	the transport pass stops
+litarith_skip_odd_at.log.out	-	is refused
+litarith_skip_odd_at.log.out	-	Error at line
+litarith_skip_odd_at.log.out	+	Done!
+litarith_skip_odd_hi.log.out	+	line 1070: RLI434SK.sk_odd: 2 argument(s) transported (RLI434SK_sk_odd__nat_eq_2)
+litarith_skip_odd_hi.log.out	-	(for RLI434SK.sk_odd)
+litarith_skip_odd_hi.log.out	-	the transport pass stops
+litarith_skip_odd_hi.log.out	-	is refused
+litarith_skip_odd_hi.log.out	-	Error at line
+litarith_skip_odd_hi.log.out	+	Done!
+litarith_skip.log.out	+	line 1070: RLI434SK.sk_odd: 2 argument(s) transported (RLI434SK_sk_odd__nat_eq_2)
+litarith_skip.log.out	-	(for RLI434SK.sk_odd)
+litarith_skip.log.out	+	line 1088: RLI434SK.sk_even: 2 argument(s) transported (RLI434SK_sk_even__nat_eq_2)
+litarith_skip.log.out	-	(for RLI434SK.sk_even)
+litarith_skip.log.out	-	the transport pass stops
+litarith_skip.log.out	-	is refused
+litarith_skip.log.out	-	Error at line
+litarith_skip.log.out	+	Done!
+# sk_succ's first pair needs 1649 steps, its run of Nat_succ walked in one loop: declined one step below, cast at it and above.
+litarith_skip_succ_lo.log.out	+	line 1098: RLI434SK.sk_succ: 1 argument(s) transported (RLI434SK_sk_succ__nat_eq_1)
+litarith_skip_succ_lo.log.out	-	line 1098: RLI434SK.sk_succ: 2 argument(s) transported
+litarith_skip_succ_lo.log.out	-	(for RLI434SK.sk_succ)
+litarith_skip_succ_lo.log.out	-	the transport pass stops
+litarith_skip_succ_lo.log.out	-	is refused
+litarith_skip_succ_lo.log.out	-	Error at line
+litarith_skip_succ_lo.log.out	+	Done!
+litarith_skip_succ_at.log.out	+	line 1098: RLI434SK.sk_succ: 2 argument(s) transported (RLI434SK_sk_succ__nat_eq_1)
+litarith_skip_succ_at.log.out	-	(for RLI434SK.sk_succ)
+litarith_skip_succ_at.log.out	-	the transport pass stops
+litarith_skip_succ_at.log.out	-	is refused
+litarith_skip_succ_at.log.out	-	Error at line
+litarith_skip_succ_at.log.out	+	Done!
+litarith_skip_succ_hi.log.out	+	line 1098: RLI434SK.sk_succ: 2 argument(s) transported (RLI434SK_sk_succ__nat_eq_1)
+litarith_skip_succ_hi.log.out	-	(for RLI434SK.sk_succ)
+litarith_skip_succ_hi.log.out	-	the transport pass stops
+litarith_skip_succ_hi.log.out	-	is refused
+litarith_skip_succ_hi.log.out	-	Error at line
+litarith_skip_succ_hi.log.out	+	Done!
+litarith_skip_2.log.out	+	line 1098: RLI434SK.sk_succ: 2 argument(s) transported (RLI434SK_sk_succ__nat_eq_1)
+litarith_skip_2.log.out	-	(for RLI434SK.sk_succ)
+litarith_skip_2.log.out	+	line 1117: RLI434SK.sk_succ2: 2 argument(s) transported (RLI434SK_sk_succ2__nat_eq_1)
+litarith_skip_2.log.out	-	(for RLI434SK.sk_succ2)
+litarith_skip_2.log.out	+	line 1130: RLI434SK.sk_lit_only
+litarith_skip_2.log.out	-	RLI434SK.sk_lit_only: 
+litarith_skip_2.log.out	-	(for RLI434SK.sk_lit_only)
+litarith_skip_2.log.out	-	the transport pass stops
+litarith_skip_2.log.out	-	is refused
+litarith_skip_2.log.out	-	Error at line
+litarith_skip_2.log.out	+	Done!

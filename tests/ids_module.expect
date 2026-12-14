@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_module.log.out	+	is kept for the projection Test.ids_module.M.RLIN_W_v of field 0 of RLIN.W at instance 0
+ids_module_map.log.out	+	["RLIN","W"]	0	proj:0	RLIN_W_v	Test.ids_module.M.RLIN_W_v
+ids_module_map.log.out	+	, 0 conflicts

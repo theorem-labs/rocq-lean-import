@@ -18,7 +18,7 @@ end = struct
   let append { data; len } x = { data = Range.cons x data; len = len + 1 }
 
   let get { data; len } i =
-    if i >= len then raise Not_found else Range.get data (len - i - 1)
+    if i < 0 || i >= len then raise Not_found else Range.get data (len - i - 1)
 
   let singleton x = { data = Range.cons x Range.empty; len = 1 }
 end
@@ -58,3 +58,19 @@ let fix_ctor ind nparams ty =
   replace_ind ind nparams ty
 
 let quot_name = N.append N.anon "Quot"
+
+let nat_lit z = Nat (Z.to_string z)
+
+let is_decimal_digits s = s <> "" && String.for_all (fun c -> '0' <= c && c <= '9') s
+
+let decimal s = if is_decimal_digits s then int_of_string_opt s else None
+
+let with_channel ch k =
+  match k ch with
+  | v ->
+    close_in ch;
+    v
+  | exception e ->
+    let e = Exninfo.capture e in
+    close_in_noerr ch;
+    Exninfo.iraise e

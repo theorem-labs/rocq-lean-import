@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_i_x.log.out	-	Error at line
+ids_order_saved_i_map.log.out	+	["RLIN","Ws","x"]	0	-	RLIN_Ws_x	Test.ids_order_saved_i.RLIN_Ws_x
+ids_order_saved_i_map.log.out	+	["RLIN","Ws","x"]	1	-	RLIN_Ws_x__i1	Test.ids_order_saved_i.RLIN_Ws_x__i1

@@ -41,7 +41,7 @@ Set Printing Universes.
 Print String.
 Print Char.
 Print UInt32.
-Eval hnf in LT_lt_inst1 Nat instLTNat.
+Eval hnf in LT_lt__i1 Nat instLTNat.
 Print Nat_le.
 Print Or.
 Print And.
@@ -49,9 +49,9 @@ Print Fin.
 Print UInt32_isValidChar.
 Print Nat_isValidChar.
 Print UInt32_toNat.
-Print LT_lt_inst1.
+Print LT_lt__i1.
 Print instLTNat.
-Print LT_inst1. *)
+Print LT__i1. *)
 (* Compute Z.of_nat (nat_of_Nat UInt32_size. *)
 (* n < 0xd800 ∨ (0xdfff < n ∧ n < 0x110000) *)
 (* Eval hnf in UInt32_isValidChar _. *)

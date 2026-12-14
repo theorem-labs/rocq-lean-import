@@ -1,0 +1,48 @@
+# Log file, polarity, literal substring (tab-separated).
+litarith_combine_lib.log.out	+	Done!
+litarith_combine_lib.log.out	-	Error at line
+litarith_combine_cap_lo.log.out	+	line 2232: RLI434CB.comb_min_false
+litarith_combine_cap_lo.log.out	-	RLI434CB.comb_min_false: 
+litarith_combine_cap_lo.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_cap_lo.log.out	+	Done!
+litarith_combine_cap_at.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_5)
+litarith_combine_cap_at.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_cap_at.log.out	+	Done!
+litarith_combine_cap_hi.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_5)
+litarith_combine_cap_hi.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_cap_hi.log.out	+	Done!
+litarith_combine_part_stop.log.out	+	line 2232: RLI434CB.comb_min_false: the transport pass stops: it needs more than 47809 steps or a nesting deeper than 10000
+litarith_combine_part_stop.log.out	-	argument(s) transported
+litarith_combine_part_stop.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_part_stop.log.out	+	Done!
+litarith_combine_part.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_5)
+litarith_combine_part.log.out	-	the transport pass stops
+litarith_combine_part.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_part.log.out	+	Done!
+litarith_combine_part_over.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_5)
+litarith_combine_part_over.log.out	-	the transport pass stops
+litarith_combine_part_over.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine_part_over.log.out	+	Done!
+litarith_combine.log.out	+	line 2232: RLI434CB.comb_min_false: 1 argument(s) transported (RLI434CB_comb_min_false__nat_eq_5)
+litarith_combine.log.out	-	(for RLI434CB.comb_min_false)
+litarith_combine.log.out	+	line 2242: RLI434CB.comb_min_true: 1 argument(s) transported (RLI434CB_comb_min_true__nat_eq_3)
+litarith_combine.log.out	-	(for RLI434CB.comb_min_true)
+litarith_combine.log.out	+	line 2258: RLI434CB.comb_max_true: 1 argument(s) transported (RLI434CB_comb_max_true__nat_eq_5)
+litarith_combine.log.out	-	(for RLI434CB.comb_max_true)
+litarith_combine.log.out	+	line 2267: RLI434CB.comb_both: 1 argument(s) transported (RLI434CB_comb_both__nat_eq_1)
+litarith_combine.log.out	-	(for RLI434CB.comb_both)
+litarith_combine.log.out	+	line 2439: RLI434CB.comb_held_p
+litarith_combine.log.out	-	RLI434CB.comb_held_p: 
+litarith_combine.log.out	-	(for RLI434CB.comb_held_p)
+litarith_combine.log.out	+	line 2456: RLI434CB.min_65535
+litarith_combine.log.out	-	RLI434CB.min_65535: 
+litarith_combine.log.out	-	(for RLI434CB.min_65535)
+litarith_combine.log.out	+	line 2469: RLI434CB.min_65536: 1 argument(s) transported (RLI434CB_min_65536__nat_eq_5)
+litarith_combine.log.out	-	(for RLI434CB.min_65536)
+litarith_combine.log.out	+	line 2482: RLI434CB.min_65537: 1 argument(s) transported (RLI434CB_min_65537__nat_eq_5)
+litarith_combine.log.out	-	(for RLI434CB.min_65537)
+litarith_combine.log.out	+	line 2559: RLI434CB.opt_guard
+litarith_combine.log.out	+	line 2559: RLI434CB.opt_guard: 1 argument(s) transported (
+litarith_combine.log.out	-	(for RLI434CB.opt_guard)
+litarith_combine.log.out	-	Error at line
+litarith_combine.log.out	+	Done!

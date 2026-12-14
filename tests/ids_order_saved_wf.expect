@@ -1,0 +1,4 @@
+# Log file, polarity, literal substring (tab-separated).
+ids_order_saved_wf.log.out	+	line 58: RLIN.useWmf1
+ids_order_saved_wf.log.out	-	Error at line
+ids_order_saved_wf_map.log.out	-	["RLIN","Wm","f"]	
